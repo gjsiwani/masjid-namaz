@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const { PAGE_URL, out } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, deviceScaleFactor: 1 });
@@ -6,7 +7,7 @@ const { chromium } = require('playwright');
   const errs = [];
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   pg.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await pg.goto('file://' + process.cwd() + '/PrayNamazWithJamat.html');
+  await pg.goto(PAGE_URL);
   await pg.waitForTimeout(500);
   const st = async () => ({
     brand: await pg.textContent('.brand-name'), title: await pg.title(),
@@ -17,17 +18,18 @@ const { chromium } = require('playwright');
     opts: await pg.locator('#city option').allTextContents()
   });
   console.log('NANDED', JSON.stringify(await st()));
-  await pg.screenshot({ path: 'c_nanded.png' });
+  await pg.screenshot({ path: out('c_nanded.png') });
   await pg.selectOption('#city', 'Mumbra');
   await pg.waitForTimeout(300);
   console.log('MUMBRA', JSON.stringify(await st()));
   const txt = await pg.textContent('#list');
-  console.log('AfterAzaan x', (txt.match(/After Azaan/g) || []).length, '| Confirm Karein x', (txt.match(/Confirm Karein/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
-  await pg.screenshot({ path: 'c_mumbra.png', fullPage: false });
+  console.log('AfterAzaan x', (txt.match(/After Azaan/g) || []).length, '| To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
+  await pg.screenshot({ path: out('c_mumbra.png'), fullPage: false });
   await pg.reload(); await pg.waitForTimeout(300);
   console.log('RELOAD remembers', (await pg.textContent('.brand-name')));
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
   await pg.click('#adminBtn'); await pg.waitForTimeout(200);
   console.log('ERRORS', JSON.stringify(errs));
+  process.exitCode = errs.length ? 1 : 0;
   await b.close();
 })();

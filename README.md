@@ -87,10 +87,21 @@ Without a database, edits live only in that phone's browser. To share them with 
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript and data |
 | `loc_i18n.js`, `map_i18n.js` | Source of the nearby / map translations (already merged into `index.html`) |
-| `leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
-| `tlang.js`, `tcity*.js`, `tui.js`, `tnear.js`, `tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+| `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
+| `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
-The test scripts were written for the original development setup and use its folder paths, so adjust the paths before running them elsewhere.
+## Tests
+
+The tests need Node.js and Playwright. Install Playwright once (nothing is added to the repository), then run any script from the repository root:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/tnear.js
+```
+
+`tnear.js` and `tmore.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 

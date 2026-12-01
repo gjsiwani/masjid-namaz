@@ -1,10 +1,13 @@
-const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const vm = require('vm');
-const root = process.cwd() + '/tsrv/';
+const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
+const { INDEX, STUB, out, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
-// static parity of i18n keys
+// static parity of i18n keys (nearby + map strings, read from index.html)
 const ids = ['hing','en','ur','gu','hi','mr','bn','ta','te','kn','ml','pa'];
 const STR = {}; ids.forEach(i => STR[i] = {});
-vm.runInNewContext(fs.readFileSync('loc_i18n.js', 'utf8') + fs.readFileSync('map_i18n.js', 'utf8'), { STR });
+const html = fs.readFileSync(INDEX, 'utf8');
+const from = html.indexOf('  var STR_LOC = {'), last = html.indexOf('  Object.keys(STR_MAP).forEach');
+if (from < 0 || last < from) throw new Error('STR_LOC / STR_MAP blocks not found in index.html');
+vm.runInNewContext(html.slice(from, html.indexOf('\n', last)), { STR });
 const ref = Object.keys(STR.en).sort();
 console.log('keys total', ref.length);
 ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i, JSON.stringify(k) === JSON.stringify(ref), k.length); });
@@ -12,12 +15,11 @@ ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i,
 let phBad = [];
 ref.forEach(k => { const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
 chk('placeholders identical in all langs', phBad.length === 0, phBad);
-const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1) || 'index.html'; if (!fs.existsSync(root + p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': (p.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8' }); r.end(fs.readFileSync(root + p)); });
 (async () => {
-  await new Promise(r => srv.listen(8792, r)); const b = await chromium.launch();
+  const srv = await serve(8792); const b = await chromium.launch();
   async function mk(file, w, extra) {
     const ctx = await b.newContext({ viewport: { width: w || 400, height: 900 }, geolocation: { latitude: 19.1383, longitude: 77.3210, accuracy: 25 }, permissions: ['geolocation'] });
-    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(root + 'leaflet.js', 'utf8') }));
+    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
     await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
     if (extra) await extra(ctx);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); pg.ctx = ctx;
@@ -61,13 +63,14 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1)
     await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
     const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length }; });
     chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
-    if (id === 'hing' || id === 'ur' || id === 'ta') { await pg.locator('#locBox .dialog').screenshot({ path: `m_${id}.png` }); }
+    if (id === 'hing' || id === 'ur' || id === 'ta') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
     await pg.click('#locClose'); await pg.waitForTimeout(80);
   }
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
   await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
-  await pg.screenshot({ path: 'n_top.png' });
+  await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
+  process.exitCode = bad ? 1 : 0;
 })();

@@ -106,6 +106,71 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     await pg.context().close();
   }
 
+  // 4. Calendar popup: English and Islamic date of every day, details of the chosen day
+  const cal = await at('2026-12-01T04:30:00Z');   // Tuesday 1 Dec 2026, 10:00 AM IST, Nanded
+  await cal.click('#calBtn'); await cal.waitForTimeout(300);
+  const ci = () => cal.evaluate(() => {
+    const g = document.getElementById('calGrid'), sel = g.querySelector('[aria-pressed="true"]'), a = document.activeElement;
+    const tiles = el => [...el.querySelectorAll('.wq-t')].map(e => e.textContent.trim());
+    return {
+      open: !document.getElementById('calBox').hidden, month: document.getElementById('calMonth').textContent, hijri: document.getElementById('calHijri').textContent,
+      days: g.querySelectorAll('.cd').length, blanks: [...g.querySelector('tbody tr').children].filter(td => !td.firstChild).length,
+      fri: [...g.querySelectorAll('.cd.fri')].map(x => x.dataset.d).join(), h1: [...g.querySelectorAll('.cd.h1')].map(x => x.getAttribute('aria-label')),
+      todayBtn: (g.querySelector('[aria-current="date"]') || {}).dataset, pressed: g.querySelectorAll('[aria-pressed="true"]').length,
+      sel: sel && sel.dataset.d, focus: a === sel, focusId: a.id, label: sel && sel.getAttribute('aria-label'), tab0: g.querySelectorAll('[tabindex="0"]').length,
+      dayG: document.getElementById('calDayG').textContent, dayH: document.getElementById('calDayH').textContent,
+      city: document.getElementById('calCity').textContent, times: tiles(document.getElementById('calTimes')), card: tiles(document.getElementById('nzTimes'))
+    };
+  });
+  let c = await ci();
+  chk('calendar opens on today, focused and marked', c.open && c.month === 'December 2026' && c.days === 31 && c.blanks === 2 && c.sel === '1' && c.focus && c.todayBtn && c.todayBtn.d === '1' && c.pressed === 1 && c.tab0 === 1, c);
+  chk('each day has its English and Islamic date', c.label === 'Tuesday, 1 December 2026, 20 Jumada al-Akhirah 1448 AH' && c.hijri === 'Jumada al-Akhirah – Rajab 1448 AH' && JSON.stringify(c.h1) === JSON.stringify(['Friday, 11 December 2026, 1 Rajab 1448 AH']), { label: c.label, hijri: c.hijri, h1: c.h1 });
+  chk('Fridays are marked', c.fri === '4,11,18,25', c.fri);
+  chk("chosen day: both dates and that day's prayer times", c.dayG === 'Tuesday, 1 December 2026' && c.dayH === '20 Jumada al-Akhirah 1448 AH' && c.city === 'Nanded' && c.times.length === 6 && JSON.stringify(c.times) === JSON.stringify(c.card), c);
+  await cal.click('#calGrid .cd[data-d="25"]'); c = await ci();
+  chk('tapping a day shows that day', c.sel === '25' && c.focus && c.pressed === 1 && c.tab0 === 1 && c.dayG === 'Friday, 25 December 2026' && c.dayH === '15 Rajab 1448 AH' && c.times.length === 6, c);
+  const dec25 = c.times.map(x => x.replace(/\s*(AM|PM)$/, ''));
+  const keys = [['ArrowRight', 'December 2026', '26'], ['ArrowDown', 'January 2027', '2'], ['ArrowUp', 'December 2026', '26'], ['ArrowLeft', 'December 2026', '25'],
+    ['PageDown', 'January 2027', '25'], ['PageUp', 'December 2026', '25']];
+  const keyBad = [];
+  for (const [k, month, d] of keys) { await cal.keyboard.press(k); c = await ci(); if (c.month !== month || c.sel !== d || !c.focus) keyBad.push([k, c.month, c.sel, c.focus]); }
+  chk('arrow keys move by day / week, Page Up / Down by month (focus follows)', !keyBad.length, keyBad);
+  await cal.click('#calNext'); c = await ci();
+  chk('next month keeps the date (25 January 2027), focus stays on the button', c.month === 'January 2027' && c.sel === '25' && c.focusId === 'calNext', c);
+  await cal.click('#calGrid .cd[data-d="31"]'); await cal.click('#calNext'); c = await ci();
+  chk('31 January -> February 2027 picks the last day (28)', c.month === 'February 2027' && c.sel === '28' && c.days === 28, { month: c.month, sel: c.sel, days: c.days });
+  await cal.click('#calPrev'); await cal.click('#calPrev'); c = await ci();
+  chk('previous month goes back across the year', c.month === 'December 2026' && c.sel === '28', { month: c.month, sel: c.sel });
+  await cal.click('#calToday'); c = await ci();
+  chk('Today button goes back to today', c.month === 'December 2026' && c.sel === '1' && c.dayG === 'Tuesday, 1 December 2026', c);
+  await cal.keyboard.press('Escape'); await cal.waitForTimeout(100);
+  chk('Escape closes the calendar and focus goes back to its button', await cal.isHidden('#calBox') && await cal.evaluate(() => document.activeElement.id) === 'calBtn');
+  // the calendar and the timetable give the same times for a day
+  await cal.click('#yearBtn'); await cal.waitForTimeout(150);   // opens on this month, December 2026
+  const row25 = await cal.$$eval('#yearTable tbody tr:not(.tt-hm)', rs => [...rs[24].querySelectorAll('td')].map(td => td.textContent));
+  chk('calendar and timetable agree (25 December 2026)', JSON.stringify(row25) === JSON.stringify(dec25), { row25, dec25 });
+  await cal.keyboard.press('Escape');
+  await cal.click('#calBtn'); await cal.waitForTimeout(100); await cal.mouse.click(5, 5); await cal.waitForTimeout(100);
+  chk('tapping outside closes the calendar', await cal.isHidden('#calBox') && !cal.errs.length, cal.errs);
+  await cal.context().close();
+  // Urdu (right to left): the left arrow key goes to the next day
+  const calUr = await at('2026-12-01T04:30:00Z', 'ur');
+  await calUr.click('#calBtn'); await calUr.waitForTimeout(150); await calUr.keyboard.press('ArrowLeft');
+  const ur2 = await calUr.evaluate(() => ({ d: document.activeElement.dataset.d, label: document.activeElement.getAttribute('aria-label'), dir: document.documentElement.dir }));
+  chk('Urdu calendar: right to left, left arrow = next day, Urdu comma between the dates', ur2.dir === 'rtl' && ur2.d === '2' && ur2.label === 'بدھ، 2 دسمبر، 2026، 21 جمادی الثانی 1448 ہجری', ur2);
+  await calUr.context().close();
+  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const w of [320, 360]) {
+    const pg = await at('2026-12-01T04:30:00Z', lang, '', { viewport: { width: w, height: 740 } });
+    await pg.click('#calBtn'); await pg.waitForTimeout(200);
+    const o = await pg.evaluate(() => { document.getElementById('calBox').getAnimations({ subtree: true }).forEach(a => a.finish());
+      const d = document.querySelector('#calBox .dialog');
+      return { dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth,
+        cut: [...d.querySelectorAll('th, .cd, .wq')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length }; });
+    chk(`calendar ${lang} ${w}px: nothing cut off, no sideways scrolling`, !o.dlg && !o.page && !o.cut.length && !o.empty && !pg.errs.length, { o, errs: pg.errs });
+    await pg.context().close();
+  }
+
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

@@ -85,8 +85,7 @@ Without a database, edits live only in that phone's browser. To share them with 
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole website: HTML, CSS, JavaScript and data |
-| `loc_i18n.js`, `map_i18n.js` | Source of the nearby / map translations (already merged into `index.html`) |
+| `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |

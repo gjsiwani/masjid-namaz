@@ -121,6 +121,9 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .time { margin-top: 12px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(2.7rem, 13.5vw, 4.4rem); line-height: 1; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .25); }
 .time .ap { font-size: .36em; color: var(--gold); margin-inline-start: .3em; letter-spacing: .04em; }
 .date { margin-top: 10px; font-size: 1.05rem; color: var(--gold-soft); font-weight: 700; }
+.hijri { margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; color: var(--mist); font-weight: 700; font-size: .98rem; }
+.hijri:empty { display: none; }
+.hijri::before { content: ""; width: 16px; height: 16px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4D58A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }   /* chand */
 .city { padding: 16px 20px 18px; background: rgba(0, 0, 0, .16); border-top: 1px solid rgba(255, 255, 255, .1); }
 .citybox label, .sel label { display: block; margin: 0 2px 8px; color: var(--mist); font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
 .citybox select, .sel select {
@@ -454,6 +457,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="clock-label"><span class="dot" aria-hidden="true"></span><span data-i="ist">India Standard Time (IST)</span></div>
       <div class="time"><span id="hms">--:--:--</span><span class="ap" id="ampm"></span></div>
       <div class="date" id="date">&nbsp;</div>
+      <div class="hijri" id="hijri" dir="auto"></div>
     </section>
     <section class="city">
       <div class="citybox">
@@ -648,6 +652,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      ===================================================================== */
   var DEFAULT_CITY = 'Nanded';   /* page khulte hi pehle yahi shehar dikhta hai */
   var STALE_DAYS = 30;   /* itne din se purana waqt = "Purana ho sakta hai" ki chetavani */
+  /* Islami (Hijri) tareekh Saudi Umm al-Qura calendar se nikalti hai. India mein chand dekh kar tareekh
+     aksar 1 din peeche hoti hai, isliye -1. Chand committee ka elaan alag ho to yahan badlein (-2 se +2). */
+  var HIJRI_ADJUST = -1;
   /* Shared database (Firebase Realtime Database). Jab tak yeh khali hai, time sirf isi phone mein save hota hai.
      Yahan apne database ka link paste karein, jaise:
      'https://masjid-nanded-default-rtdb.asia-southeast1.firebasedatabase.app' */
@@ -823,7 +830,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
       badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
-      toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.'
+      toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.',
+      hMonths: 'Muharram|Safar|Rabi ul Awwal|Rabi us Sani|Jamadi ul Awwal|Jamadi us Sani|Rajab|Shaban|Ramzan|Shawwal|Zil Qada|Zil Hijja', hEra: 'Hijri'
     },
     en: {
       brand: 'Masjid Jamaat Times', salaam: 'Assalamu Alaikum', admin: 'Update Timings', cityLbl: 'Choose your city',
@@ -854,7 +862,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
       badTime: '{f} time is not valid. Write it like: 5:10 PM', saveFail: 'Could not save to the server. Check the internet and Save again.',
-      toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.'
+      toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.',
+      hMonths: 'Muharram|Safar|Rabi al-Awwal|Rabi al-Thani|Jumada al-Ula|Jumada al-Akhirah|Rajab|Shaban|Ramadan|Shawwal|Dhul Qadah|Dhul Hijjah', hEra: 'AH'
     },
     ur: {
       brand: 'مسجد جماعت ٹائمز', salaam: 'السلام علیکم', admin: 'اوقات اپڈیٹ کریں', cityLbl: 'اپنا شہر منتخب کریں',
@@ -885,7 +894,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کے لیے "After Azaan" بھی لکھ سکتے ہیں۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
       badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
-      toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔'
+      toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔',
+      hMonths: 'محرم|صفر|ربیع الاول|ربیع الثانی|جمادی الاول|جمادی الثانی|رجب|شعبان|رمضان|شوال|ذوالقعدہ|ذوالحجہ', hEra: 'ہجری'
     },
     gu: {
       brand: 'મસ્જિદ જમાત ટાઈમ્સ', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
@@ -916,7 +926,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબ માટે "After Azaan" પણ લખી શકો છો.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
       badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
-      toastOk: '{m} નો નવો સમય સેવ થઈ ગયો.', toastLive: ' હવે બધાને આ જ દેખાશે.', toastLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું, કારણ કે શેર્ડ ડેટાબેઝ સેટ નથી.'
+      toastOk: '{m} નો નવો સમય સેવ થઈ ગયો.', toastLive: ' હવે બધાને આ જ દેખાશે.', toastLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું, કારણ કે શેર્ડ ડેટાબેઝ સેટ નથી.',
+      hMonths: 'મોહરમ|સફર|રબીઉલ અવ્વલ|રબીઉલ આખર|જમાદીલ અવ્વલ|જમાદીલ આખર|રજબ|શાબાન|રમઝાન|શવ્વાલ|ઝીલકાદ|ઝીલહજ', hEra: 'હિજરી'
     }
   };
   /* ---- Nearby (mere paas) + masjid location update: text ---- */
@@ -1408,6 +1419,33 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '')) + '</span></div>';
   }
 
+  /* =====================================================================
+     ISLAMI (HIJRI) TAREEKH, India ke din (IST) ke hisaab se.
+     Browser ka Umm al-Qura calendar + HIJRI_ADJUST (upar settings mein).
+     ===================================================================== */
+  var DAY_MS = 86400000;
+  var hijriFmt = (function () {
+    var cals = ['islamic-umalqura', 'islamic-civil', 'islamic'];   /* jo calendar browser mein mile */
+    for (var i = 0; i < cals.length; i++) {
+      try {
+        var f = new Intl.DateTimeFormat('en-u-ca-' + cals[i] + '-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'numeric', year: 'numeric' });
+        if (f.resolvedOptions().calendar === cals[i]) return f;
+      } catch (e) { /* agla calendar try karo */ }
+    }
+    return null;   /* bahut purana browser: Islami tareekh nahi dikhegi */
+  })();
+  /* Kisi bhi din (Date) ki Islami tareekh: { d, m (1-12), y }, ya null */
+  function hijriOf(date) {
+    if (!hijriFmt) return null;
+    var o = {};
+    hijriFmt.formatToParts(new Date(date.getTime() + HIJRI_ADJUST * DAY_MS)).forEach(function (p) { o[p.type] = p.value; });
+    var h = { d: parseInt(o.day, 10), m: parseInt(o.month, 10), y: parseInt(o.year, 10) };
+    return h.d && h.m >= 1 && h.m <= 12 && h.y ? h : null;
+  }
+  function hijriMonth(m) { return t('hMonths').split('|')[m - 1] || ''; }
+  function hijriText(h) { return h ? h.d + ' ' + hijriMonth(h.m) + ' ' + h.y + ' ' + t('hEra') : ''; }
+  function showDates() { document.getElementById('hijri').textContent = hijriText(hijriOf(new Date())); }
+
     var listEl = document.getElementById('list');
   var emptyEl = document.getElementById('empty');
   var countEl = document.getElementById('count');
@@ -1513,6 +1551,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     listEl.innerHTML = rows.map(function (r, i) { return card(r, i, ctx); }).join('');
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
+    showDates();
     countEl.textContent = rows.length ? t('count', { n: rows.length }) + (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     nearUI(pool);
   }

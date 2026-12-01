@@ -1407,6 +1407,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       (note ? '<div class="note">' + note + '</div>' : '') + '</div>';
   }
 
+  /* "After Azaan" wali Maghrib ka fixed waqt nahi hota. Masjid ke shehar ke Maghrib (suraj doobne) ke
+     MAGHRIB_GAP minute baad jamaat shuru ho chuki hoti hai, tab se usko "ho gayi" (✓) maante hain. */
+  var MAGHRIB_GAP = 10;
+  function azaanMaghribOver(m, nowSec) {
+    var d = istYMD(new Date()), tm = cityTimes(d.y, d.m, d.d, m.city);
+    return !!tm && (tm.maghrib + MAGHRIB_GAP) * 60 <= nowSec;
+  }
   function cellsFor(m, mode, n, now) {
     var nowSec = secOf(now);
     var friday = now.dow === 5;
@@ -1419,6 +1426,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (time && nl === label) cls = 'next';
       else if (p === 'zuhr' && friday && jl.length) { cls = 'skip'; note = t('todayJ'); }
       else if (time && toMin(time) * 60 <= nowSec) cls = 'done';
+      else if (p === 'maghrib' && m.maghribAzaan && azaanMaghribOver(m, nowSec)) cls = 'done';
       if (cls === 'next' && n.tomorrow) note = t('tomN');
       out.push(cell(label, time, cls, note, p === 'maghrib' && m.maghribAzaan));
       if (p === 'zuhr') {
@@ -1650,7 +1658,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     WAQT.forEach(function (k) { var v = (w[k] + shift) * 60; out[k] = k === 'sunrise' ? Math.floor(v) : Math.ceil(v); });
     return out;
   }
-  function cityTimes(y, m, d) { var c = CITY_CENTER[cityName]; return c ? namazTimes(y, m, d, c[0], c[1]) : null; }
+  function cityTimes(y, m, d, city) { var c = CITY_CENTER[city || cityName]; return c ? namazTimes(y, m, d, c[0], c[1]) : null; }
   function hm(min) { return pad(Math.floor(min / 60) % 24) + ':' + pad(min % 60); }   /* 318 -> "05:18" */
   function istYMD(date) { var a = dayKey.format(date).split('-'); return { y: +a[0], m: +a[1], d: +a[2] }; }
   /* 6 waqt ke tile; next = agla waqt (uske neeche note) */

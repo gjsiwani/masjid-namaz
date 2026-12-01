@@ -1,19 +1,19 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
 const { INDEX, STUB, out, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
-// static parity of i18n keys (nearby + map strings, read from index.html)
+// static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
-const STR = {}; ids.forEach(i => STR[i] = {});
 const html = fs.readFileSync(INDEX, 'utf8');
-const from = html.indexOf('  var STR_LOC = {'), last = html.indexOf('  Object.keys(STR_MAP).forEach');
-if (from < 0 || last < from) throw new Error('STR_LOC / STR_MAP blocks not found in index.html');
-vm.runInNewContext(html.slice(from, html.indexOf('\n', last)), { STR });
+const from = html.indexOf('  var STR = {'), last = html.indexOf('  Object.keys(STR_MAP).forEach');
+if (from < 0 || last < from) throw new Error('translation blocks not found in index.html');
+const i18n = {}; vm.runInNewContext(html.slice(from, html.indexOf('\n', last)), i18n);
+const STR = i18n.STR;
 const ref = Object.keys(STR.en).sort();
 console.log('keys total', ref.length);
 ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i, JSON.stringify(k) === JSON.stringify(ref), k.length); });
 // placeholders preserved per key
 let phBad = [];
-ref.forEach(k => { const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
+ref.forEach(k => { const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
 chk('placeholders identical in all langs', phBad.length === 0, phBad);
 (async () => {
   const srv = await serve(8792); const b = await chromium.launch();

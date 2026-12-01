@@ -2,7 +2,7 @@
 
 A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file, built mobile first with a green and gold theme and large, easy-to-read text so that elders can use it comfortably.
 
-Live cities: **Nanded** and **Mumbra, Thane**. The default language is **Hinglish**.
+Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
 ## Quick start
 
@@ -17,7 +17,7 @@ There is no build step and no dependency to install.
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, imam, contact, facilities.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
-- **12 languages** with a language button (default Hinglish): Hinglish, English, Urdu (right-to-left), Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
+- **12 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location**: a namazi can set the exact location of a masjid by

@@ -367,6 +367,53 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .leaflet-container { font-family: var(--font-body); }
 .pin span { display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50% 50% 50% 0; background: var(--gold); border: 3px solid var(--green-900); transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
 .pop-use { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green-900); color: var(--gold-soft); font: 800 .95rem var(--font-body); cursor: pointer; }
+
+/* ---- Hover (mouse only) ---- */
+@media (hover: hover) {
+  .top-btn:hover { background: rgba(255, 255, 255, .12); }
+  .chip:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .24); }
+  .near-btn:hover, .empty button:hover { filter: brightness(1.05); }
+  .btn.map:hover, .btn.loc:hover, .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover { background: #F4F8F3; border-color: #9FB8A8; }
+  .btn.loc.todo:hover { background: #FFEFC2; border-color: #E0B94F; }
+  .btn.dir:hover, .save:hover:not(:disabled), .alts a:hover { filter: brightness(1.15); }
+  .nb-btns button:hover { background: rgba(255, 255, 255, .14); }
+}
+
+/* ---- Motion: only when the phone / computer allows it (reduce motion = no animation) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  :root { interpolate-size: allow-keywords; }
+  .dot, .pill.green i, .pill.yellow i { animation: pulse 1.6s ease-in-out infinite; }
+  .reveal { animation: rise .6s var(--ease) backwards; animation-delay: var(--d, 0ms); }
+  .list.enter > .card { animation: rise .55s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms); }   /* sirf nayi list par, har minute par nahi */
+  .near-msg:not([hidden]), .near-bar:not([hidden]) { animation: rise .35s var(--ease) backwards; }
+  .overlay:not([hidden]) { animation: fade .22s ease-out; }
+  .overlay:not([hidden]) > .dialog { animation: sheet .4s var(--ease); }
+  .toast:not([hidden]) > div { animation: toast-in .4s var(--ease); }
+  .card.flash { animation: flash 1.6s ease-out; }
+  .more::details-content { block-size: 0; overflow: clip; transition: block-size .32s var(--ease), content-visibility .32s var(--ease); transition-behavior: allow-discrete; }
+  .more[open]::details-content { block-size: auto; }
+  .more summary::after { transition: transform .25s var(--ease); }
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button {
+    transition: transform .15s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, filter .2s ease;
+  }
+  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active { transform: scale(.97); }
+  @media (min-width: 640px) { .overlay:not([hidden]) > .dialog { animation-name: pop; } }
+  @media (hover: hover) {
+    .card { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(0, 0, 0, .14), 0 26px 50px -18px rgba(0, 0, 0, .6); }
+  }
+  @supports (animation-timeline: scroll()) {   /* top bar par halki parchhai jab page scroll ho */
+    .topbar { animation: topbar-shade linear both; animation-timeline: scroll(); animation-range: 0 120px; }
+  }
+}
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { opacity: .3; transform: translateY(56px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes flash { from { box-shadow: 0 0 0 0 rgba(232, 185, 74, .85), 0 16px 36px -14px rgba(0, 0, 0, .55); } to { box-shadow: 0 0 0 20px rgba(232, 185, 74, 0), 0 16px 36px -14px rgba(0, 0, 0, .55); } }
+@keyframes topbar-shade { to { box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6); } }
 </style>
 </head>
 <body>
@@ -400,7 +447,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 </header>
 
 <main class="wrap page">
-  <div class="hero">
+  <div class="hero reveal">
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
       <div class="clock-label"><span class="dot" aria-hidden="true"></span><span data-i="ist">India Standard Time (IST)</span></div>
       <div class="time"><span id="hms">--:--:--</span><span class="ap" id="ampm"></span></div>
@@ -418,13 +465,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     </section>
   </div>
 
-  <div class="intro">
+  <div class="intro reveal" style="--d: 90ms">
     <p class="salaam" data-i="salaam">Assalamu Alaikum</p>
     <h1 data-i="h1">Abhi Kahan Jamaat Milegi?</h1>
     <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.</p>
   </div>
 
-  <section class="panel toolbar">
+  <section class="panel toolbar reveal" style="--d: 180ms">
     <div class="tb-top">
       <button type="button" class="near-btn" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
       <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
@@ -1260,7 +1307,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       : '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
           '<div class="big">' + esc(t('noTime')) + '</div>' +
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
-    return '<article class="card st-' + f.st + '" data-key="' + esc(m.key) + '">' +
+    return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx, 9) + '" data-key="' + esc(m.key) + '">' +
       (f.st === 'done' ? missedBox(ctx.alts) : '') +
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
@@ -1477,18 +1524,27 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (key !== lastKey) { lastKey = key; render(); }
   }
 
+  /* Nayi list (shuru mein, aur shehar / namaz / sort / area badalne par) halke se upar aati hai.
+     Har minute wali list par nahi, taaki padhte waqt kuch na hile. */
+  var enterTimer = 0;
+  function animateList() {
+    listEl.classList.add('enter');
+    clearTimeout(enterTimer);
+    enterTimer = setTimeout(function () { listEl.classList.remove('enter'); }, 1400);
+  }
+
   chips.forEach(function (b) {
     b.addEventListener('click', function () {
       mode = b.getAttribute('data-p');
       chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      render();
+      render(); animateList();
     });
   });
   qEl.addEventListener('input', render);
-  sortEl.addEventListener('change', render);
-  areaEl.addEventListener('change', render);
+  sortEl.addEventListener('change', function () { render(); animateList(); });
+  areaEl.addEventListener('change', function () { render(); animateList(); });
   document.getElementById('clear').addEventListener('click', function () {
-    qEl.value = ''; areaEl.value = 'all'; render(); qEl.focus();
+    qEl.value = ''; areaEl.value = 'all'; render(); animateList(); qEl.focus();
   });
 
   /* ---- Timings Update Karo: password box + form ---- */
@@ -1566,7 +1622,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     fillAreas();
   }
   $('city').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.label) + '</option>'; }).join('');
-  $('city').addEventListener('change', function () { if (near) { near = false; userPos = null; } setCity($('city').value); render(); });
+  $('city').addEventListener('change', function () { if (near) { near = false; userPos = null; } setCity($('city').value); render(); animateList(); });
   setCity(cityName);
 
   $('adminBtn').addEventListener('click', function () {
@@ -1655,7 +1711,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     nearUI();
     getPos().then(function (p) {
       nearErr = ''; userPos = p; near = true;
-      render();
+      render(); animateList();
       var bar = $('nearBar'), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       bar.focus({ preventScroll: true });
       if (bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
@@ -1664,7 +1720,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearUI();
     }).then(function () { $('nearBtn').disabled = false; $('nearRefresh').disabled = false; });
   }
-  function exitNear() { near = false; userPos = null; nearErr = ''; render(); $('nearBtn').focus({ preventScroll: true }); }
+  function exitNear() { near = false; userPos = null; nearErr = ''; render(); animateList(); $('nearBtn').focus({ preventScroll: true }); }
   $('nearBtn').addEventListener('click', startNear);
   $('nearRefresh').addEventListener('click', startNear);
   $('nearOff').addEventListener('click', exitNear);
@@ -2004,6 +2060,7 @@ var syncState = 'local', syncChecked = false;
     if (b) { setLang(b.getAttribute('data-l')); closeLang(); }
     else if (e.target === langBox) closeLang();
   });
+  animateList();   /* pehli baar page khulne par */
   applyLang();
 
   tick();

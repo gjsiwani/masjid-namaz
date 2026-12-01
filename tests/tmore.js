@@ -104,6 +104,18 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('no dummy or placeholder data shown', !leaks.length, leaks);
   chk('no WhatsApp links or text on the page', !waCities.length, waCities);
   await dctx.close();
+  // motion: cards animate when the user changes the list, never on the minute refresh; nothing with reduced motion
+  for (const reduced of [false, true]) {
+    const actx = await b.newContext({ viewport: { width: 400, height: 900 }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const apg = await actx.newPage();
+    await apg.clock.install({ time: new Date('2026-12-04T07:40:20Z') });   // Friday 1:10:20 PM IST
+    await apg.goto('http://localhost:8792/index.html'); await apg.waitForTimeout(1600);
+    const cardAnims = () => apg.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.matches('#list .card')).length);
+    await apg.clock.runFor(45000); const onTick = await cardAnims();
+    await apg.click('.chip[data-p="isha"]'); const onFilter = await cardAnims();
+    chk(reduced ? 'reduced motion: no card animations' : 'cards animate on filter change, not on the minute refresh', onTick === 0 && (reduced ? onFilter === 0 : onFilter > 0), { onTick, onFilter });
+    await actx.close();
+  }
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

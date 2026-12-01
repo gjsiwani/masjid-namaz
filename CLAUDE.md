@@ -2,7 +2,6 @@
 
 ## Git
 
-- Commit only to the `develop` branch.
 - Keep commit messages short.
 - Use plain prefixes such as `feat:`, `fix:`, `docs:` or `chore:`, with no scope in parentheses: `fix: ...`, not `fix(ui): ...`.
 - Make several small commits instead of one big one.

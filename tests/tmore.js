@@ -2,7 +2,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const vm =
 const { INDEX, STUB, out, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (nearby + map strings, read from index.html)
-const ids = ['hing','en','ur','gu','hi','mr','bn','ta','te','kn','ml','pa'];
+const ids = ['hing','en','ur','gu'];
 const STR = {}; ids.forEach(i => STR[i] = {});
 const html = fs.readFileSync(INDEX, 'utf8');
 const from = html.indexOf('  var STR_LOC = {'), last = html.indexOf('  Object.keys(STR_MAP).forEach');
@@ -53,7 +53,6 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
   for (const id of ids) {
     await pg.click('#langBtn'); await pg.waitForTimeout(60);
-    if (!['hing','en','ur','gu'].includes(id)) await pg.evaluate(() => document.getElementById('langRegional').open = true);
     await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
     await pg.click('#nearBtn'); await pg.waitForTimeout(350);
     const ovNear = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -63,7 +62,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
     const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length }; });
     chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
-    if (id === 'hing' || id === 'ur' || id === 'ta') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
+    if (id === 'hing' || id === 'ur' || id === 'gu') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
     await pg.click('#locClose'); await pg.waitForTimeout(80);
   }
   // visual: full page + near mode screenshots in Hinglish on 400px

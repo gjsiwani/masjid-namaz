@@ -17,7 +17,7 @@ There is no build step and no dependency to install.
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, imam, contact, facilities.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
-- **12 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
+- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location**: a namazi can set the exact location of a masjid by

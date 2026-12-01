@@ -1700,8 +1700,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     function dRow(k, v, dummy) {
     return '<div class="r"><dt>' + k + '</dt><dd>' + esc(v) + (dummy ? ' <span class="dm">' + esc(t('dummyTag')) + '</span>' : '') + '</dd></div>';
   }
-  function moreHTML(m) {
-    var h = '<details class="more"><summary>' + esc(t('more')) + '</summary><dl class="info">';
+  function moreHTML(m, open) {
+    var h = '<details class="more"' + (open ? ' open' : '') + '><summary>' + esc(t('more')) + '</summary><dl class="info">';
     h += dRow(t('cityK'), m.cityLabel, false);
     h += dRow(t('areaAddr'), m.area, false);
     h += dRow(t('contact'), m.contact, !m.contactReal);
@@ -1738,7 +1738,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
       '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div></div>' +
-      moreHTML(m) +
+      moreHTML(m, ctx.open[m.key]) +
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + esc(t('maps')) + '</a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + esc(t('dir')) + '</a>' +
@@ -1894,6 +1894,30 @@ function showMix() {
     $('nearM').textContent = note; $('nearM').hidden = !note;
   }
 
+  /* List har minute (aur har search / filter par) nayi banti hai. Khuli hui "Poori Jaankari"
+     aur keyboard focus wahi rahein, warna padhte-padhte band ho jaati hai. */
+  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.loc', '.report', '.info a', '.alts a'];
+  function listState() {
+    var st = { open: {}, focus: null };
+    Array.prototype.forEach.call(listEl.querySelectorAll('.card'), function (c) {
+      var d = c.querySelector('details.more');
+      if (d && d.open) st.open[c.getAttribute('data-key')] = true;
+    });
+    var a = document.activeElement, c = a && a.closest && listEl.contains(a) ? a.closest('.card') : null;
+    if (c) FOCUS_SEL.some(function (sel) {
+      var n = Array.prototype.indexOf.call(c.querySelectorAll(sel), a);
+      if (n > -1) st.focus = { key: c.getAttribute('data-key'), sel: sel, n: n };
+      return n > -1;
+    });
+    return st;
+  }
+  function restoreFocus(f) {
+    if (!f) return;
+    var c = listEl.querySelector('.card[data-key="' + f.key + '"]');
+    var el = c && c.querySelectorAll(f.sel)[f.n];
+    if (el) el.focus({ preventScroll: true });
+  }
+
   function render() {
     var now = istNow();
     var q = qEl.value.trim().toLowerCase();
@@ -1923,7 +1947,10 @@ function showMix() {
       ? alternatives(p, now, pool.map(function (m) { return { m: m, d: distKm(userPos, m) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 10).map(function (x) { return x.m; }))
       : alternatives(p, now);
     ctx.rows = rows; showMix();
+    var keep = listState();
+    ctx.open = keep.open;
     listEl.innerHTML = rows.map(function (r, i) { return card(r, i, ctx); }).join('');
+    restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
     countEl.textContent = rows.length ? t('count', { n: rows.length }) + (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     nearUI(pool);

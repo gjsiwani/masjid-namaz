@@ -77,6 +77,18 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const mv = await mpg.evaluate(() => ({ mode: document.compatMode, width: innerWidth, scale: visualViewport.scale }));
   chk('phone: standards mode at device width', mv.mode === 'CSS1Compat' && mv.width === 360 && mv.scale === 1, mv);
   await mctx.close();
+  // the list is rebuilt every minute: open details and keyboard focus must survive it
+  const rctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  const rpg = await rctx.newPage(); rpg.errs = []; rpg.on('pageerror', e => rpg.errs.push(e.message));
+  await rpg.clock.install({ time: new Date('2026-12-01T07:20:10Z') });   // 12:50:10 PM IST
+  await rpg.goto('http://localhost:8792/index.html'); await rpg.waitForTimeout(300);
+  await rpg.locator('#list .card').first().locator('summary').click();
+  const fkey = await rpg.locator('#list .card').nth(1).getAttribute('data-key');
+  await rpg.locator('#list .card').nth(1).locator('.btn.dir').focus();
+  await rpg.clock.runFor(60000);
+  const kept = await rpg.evaluate(k => { const a = document.activeElement; return { open: document.querySelectorAll('#list details[open]').length, focus: a.matches('.btn.dir') && a.closest('.card').getAttribute('data-key') === k }; }, fkey);
+  chk('minute re-render keeps details open and focus', kept.open === 1 && kept.focus && !rpg.errs.length, { kept, errs: rpg.errs });
+  await rctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

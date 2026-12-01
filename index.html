@@ -302,6 +302,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .leaflet-container { font-family: var(--font-body); }
 .pin span { display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50% 50% 50% 0; background: var(--gold); border: 3px solid var(--green-900); transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
 .pop-use { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green-900); color: var(--gold-soft); font: 700 .95rem var(--font-body); cursor: pointer; }
+
+/* ---- Icons ---- */
+.chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 6px; }
+.chip svg { width: 18px; height: 18px; flex: none; }
+.cell .n { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cell .ico { display: inline-flex; color: #5C7066; }
+.cell .ico svg { width: 18px; height: 18px; }
+.cell .ico.ck { color: var(--ok); font-size: 1rem; line-height: 18px; }
+.cell.next .ico { color: var(--ink); }
+.next .lbl { display: flex; align-items: center; gap: 6px; }
+.next .lbl svg { width: 16px; height: 16px; flex: none; }
+.btn { gap: 8px; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.missed-t { display: flex; align-items: flex-start; gap: 8px; }
+.missed-t svg { width: 20px; height: 20px; flex: none; color: #A86F00; }
+.alts a { display: inline-flex; align-items: center; gap: 6px; }
+.alts a svg { width: 16px; height: 16px; flex: none; }
 </style>
 </head>
 <body>
@@ -358,12 +375,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
 
     <div class="filters" role="group" aria-label="Namaz ke hisaab se filter" data-al="fAria">
-      <button class="chip" type="button" data-p="all" aria-pressed="true" data-i="all">All</button>
-      <button class="chip" type="button" data-p="fajr" aria-pressed="false" data-i="p_fajr">Fajr</button>
-      <button class="chip" type="button" data-p="zuhr" aria-pressed="false" data-i="p_zuhr">Zuhr</button>
-      <button class="chip" type="button" data-p="asr" aria-pressed="false" data-i="p_asr">Asr</button>
-      <button class="chip" type="button" data-p="maghrib" aria-pressed="false" data-i="p_maghrib">Maghrib</button>
-      <button class="chip" type="button" data-p="isha" aria-pressed="false" data-i="p_isha">Isha</button>
+      <button class="chip" type="button" data-p="all" aria-pressed="true"><span data-i="all">All</span></button>
+      <button class="chip" type="button" data-p="fajr" aria-pressed="false"><span data-i="p_fajr">Fajr</span></button>
+      <button class="chip" type="button" data-p="zuhr" aria-pressed="false"><span data-i="p_zuhr">Zuhr</span></button>
+      <button class="chip" type="button" data-p="asr" aria-pressed="false"><span data-i="p_asr">Asr</span></button>
+      <button class="chip" type="button" data-p="maghrib" aria-pressed="false"><span data-i="p_maghrib">Maghrib</span></button>
+      <button class="chip" type="button" data-p="isha" aria-pressed="false"><span data-i="p_isha">Isha</span></button>
     </div>
 
     <div class="selects">
@@ -958,6 +975,22 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var NAMES = { fajr: 'Fajr', zuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
   var DOW = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   var PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+  /* Chhote icons, sab ek hi style mein (24x24, line wale). Sirf sajawat: screen reader inhe nahi padhta. */
+  function svgIcon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var ICON = {
+    all: svgIcon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
+    fajr: svgIcon('<path d="M2 19h20"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 3v6"/><path d="M9.5 5.5 12 3l2.5 2.5"/><path d="M4.5 12.5l1.4 1.4M19.5 12.5l-1.4 1.4"/>'),
+    zuhr: svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'),
+    asr: svgIcon('<circle cx="12" cy="13" r="4"/><path d="M12 4v2.5M4.8 8l1.8 1.5M19.2 8l-1.8 1.5M2.5 13H5M19 13h2.5"/><path d="M3 20.5h18"/>'),
+    maghrib: svgIcon('<path d="M2 19h20"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 3v6"/><path d="M9.5 6.5 12 9l2.5-2.5"/><path d="M4.5 12.5l1.4 1.4M19.5 12.5l-1.4 1.4"/>'),
+    isha: svgIcon('<path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z"/><path d="M17 3.5v3M15.5 5h3"/>'),
+    jumuah: svgIcon('<path d="M3 20.5h18"/><path d="M5.5 20.5V14a6.5 6.5 0 0 1 13 0v6.5"/><path d="M12 3.5v4"/><path d="M10 20.5v-3a2 2 0 0 1 4 0v3"/>'),
+    clock: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    map: svgIcon('<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
+    dir: svgIcon('<path d="M3.5 11 20.5 3.5 13 20.5l-2-7.5z"/>'),
+    loc: svgIcon('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'),
+    alert: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2v.3"/>')
+  };
 
   var istFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric', weekday: 'short' });
   var dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -1077,7 +1110,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
 
   function cell(label, val, cls, note, azaan) {
-    var mark = cls === 'done' ? '✓ ' : '';
+    var mark = cls === 'done' ? '<span class="ico ck">✓</span>' : '<span class="ico">' + (ICON[label.toLowerCase()] || '') + '</span>';
     var body = '';
     if (val && val.join) {   /* Jumuah: ek ya do jamaat ki list */
       if (val.length > 1) {
@@ -1088,7 +1121,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (azaan) body = '<div class="t txt">' + esc(t('azaan')) + '</div>';
       else { body = '<div class="t txt">' + esc(t('confirm')) + '</div>'; cls = 'blank'; }
     }
-    return '<div class="cell ' + cls + '"><div class="n">' + mark + esc(pn(label)) + '</div>' + body +
+    return '<div class="cell ' + cls + '"><div class="n">' + mark + '<span>' + esc(pn(label)) + '</span></div>' + body +
       (note ? '<div class="note">' + note + '</div>' : '') + '</div>';
   }
 
@@ -1119,13 +1152,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     function missedBox(alts) {
     var h = '<div class="missed">';
     if (!alts.length) {
-      return h + '<div class="missed-t">' + esc(t('missed0')) + '</div></div>';
+      return h + '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed0')) + '</span></div></div>';
     }
-    h += '<div class="missed-t">' + esc(t('missed1')) + '</div><ul class="alts">';
+    h += '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed1')) + '</span></div><ul class="alts">';
     alts.forEach(function (a) {
       h += '<li><span class="who"><span class="an">' + esc(a.m.label) + '</span><span class="aa">' + esc(a.m.area) + '</span></span>' +
         '<span class="at"><bdi dir="ltr">' + text12(a.f.time) + '</bdi> · ' + esc(t('inDur', { d: dur(a.f.d) })) + '</span>' +
-        '<a href="' + esc(dirLink(a.m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + a.m.label) + '">' + esc(t('dir')) + '</a></li>';
+        '<a href="' + esc(dirLink(a.m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + a.m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a></li>';
     });
     return h + '</ul></div>';
   }
@@ -1158,10 +1191,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
     var name = esc(m.label);
     var nextBox = n
-      ? '<div class="next"><div class="lbl">' + esc(t('nextLbl')) + '</div>' +
+      ? '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
           '<div class="big">' + esc(t('inFmt', { p: pn(n.label), d: dur(n.d) })) + '</div>' +
           '<div class="sub"><bdi dir="ltr">' + text12(n.time) + '</bdi>' + esc(n.tomorrow ? t('subTom') : t('subToday')) + '</div></div>'
-      : '<div class="next"><div class="lbl">' + esc(t('nextLbl')) + '</div>' +
+      : '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
           '<div class="big">' + esc(t('noTime')) + '</div>' +
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
     return '<article class="card st-' + f.st + '" data-key="' + esc(m.key) + '">' +
@@ -1171,9 +1204,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div></div>' +
       moreHTML(m, ctx.open[m.key]) +
       '<div class="actions">' +
-        '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + esc(t('maps')) + '</a>' +
-        '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + esc(t('dir')) + '</a>' +
-        '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + esc(t('locBtn')) + '</button>' +
+        '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
+        '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
+        '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + ICON.loc + '<span>' + esc(t('locBtn')) + '</span></button>' +
       '</div>' +
       footHTML(m) +
     '</article>';
@@ -1270,6 +1303,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var sortEl = document.getElementById('sort');
   var areaEl = document.getElementById('area');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  chips.forEach(function (b) { b.insertAdjacentHTML('afterbegin', ICON[b.getAttribute('data-p')] || ''); });
   var mode = 'all';
   var near = false, userPos = null, nearErr = '';   /* "Mere paas" mode: location sirf memory mein, kahin save nahi hoti */
   var lastKey = -1;

@@ -24,8 +24,8 @@ There is no build step and no dependency to install.
   - GPS ("I am at the masjid"),
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
-  - pasting a WhatsApp / Google Maps link or plain `lat, lng`.
-- **Update the timings** button on every card (sends a WhatsApp message to the admin) and a password-protected form where the admin edits a masjid's timings.
+  - pasting a Google Maps link or plain `lat, lng`.
+- **Update Timings**: a password-protected form where the admin edits a masjid's timings.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
@@ -38,7 +38,6 @@ All settings are at the top of the `<script>` in `index.html`.
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
-| `REPORT_NUMBER` | Admin WhatsApp number with country code, no `+` (for example `919876543210`) |
 | `ADMIN_PASSWORD` | Password of the timings form. It is only a light lock: anyone can read it in the page source |
 
 ## Updating the data

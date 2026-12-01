@@ -217,7 +217,6 @@ h1 { margin: 24px 0 4px; font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.2rem)
 .card-foot { padding: 10px 16px; border-top: 1px solid var(--line); background: #F5F8F3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .card.st-done .card-foot { background: #E6EAE5; }
 .upd { color: var(--muted); font-size: .9rem; font-weight: 700; }
-.report { margin-inline-start: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 12px; border: 1.5px solid #C99A2E; background: #FFF8E1; color: #6B4E08; font-weight: 700; font-size: .92rem; text-decoration: none; }
 
 .empty { margin-top: 8px; padding: 24px 16px; text-align: center; border: 1.5px dashed rgba(230, 185, 74, .7); border-radius: 20px; background: var(--green-800); }
 .empty p { margin: 0 0 16px; font-size: 1.1rem; }
@@ -397,7 +396,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
   </div>
 
-  <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein. Time badalna ho to "Update the timings" dabayein.</p>
+  <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
 
   <div class="overlay" id="pwBox" role="dialog" aria-modal="true" aria-labelledby="pwTitle" hidden>
     <form class="dialog" id="pwForm" autocomplete="off">
@@ -472,7 +471,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="btn-row">
         <button class="save" type="button" id="locSave" disabled data-i="locSave">Location Save Karo</button>
         <a class="ghost" id="locCheck" target="_blank" rel="noopener" hidden data-i="locCheck">Maps mein check karo</a>
-        <a class="ghost" id="locSend" target="_blank" rel="noopener" hidden data-i="locSend">Admin ko WhatsApp par bhejo</a>
         <button class="ghost" type="button" id="locClose" data-i="close">Band Karo</button>
       </div>
     </div>
@@ -525,7 +523,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Yahan apne database ka link paste karein, jaise:
      'https://masjid-nanded-default-rtdb.asia-southeast1.firebasedatabase.app' */
   var FIREBASE_URL = '';
-  var REPORT_NUMBER = '91XXXXXXXXXX';   /* "Update the timings" ka WhatsApp number: country code ke saath, bina + ke */
   var ADMIN_PASSWORD = 'nanded123';     /* Sirf dikhawe ka lock hai: yeh page ke code mein dikh jata hai */
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab (-, Not Available, After Azaan) = null = "waqt nahi hai". */
@@ -675,7 +672,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'Namaz ke hisaab se filter', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Rang ka matlab', legG: 'Hara: 15 min ke andar jamaat', legY: 'Peela: 30 min ke andar jamaat', legX: 'Grey: jamaat ho gayi',
       emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur Area saaf karein',
-      foot: 'Namaz se pehle masjid se waqt confirm karein. Time badalna ho to "Update the timings" dabayein.',
+      foot: 'Namaz se pehle masjid se waqt confirm karein.',
       total: 'Total Masjids: {n}',
       count: '{n} masjid dikh rahe hain', countP: ' · {p} jamaat',
       syncLocal: 'Shared database abhi set nahi hui. Time sirf is phone mein save hota hai.', syncChecking: 'Naya time check ho raha hai...',
@@ -683,7 +680,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
-      maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj', wrong: 'Update the timings',
+      maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
       missed0: 'Is Masjid ki Jamaat ho gayi. Aaj kisi masjid mein yeh jamaat baaki nahi. Agli jamaat ka waqt neeche dekhein.',
@@ -706,7 +703,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'Filter by prayer', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Colour meaning', legG: 'Green: jamaat within 15 min', legY: 'Yellow: jamaat within 30 min', legX: 'Grey: jamaat is over',
       emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and area',
-      foot: 'Please confirm the time with the masjid before prayer. To suggest a new time, tap "Update the timings".',
+      foot: 'Please confirm the time with the masjid before prayer.',
       total: 'Total Masjids: {n}',
       count: 'Showing {n} masjids', countP: ' · {p} jamaat',
       syncLocal: 'Shared database is not set up yet. Times are saved only on this phone.', syncChecking: 'Checking for new times...',
@@ -714,7 +711,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
-      maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today', wrong: 'Update the timings',
+      maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
       missed0: 'The jamaat at this masjid is over. No masjid has this jamaat left today. See the next jamaat time below.',
@@ -737,7 +734,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'نماز کے حساب سے فلٹر', all: 'سب', sortLbl: 'ترتیب', sOrder: 'فہرست کی ترتیب', sTime: 'قریب ترین وقت', sName: 'نام', sArea: 'علاقہ',
       areaLbl: 'علاقہ', allAreas: 'تمام علاقے', legAria: 'رنگوں کا مطلب', legG: 'سبز: 15 منٹ کے اندر جماعت', legY: 'پیلا: 30 منٹ کے اندر جماعت', legX: 'گرے: جماعت ہو چکی',
       emptyTxt: 'کوئی مسجد نہیں ملی۔ کوئی دوسرا نام یا علاقہ آزمائیں۔', clear: 'تلاش اور علاقہ صاف کریں',
-      foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔ وقت بدلنا ہو تو "اوقات اپڈیٹ کریں" دبائیں۔',
+      foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔',
       total: 'کل مساجد: {n}',
       count: '{n} مساجد نظر آ رہی ہیں', countP: ' · {p} کی جماعت',
       syncLocal: 'مشترکہ ڈیٹا بیس ابھی سیٹ نہیں ہوا۔ وقت صرف اسی فون میں محفوظ ہوتا ہے۔', syncChecking: 'نیا وقت چیک ہو رہا ہے...',
@@ -745,7 +742,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
-      maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج', wrong: 'اوقات اپڈیٹ کریں',
+      maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
       jumuah: 'جمعہ', jumuah2: 'جمعہ (دوسری)',
       missed0: 'اس مسجد کی جماعت ہو چکی۔ آج کسی مسجد میں یہ جماعت باقی نہیں۔ اگلی جماعت کا وقت نیچے دیکھیں۔',
@@ -768,7 +765,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'નમાજ પ્રમાણે ફિલ્ટર', all: 'બધા', sortLbl: 'ગોઠવણ', sOrder: 'યાદીનો ક્રમ', sTime: 'સૌથી નજીકનો સમય', sName: 'નામ', sArea: 'વિસ્તાર',
       areaLbl: 'વિસ્તાર', allAreas: 'બધા વિસ્તાર', legAria: 'રંગનો અર્થ', legG: 'લીલો: 15 મિનિટમાં જમાત', legY: 'પીળો: 30 મિનિટમાં જમાત', legX: 'રાખોડી: જમાત થઈ ગઈ',
       emptyTxt: 'કોઈ મસ્જિદ મળી નથી. બીજું નામ અથવા વિસ્તાર અજમાવો.', clear: 'શોધ અને વિસ્તાર સાફ કરો',
-      foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો. સમય બદલવો હોય તો "સમય અપડેટ કરો" દબાવો.',
+      foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો.',
       total: 'કુલ મસ્જિદ: {n}',
       count: '{n} મસ્જિદ દેખાય છે', countP: ' · {p} જમાત',
       syncLocal: 'શેર્ડ ડેટાબેઝ હજી સેટ નથી. સમય ફક્ત આ ફોનમાં સેવ થાય છે.', syncChecking: 'નવો સમય ચેક થઈ રહ્યો છે...',
@@ -776,7 +773,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
-      maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે', wrong: 'સમય અપડેટ કરો',
+      maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
       jumuah: 'જુમ્આ', jumuah2: 'જુમ્આ (બીજી)',
       missed0: 'આ મસ્જિદની જમાત થઈ ગઈ. આજે કોઈ મસ્જિદમાં આ જમાત બાકી નથી. હવે પછીની જમાતનો સમય નીચે જુઓ.',
@@ -806,12 +803,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       distTag: '{d} door', uM: 'm', uKm: 'km',
       locBtn: 'Masjid ki location update karo', locRow: 'Exact Location', locNone: 'Abhi add nahi hui', locTitle: 'Masjid ki Location',
       locGps: 'Main masjid mein hoon: meri location lo', locGpsHint: 'Masjid ke andar ya bahar khule mein khade hokar dabayein.', locFinding: 'Location le rahe hain...',
-      locPaste: 'Ya WhatsApp / Google Maps ka location link paste karein',
-      locPasteHint: 'WhatsApp mein masjid ki location bhejkar woh link yahan paste karein, ya "19.1383, 77.3210" jaise coordinates likhein. Chhota link (maps.app.goo.gl) kaam nahi karta, Maps mein kholkar poora link lein.',
+      locPaste: 'Ya Google Maps ka location link paste karein',
+      locPasteHint: 'Google Maps ka link yahan paste karein, ya "19.1383, 77.3210" jaise coordinates likhein. Chhota link (maps.app.goo.gl) kaam nahi karta, Maps mein kholkar poora link lein.',
       locGot: 'Location mil gayi: {c}', locBad: 'Link ya coordinates samajh nahi aaye.', locOut: 'Yeh location India ke bahar hai. Dobara check karein.',
       locAcc: 'Location ka andaza: ±{m} m', locWeak: 'Andaza kam sahi hai. Khule mein khade hokar dobara try karein.',
-      locCheck: 'Maps mein check karo', locSave: 'Location Save Karo', locSend: 'Admin ko WhatsApp par bhejo',
-      locSaved: '{m} ki location save ho gayi.', locSavedLocal: ' Yeh sirf is phone mein save hui. Sabko dikhane ke liye "Admin ko WhatsApp par bhejo" dabayein.'
+      locCheck: 'Maps mein check karo', locSave: 'Location Save Karo',
+      locSaved: '{m} ki location save ho gayi.', locSavedLocal: ' Yeh sirf is phone mein save hui.'
     },
     en: {
       nearBtn: 'Show Mosques Near Me', nearFinding: 'Finding your location...',
@@ -824,12 +821,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       distTag: '{d} away', uM: 'm', uKm: 'km',
       locBtn: 'Update masjid location', locRow: 'Exact Location', locNone: 'Not added yet', locTitle: 'Masjid Location',
       locGps: 'I am at the masjid: use my location', locGpsHint: 'Press this while standing inside or just outside the masjid, in the open.', locFinding: 'Getting location...',
-      locPaste: 'Or paste a WhatsApp / Google Maps location link',
-      locPasteHint: 'Send the masjid location in WhatsApp and paste that link here, or type coordinates like "19.1383, 77.3210". Short links (maps.app.goo.gl) do not work; open it in Maps and copy the full link.',
+      locPaste: 'Or paste a Google Maps location link',
+      locPasteHint: 'Paste a Google Maps link here, or type coordinates like "19.1383, 77.3210". Short links (maps.app.goo.gl) do not work; open it in Maps and copy the full link.',
       locGot: 'Location found: {c}', locBad: 'Could not understand the link or coordinates.', locOut: 'This location is outside India. Please check again.',
       locAcc: 'Accuracy: ±{m} m', locWeak: 'Accuracy is low. Stand in the open and try again.',
-      locCheck: 'Check in Maps', locSave: 'Save Location', locSend: 'Send to admin on WhatsApp',
-      locSaved: 'Location saved for {m}.', locSavedLocal: ' Saved on this phone only. Tap "Send to admin on WhatsApp" so everyone can see it.'
+      locCheck: 'Check in Maps', locSave: 'Save Location',
+      locSaved: 'Location saved for {m}.', locSavedLocal: ' Saved on this phone only.'
     },
     ur: {
       nearBtn: 'میرے قریب کی مساجد دکھائیں', nearFinding: 'آپ کی لوکیشن تلاش کی جا رہی ہے...',
@@ -842,12 +839,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       distTag: '{d} دور', uM: 'میٹر', uKm: 'کلومیٹر',
       locBtn: 'مسجد کی لوکیشن اپڈیٹ کریں', locRow: 'درست لوکیشن', locNone: 'ابھی شامل نہیں ہوئی', locTitle: 'مسجد کی لوکیشن',
       locGps: 'میں مسجد میں ہوں: میری لوکیشن لیں', locGpsHint: 'مسجد کے اندر یا باہر کھلی جگہ پر کھڑے ہو کر دبائیں۔', locFinding: 'لوکیشن لی جا رہی ہے...',
-      locPaste: 'یا واٹس ایپ / گوگل میپس کا لوکیشن لنک پیسٹ کریں',
-      locPasteHint: 'واٹس ایپ میں مسجد کی لوکیشن بھیج کر وہ لنک یہاں پیسٹ کریں، یا "19.1383, 77.3210" جیسے کوآرڈینیٹس لکھیں۔ چھوٹا لنک (maps.app.goo.gl) کام نہیں کرتا، میپس میں کھول کر پورا لنک لیں۔',
+      locPaste: 'یا گوگل میپس کا لوکیشن لنک پیسٹ کریں',
+      locPasteHint: 'گوگل میپس کا لنک یہاں پیسٹ کریں، یا "19.1383, 77.3210" جیسے کوآرڈینیٹس لکھیں۔ چھوٹا لنک (maps.app.goo.gl) کام نہیں کرتا، میپس میں کھول کر پورا لنک لیں۔',
       locGot: 'لوکیشن مل گئی: {c}', locBad: 'لنک یا کوآرڈینیٹس سمجھ نہیں آئے۔', locOut: 'یہ مقام بھارت سے باہر ہے۔ دوبارہ چیک کریں۔',
       locAcc: 'اندازہ: ±{m} میٹر', locWeak: 'اندازہ کم درست ہے۔ کھلی جگہ پر کھڑے ہو کر دوبارہ کوشش کریں۔',
-      locCheck: 'میپس میں چیک کریں', locSave: 'لوکیشن محفوظ کریں', locSend: 'ایڈمن کو واٹس ایپ پر بھیجیں',
-      locSaved: '{m} کی لوکیشن محفوظ ہو گئی۔', locSavedLocal: ' یہ صرف اسی فون میں محفوظ ہوئی۔ سب کو دکھانے کے لیے "ایڈمن کو واٹس ایپ پر بھیجیں" دبائیں۔'
+      locCheck: 'میپس میں چیک کریں', locSave: 'لوکیشن محفوظ کریں',
+      locSaved: '{m} کی لوکیشن محفوظ ہو گئی۔', locSavedLocal: ' یہ صرف اسی فون میں محفوظ ہوئی۔'
     },
     gu: {
       nearBtn: 'મારી નજીકની મસ્જિદ બતાવો', nearFinding: 'તમારું લોકેશન શોધી રહ્યા છીએ...',
@@ -860,12 +857,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       distTag: '{d} દૂર', uM: 'મી', uKm: 'કિમી',
       locBtn: 'મસ્જિદનું લોકેશન અપડેટ કરો', locRow: 'સાચું લોકેશન', locNone: 'હજી ઉમેરાયું નથી', locTitle: 'મસ્જિદનું લોકેશન',
       locGps: 'હું મસ્જિદમાં છું: મારું લોકેશન લો', locGpsHint: 'મસ્જિદની અંદર કે બહાર ખુલ્લી જગ્યાએ ઊભા રહીને દબાવો.', locFinding: 'લોકેશન લઈ રહ્યા છીએ...',
-      locPaste: 'અથવા વોટ્સએપ / ગૂગલ મેપ્સનો લોકેશન લિંક પેસ્ટ કરો',
-      locPasteHint: 'વોટ્સએપમાં મસ્જિદનું લોકેશન મોકલી તે લિંક અહીં પેસ્ટ કરો, અથવા "19.1383, 77.3210" જેવા કોઓર્ડિનેટ્સ લખો. ટૂંકી લિંક (maps.app.goo.gl) ચાલતી નથી, મેપ્સમાં ખોલીને આખી લિંક લો.',
+      locPaste: 'અથવા ગૂગલ મેપ્સનો લોકેશન લિંક પેસ્ટ કરો',
+      locPasteHint: 'ગૂગલ મેપ્સની લિંક અહીં પેસ્ટ કરો, અથવા "19.1383, 77.3210" જેવા કોઓર્ડિનેટ્સ લખો. ટૂંકી લિંક (maps.app.goo.gl) ચાલતી નથી, મેપ્સમાં ખોલીને આખી લિંક લો.',
       locGot: 'લોકેશન મળ્યું: {c}', locBad: 'લિંક અથવા કોઓર્ડિનેટ્સ સમજાયા નથી.', locOut: 'આ સ્થળ ભારતની બહાર છે. ફરી તપાસો.',
       locAcc: 'અંદાજ: ±{m} મી', locWeak: 'અંદાજ ઓછો સચોટ છે. ખુલ્લામાં ઊભા રહીને ફરી પ્રયત્ન કરો.',
-      locCheck: 'મેપ્સમાં તપાસો', locSave: 'લોકેશન સેવ કરો', locSend: 'એડમિનને વોટ્સએપ પર મોકલો',
-      locSaved: '{m} નું લોકેશન સેવ થયું.', locSavedLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું. બધાને દેખાડવા "એડમિનને વોટ્સએપ પર મોકલો" દબાવો.'
+      locCheck: 'મેપ્સમાં તપાસો', locSave: 'લોકેશન સેવ કરો',
+      locSaved: '{m} નું લોકેશન સેવ થયું.', locSavedLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું.'
     }
   };
   Object.keys(STR_LOC).forEach(function (l) { Object.keys(STR_LOC[l]).forEach(function (k) { STR[l][k] = STR_LOC[l][k]; }); });
@@ -1250,7 +1247,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function cityObj() { return CITIES.filter(function (c) { return c.name === cityName; })[0] || CITIES[0]; }
   function cityMasjids() { return MASJIDS.filter(function (m) { return m.city === cityName; }); }
 
-  /* ---- Card ke neeche: Last Updated aur "Update the timings" ---- */
+  /* ---- Card ke neeche: Last Updated ---- */
   var dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
   var dayShort = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
   function ageDays(ts) { return Math.floor((Date.now() - ts) / 86400000); }
@@ -1261,15 +1258,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (m.updatedDayOnly) return day;
     return day + ', ' + (p.h % 12 || 12) + ':' + pad(p.m) + ' ' + (p.h >= 12 ? 'PM' : 'AM');
   }
-  function reportLink(m) {
-    var text = 'Assalamualaikum, ' + m.label + ', ' + m.city + ' ka time update karna hai. Naya time ___ hai.';
-    return 'https://wa.me/' + REPORT_NUMBER + '?text=' + encodeURIComponent(text);
-  }
   function footHTML(m) {
-    return '<div class="card-foot">' +
-      (m.updatedAt ? '<span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '')) + '</span>' : '') +
-      '<a class="report" href="' + esc(reportLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('wrong') + ' ' + m.label) + '">' + esc(t('wrong')) + '</a>' +
-    '</div>';
+    if (!m.updatedAt) return '';
+    return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '')) + '</span></div>';
   }
 
     var listEl = document.getElementById('list');
@@ -1320,7 +1311,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* List har minute (aur har search / filter par) nayi banti hai. Khuli hui "Poori Jaankari"
      aur keyboard focus wahi rahein, warna padhte-padhte band ho jaati hai. */
-  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.loc', '.report', '.info a', '.alts a'];
+  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.loc', '.info a', '.alts a'];
   function listState() {
     var st = { open: {}, focus: null };
     Array.prototype.forEach.call(listEl.querySelectorAll('.card'), function (c) {
@@ -1588,7 +1579,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var lfPromise = null, lmap = null, lmark = null, lfound = null, locKey = '', draft = null, tileOk = 0, tileBad = 0, locOpener = null;
   function round5(x) { return Math.round(x * 1e5) / 1e5; }
 
-  /* WhatsApp / Google Maps / OSM link ya "19.1383, 77.3210" se lat,lng nikalta hai. Mila nahi = null, India ke bahar = 'out'. */
+  /* Google Maps / OSM link ya "19.1383, 77.3210" se lat,lng nikalta hai. Mila nahi = null, India ke bahar = 'out'. */
   function parseCoords(str) {
     var s = String(str || '').trim();
     if (!s) return null;
@@ -1645,11 +1636,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
 
   function locMsg(text) { $('locMsg').textContent = text || ''; }
-  function sendLink(m, d) {
-    var u = 'https://www.google.com/maps/search/?api=1&query=' + llStr(d.lat, d.lng);
-    var text = 'Assalamualaikum, ' + m.label + ', ' + m.area + ', ' + m.city + ' ki exact location:\n' + u + '\nlat: ' + d.lat + ', lng: ' + d.lng;
-    return 'https://wa.me/' + REPORT_NUMBER + '?text=' + encodeURIComponent(text);
-  }
   function placeMarker(lat, lng) {
     if (!lmap) return;
     if (!lmark) {
@@ -1670,7 +1656,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     locMsg(acc && acc > 100 ? t('locWeak') : '');
     $('locSave').disabled = false;
     $('locCheck').href = 'https://www.google.com/maps/search/?api=1&query=' + llStr(draft.lat, draft.lng); $('locCheck').hidden = false;
-    $('locSend').href = sendLink(m, draft); $('locSend').hidden = false;
     if (lmap) {
       placeMarker(draft.lat, draft.lng);
       if (pan) lmap.setView([draft.lat, draft.lng], Math.max(lmap.getZoom(), 17));
@@ -1699,7 +1684,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('locName').textContent = m.name + ' - ' + m.area;
     $('locCurrent').textContent = t('locRow') + ': ' + (hasLL(m) ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : t('locNone'));
     $('locPaste').value = ''; $('mapQ').value = ''; $('mapRes').innerHTML = ''; locMsg('');
-    $('locRes').hidden = true; $('locSave').disabled = true; $('locCheck').hidden = true; $('locSend').hidden = true;
+    $('locRes').hidden = true; $('locSave').disabled = true; $('locCheck').hidden = true;
     $('mapTools').hidden = true; $('mapHint').textContent = t('mapLoading');
     openOverlay(locBox, $('locGpsBtn'));
     loadLeaflet().then(function () {

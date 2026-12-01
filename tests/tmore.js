@@ -51,6 +51,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   // all languages: near + dialog, narrow screen
   pg = await mk('index.html', 320);
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
+  const waLangs = [];
   for (const id of ids) {
     await pg.click('#langBtn'); await pg.waitForTimeout(60);
     await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
@@ -60,11 +61,13 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     await pg.click('#nearOff'); await pg.waitForTimeout(100);
     await pg.click(`#list [data-loc="${ks2}"]`); await pg.waitForTimeout(250);
     await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
-    const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length }; });
+    const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length, wa: /whatsapp|واٹس ایپ|વોટ્સએપ/i.test(txt) || !!d.querySelector('[href*="wa.me"]') }; });
     chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
+    if (info.wa) waLangs.push(id);
     if (id === 'hing' || id === 'ur' || id === 'gu') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
     await pg.click('#locClose'); await pg.waitForTimeout(80);
   }
+  chk('no WhatsApp in location dialog (all languages)', !waLangs.length, waLangs);
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
   await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
@@ -91,13 +94,15 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   // no dummy / placeholder data on any card of any city, details included
   const dctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   const dpg = await dctx.newPage(); await dpg.goto('http://localhost:8792/index.html'); await dpg.waitForTimeout(300);
-  const leaks = [];
+  const leaks = [], waCities = [];
   for (const city of await dpg.$$eval('#city option', os => os.map(o => o.value))) {
     await dpg.selectOption('#city', city); await dpg.waitForTimeout(150);
     const txt = await dpg.evaluate(() => { document.querySelectorAll('#list details').forEach(d => { d.open = true; }); return document.body.innerText; });
     if (/dummy|placeholder|00000 00000/i.test(txt)) leaks.push(city);
+    if (/whatsapp/i.test(txt) || await dpg.$('a[href*="wa.me"]')) waCities.push(city);
   }
   chk('no dummy or placeholder data shown', !leaks.length, leaks);
+  chk('no WhatsApp links or text on the page', !waCities.length, waCities);
   await dctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;

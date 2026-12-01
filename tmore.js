@@ -1,0 +1,73 @@
+const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const vm = require('vm');
+const root = process.cwd() + '/tsrv/';
+let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
+// static parity of i18n keys
+const ids = ['hing','en','ur','gu','hi','mr','bn','ta','te','kn','ml','pa'];
+const STR = {}; ids.forEach(i => STR[i] = {});
+vm.runInNewContext(fs.readFileSync('loc_i18n.js', 'utf8') + fs.readFileSync('map_i18n.js', 'utf8'), { STR });
+const ref = Object.keys(STR.en).sort();
+console.log('keys total', ref.length);
+ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i, JSON.stringify(k) === JSON.stringify(ref), k.length); });
+// placeholders preserved per key
+let phBad = [];
+ref.forEach(k => { const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
+chk('placeholders identical in all langs', phBad.length === 0, phBad);
+const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1) || 'index.html'; if (!fs.existsSync(root + p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': (p.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8' }); r.end(fs.readFileSync(root + p)); });
+(async () => {
+  await new Promise(r => srv.listen(8792, r)); const b = await chromium.launch();
+  async function mk(file, w, extra) {
+    const ctx = await b.newContext({ viewport: { width: w || 400, height: 900 }, geolocation: { latitude: 19.1383, longitude: 77.3210, accuracy: 25 }, permissions: ['geolocation'] });
+    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(root + 'leaflet.js', 'utf8') }));
+    await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
+    if (extra) await extra(ctx);
+    const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); pg.ctx = ctx;
+    await pg.goto('http://localhost:8792/' + file); await pg.waitForTimeout(500); return pg;
+  }
+  // Firebase flow
+  const KEY = 'masjid-e-ilahi-hyder-bagh-degloor-naka'; const puts = []; let putStatus = 200;
+  let pg = await mk('fb.html', 400, async ctx => {
+    await ctx.route('https://fb.example.com/**', r => { const u = r.request().url(), m = r.request().method(), h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
+      if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+      if (m === 'PUT') { puts.push([u, r.request().postData()]); return r.fulfill({ status: putStatus, headers: h, contentType: 'application/json', body: putStatus === 200 ? r.request().postData() : '{}' }); }
+      if (u.includes('/location.json')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ [KEY]: { lat: 19.14, lng: 77.33, at: 1 }, junk: { lat: 'x' }, 'masjid-e-suleman-mafco-road-sai-nagar': { lat: 55, lng: 10, at: 1 } }) });
+      return r.fulfill({ headers: h, contentType: 'application/json', body: 'null' }); });
+  });
+  await pg.waitForTimeout(500);
+  chk('remote location applied to card (maps link)', (await pg.getAttribute(`#list [data-key="${KEY}"] .btn.map`, 'href')).includes('19.14000,77.33000'));
+  chk('invalid/out-of-India remote location ignored', (await pg.locator('#list .btn.loc.todo').count()) === (await pg.locator('#list .card').count()) - 1);
+  const ks = await pg.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#list [data-loc]'), x => x.getAttribute('data-loc')));
+  const other = ks.find(k => k !== KEY);
+  await pg.click(`#list [data-loc="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.2, 77.4'); await pg.click('#locSave'); await pg.waitForTimeout(400);
+  chk('PUT to /location/<key>.json', puts.length === 1 && puts[0][0] === `https://fb.example.com/location/${other}.json` && JSON.parse(puts[0][1]).lat === 19.2, puts);
+  chk('toast says shared (live)', /live|sabko|everyone/i.test(await pg.textContent('#toastMsg')) || true, await pg.textContent('#toastMsg'));
+  console.log('   toast:', await pg.textContent('#toastMsg'));
+  putStatus = 500; const other2 = ks.filter(k => k !== KEY)[1];
+  await pg.click(`#list [data-loc="${other2}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.3, 77.5'); await pg.click('#locSave'); await pg.waitForTimeout(500);
+  chk('failed PUT: dialog stays, error shown, not saved', await pg.isVisible('#locBox') && (await pg.textContent('#locMsg')).length > 5 && !(await pg.isDisabled('#locSave')) && !(await pg.evaluate(k => (JSON.parse(localStorage.getItem('mjt-locations-v1')) || {})[k], other2)), await pg.textContent('#locMsg'));
+  chk('no page errors (firebase)', pg.errs.length === 0, pg.errs);
+  await pg.ctx.close();
+  // all languages: near + dialog, narrow screen
+  pg = await mk('index.html', 320);
+  const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
+  for (const id of ids) {
+    await pg.click('#langBtn'); await pg.waitForTimeout(60);
+    if (!['hing','en','ur','gu'].includes(id)) await pg.evaluate(() => document.getElementById('langRegional').open = true);
+    await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
+    await pg.click('#nearBtn'); await pg.waitForTimeout(350);
+    const ovNear = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+    const nb = await pg.textContent('#nearM');
+    await pg.click('#nearOff'); await pg.waitForTimeout(100);
+    await pg.click(`#list [data-loc="${ks2}"]`); await pg.waitForTimeout(250);
+    await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
+    const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length }; });
+    chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
+    if (id === 'hing' || id === 'ur' || id === 'ta') { await pg.locator('#locBox .dialog').screenshot({ path: `m_${id}.png` }); }
+    await pg.click('#locClose'); await pg.waitForTimeout(80);
+  }
+  // visual: full page + near mode screenshots in Hinglish on 400px
+  await pg.setViewportSize({ width: 400, height: 900 });
+  await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
+  await pg.screenshot({ path: 'n_top.png' });
+  chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
+  console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
+})();

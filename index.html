@@ -215,7 +215,6 @@ h1 { margin: 24px 0 4px; font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.2rem)
 .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 8px; border-radius: 12px; text-align: center; text-decoration: none; font: 700 1rem/1.2 var(--font-body); }
 .btn.map { background: #fff; color: var(--green-900); border: 1.5px solid var(--green-900); }
 .btn.dir { background: var(--green-900); color: var(--gold-soft); border: 1.5px solid var(--green-900); }
-.btn.wa { grid-column: 1 / -1; background: var(--ok); color: #fff; border: 1.5px solid var(--ok); }
 
 /* footer */
 .card-foot { padding: 10px 16px; border-top: 1px solid var(--line); background: #F5F8F3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
@@ -758,7 +757,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'REAL DATA', dummy: 'DUMMY DATA', badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', dummyTag: '(Dummy)', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
-      maps: 'Maps me Dekho', dir: 'Direction', wa: 'WhatsApp Share', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj', wrong: 'Update the timings',
+      maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj', wrong: 'Update the timings',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
       missed0: 'Is Masjid ki Jamaat ho gayi. Aaj kisi masjid mein yeh jamaat baaki nahi. Agli jamaat ka waqt neeche dekhein.',
@@ -766,7 +765,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'Poori Jaankari', cityK: 'Shehar', areaAddr: 'Area / Address', contact: 'Contact Number', imam: 'Imam', fac: 'Facilities', mapLink: 'Location / Map Link',
       openMaps: 'Google Maps mein kholo', status: 'Data Status', stReal: 'REAL DATA (namaz ke waqt)', stDummy: 'DUMMY DATA (sab kuch placeholder)',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
-      share: '{m}, {c} - {p} Jamaat {t}{k}', shareKal: ' (kal)', langTitle: 'Language / भाषा / زبان', langMore: 'Regional Languages (Kshetriya Bhashayen)',
+      langTitle: 'Language / भाषा / زبان', langMore: 'Regional Languages (Kshetriya Bhashayen)',
       pwTitle: 'Password daalein', pwLbl: 'Password', pwShow: 'Password dikhao', open: 'Kholo', close: 'Band Karo', pwBad: 'Galat password hai',
       updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
@@ -791,7 +790,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'REAL DATA', dummy: 'DUMMY DATA', badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', dummyTag: '(Dummy)', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
-      maps: 'View on Maps', dir: 'Directions', wa: 'Share on WhatsApp', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today', wrong: 'Update the timings',
+      maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today', wrong: 'Update the timings',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
       missed0: 'The jamaat at this masjid is over. No masjid has this jamaat left today. See the next jamaat time below.',
@@ -799,7 +798,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'Full Details', cityK: 'City', areaAddr: 'Area / Address', contact: 'Contact Number', imam: 'Imam', fac: 'Facilities', mapLink: 'Location / Map Link',
       openMaps: 'Open in Google Maps', status: 'Data Status', stReal: 'REAL DATA (prayer times)', stDummy: 'DUMMY DATA (everything is a placeholder)',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
-      share: '{m}, {c} - {p} Jamaat {t}{k}', shareKal: ' (tomorrow)', langTitle: 'Language / भाषा / زبان', langMore: 'Regional Languages',
+      langTitle: 'Language / भाषा / زبان', langMore: 'Regional Languages',
       pwTitle: 'Enter password', pwLbl: 'Password', pwShow: 'Show password', open: 'Open', close: 'Close', pwBad: 'Wrong password',
       updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
@@ -824,7 +823,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'اصل معلومات', dummy: 'عارضی معلومات', badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', dummyTag: '(عارضی)', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
-      maps: 'نقشے میں دیکھیں', dir: 'راستہ', wa: 'واٹس ایپ پر شیئر کریں', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج', wrong: 'اوقات اپڈیٹ کریں',
+      maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج', wrong: 'اوقات اپڈیٹ کریں',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
       jumuah: 'جمعہ', jumuah2: 'جمعہ (دوسری)',
       missed0: 'اس مسجد کی جماعت ہو چکی۔ آج کسی مسجد میں یہ جماعت باقی نہیں۔ اگلی جماعت کا وقت نیچے دیکھیں۔',
@@ -832,7 +831,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'مکمل معلومات', cityK: 'شہر', areaAddr: 'علاقہ / پتہ', contact: 'رابطہ نمبر', imam: 'امام', fac: 'سہولیات', mapLink: 'مقام / نقشے کا لنک',
       openMaps: 'گوگل میپس میں کھولیں', status: 'معلومات کی حالت', stReal: 'اصل معلومات (نماز کے اوقات)', stDummy: 'عارضی معلومات (سب کچھ فرضی ہے)',
       min: 'منٹ', hr: 'گھنٹے', p_fajr: 'فجر', p_zuhr: 'ظہر', p_asr: 'عصر', p_maghrib: 'مغرب', p_isha: 'عشاء', p_jumuah: 'جمعہ',
-      share: '{m}، {c} - {p} جماعت {t}{k}', shareKal: ' (کل)', langTitle: 'Language / भाषा / زبان', langMore: 'علاقائی زبانیں (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'علاقائی زبانیں (Regional Languages)'
     },
     gu: {
       brand: 'મસ્જિદ જમાત ટાઈમ્સ - ', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
@@ -851,7 +850,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'સાચી માહિતી', dummy: 'કામચલાઉ માહિતી', badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', dummyTag: '(કામચલાઉ)', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
-      maps: 'નકશામાં જુઓ', dir: 'રસ્તો', wa: 'વોટ્સએપ પર શેર કરો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે', wrong: 'સમય અપડેટ કરો',
+      maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે', wrong: 'સમય અપડેટ કરો',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
       jumuah: 'જુમ્આ', jumuah2: 'જુમ્આ (બીજી)',
       missed0: 'આ મસ્જિદની જમાત થઈ ગઈ. આજે કોઈ મસ્જિદમાં આ જમાત બાકી નથી. હવે પછીની જમાતનો સમય નીચે જુઓ.',
@@ -859,7 +858,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'પૂરી માહિતી', cityK: 'શહેર', areaAddr: 'વિસ્તાર / સરનામું', contact: 'સંપર્ક નંબર', imam: 'ઇમામ', fac: 'સુવિધાઓ', mapLink: 'સ્થાન / નકશાની લિંક',
       openMaps: 'ગૂગલ મેપ્સમાં ખોલો', status: 'માહિતીની સ્થિતિ', stReal: 'સાચી માહિતી (નમાજનો સમય)', stDummy: 'કામચલાઉ માહિતી (બધું ખોટું/નમૂનારૂપ)',
       min: 'મિનિટ', hr: 'કલાક', p_fajr: 'ફજર', p_zuhr: 'ઝુહર', p_asr: 'અસર', p_maghrib: 'મગરિબ', p_isha: 'ઇશા', p_jumuah: 'જુમ્આ',
-      share: '{m}, {c} - {p} જમાત {t}{k}', shareKal: ' (કાલે)', langTitle: 'Language / भाषा / زبان', langMore: 'પ્રાદેશિક ભાષાઓ (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'પ્રાદેશિક ભાષાઓ (Regional Languages)'
     },
     hi: {
       brand: 'मस्जिद जमात टाइम्स - ', salaam: 'अस्सलामु अलैकुम', admin: 'टाइमिंग अपडेट करें', cityLbl: 'अपना शहर चुनें',
@@ -878,7 +877,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'असली जानकारी', dummy: 'अस्थायी जानकारी', badge: 'सबसे जल्दी जमात', pillSoon: '{p} जमात {d} में', pillDone: '{p} की जमात हो गई', stale: 'पुराना हो सकता है',
       nextLbl: 'अगली जमात', dummyTag: '(अस्थायी)', inFmt: '{p} — {d} में', subToday: ' · आज', subTom: ' · कल',
       noTime: 'समय अभी जोड़ा नहीं गया', noTimeSub: 'मस्जिद का समय मिलते ही यहाँ दिखेगा',
-      maps: 'मैप में देखें', dir: 'रास्ता', wa: 'व्हाट्सऐप पर शेयर करें', lastUpd: 'आख़िरी अपडेट: {t}', daysAgo: ' ({n} दिन पहले)', today: 'आज', wrong: 'समय अपडेट करें',
+      maps: 'मैप में देखें', dir: 'रास्ता', lastUpd: 'आख़िरी अपडेट: {t}', daysAgo: ' ({n} दिन पहले)', today: 'आज', wrong: 'समय अपडेट करें',
       todayJ: 'आज जुमा', tomN: 'कल', todayN: 'आज', juma: 'जुमा', azaan: 'अज़ान के बाद', confirm: 'पुष्टि करें', o1: 'पहली', o2: 'दूसरी', o3: 'तीसरी',
       jumuah: 'जुमा', jumuah2: 'जुमा (दूसरी)',
       missed0: 'इस मस्जिद की जमात हो गई। आज किसी मस्जिद में यह जमात बाकी नहीं है। अगली जमात का समय नीचे देखें।',
@@ -886,7 +885,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'पूरी जानकारी', cityK: 'शहर', areaAddr: 'इलाका / पता', contact: 'संपर्क नंबर', imam: 'इमाम', fac: 'सुविधाएँ', mapLink: 'लोकेशन / मैप लिंक',
       openMaps: 'गूगल मैप में खोलें', status: 'जानकारी की स्थिति', stReal: 'असली जानकारी (नमाज़ का समय)', stDummy: 'अस्थायी जानकारी (सब कुछ नमूना है)',
       min: 'मिनट', hr: 'घंटे', p_fajr: 'फ़ज्र', p_zuhr: 'ज़ुहर', p_asr: 'अस्र', p_maghrib: 'मग़रिब', p_isha: 'इशा', p_jumuah: 'जुमा',
-      share: '{m}, {c} - {p} जमात {t}{k}', shareKal: ' (कल)', langTitle: 'Language / भाषा / زبان', langMore: 'क्षेत्रीय भाषाएँ (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'क्षेत्रीय भाषाएँ (Regional Languages)'
     },
     mr: {
       brand: 'मस्जिद जमात टाइम्स - ', salaam: 'अस्सलामु अलैकुम', admin: 'वेळा अपडेट करा', cityLbl: 'तुमचे शहर निवडा',
@@ -905,7 +904,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'खरी माहिती', dummy: 'तात्पुरती माहिती', badge: 'सर्वात लवकरची जमात', pillSoon: '{p} जमात {d} मध्ये', pillDone: '{p} ची जमात झाली', stale: 'जुनी असू शकते',
       nextLbl: 'पुढची जमात', dummyTag: '(तात्पुरती)', inFmt: '{p} — {d} मध्ये', subToday: ' · आज', subTom: ' · उद्या',
       noTime: 'वेळ अजून जोडलेली नाही', noTimeSub: 'मस्जिदची वेळ मिळताच इथे दिसेल',
-      maps: 'नकाशात पहा', dir: 'रस्ता', wa: 'व्हॉट्सॲपवर शेअर करा', lastUpd: 'शेवटचे अपडेट: {t}', daysAgo: ' ({n} दिवसांपूर्वी)', today: 'आज', wrong: 'वेळा अपडेट करा',
+      maps: 'नकाशात पहा', dir: 'रस्ता', lastUpd: 'शेवटचे अपडेट: {t}', daysAgo: ' ({n} दिवसांपूर्वी)', today: 'आज', wrong: 'वेळा अपडेट करा',
       todayJ: 'आज जुमा', tomN: 'उद्या', todayN: 'आज', juma: 'जुमा', azaan: 'अजाननंतर', confirm: 'खात्री करा', o1: 'पहिली', o2: 'दुसरी', o3: 'तिसरी',
       jumuah: 'जुमा', jumuah2: 'जुमा (दुसरी)',
       missed0: 'या मस्जिदची जमात झाली. आज कोणत्याही मस्जिदमध्ये ही जमात शिल्लक नाही. पुढच्या जमातची वेळ खाली पहा.',
@@ -913,7 +912,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'संपूर्ण माहिती', cityK: 'शहर', areaAddr: 'परिसर / पत्ता', contact: 'संपर्क क्रमांक', imam: 'इमाम', fac: 'सुविधा', mapLink: 'ठिकाण / नकाशा लिंक',
       openMaps: 'गूगल मॅप्समध्ये उघडा', status: 'माहितीची स्थिती', stReal: 'खरी माहिती (नमाजची वेळ)', stDummy: 'तात्पुरती माहिती (सर्व काही नमुना आहे)',
       min: 'मिनिट', hr: 'तास', p_fajr: 'फज्र', p_zuhr: 'जुहर', p_asr: 'असर', p_maghrib: 'मग़रिब', p_isha: 'इशा', p_jumuah: 'जुमा',
-      share: '{m}, {c} - {p} जमात {t}{k}', shareKal: ' (उद्या)', langTitle: 'Language / भाषा / زبان', langMore: 'प्रादेशिक भाषा (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'प्रादेशिक भाषा (Regional Languages)'
     },
     bn: {
       brand: 'মসজিদ জামাত টাইমস - ', salaam: 'আসসালামু আলাইকুম', admin: 'সময় আপডেট করুন', cityLbl: 'আপনার শহর বেছে নিন',
@@ -932,7 +931,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'আসল তথ্য', dummy: 'অস্থায়ী তথ্য', badge: 'সবচেয়ে আগের জামাত', pillSoon: '{p} জামাত {d} পরে', pillDone: '{p} জামাত শেষ', stale: 'পুরনো হতে পারে',
       nextLbl: 'পরের জামাত', dummyTag: '(অস্থায়ী)', inFmt: '{p} — {d} পরে', subToday: ' · আজ', subTom: ' · কাল',
       noTime: 'সময় এখনো যোগ হয়নি', noTimeSub: 'মসজিদের সময় পেলেই এখানে দেখা যাবে',
-      maps: 'ম্যাপে দেখুন', dir: 'রাস্তা', wa: 'হোয়াটসঅ্যাপে শেয়ার করুন', lastUpd: 'সর্বশেষ আপডেট: {t}', daysAgo: ' ({n} দিন আগে)', today: 'আজ', wrong: 'সময় আপডেট করুন',
+      maps: 'ম্যাপে দেখুন', dir: 'রাস্তা', lastUpd: 'সর্বশেষ আপডেট: {t}', daysAgo: ' ({n} দিন আগে)', today: 'আজ', wrong: 'সময় আপডেট করুন',
       todayJ: 'আজ জুমা', tomN: 'কাল', todayN: 'আজ', juma: 'জুমা', azaan: 'আজানের পর', confirm: 'নিশ্চিত করুন', o1: '১ম', o2: '২য়', o3: '৩য়',
       jumuah: 'জুমা', jumuah2: 'জুমা (২য়)',
       missed0: 'এই মসজিদের জামাত শেষ। আজ কোনো মসজিদে এই জামাত বাকি নেই। পরের জামাতের সময় নিচে দেখুন।',
@@ -940,7 +939,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'পুরো তথ্য', cityK: 'শহর', areaAddr: 'এলাকা / ঠিকানা', contact: 'যোগাযোগ নম্বর', imam: 'ইমাম', fac: 'সুবিধা', mapLink: 'অবস্থান / ম্যাপ লিংক',
       openMaps: 'গুগল ম্যাপে খুলুন', status: 'তথ্যের অবস্থা', stReal: 'আসল তথ্য (নামাজের সময়)', stDummy: 'অস্থায়ী তথ্য (সবই নমুনা)',
       min: 'মিনিট', hr: 'ঘণ্টা', p_fajr: 'ফজর', p_zuhr: 'যোহর', p_asr: 'আসর', p_maghrib: 'মাগরিব', p_isha: 'ইশা', p_jumuah: 'জুমা',
-      share: '{m}, {c} - {p} জামাত {t}{k}', shareKal: ' (কাল)', langTitle: 'Language / भाषा / زبان', langMore: 'আঞ্চলিক ভাষা (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'আঞ্চলিক ভাষা (Regional Languages)'
     },
     ta: {
       brand: 'மஸ்ஜித் ஜமாஅத் டைம்ஸ் - ', salaam: 'அஸ்ஸலாமு அலைக்கும்', admin: 'நேரங்களைப் புதுப்பிக்கவும்', cityLbl: 'உங்கள் நகரைத் தேர்ந்தெடுக்கவும்',
@@ -959,7 +958,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'உண்மைத் தகவல்', dummy: 'தற்காலிகத் தகவல்', badge: 'மிக விரைவான ஜமாஅத்', pillSoon: '{p} ஜமாஅத் {d}-ல்', pillDone: '{p} ஜமாஅத் முடிந்தது', stale: 'பழையதாக இருக்கலாம்',
       nextLbl: 'அடுத்த ஜமாஅத்', dummyTag: '(தற்காலிகம்)', inFmt: '{p} — {d}-ல்', subToday: ' · இன்று', subTom: ' · நாளை',
       noTime: 'நேரம் இன்னும் சேர்க்கப்படவில்லை', noTimeSub: 'மஸ்ஜித் நேரம் கிடைத்ததும் இங்கே தெரியும்',
-      maps: 'வரைபடத்தில் பார்', dir: 'வழி', wa: 'வாட்ஸ்அப்பில் பகிர்', lastUpd: 'கடைசிப் புதுப்பிப்பு: {t}', daysAgo: ' ({n} நாட்களுக்கு முன்)', today: 'இன்று', wrong: 'நேரங்களைப் புதுப்பிக்கவும்',
+      maps: 'வரைபடத்தில் பார்', dir: 'வழி', lastUpd: 'கடைசிப் புதுப்பிப்பு: {t}', daysAgo: ' ({n} நாட்களுக்கு முன்)', today: 'இன்று', wrong: 'நேரங்களைப் புதுப்பிக்கவும்',
       todayJ: 'இன்று ஜுமுஆ', tomN: 'நாளை', todayN: 'இன்று', juma: 'ஜுமுஆ', azaan: 'அதானுக்குப் பின்', confirm: 'உறுதி செய்யவும்', o1: '1-வது', o2: '2-வது', o3: '3-வது',
       jumuah: 'ஜுமுஆ', jumuah2: 'ஜுமுஆ (2-வது)',
       missed0: 'இந்த மஸ்ஜிதின் ஜமாஅத் முடிந்தது. இன்று எந்த மஸ்ஜிதிலும் இந்த ஜமாஅத் மீதமில்லை. அடுத்த ஜமாஅத் நேரத்தைக் கீழே பாருங்கள்.',
@@ -967,7 +966,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'முழு விவரம்', cityK: 'நகரம்', areaAddr: 'பகுதி / முகவரி', contact: 'தொடர்பு எண்', imam: 'இமாம்', fac: 'வசதிகள்', mapLink: 'இடம் / வரைபட இணைப்பு',
       openMaps: 'கூகுள் மேப்ஸில் திற', status: 'தகவல் நிலை', stReal: 'உண்மைத் தகவல் (தொழுகை நேரம்)', stDummy: 'தற்காலிகத் தகவல் (அனைத்தும் மாதிரி)',
       min: 'நிமிடம்', hr: 'மணி', p_fajr: 'ஃபஜ்ர்', p_zuhr: 'ளுஹர்', p_asr: 'அஸர்', p_maghrib: 'மஃரிப்', p_isha: 'இஷா', p_jumuah: 'ஜுமுஆ',
-      share: '{m}, {c} - {p} ஜமாஅத் {t}{k}', shareKal: ' (நாளை)', langTitle: 'Language / भाषा / زبان', langMore: 'பிராந்திய மொழிகள் (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'பிராந்திய மொழிகள் (Regional Languages)'
     },
     te: {
       brand: 'మస్జిద్ జమాత్ టైమ్స్ - ', salaam: 'అస్సలాము అలైకుమ్', admin: 'సమయాలను అప్‌డేట్ చేయండి', cityLbl: 'మీ నగరాన్ని ఎంచుకోండి',
@@ -986,7 +985,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'అసలు సమాచారం', dummy: 'తాత్కాలిక సమాచారం', badge: 'అతి త్వరలో జమాత్', pillSoon: '{p} జమాత్ {d}లో', pillDone: '{p} జమాత్ అయిపోయింది', stale: 'పాతది కావచ్చు',
       nextLbl: 'తదుపరి జమాత్', dummyTag: '(తాత్కాలికం)', inFmt: '{p} — {d}లో', subToday: ' · ఈ రోజు', subTom: ' · రేపు',
       noTime: 'సమయం ఇంకా చేర్చలేదు', noTimeSub: 'మస్జిద్ సమయం రాగానే ఇక్కడ కనిపిస్తుంది',
-      maps: 'మ్యాప్‌లో చూడండి', dir: 'దారి', wa: 'వాట్సాప్‌లో షేర్ చేయండి', lastUpd: 'చివరి అప్‌డేట్: {t}', daysAgo: ' ({n} రోజుల క్రితం)', today: 'ఈ రోజు', wrong: 'సమయాలను అప్‌డేట్ చేయండి',
+      maps: 'మ్యాప్‌లో చూడండి', dir: 'దారి', lastUpd: 'చివరి అప్‌డేట్: {t}', daysAgo: ' ({n} రోజుల క్రితం)', today: 'ఈ రోజు', wrong: 'సమయాలను అప్‌డేట్ చేయండి',
       todayJ: 'ఈ రోజు జుమా', tomN: 'రేపు', todayN: 'ఈ రోజు', juma: 'జుమా', azaan: 'అజాన్ తర్వాత', confirm: 'నిర్ధారించండి', o1: '1వ', o2: '2వ', o3: '3వ',
       jumuah: 'జుమా', jumuah2: 'జుమా (2వ)',
       missed0: 'ఈ మస్జిద్ జమాత్ అయిపోయింది. ఈ రోజు ఏ మస్జిద్‌లోనూ ఈ జమాత్ మిగల్లేదు. తదుపరి జమాత్ సమయం కింద చూడండి.',
@@ -994,7 +993,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'పూర్తి వివరాలు', cityK: 'నగరం', areaAddr: 'ప్రాంతం / చిరునామా', contact: 'సంప్రదింపు నంబర్', imam: 'ఇమామ్', fac: 'సౌకర్యాలు', mapLink: 'స్థానం / మ్యాప్ లింక్',
       openMaps: 'గూగుల్ మ్యాప్స్‌లో తెరవండి', status: 'సమాచార స్థితి', stReal: 'అసలు సమాచారం (నమాజ్ సమయం)', stDummy: 'తాత్కాలిక సమాచారం (అంతా నమూనా)',
       min: 'నిమి', hr: 'గంట', p_fajr: 'ఫజ్ర్', p_zuhr: 'జుహ్ర్', p_asr: 'అస్ర్', p_maghrib: 'మగ్రిబ్', p_isha: 'ఇషా', p_jumuah: 'జుమా',
-      share: '{m}, {c} - {p} జమాత్ {t}{k}', shareKal: ' (రేపు)', langTitle: 'Language / भाषा / زبان', langMore: 'ప్రాంతీయ భాషలు (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'ప్రాంతీయ భాషలు (Regional Languages)'
     },
     kn: {
       brand: 'ಮಸ್ಜಿದ್ ಜಮಾತ್ ಟೈಮ್ಸ್ - ', salaam: 'ಅಸ್ಸಲಾಮು ಅಲೈಕುಮ್', admin: 'ಸಮಯ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ', cityLbl: 'ನಿಮ್ಮ ನಗರವನ್ನು ಆರಿಸಿ',
@@ -1013,7 +1012,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'ನಿಜವಾದ ಮಾಹಿತಿ', dummy: 'ತಾತ್ಕಾಲಿಕ ಮಾಹಿತಿ', badge: 'ಅತಿ ಬೇಗನೆ ಜಮಾತ್', pillSoon: '{p} ಜಮಾತ್ {d}ರಲ್ಲಿ', pillDone: '{p} ಜಮಾತ್ ಮುಗಿದಿದೆ', stale: 'ಹಳೆಯದಾಗಿರಬಹುದು',
       nextLbl: 'ಮುಂದಿನ ಜಮಾತ್', dummyTag: '(ತಾತ್ಕಾಲಿಕ)', inFmt: '{p} — {d}ರಲ್ಲಿ', subToday: ' · ಇಂದು', subTom: ' · ನಾಳೆ',
       noTime: 'ಸಮಯ ಇನ್ನೂ ಸೇರಿಸಿಲ್ಲ', noTimeSub: 'ಮಸ್ಜಿದ್ ಸಮಯ ಸಿಕ್ಕ ಕೂಡಲೇ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ',
-      maps: 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ', dir: 'ದಾರಿ', wa: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿ', lastUpd: 'ಕೊನೆಯ ಅಪ್‌ಡೇಟ್: {t}', daysAgo: ' ({n} ದಿನ ಹಿಂದೆ)', today: 'ಇಂದು', wrong: 'ಸಮಯ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ',
+      maps: 'ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ', dir: 'ದಾರಿ', lastUpd: 'ಕೊನೆಯ ಅಪ್‌ಡೇಟ್: {t}', daysAgo: ' ({n} ದಿನ ಹಿಂದೆ)', today: 'ಇಂದು', wrong: 'ಸಮಯ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ',
       todayJ: 'ಇಂದು ಜುಮಾ', tomN: 'ನಾಳೆ', todayN: 'ಇಂದು', juma: 'ಜುಮಾ', azaan: 'ಅಜಾನ್ ನಂತರ', confirm: 'ಖಚಿತಪಡಿಸಿ', o1: '1ನೇ', o2: '2ನೇ', o3: '3ನೇ',
       jumuah: 'ಜುಮಾ', jumuah2: 'ಜುಮಾ (2ನೇ)',
       missed0: 'ಈ ಮಸ್ಜಿದ್‌ನ ಜಮಾತ್ ಮುಗಿದಿದೆ. ಇಂದು ಯಾವ ಮಸ್ಜಿದ್‌ನಲ್ಲೂ ಈ ಜಮಾತ್ ಉಳಿದಿಲ್ಲ. ಮುಂದಿನ ಜಮಾತ್ ಸಮಯ ಕೆಳಗೆ ನೋಡಿ.',
@@ -1021,7 +1020,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'ಪೂರ್ಣ ಮಾಹಿತಿ', cityK: 'ನಗರ', areaAddr: 'ಪ್ರದೇಶ / ವಿಳಾಸ', contact: 'ಸಂಪರ್ಕ ಸಂಖ್ಯೆ', imam: 'ಇಮಾಮ್', fac: 'ಸೌಲಭ್ಯಗಳು', mapLink: 'ಸ್ಥಳ / ನಕ್ಷೆ ಲಿಂಕ್',
       openMaps: 'ಗೂಗಲ್ ಮ್ಯಾಪ್ಸ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ', status: 'ಮಾಹಿತಿ ಸ್ಥಿತಿ', stReal: 'ನಿಜವಾದ ಮಾಹಿತಿ (ನಮಾಜ್ ಸಮಯ)', stDummy: 'ತಾತ್ಕಾಲಿಕ ಮಾಹಿತಿ (ಎಲ್ಲವೂ ಮಾದರಿ)',
       min: 'ನಿಮಿ', hr: 'ಗಂ', p_fajr: 'ಫಜ್ರ್', p_zuhr: 'ಝುಹ್ರ್', p_asr: 'ಅಸ್ರ್', p_maghrib: 'ಮಗ್ರಿಬ್', p_isha: 'ಇಶಾ', p_jumuah: 'ಜುಮಾ',
-      share: '{m}, {c} - {p} ಜಮಾತ್ {t}{k}', shareKal: ' (ನಾಳೆ)', langTitle: 'Language / भाषा / زبان', langMore: 'ಪ್ರಾದೇಶಿಕ ಭಾಷೆಗಳು (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'ಪ್ರಾದೇಶಿಕ ಭಾಷೆಗಳು (Regional Languages)'
     },
     ml: {
       brand: 'മസ്ജിദ് ജമാഅത്ത് ടൈംസ് - ', salaam: 'അസ്സലാമു അലൈക്കും', admin: 'സമയം അപ്‌ഡേറ്റ് ചെയ്യുക', cityLbl: 'നിങ്ങളുടെ നഗരം തിരഞ്ഞെടുക്കുക',
@@ -1040,7 +1039,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'യഥാർത്ഥ വിവരം', dummy: 'താൽക്കാലിക വിവരം', badge: 'ഏറ്റവും അടുത്ത ജമാഅത്ത്', pillSoon: '{p} ജമാഅത്ത് {d} കഴിഞ്ഞ്', pillDone: '{p} ജമാഅത്ത് കഴിഞ്ഞു', stale: 'പഴയതാകാം',
       nextLbl: 'അടുത്ത ജമാഅത്ത്', dummyTag: '(താൽക്കാലികം)', inFmt: '{p} — {d} കഴിഞ്ഞ്', subToday: ' · ഇന്ന്', subTom: ' · നാളെ',
       noTime: 'സമയം ഇതുവരെ ചേർത്തിട്ടില്ല', noTimeSub: 'മസ്ജിദ് സമയം കിട്ടിയാലുടൻ ഇവിടെ കാണാം',
-      maps: 'മാപ്പിൽ കാണുക', dir: 'വഴി', wa: 'വാട്സ്ആപ്പിൽ പങ്കിടുക', lastUpd: 'അവസാന അപ്‌ഡേറ്റ്: {t}', daysAgo: ' ({n} ദിവസം മുമ്പ്)', today: 'ഇന്ന്', wrong: 'സമയം അപ്‌ഡേറ്റ് ചെയ്യുക',
+      maps: 'മാപ്പിൽ കാണുക', dir: 'വഴി', lastUpd: 'അവസാന അപ്‌ഡേറ്റ്: {t}', daysAgo: ' ({n} ദിവസം മുമ്പ്)', today: 'ഇന്ന്', wrong: 'സമയം അപ്‌ഡേറ്റ് ചെയ്യുക',
       todayJ: 'ഇന്ന് ജുമുഅ', tomN: 'നാളെ', todayN: 'ഇന്ന്', juma: 'ജുമുഅ', azaan: 'ബാങ്കിന് ശേഷം', confirm: 'ഉറപ്പാക്കുക', o1: 'ഒന്നാം', o2: 'രണ്ടാം', o3: 'മൂന്നാം',
       jumuah: 'ജുമുഅ', jumuah2: 'ജുമുഅ (രണ്ടാം)',
       missed0: 'ഈ മസ്ജിദിലെ ജമാഅത്ത് കഴിഞ്ഞു. ഇന്ന് ഒരു മസ്ജിദിലും ഈ ജമാഅത്ത് ബാക്കിയില്ല. അടുത്ത ജമാഅത്ത് സമയം താഴെ കാണുക.',
@@ -1048,7 +1047,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'പൂർണ്ണ വിവരങ്ങൾ', cityK: 'നഗരം', areaAddr: 'പ്രദേശം / വിലാസം', contact: 'ബന്ധപ്പെടാനുള്ള നമ്പർ', imam: 'ഇമാം', fac: 'സൗകര്യങ്ങൾ', mapLink: 'സ്ഥലം / മാപ്പ് ലിങ്ക്',
       openMaps: 'ഗൂഗിൾ മാപ്പിൽ തുറക്കുക', status: 'വിവരത്തിന്റെ നില', stReal: 'യഥാർത്ഥ വിവരം (നമസ്കാര സമയം)', stDummy: 'താൽക്കാലിക വിവരം (എല്ലാം മാതൃക)',
       min: 'മിനിറ്റ്', hr: 'മണിക്കൂർ', p_fajr: 'ഫജ്ർ', p_zuhr: 'ളുഹ്ർ', p_asr: 'അസ്ർ', p_maghrib: 'മഗ്‌രിബ്', p_isha: 'ഇശാ', p_jumuah: 'ജുമുഅ',
-      share: '{m}, {c} - {p} ജമാഅത്ത് {t}{k}', shareKal: ' (നാളെ)', langTitle: 'Language / भाषा / زبان', langMore: 'പ്രാദേശിക ഭാഷകൾ (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'പ്രാദേശിക ഭാഷകൾ (Regional Languages)'
     },
     pa: {
       brand: 'ਮਸਜਿਦ ਜਮਾਤ ਟਾਈਮਜ਼ - ', salaam: 'ਅੱਸਲਾਮੁ ਅਲੈਕੁਮ', admin: 'ਸਮਾਂ ਅੱਪਡੇਟ ਕਰੋ', cityLbl: 'ਆਪਣਾ ਸ਼ਹਿਰ ਚੁਣੋ',
@@ -1067,7 +1066,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       real: 'ਅਸਲ ਜਾਣਕਾਰੀ', dummy: 'ਆਰਜ਼ੀ ਜਾਣਕਾਰੀ', badge: 'ਸਭ ਤੋਂ ਜਲਦੀ ਜਮਾਤ', pillSoon: '{p} ਜਮਾਤ {d} ਵਿੱਚ', pillDone: '{p} ਦੀ ਜਮਾਤ ਹੋ ਗਈ', stale: 'ਪੁਰਾਣਾ ਹੋ ਸਕਦਾ ਹੈ',
       nextLbl: 'ਅਗਲੀ ਜਮਾਤ', dummyTag: '(ਆਰਜ਼ੀ)', inFmt: '{p} — {d} ਵਿੱਚ', subToday: ' · ਅੱਜ', subTom: ' · ਕੱਲ੍ਹ',
       noTime: 'ਸਮਾਂ ਹਾਲੇ ਜੋੜਿਆ ਨਹੀਂ ਗਿਆ', noTimeSub: 'ਮਸਜਿਦ ਦਾ ਸਮਾਂ ਮਿਲਦਿਆਂ ਹੀ ਇੱਥੇ ਦਿਖੇਗਾ',
-      maps: 'ਨਕਸ਼ੇ ਵਿੱਚ ਵੇਖੋ', dir: 'ਰਸਤਾ', wa: 'ਵਟਸਐਪ ਤੇ ਸਾਂਝਾ ਕਰੋ', lastUpd: 'ਆਖ਼ਰੀ ਅੱਪਡੇਟ: {t}', daysAgo: ' ({n} ਦਿਨ ਪਹਿਲਾਂ)', today: 'ਅੱਜ', wrong: 'ਸਮਾਂ ਅੱਪਡੇਟ ਕਰੋ',
+      maps: 'ਨਕਸ਼ੇ ਵਿੱਚ ਵੇਖੋ', dir: 'ਰਸਤਾ', lastUpd: 'ਆਖ਼ਰੀ ਅੱਪਡੇਟ: {t}', daysAgo: ' ({n} ਦਿਨ ਪਹਿਲਾਂ)', today: 'ਅੱਜ', wrong: 'ਸਮਾਂ ਅੱਪਡੇਟ ਕਰੋ',
       todayJ: 'ਅੱਜ ਜੁਮਾ', tomN: 'ਕੱਲ੍ਹ', todayN: 'ਅੱਜ', juma: 'ਜੁਮਾ', azaan: 'ਅਜ਼ਾਨ ਤੋਂ ਬਾਅਦ', confirm: 'ਪੁਸ਼ਟੀ ਕਰੋ', o1: 'ਪਹਿਲੀ', o2: 'ਦੂਜੀ', o3: 'ਤੀਜੀ',
       jumuah: 'ਜੁਮਾ', jumuah2: 'ਜੁਮਾ (ਦੂਜੀ)',
       missed0: 'ਇਸ ਮਸਜਿਦ ਦੀ ਜਮਾਤ ਹੋ ਗਈ। ਅੱਜ ਕਿਸੇ ਮਸਜਿਦ ਵਿੱਚ ਇਹ ਜਮਾਤ ਬਾਕੀ ਨਹੀਂ। ਅਗਲੀ ਜਮਾਤ ਦਾ ਸਮਾਂ ਹੇਠਾਂ ਵੇਖੋ।',
@@ -1075,7 +1074,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       more: 'ਪੂਰੀ ਜਾਣਕਾਰੀ', cityK: 'ਸ਼ਹਿਰ', areaAddr: 'ਇਲਾਕਾ / ਪਤਾ', contact: 'ਸੰਪਰਕ ਨੰਬਰ', imam: 'ਇਮਾਮ', fac: 'ਸਹੂਲਤਾਂ', mapLink: 'ਥਾਂ / ਨਕਸ਼ੇ ਦਾ ਲਿੰਕ',
       openMaps: 'ਗੂਗਲ ਮੈਪਸ ਵਿੱਚ ਖੋਲ੍ਹੋ', status: 'ਜਾਣਕਾਰੀ ਦੀ ਹਾਲਤ', stReal: 'ਅਸਲ ਜਾਣਕਾਰੀ (ਨਮਾਜ਼ ਦਾ ਸਮਾਂ)', stDummy: 'ਆਰਜ਼ੀ ਜਾਣਕਾਰੀ (ਸਭ ਕੁਝ ਨਮੂਨਾ ਹੈ)',
       min: 'ਮਿੰਟ', hr: 'ਘੰਟੇ', p_fajr: 'ਫ਼ਜਰ', p_zuhr: 'ਜ਼ੁਹਰ', p_asr: 'ਅਸਰ', p_maghrib: 'ਮਗ਼ਰਿਬ', p_isha: 'ਇਸ਼ਾ', p_jumuah: 'ਜੁਮਾ',
-      share: '{m}, {c} - {p} ਜਮਾਤ {t}{k}', shareKal: ' (ਕੱਲ੍ਹ)', langTitle: 'Language / भाषा / زبان', langMore: 'ਖੇਤਰੀ ਭਾਸ਼ਾਵਾਂ (Regional Languages)'
+      langTitle: 'Language / भाषा / زبان', langMore: 'ਖੇਤਰੀ ਭਾਸ਼ਾਵਾਂ (Regional Languages)'
     }
   };
   /* ---- Nearby (mere paas) + masjid location update: text ---- */
@@ -1568,10 +1567,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (m < 1000) return Math.max(m, 10) + ' ' + t('uM');
     return (km < 10 ? (Math.round(km * 10) / 10).toFixed(1) : String(Math.round(km))) + ' ' + t('uKm');
   }
-  function waLink(m, n) {
-    var text = t('share', { m: m.label, c: m.city, p: pn(n.label), t: text12(n.time), k: n.tomorrow ? t('shareKal') : '' }) + '\n' + mapsLink(m);
-    return 'https://wa.me/?text=' + encodeURIComponent(text);
-  }
 
   /* Kisi namaz ki jamaat ke saare waqt. Juma ko Zuhr ki jagah Jumuah ki jamaat (1 ya 2) aati hai. */
   function slotsOf(m, p, dow) {
@@ -1741,7 +1736,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + esc(t('maps')) + '</a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + esc(t('dir')) + '</a>' +
-        (n && m.timesReal ? '<a class="btn wa" href="' + esc(waLink(m, n)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('wa') + ': ' + m.label) + '">' + esc(t('wa')) + '</a>' : '') +
         '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + esc(t('locBtn')) + '</button>' +
       '</div>' +
       footHTML(m) +

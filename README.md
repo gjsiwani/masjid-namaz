@@ -29,7 +29,7 @@ There is no build step and no dependency to install.
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a Google Maps link or plain `lat, lng`.
-- **Update Timings**: a password-protected form where the admin edits a masjid's timings.
+- **Update Timings**: a form where anyone can edit a masjid's timings (no password).
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
@@ -43,12 +43,11 @@ All settings are at the top of the `<script>` in `index.html`.
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
-| `ADMIN_PASSWORD` | Password of the timings form. It is only a light lock: anyone can read it in the page source |
 
 ## Updating the data
 
 ### Timings
-- **Quickest**: open the page, tap **Timings Update Karo**, enter the password, pick the masjid and save.
+- **Quickest**: open the page, tap **Timings Update Karo**, pick the masjid and save.
 - **Permanent**: edit the masjid in the source (`M(...)`, see below) and commit.
 
 ### Add or edit a masjid

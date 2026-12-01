@@ -10,7 +10,7 @@ const { PAGE_URL, out } = require('./helpers');
   await pg.goto(PAGE_URL);
   await pg.waitForTimeout(500);
   const st = async () => ({
-    brand: await pg.textContent('.brand-name'), title: await pg.title(),
+    brand: await pg.textContent('.brand-name'), city: await pg.textContent('#cityName'), title: await pg.title(),
     total: await pg.textContent('#total'),
     cards: await pg.locator('#list > *').count(),
     overflow: await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -26,7 +26,7 @@ const { PAGE_URL, out } = require('./helpers');
   console.log('AfterAzaan x', (txt.match(/After Azaan/g) || []).length, '| To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
   await pg.screenshot({ path: out('c_mumbra.png'), fullPage: false });
   await pg.reload(); await pg.waitForTimeout(300);
-  console.log('RELOAD remembers', (await pg.textContent('.brand-name')));
+  console.log('RELOAD remembers', (await pg.textContent('#cityName')));
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
   await pg.click('#adminBtn'); await pg.waitForTimeout(200);
   console.log('ERRORS', JSON.stringify(errs));

@@ -55,7 +55,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   // tap on map
   await pg.evaluate(v => window.__lmap.fire('click', { latlng: { lat: v[0], lng: v[1] } }), [19.1100, 77.2900]);
   chk('tap replaces draft + clears weak warn', /19\.11000, 77\.29000/.test(await pg.textContent('#locRes')) && (await pg.textContent('#locMsg')) === '', await pg.textContent('#locMsg'));
-  chk('send link has wa.me + coords', await pg.evaluate(() => { const h = document.getElementById('locSend').href; return h.startsWith('https://wa.me/') && decodeURIComponent(h).includes('lat: 19.11, lng: 77.29'); }));
+  chk('check link has coords, no WhatsApp button', await pg.evaluate(() => document.getElementById('locCheck').href.includes('query=19.11000,77.29000') && !document.querySelector('#locBox [href*="wa.me"], #locSend')));
   // drag marker
   await pg.evaluate(() => { window.__marker._ll = { lat: 19.1111, lng: 77.2911 }; window.__marker.h.dragend(); });
   chk('drag updates draft', /19\.11110, 77\.29110/.test(await pg.textContent('#locRes')), await pg.textContent('#locRes'));

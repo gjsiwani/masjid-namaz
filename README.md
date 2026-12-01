@@ -1,6 +1,6 @@
 # Masjid Jamaat Times
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file, built mobile first with a green and gold theme and large, easy-to-read text so that elders can use it comfortably.
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -24,8 +24,8 @@ There is no build step and no dependency to install.
   - GPS ("I am at the masjid"),
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
-  - pasting a WhatsApp / Google Maps link or plain `lat, lng`.
-- **Update the timings** button on every card (sends a WhatsApp message to the admin) and a password-protected form where the admin edits a masjid's timings.
+  - pasting a Google Maps link or plain `lat, lng`.
+- **Update Timings**: a password-protected form where the admin edits a masjid's timings.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
@@ -38,7 +38,6 @@ All settings are at the top of the `<script>` in `index.html`.
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
-| `REPORT_NUMBER` | Admin WhatsApp number with country code, no `+` (for example `919876543210`) |
 | `ADMIN_PASSWORD` | Password of the timings form. It is only a light lock: anyone can read it in the page source |
 
 ## Updating the data
@@ -106,7 +105,7 @@ node tests/tnear.js
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts: Amiri, Atkinson Hyperlegible and Noto (Google Fonts).
+- Fonts: Atkinson Hyperlegible Next and Noto (Google Fonts).
 
 ## Known limits
 

@@ -1,25 +1,107 @@
 # Masjid Jamaat Times
 
-Single-file website (`index.html`) showing masjid jamaat timings. Mobile first, green and gold theme, large readable fonts. No build step: open `index.html` or host it as is (Netlify).
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file, built mobile first with a green and gold theme and large, easy-to-read text so that elders can use it comfortably.
+
+Live cities: **Nanded** and **Mumbra, Thane**. The default language is **Hinglish**.
+
+## Quick start
+
+There is no build step and no dependency to install.
+
+1. Open `index.html` in a browser, or
+2. Host the file as it is (Netlify, GitHub Pages, any static host).
+
+> Map, GPS and place search need **https**. They work on a hosted site but not from a sandboxed preview.
 
 ## Features
-- Masjid cards per city (Nanded, Mumbra) with next jamaat, all prayer times, Jumuah, details.
-- 12 languages (default Hinglish): Hinglish, English, Urdu, Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
-- "Update the timings" button on every card (WhatsApp message to admin) and a password protected admin form.
-- "Show Mosques Near Me": GPS, sorted by distance with the next jamaat.
-- "Update masjid location": GPS, map tap / drag pin, place search, or pasted WhatsApp / Google Maps link.
-  Map = OpenStreetMap + Leaflet (no key, no email). Search = Nominatim, nearby masjids = Overpass.
-- Optional shared database (Firebase Realtime Database REST) when `FIREBASE_URL` is set.
 
-## Settings (top of the script in `index.html`)
-- `FIREBASE_URL`, `REPORT_NUMBER` (admin WhatsApp number), `ADMIN_PASSWORD`, `SHOW_DUMMY`.
-- Masjid data: the `C('Nanded', ...)` / `C('Mumbra', ...)` blocks. `M(name, area, {times, lat, lng, ...})`.
+- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, imam, contact, facilities.
+- **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
+- **12 languages** with a language button (default Hinglish): Hinglish, English, Urdu (right-to-left), Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
+- **Search, prayer filter, sort and area filter.**
+- **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
+- **Update masjid location**: a namazi can set the exact location of a masjid by
+  - GPS ("I am at the masjid"),
+  - tapping or dragging a pin on the map, or searching a place,
+  - picking a masjid already mapped on OpenStreetMap, or
+  - pasting a WhatsApp / Google Maps link or plain `lat, lng`.
+- **Update the timings** button on every card (sends a WhatsApp message to the admin) and a password-protected form where the admin edits a masjid's timings.
+- Real vs. dummy data is clearly marked, and old timings show a "may be outdated" warning (after 30 days).
+- Optional shared database so that updates are visible to everyone (see below).
 
-## Notes
-- Map, GPS and search work only on https (for example Netlify), not inside sandboxed previews.
-- No masjid coordinates are bundled; they are added through the location dialog.
-- Follow the OpenStreetMap tile, Nominatim and Overpass usage policies.
+## Settings
 
-## Tests (`tests/`)
-Playwright scripts used during development. `leaflet-stub.js` is a tiny fake Leaflet for offline tests.
-`loc_i18n.js` and `map_i18n.js` are the source of the nearby/map translations (already merged into `index.html`).
+All settings are at the top of the `<script>` in `index.html`.
+
+| Setting | What it does |
+|---|---|
+| `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
+| `SHOW_DUMMY` | `true` shows every masjid including placeholder data; set `false` at public launch to show only masajid with real timings |
+| `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
+| `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
+| `REPORT_NUMBER` | Admin WhatsApp number with country code, no `+` (for example `919876543210`) |
+| `ADMIN_PASSWORD` | Password of the timings form. It is only a light lock: anyone can read it in the page source |
+
+## Updating the data
+
+### Timings
+- **Quickest**: open the page, tap **Timings Update Karo**, enter the password, pick the masjid and save.
+- **Permanent**: edit the masjid in the source (`M(...)`, see below) and commit.
+
+### Add or edit a masjid
+Each city is a block `C('Nanded', 'Nanded', [ ... ])` and each masjid is one `M(...)` entry:
+
+```js
+M('Masjid E Younus', 'Opp Railway Station', {
+  times: ['06:10', '13:45', '16:30', '18:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
+  updated: '2026-11-30',
+  imam: 'Imam Sahab', contact: '98765 43210',
+  facilities: ['Wudu Khana', 'Parking'],
+  lat: 19.1383, lng: 77.3210                                       // optional exact location
+}),
+```
+
+- A masjid without `times` is shown as dummy data.
+- Maghrib can be `'After Azaan'`; Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
+- Keep each masjid's name and area unchanged, because the saved data key is built from them.
+
+### Add a city
+Add another `C('City', 'Label', [ ... ])` block and set its map start point in `CITY_CENTER`.
+
+## Shared database (optional)
+
+Without a database, edits live only in that phone's browser. To share them with everyone:
+
+1. Create a Firebase **Realtime Database** and paste its URL into `FIREBASE_URL`.
+2. Data is stored under `/jamaat/<masjid-key>` (timings) and `/location/<masjid-key>` (coordinates).
+3. Set the database rules deliberately. The page has no real login, so anyone who can reach the database can write to it unless the rules restrict it.
+
+## Deploying
+
+- **Netlify**: link this repository (Site configuration → Build & deploy → Link repository) so every push to `main` is published, or drag and drop `index.html` into the Deploys tab.
+- No build command and no publish directory settings are needed (the file is at the repository root).
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The whole website: HTML, CSS, JavaScript and data |
+| `loc_i18n.js`, `map_i18n.js` | Source of the nearby / map translations (already merged into `index.html`) |
+| `leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
+| `tlang.js`, `tcity*.js`, `tui.js`, `tnear.js`, `tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+
+The test scripts were written for the original development setup and use its folder paths, so adjust the paths before running them elsewhere.
+
+## Data sources and credits
+
+- Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
+- Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
+- Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
+- Fonts: Amiri, Atkinson Hyperlegible and Noto (Google Fonts).
+
+## Known limits
+
+- No masjid coordinates are bundled. "Near Me" fills up as locations are added.
+- Short Google links such as `maps.app.goo.gl/...` cannot be read; open them in Maps and paste the full link.
+- Distances are straight-line, not road distance.
+- Always confirm the timing with the masjid before the prayer.

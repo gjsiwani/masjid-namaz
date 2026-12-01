@@ -1,6 +1,6 @@
 # Masjid Jamaat Times
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file, built mobile first with a green and gold theme and large, easy-to-read text so that elders can use it comfortably.
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -105,7 +105,7 @@ node tests/tnear.js
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts: Amiri, Atkinson Hyperlegible and Noto (Google Fonts).
+- Fonts: Atkinson Hyperlegible Next and Noto (Google Fonts).
 
 ## Known limits
 

@@ -1,23 +1,25 @@
-const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const vm = require('vm');
-const root = process.cwd() + '/tsrv/';
+const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
+const { INDEX, STUB, out, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
-// static parity of i18n keys
-const ids = ['hing','en','ur','gu','hi','mr','bn','ta','te','kn','ml','pa'];
-const STR = {}; ids.forEach(i => STR[i] = {});
-vm.runInNewContext(fs.readFileSync('loc_i18n.js', 'utf8') + fs.readFileSync('map_i18n.js', 'utf8'), { STR });
+// static parity of i18n keys (every string, read from index.html)
+const ids = ['hing','en','ur','gu'];
+const html = fs.readFileSync(INDEX, 'utf8');
+const from = html.indexOf('  var STR = {'), last = html.indexOf('  Object.keys(STR_MAP).forEach');
+if (from < 0 || last < from) throw new Error('translation blocks not found in index.html');
+const i18n = {}; vm.runInNewContext(html.slice(from, html.indexOf('\n', last)), i18n);
+const STR = i18n.STR;
 const ref = Object.keys(STR.en).sort();
 console.log('keys total', ref.length);
 ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i, JSON.stringify(k) === JSON.stringify(ref), k.length); });
 // placeholders preserved per key
 let phBad = [];
-ref.forEach(k => { const ph = s => (s.match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
+ref.forEach(k => { const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
 chk('placeholders identical in all langs', phBad.length === 0, phBad);
-const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1) || 'index.html'; if (!fs.existsSync(root + p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': (p.endsWith('.js') ? 'text/javascript' : 'text/html') + '; charset=utf-8' }); r.end(fs.readFileSync(root + p)); });
 (async () => {
-  await new Promise(r => srv.listen(8792, r)); const b = await chromium.launch();
+  const srv = await serve(8792); const b = await chromium.launch();
   async function mk(file, w, extra) {
     const ctx = await b.newContext({ viewport: { width: w || 400, height: 900 }, geolocation: { latitude: 19.1383, longitude: 77.3210, accuracy: 25 }, permissions: ['geolocation'] });
-    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(root + 'leaflet.js', 'utf8') }));
+    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
     await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
     if (extra) await extra(ctx);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); pg.ctx = ctx;
@@ -29,7 +31,7 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1)
     await ctx.route('https://fb.example.com/**', r => { const u = r.request().url(), m = r.request().method(), h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
       if (m === 'PUT') { puts.push([u, r.request().postData()]); return r.fulfill({ status: putStatus, headers: h, contentType: 'application/json', body: putStatus === 200 ? r.request().postData() : '{}' }); }
-      if (u.includes('/location.json')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ [KEY]: { lat: 19.14, lng: 77.33, at: 1 }, junk: { lat: 'x' }, 'masjid-e-suleman-mafco-road-sai-nagar': { lat: 55, lng: 10, at: 1 } }) });
+      if (u.includes('/location.json')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ [KEY]: { lat: 19.14, lng: 77.33, at: 1 }, junk: { lat: 'x' }, 'masjid-e-razavi-jamali-maltekdi-tipu-sultan-road': { lat: 55, lng: 10, at: 1 } }) });
       return r.fulfill({ headers: h, contentType: 'application/json', body: 'null' }); });
   });
   await pg.waitForTimeout(500);
@@ -51,7 +53,6 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1)
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
   for (const id of ids) {
     await pg.click('#langBtn'); await pg.waitForTimeout(60);
-    if (!['hing','en','ur','gu'].includes(id)) await pg.evaluate(() => document.getElementById('langRegional').open = true);
     await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
     await pg.click('#nearBtn'); await pg.waitForTimeout(350);
     const ovNear = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
@@ -61,13 +62,43 @@ const srv = http.createServer((q, r) => { const p = q.url.split('?')[0].slice(1)
     await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
     const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length }; });
     chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
-    if (id === 'hing' || id === 'ur' || id === 'ta') { await pg.locator('#locBox .dialog').screenshot({ path: `m_${id}.png` }); }
+    if (id === 'hing' || id === 'ur' || id === 'gu') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
     await pg.click('#locClose'); await pg.waitForTimeout(80);
   }
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
   await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
-  await pg.screenshot({ path: 'n_top.png' });
+  await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
+  // phones: standards mode at the device width, not a zoomed-out desktop page
+  const mctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+  const mpg = await mctx.newPage(); await mpg.goto('http://localhost:8792/index.html'); await mpg.waitForTimeout(300);
+  const mv = await mpg.evaluate(() => ({ mode: document.compatMode, width: innerWidth, scale: visualViewport.scale }));
+  chk('phone: standards mode at device width', mv.mode === 'CSS1Compat' && mv.width === 360 && mv.scale === 1, mv);
+  await mctx.close();
+  // the list is rebuilt every minute: open details and keyboard focus must survive it
+  const rctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  const rpg = await rctx.newPage(); rpg.errs = []; rpg.on('pageerror', e => rpg.errs.push(e.message));
+  await rpg.clock.install({ time: new Date('2026-12-01T07:20:10Z') });   // 12:50:10 PM IST
+  await rpg.goto('http://localhost:8792/index.html'); await rpg.waitForTimeout(300);
+  await rpg.locator('#list .card').first().locator('summary').click();
+  const fkey = await rpg.locator('#list .card').nth(1).getAttribute('data-key');
+  await rpg.locator('#list .card').nth(1).locator('.btn.dir').focus();
+  await rpg.clock.runFor(60000);
+  const kept = await rpg.evaluate(k => { const a = document.activeElement; return { open: document.querySelectorAll('#list details[open]').length, focus: a.matches('.btn.dir') && a.closest('.card').getAttribute('data-key') === k }; }, fkey);
+  chk('minute re-render keeps details open and focus', kept.open === 1 && kept.focus && !rpg.errs.length, { kept, errs: rpg.errs });
+  await rctx.close();
+  // no dummy / placeholder data on any card of any city, details included
+  const dctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  const dpg = await dctx.newPage(); await dpg.goto('http://localhost:8792/index.html'); await dpg.waitForTimeout(300);
+  const leaks = [];
+  for (const city of await dpg.$$eval('#city option', os => os.map(o => o.value))) {
+    await dpg.selectOption('#city', city); await dpg.waitForTimeout(150);
+    const txt = await dpg.evaluate(() => { document.querySelectorAll('#list details').forEach(d => { d.open = true; }); return document.body.innerText; });
+    if (/dummy|placeholder|00000 00000/i.test(txt)) leaks.push(city);
+  }
+  chk('no dummy or placeholder data shown', !leaks.length, leaks);
+  await dctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
+  process.exitCode = bad ? 1 : 0;
 })();

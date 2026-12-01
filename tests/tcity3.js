@@ -1,9 +1,10 @@
 const { chromium } = require('playwright');
+const { PAGE_URL } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   const pg = await ctx.newPage(); const errs=[]; pg.on('pageerror', e => errs.push(e.message));
-  await pg.goto('file://' + process.cwd() + '/PrayNamazWithJamat.html'); await pg.waitForTimeout(300);
+  await pg.goto(PAGE_URL); await pg.waitForTimeout(300);
   await pg.click('#adminBtn'); await pg.fill('#pw','nanded123'); await pg.press('#pw','Enter'); await pg.waitForTimeout(200);
   const opts = await pg.locator('#uMasjid option').count();
   const key = await pg.locator('#uMasjid option', {hasText:'Taiba Masjid'}).getAttribute('value');
@@ -16,5 +17,6 @@ const { chromium } = require('playwright');
   const t = await pg.locator('#list > *', {hasText:'Taiba Masjid'}).first().textContent();
   console.log('Taiba has 6:15:', t.includes('6:15'), '2nd 2:30:', t.includes('2:30'), 'After Azaan:', t.includes('After Azaan'));
   console.log('ERR', JSON.stringify(errs));
+  process.exitCode = errs.length ? 1 : 0;
   await b.close();
 })();

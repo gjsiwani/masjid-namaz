@@ -15,9 +15,9 @@ There is no build step and no dependency to install.
 
 ## Features
 
-- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, imam, contact, facilities.
+- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
-- **12 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati, Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi.
+- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location**: a namazi can set the exact location of a masjid by
@@ -26,7 +26,7 @@ There is no build step and no dependency to install.
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a WhatsApp / Google Maps link or plain `lat, lng`.
 - **Update the timings** button on every card (sends a WhatsApp message to the admin) and a password-protected form where the admin edits a masjid's timings.
-- Real vs. dummy data is clearly marked, and old timings show a "may be outdated" warning (after 30 days).
+- Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
 ## Settings
@@ -36,7 +36,6 @@ All settings are at the top of the `<script>` in `index.html`.
 | Setting | What it does |
 |---|---|
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
-| `SHOW_DUMMY` | `true` shows every masjid including placeholder data; set `false` at public launch to show only masajid with real timings |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
 | `REPORT_NUMBER` | Admin WhatsApp number with country code, no `+` (for example `919876543210`) |
@@ -53,7 +52,7 @@ Each city is a block `C('Nanded', 'Nanded', [ ... ])` and each masjid is one `M(
 
 ```js
 M('Masjid E Younus', 'Opp Railway Station', {
-  times: ['06:10', '13:45', '16:30', '18:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
+  times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
   updated: '2026-11-30',
   imam: 'Imam Sahab', contact: '98765 43210',
   facilities: ['Wudu Khana', 'Parking'],
@@ -61,7 +60,7 @@ M('Masjid E Younus', 'Opp Railway Station', {
 }),
 ```
 
-- A masjid without `times` is shown as dummy data.
+- Fill in only what you know. Nothing is filled with placeholder values: a masjid without `times` shows "Time not added yet", and imam, contact and facilities appear only when given.
 - Maghrib can be `'After Azaan'`; Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
@@ -85,12 +84,22 @@ Without a database, edits live only in that phone's browser. To share them with 
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole website: HTML, CSS, JavaScript and data |
-| `loc_i18n.js`, `map_i18n.js` | Source of the nearby / map translations (already merged into `index.html`) |
-| `leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
-| `tlang.js`, `tcity*.js`, `tui.js`, `tnear.js`, `tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+| `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+| `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
+| `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
-The test scripts were written for the original development setup and use its folder paths, so adjust the paths before running them elsewhere.
+## Tests
+
+The tests need Node.js and Playwright. Install Playwright once (nothing is added to the repository), then run any script from the repository root:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+node tests/tnear.js
+```
+
+`tnear.js` and `tmore.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 

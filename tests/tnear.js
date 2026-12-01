@@ -1,14 +1,12 @@
-const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs');
-const root = process.cwd() + '/tsrv/';
-const srv = http.createServer((q, r) => { const f = q.url.split('?')[0]; const p = f === '/' ? 'index.html' : f.slice(1);
-  if (!fs.existsSync(root + p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': p.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8' }); r.end(fs.readFileSync(root + p)); });
+const { chromium } = require('playwright'); const fs = require('fs');
+const { STUB, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
-  await new Promise(r => srv.listen(8791, r)); const URL = 'http://localhost:8791/';
+  const srv = await serve(8791); const URL = 'http://localhost:8791/';
   const b = await chromium.launch();
   async function mk(geo, perms) {
     const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, geolocation: geo, permissions: perms ? ['geolocation'] : [] });
-    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(root + 'leaflet.js', 'utf8') }));
+    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
     await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
     ctx.nomReq = []; ctx.ovReq = [];
     await ctx.route('https://nominatim.openstreetmap.org/**', r => { ctx.nomReq.push(r.request().url()); r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ lat: '19.15', lon: '77.31', display_name: 'Vazirabad, Nanded <b>x</b>' }, { lat: '51.5', lon: '-0.1', display_name: 'London' }]) }); });
@@ -25,13 +23,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   let pg = await mk({ latitude: 19.1383, longitude: 77.3210, accuracy: 20 }, true);
   // 1. no coords yet
   chk('near button visible', await pg.isVisible('#nearBtn'));
-  chk('every card has location button (todo)', (await pg.locator('#list .btn.loc.todo').count()) === (await pg.locator('#list .card').count()));
+  const allCards = await pg.locator('#list .card').count();
+  chk('every card has location button (todo)', allCards > 0 && (await pg.locator('#list .btn.loc.todo').count()) === allCards);
   await pg.click('#nearBtn'); await pg.waitForTimeout(400);
   chk('near bar shown with none-note', await pg.isVisible('#nearBar') && /location/i.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
   chk('no cards, no empty box in near w/o coords', (await pg.locator('#list .card').count()) === 0 && !(await pg.isVisible('#empty')));
   chk('sort/area disabled', await pg.isDisabled('#sort') && await pg.isDisabled('#area'));
   await pg.click('#nearOff'); await pg.waitForTimeout(200);
-  chk('exit near restores list', (await pg.locator('#list .card').count()) > 40 && !(await pg.isDisabled('#sort')));
+  chk('exit near restores list', (await pg.locator('#list .card').count()) === allCards && !(await pg.isDisabled('#sort')));
   // 2. add locations
   const k0 = await addLoc(pg, 0, 'paste', 'https://maps.google.com/?q=19.1390,77.3215');
   chk('paste parsed', /19\.13900, 77\.32150/.test(await pg.textContent('#locRes')), await pg.textContent('#locRes'));
@@ -139,4 +138,5 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await pg.fill('#locPaste', '19.14, 77.32'); chk('paste still works w/o map', !(await pg.isDisabled('#locSave')));
   await pg.ctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
+  process.exitCode = bad ? 1 : 0;
 })();

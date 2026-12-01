@@ -70,6 +70,8 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 :focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
 .card :focus-visible, .dialog :focus-visible { outline-color: var(--green-700); }
+/* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain) */
+:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .time) { letter-spacing: normal; }
 
 /* ---- Top bar (stays on top while scrolling) ---- */
 .topbar { position: sticky; top: 0; z-index: 40; padding-top: env(safe-area-inset-top, 0px); background: rgba(6, 34, 25, .9); border-bottom: 1px solid rgba(255, 255, 255, .08); }

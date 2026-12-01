@@ -6,129 +6,191 @@
 <title>Masjid Jamaat Times - Nanded</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
 <style>
 /* ==========================================================================
-   Design: deep green + gold on a calm dark page, light cards for the data.
-   Mobile first. Tap targets >= 48px. Spacing scale: 4 / 8 / 12 / 16 / 24.
-   Page order: top bar > clock > city + counts > heading > search/filter panel > masjid cards.
-   Each masjid card is split into clear sections: header, next jamaat + times, details, buttons, footer.
+   Design: deep emerald + gold, light cards for the data. Modern but calm:
+   large readable text, tap targets >= 48px, soft depth, gentle motion.
+   Mobile first; wide screens get more columns (see "Wide screens").
+   Page order: top bar > clock + city > heading > search / filters > masjid cards.
    ========================================================================== */
 :root {
-  --green-950: #072A20;
-  --green-900: #0B3D2E;
-  --green-800: #11503B;
-  --green-700: #17684B;
-  --gold: #E6B94A;
-  --gold-soft: #F3D88A;
-  --ivory: #FFFDF6;
-  --ink: #0A2A20;
-  --muted: #4D6157;
-  --line: #DCE5D9;
+  --green-950: #062219;
+  --green-900: #0A3529;
+  --green-800: #0E4233;
+  --green-700: #155A44;
+  --gold: #E8B94A;
+  --gold-soft: #F4D58A;
+  --gold-grad: linear-gradient(135deg, #F6D77F, #E2AE3A);
+  --ivory: #FFFDF7;
+  --ink: #0B2A21;
+  --muted: #4A5E55;
+  --line: #E2E9E2;
   --mist: #CFE3D6;
   --cell: #F1F5EF;
   --st-green: #4ADE80;
   --st-yellow: #FACC15;
   --st-grey: #C9D0CA;
-  --ok: #17803F;
-  --font-display: 'Amiri', 'Times New Roman', 'Noto Naskh Arabic', 'Noto Sans Gujarati', serif;
-  --font-body: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', 'Noto Sans Gujarati', sans-serif;
+  --ok: #15803D;
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 16px;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .16), 0 10px 28px -10px rgba(0, 0, 0, .45);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, .18), 0 22px 48px -16px rgba(0, 0, 0, .55);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --topbar-h: 64px;
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', 'Noto Sans Gujarati', sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }   /* file apni site par host ho to bhi popup chhupe rahein */
+html { background: var(--green-950); scroll-padding-top: calc(var(--topbar-h) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
-  background-color: var(--green-900);
-  background-image: linear-gradient(180deg, #0F4D39 0, var(--green-900) 380px);
+  min-height: 100vh;
   color: #fff;
   font-family: var(--font-body);
   font-size: 17px;
-  line-height: 1.45;
-  padding-block: 16px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
-.wrap { max-width: 1040px; margin: 0 auto; }
-:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.card :focus-visible, .dialog :focus-visible { outline-color: var(--green-900); }
-
-/* ---- Top bar ---- */
-.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.brand svg { width: 44px; height: 44px; flex: none; }
-.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; color: var(--gold-soft); text-wrap: balance; }
-.salaam { font-size: .95rem; color: var(--mist); }
-.lang-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(243, 216, 138, .55); background: rgba(255, 255, 255, .07); color: var(--gold-soft); font: 700 1rem var(--font-body); cursor: pointer; }
-.lang-btn svg { width: 20px; height: 20px; flex: none; }
-.admin-btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1.5px solid rgba(230, 185, 74, .7); background: rgba(230, 185, 74, .14); color: var(--gold-soft); font: 700 1rem var(--font-body); cursor: pointer; }
-@media (min-width: 640px) { .head { grid-template-columns: minmax(0, 1fr) auto auto; } .admin-btn { grid-column: auto; } }
-
-/* ---- Clock ---- */
-.clock {
-  margin-top: 16px;
-  padding: 16px;
-  text-align: center;
-  border: 1px solid rgba(230, 185, 74, .5);
-  border-radius: 20px;
-  background-color: var(--green-800);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23E6B94A' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='10' y='10' width='28' height='28'/%3E%3Crect x='10' y='10' width='28' height='28' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+body::before {   /* soft glow behind everything; fixed, so it does not move while scrolling */
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 8% -6%, rgba(74, 222, 128, .15), transparent 62%),
+    radial-gradient(760px 480px at 100% 0%, rgba(232, 185, 74, .13), transparent 60%),
+    linear-gradient(180deg, #0D4232 0%, var(--green-900) 42%, var(--green-950) 100%);
 }
-.clock-label { display: inline-flex; align-items: center; gap: 8px; color: var(--gold-soft); font-weight: 700; font-size: .85rem; letter-spacing: .06em; text-transform: uppercase; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
-@media (prefers-reduced-motion: no-preference) { .dot { animation: pulse 1.6s ease-in-out infinite; } }
-@keyframes pulse { 50% { opacity: .3; } }
-.time { margin-top: 4px; font-weight: 700; font-variant-numeric: tabular-nums; font-size: clamp(2.4rem, 12.5vw, 3.8rem); line-height: 1.1; letter-spacing: .02em; color: #fff; }
-.time .ap { font-size: .4em; color: var(--gold); margin-left: .25em; letter-spacing: .04em; }
-.date { margin-top: 4px; font-size: 1.05rem; color: var(--gold-soft); font-weight: 700; }
+button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { padding-block: 18px 48px; }
+@media (min-width: 768px) {
+  .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+  .page { padding-top: 24px; }
+}
+:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+.card :focus-visible, .dialog :focus-visible { outline-color: var(--green-700); }
 
-/* ---- Panels (city box, search box) ---- */
-.panel { margin-top: 12px; padding: 14px; border-radius: 20px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); }
-.citybox label, .sel label { display: block; margin: 0 2px 6px; color: var(--mist); font-weight: 700; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+/* ---- Top bar (stays on top while scrolling) ---- */
+.topbar { position: sticky; top: 0; z-index: 40; padding-top: env(safe-area-inset-top, 0px); background: rgba(6, 34, 25, .9); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .topbar { background: rgba(6, 34, 25, .74); -webkit-backdrop-filter: saturate(150%) blur(12px); backdrop-filter: saturate(150%) blur(12px); }
+}
+.topbar-in { display: flex; align-items: center; gap: 12px; min-height: var(--topbar-h); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+.logo { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 13px; background: linear-gradient(145deg, #16654C, #0B3B2D); border: 1px solid rgba(232, 185, 74, .45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
+.logo svg { width: 30px; height: 30px; }
+.brand-text { min-width: 0; }
+.brand-name { font-weight: 800; font-size: 1.02rem; line-height: 1.2; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+.brand-city { margin-top: 1px; font-weight: 700; font-size: .86rem; line-height: 1.2; color: var(--gold-soft); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: var(--gold-soft); font: 700 .95rem var(--font-body); cursor: pointer; }
+.top-btn svg { width: 20px; height: 20px; flex: none; }
+.admin-btn { color: #fff; }
+/* Chhoti screen par sirf icon; naam screen reader ke liye maujood rehta hai */
+@media (max-width: 439.98px) {
+  .lang-btn { padding: 0; }
+  .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 767.98px) {
+  .admin-btn { padding: 0; }
+  .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---- Hero: clock + city in one card ---- */
+.hero {
+  position: relative; display: grid; overflow: hidden;
+  border-radius: var(--r-xl); border: 1px solid transparent;
+  background:
+    linear-gradient(165deg, #13583F 0%, #0C3B2D 55%, #09301F 100%) padding-box,
+    linear-gradient(140deg, rgba(232, 185, 74, .85), rgba(232, 185, 74, .08) 42%, rgba(74, 222, 128, .5)) border-box;
+  box-shadow: var(--shadow-2);
+}
+.hero::before {   /* 8-point star pattern, fading out downwards */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23E8B94A' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='10' y='10' width='28' height='28'/%3E%3Crect x='10' y='10' width='28' height='28' transform='rotate(45 24 24)'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(130% 95% at 50% 0%, #000 25%, transparent 75%);
+          mask-image: radial-gradient(130% 95% at 50% 0%, #000 25%, transparent 75%);
+}
+.hero > * { position: relative; min-width: 0; }
+.clock { padding: 22px 20px 20px; text-align: center; }
+.clock-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(0, 0, 0, .22); border: 1px solid rgba(255, 255, 255, .08); color: var(--gold-soft); font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--st-green); box-shadow: 0 0 0 4px rgba(74, 222, 128, .18); }
+.time { margin-top: 12px; font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(2.7rem, 13.5vw, 4.4rem); line-height: 1; letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 24px rgba(0, 0, 0, .25); }
+.time .ap { font-size: .36em; color: var(--gold); margin-inline-start: .3em; letter-spacing: .04em; }
+.date { margin-top: 10px; font-size: 1.05rem; color: var(--gold-soft); font-weight: 700; }
+.city { padding: 16px 20px 18px; background: rgba(0, 0, 0, .16); border-top: 1px solid rgba(255, 255, 255, .1); }
+.citybox label, .sel label { display: block; margin: 0 2px 8px; color: var(--mist); font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
 .citybox select, .sel select {
-  display: block; width: 100%; min-height: 52px; padding: 0 44px 0 14px; border-radius: 14px; border: 1.5px solid transparent; background-color: var(--ivory);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%230B3D2E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 14px center; background-size: 16px;
-  color: var(--ink); font: 700 1.1rem var(--font-body); -webkit-appearance: none; appearance: none; text-overflow: ellipsis;
+  display: block; width: 100%; min-height: 54px; padding: 0 44px 0 16px; border-radius: 14px; border: 1px solid rgba(0, 0, 0, .08); background-color: var(--ivory);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%230A3529' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 16px;
+  color: var(--ink); font: 700 1.1rem var(--font-body); -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .06);
 }
-.citybox select:focus-visible, .sel select:focus-visible { border-color: var(--gold); }
-[dir="rtl"] .citybox select, [dir="rtl"] .sel select { padding: 0 14px 0 44px; background-position: left 14px center; }
+[dir="rtl"] .citybox select, [dir="rtl"] .sel select { padding: 0 16px 0 44px; background-position: left 16px center; }
 .stats { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.total { padding: 4px 14px; border: 1.5px solid rgba(230, 185, 74, .7); border-radius: 999px; color: var(--gold-soft); font-weight: 700; font-size: 1rem; }
-.sync { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); display: flex; align-items: flex-start; gap: 10px; color: var(--mist); font-size: .9rem; }
-.sd { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; flex: none; background: var(--st-grey); }
+.total { display: inline-flex; align-items: center; padding: 5px 14px; border-radius: 999px; background: rgba(232, 185, 74, .12); border: 1px solid rgba(232, 185, 74, .5); color: var(--gold-soft); font-weight: 800; font-size: .95rem; }
+.sync { margin-top: 12px; display: flex; align-items: flex-start; gap: 10px; color: var(--mist); font-size: .86rem; line-height: 1.4; }
+.sd { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; flex: none; background: var(--st-grey); }
 .sync.live .sd { background: var(--st-green); }
 .sync.offline .sd { background: var(--st-yellow); }
+@media (min-width: 860px) {   /* clock left, city right */
+  .hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .clock { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 24px; }
+  .city { display: flex; flex-direction: column; justify-content: center; padding: 24px 28px; border-top: 0; border-inline-start: 1px solid rgba(255, 255, 255, .1); }
+}
 
 /* ---- Heading ---- */
-h1 { margin: 24px 0 4px; font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.2rem); line-height: 1.15; text-wrap: balance; }
-.lead { margin: 0; font-size: 1.05rem; color: var(--mist); }
+.intro { margin: 30px 2px 16px; }
+.salaam { margin: 0 0 6px; color: var(--gold-soft); font-weight: 700; font-size: .95rem; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 10px 0 0; max-width: 62ch; font-size: 1.05rem; color: var(--mist); }
 
 /* ---- Search + filters ---- */
-.toolbar { margin-top: 16px; }
+.panel { padding: 16px; border-radius: var(--r-xl); background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .035)); border: 1px solid rgba(255, 255, 255, .1); box-shadow: var(--shadow-1); }
+.toolbar { display: grid; gap: 12px; }
+.tb-top { display: flex; flex-wrap: wrap; gap: 12px; }
+.near-btn { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 6px 20px; border: 0; border-radius: var(--r-md); background: var(--gold-grad); color: var(--ink); font: 800 1.08rem/1.2 var(--font-body); cursor: pointer; box-shadow: 0 10px 24px -12px rgba(232, 185, 74, .8), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.near-btn svg { width: 22px; height: 22px; flex: none; }
+.near-btn:disabled { opacity: .7; cursor: progress; }
+@media (min-width: 760px) { .near-btn { flex: 0 0 auto; } }
 .search {
-  display: block; width: 100%; min-height: 56px; padding: 0 16px 0 48px; border-radius: 14px; border: 1.5px solid transparent; color: var(--ink); font: 400 1.1rem var(--font-body);
+  display: block; flex: 1 1 100%; width: 100%; min-width: 0; min-height: 56px; padding: 0 16px 0 50px; border-radius: var(--r-md); border: 1px solid rgba(0, 0, 0, .08); color: var(--ink); font: 400 1.1rem var(--font-body);
   background-color: var(--ivory);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234D6157' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: left 16px center; background-size: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234A5E55' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: left 18px center; background-size: 20px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .06);
 }
-[dir="rtl"] .search { padding: 0 48px 0 16px; background-position: right 16px center; }
-.search:focus-visible { border-color: var(--gold); }
+[dir="rtl"] .search { padding: 0 50px 0 16px; background-position: right 18px center; }
+@media (min-width: 760px) { .search { flex: 1 1 280px; } }
 .search::placeholder { color: #5B6E63; }
-.filters { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-@media (min-width: 640px) { .filters { grid-template-columns: repeat(6, 1fr); } }
-.chip { min-height: 48px; padding: 0 6px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .05); color: #fff; font: 700 1rem var(--font-body); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--ink); }
-.selects { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.near-msg { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF6DB; color: var(--ink); border: 1px solid #EFD27C; font-weight: 700; font-size: 1rem; }
+.near-bar { padding: 16px; border-radius: 18px; background: linear-gradient(160deg, rgba(232, 185, 74, .16), rgba(255, 255, 255, .04)); border: 1px solid rgba(232, 185, 74, .55); }
+.nb-t { color: var(--gold); font-weight: 800; font-size: 1.1rem; }
+.nb-s, .nb-m { margin-top: 6px; color: var(--mist); font-size: .92rem; }
+.nb-m { color: #fff; }
+.nb-btns { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nb-btns button { min-height: 48px; padding: 4px 8px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; font: 700 1rem/1.2 var(--font-body); cursor: pointer; }
+.nb-btns button:disabled { opacity: .6; }
+.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 560px) { .filters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.chip { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #fff; font: 700 .98rem/1.2 var(--font-body); cursor: pointer; overflow-wrap: anywhere; }
+.chip svg { width: 20px; height: 20px; flex: none; opacity: .9; }
+.chip[aria-pressed="true"] { background: var(--gold-grad); border-color: transparent; color: var(--ink); box-shadow: 0 8px 18px -10px rgba(232, 185, 74, .9); }
+.selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .sel { min-width: 0; }
-.legend { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .12); display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--mist); font-size: .88rem; }
+.sel select:disabled { opacity: .45; cursor: not-allowed; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--mist); font-size: .88rem; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .sw.g { background: var(--st-green); }
 .sw.y { background: var(--st-yellow); }
 .sw.x { background: var(--st-grey); }
 
-.count { margin: 24px 4px 12px; color: var(--gold-soft); font-weight: 700; font-size: 1rem; }
+.count { display: flex; align-items: center; gap: 10px; margin: 28px 2px 14px; color: var(--gold-soft); font-weight: 800; font-size: 1.05rem; }
+.count::before { content: ""; width: 22px; height: 3px; border-radius: 3px; flex: none; background: var(--gold); }
+.count:empty { display: none; }
 
 /* ---- Masjid card ---- */
 .list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
@@ -266,21 +328,7 @@ h1 { margin: 24px 0 4px; font-weight: 700; font-size: clamp(1.6rem, 7vw, 2.2rem)
 }
 .toast > div { max-width: 520px; padding: 14px 18px; border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: 1rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
 
-[dir="rtl"] .time .ap { margin-left: 0; margin-right: .25em; }
 
-/* ---- Nearby (mere paas) ---- */
-.near-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin-bottom: 12px; padding: 4px 16px; border-radius: 14px; border: 0; background: var(--gold); color: var(--ink); font: 700 1.1rem/1.2 var(--font-body); cursor: pointer; }
-.near-btn svg { width: 22px; height: 22px; flex: none; }
-.near-btn:disabled { opacity: .7; cursor: progress; }
-.near-msg { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #FFF3CF; color: var(--ink); border: 1.5px solid var(--gold); font-weight: 700; font-size: 1rem; }
-.near-bar { margin-bottom: 12px; padding: 14px; border-radius: 14px; background: var(--green-800); border: 1.5px solid var(--gold); }
-.nb-t { color: var(--gold); font-weight: 700; font-size: 1.1rem; }
-.nb-s, .nb-m { margin-top: 6px; color: var(--mist); font-size: .92rem; }
-.nb-m { color: #fff; }
-.nb-btns { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.nb-btns button { min-height: 48px; padding: 4px 8px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .08); color: #fff; font: 700 1rem/1.2 var(--font-body); cursor: pointer; }
-.nb-btns button:disabled { opacity: .6; }
-.sel select:disabled { opacity: .45; }
 .dist { padding: 3px 12px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: .92rem; }
 .btn.loc { grid-column: 1 / -1; background: transparent; color: var(--green-900); border: 1.5px dashed var(--green-900); cursor: pointer; }
 .btn.loc.todo { background: #FFF3CF; border: 1.5px solid #C99A2E; color: #5E4300; }
@@ -304,8 +352,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .pop-use { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green-900); color: var(--gold-soft); font: 700 .95rem var(--font-body); cursor: pointer; }
 
 /* ---- Icons ---- */
-.chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-block: 6px; }
-.chip svg { width: 18px; height: 18px; flex: none; }
 .cell .n { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cell .ico { display: inline-flex; color: #5C7066; }
 .cell .ico svg { width: 18px; height: 18px; }
@@ -323,48 +369,64 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 </head>
 <body>
 
-<div class="wrap">
-  <header class="head">
+<header class="topbar">
+  <div class="wrap topbar-in">
     <div class="brand">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <mask id="cut"><rect width="48" height="48" fill="#fff"/><circle cx="31" cy="22" r="14" fill="#000"/></mask>
-        <circle cx="24" cy="24" r="18" fill="#E6B94A" mask="url(#cut)"/>
-        <path d="M37 10l1.4 3.6 3.8.2-3 2.4 1 3.7-3.2-2.1-3.2 2.1 1-3.7-3-2.4 3.8-.2z" fill="#E6B94A"/>
-      </svg>
-      <div>
-        <div class="brand-name"><span data-i="brand">Masjid Jamaat Times - </span><span id="cityName">Nanded</span></div>
-        <div class="salaam" data-i="salaam">Assalamu Alaikum</div>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <mask id="cut"><rect width="48" height="48" fill="#fff"/><circle cx="31" cy="22" r="14" fill="#000"/></mask>
+          <circle cx="24" cy="24" r="18" fill="#E6B94A" mask="url(#cut)"/>
+          <path d="M37 10l1.4 3.6 3.8.2-3 2.4 1 3.7-3.2-2.1-3.2 2.1 1-3.7-3-2.4 3.8-.2z" fill="#E6B94A"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <div class="brand-name" data-i="brand">Masjid Jamaat Times</div>
+        <div class="brand-city" id="cityName">Nanded</div>
       </div>
     </div>
-    <button class="lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-label="Language / ભાષા / زبان">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
-      <span class="cur" id="langCur"></span>
-    </button>
-    <button class="admin-btn" type="button" id="adminBtn" data-i="admin">Timings Update Karo</button>
-  </header>
-
-  <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
-    <div class="clock-label"><span class="dot" aria-hidden="true"></span><span data-i="ist">India Standard Time (IST)</span></div>
-    <div class="time"><span id="hms">--:--:--</span><span class="ap" id="ampm"></span></div>
-    <div class="date" id="date">&nbsp;</div>
-  </section>
-
-  <section class="panel">
-    <div class="citybox">
-      <label for="city" data-i="cityLbl">Shehar (City) chunein</label>
-      <select id="city"></select>
+    <div class="top-actions">
+      <button class="top-btn lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-label="Language / ભાષા / زبان">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+        <span class="cur" id="langCur"></span>
+      </button>
+      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>
+        <span class="lbl" data-i="admin">Timings Update Karo</span>
+      </button>
     </div>
-    <div class="stats">
-      <div class="total" id="total">Total Masjids: 8</div>
-    </div>
-    <div class="sync" id="sync" role="status"><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
-  </section>
+  </div>
+</header>
 
-  <h1 data-i="h1">Abhi Kahan Jamaat Milegi?</h1>
-  <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.</p>
+<main class="wrap page">
+  <div class="hero">
+    <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
+      <div class="clock-label"><span class="dot" aria-hidden="true"></span><span data-i="ist">India Standard Time (IST)</span></div>
+      <div class="time"><span id="hms">--:--:--</span><span class="ap" id="ampm"></span></div>
+      <div class="date" id="date">&nbsp;</div>
+    </section>
+    <section class="city">
+      <div class="citybox">
+        <label for="city" data-i="cityLbl">Shehar (City) chunein</label>
+        <select id="city"></select>
+      </div>
+      <div class="stats">
+        <div class="total" id="total">Total Masjids: 8</div>
+      </div>
+      <div class="sync" id="sync" role="status"><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
+    </section>
+  </div>
+
+  <div class="intro">
+    <p class="salaam" data-i="salaam">Assalamu Alaikum</p>
+    <h1 data-i="h1">Abhi Kahan Jamaat Milegi?</h1>
+    <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.</p>
+  </div>
 
   <section class="panel toolbar">
-    <button type="button" class="near-btn" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
+    <div class="tb-top">
+      <button type="button" class="near-btn" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
+      <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
+    </div>
     <div class="near-msg" id="nearMsg" role="status" hidden></div>
     <div class="near-bar" id="nearBar" tabindex="-1" hidden>
       <div class="nb-t" id="nearT"></div>
@@ -372,7 +434,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="nb-m" id="nearM" hidden></div>
       <div class="nb-btns"><button type="button" id="nearRefresh" data-i="nearRefresh">Location dobara lo</button><button type="button" id="nearOff" data-i="nearOff">Saari masjid dikhao</button></div>
     </div>
-    <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
 
     <div class="filters" role="group" aria-label="Namaz ke hisaab se filter" data-al="fAria">
       <button class="chip" type="button" data-p="all" aria-pressed="true"><span data-i="all">All</span></button>
@@ -414,6 +475,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   </div>
 
   <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
+</main>
 
   <div class="overlay" id="pwBox" role="dialog" aria-modal="true" aria-labelledby="pwTitle" hidden>
     <form class="dialog" id="pwForm" autocomplete="off">
@@ -494,7 +556,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   </div>
 
   <div class="toast" id="toast" role="status" hidden><div id="toastMsg"></div></div>
-</div>
 
 <script>
 (function () {
@@ -683,7 +744,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   ];
   var STR = {
     hing: {
-      brand: 'Masjid Jamaat Times - ', salaam: 'Assalamu Alaikum', admin: 'Timings Update Karo', cityLbl: 'Shehar (City) chunein',
+      brand: 'Masjid Jamaat Times', salaam: 'Assalamu Alaikum', admin: 'Timings Update Karo', cityLbl: 'Shehar (City) chunein',
       ist: 'India Standard Time (IST)', nowAria: 'Abhi ka samay', h1: 'Abhi Kahan Jamaat Milegi?',
       lead: 'Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.', ph: 'Masjid ya area ka naam likhein',
       fAria: 'Namaz ke hisaab se filter', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
@@ -714,7 +775,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.'
     },
     en: {
-      brand: 'Masjid Jamaat Times - ', salaam: 'Assalamu Alaikum', admin: 'Update Timings', cityLbl: 'Choose your city',
+      brand: 'Masjid Jamaat Times', salaam: 'Assalamu Alaikum', admin: 'Update Timings', cityLbl: 'Choose your city',
       ist: 'India Standard Time (IST)', nowAria: 'Current time', h1: 'Where Can I Find Jamaat Now?',
       lead: 'Type your masjid or area name and see the jamaat times.', ph: 'Type masjid or area name',
       fAria: 'Filter by prayer', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
@@ -745,7 +806,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.'
     },
     ur: {
-      brand: 'مسجد جماعت ٹائمز - ', salaam: 'السلام علیکم', admin: 'اوقات اپڈیٹ کریں', cityLbl: 'اپنا شہر منتخب کریں',
+      brand: 'مسجد جماعت ٹائمز', salaam: 'السلام علیکم', admin: 'اوقات اپڈیٹ کریں', cityLbl: 'اپنا شہر منتخب کریں',
       ist: 'انڈین اسٹینڈرڈ ٹائم (IST)', nowAria: 'اس وقت کا وقت', h1: 'ابھی جماعت کہاں ملے گی؟',
       lead: 'اپنی مسجد یا علاقے کا نام لکھیں اور جماعت کا وقت دیکھیں۔', ph: 'مسجد یا علاقے کا نام لکھیں',
       fAria: 'نماز کے حساب سے فلٹر', all: 'سب', sortLbl: 'ترتیب', sOrder: 'فہرست کی ترتیب', sTime: 'قریب ترین وقت', sName: 'نام', sArea: 'علاقہ',
@@ -776,7 +837,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔'
     },
     gu: {
-      brand: 'મસ્જિદ જમાત ટાઈમ્સ - ', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
+      brand: 'મસ્જિદ જમાત ટાઈમ્સ', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
       ist: 'ઇન્ડિયન સ્ટાન્ડર્ડ ટાઈમ (IST)', nowAria: 'અત્યારનો સમય', h1: 'હમણાં જમાત ક્યાં મળશે?',
       lead: 'તમારી મસ્જિદ અથવા વિસ્તારનું નામ લખો અને જમાતનો સમય જુઓ.', ph: 'મસ્જિદ અથવા વિસ્તારનું નામ લખો',
       fAria: 'નમાજ પ્રમાણે ફિલ્ટર', all: 'બધા', sortLbl: 'ગોઠવણ', sOrder: 'યાદીનો ક્રમ', sTime: 'સૌથી નજીકનો સમય', sName: 'નામ', sArea: 'વિસ્તાર',

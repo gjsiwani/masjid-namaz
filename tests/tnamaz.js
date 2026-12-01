@@ -53,6 +53,59 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('city change updates the card', (await late.textContent('#nzCity')).trim() === 'Mumbra');
   await late.context().close();
 
+  // 3. Full-year timetable popup (month by month)
+  const yr = await at('2026-11-26T04:30:00Z');   // Thursday 26 Nov 2026, 10:00 AM IST, Nanded
+  await yr.click('#yearBtn'); await yr.waitForTimeout(300);
+  const info = () => yr.evaluate(() => {
+    const wrap = document.getElementById('yearTable'), today = wrap.querySelector('tr[aria-current="date"]');
+    const rows = [...wrap.querySelectorAll('tbody tr:not(.tt-hm)')];
+    return {
+      open: !document.getElementById('yearBox').hidden, month: document.getElementById('yearMonth').textContent,
+      hijri: document.getElementById('yearHijri').textContent, city: document.getElementById('yearCity').textContent,
+      days: rows.length, fri: wrap.querySelectorAll('tbody tr.fri').length,
+      hm: [...wrap.querySelectorAll('tr.tt-hm')].map(r => [r.textContent, r.nextElementSibling.querySelector('b').textContent]),
+      today: today && { day: today.querySelector('b').textContent, sr: today.querySelector('.vh').textContent, times: [...today.querySelectorAll('td')].map(td => td.textContent) },
+      todayShown: !!today && today.getBoundingClientRect().top >= wrap.getBoundingClientRect().top + wrap.querySelector('thead').offsetHeight - 2 && today.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().bottom + 1,
+      scrollTop: wrap.scrollTop, focus: document.activeElement.id,
+      sideways: wrap.scrollWidth > wrap.clientWidth, page: document.documentElement.scrollWidth > innerWidth
+    };
+  });
+  let y = await info();
+  const card = await yr.$$eval('#nzTimes .wq-t', els => els.map(e => e.textContent.replace(/\s*(AM|PM)$/, '').trim()));
+  chk('timetable opens on this month for the city', y.open && y.month === 'November 2026' && y.city === 'Nanded' && y.days === 30 && y.focus === 'yearTable', y);
+  chk('timetable shows the Islamic months of the month', y.hijri === 'Jumada al-Ula – Jumada al-Akhirah 1448 AH' && JSON.stringify(y.hm) === JSON.stringify([['Jumada al-Ula 1448 AH', '1'], ['Jumada al-Akhirah 1448 AH', '12']]), { hijri: y.hijri, hm: y.hm });
+  chk("today's row is marked, scrolled into view and matches the card", y.today && y.today.day === '26' && y.todayShown && JSON.stringify(y.today.times) === JSON.stringify(card), { today: y.today, card, shown: y.todayShown });
+  chk('screen readers get the full English and Islamic date of a row', /26 November,? 2026/.test(y.today.sr) && /Thursday/.test(y.today.sr) && y.today.sr.endsWith('15 Jumada al-Akhirah 1448 AH'), y.today.sr);
+  chk('Fridays are marked (4 in November 2026)', y.fri === 4, y.fri);
+  await yr.click('#yearNext'); y = await info();
+  chk('next month: December 2026, 31 days, starts at the top', y.month === 'December 2026' && y.days === 31 && !y.today && y.scrollTop === 0 && y.hijri === 'Jumada al-Akhirah – Rajab 1448 AH', y);
+  for (let i = 0; i < 14; i++) await yr.click('#yearNext');
+  y = await info();
+  chk('across years to February 2028 (leap year, 29 days)', y.month === 'February 2028' && y.days === 29, { month: y.month, days: y.days });
+  await yr.click('#yearPrev'); y = await info();
+  chk('previous month: January 2028', y.month === 'January 2028' && y.days === 31, y.month);
+  await yr.click('#yearToday'); y = await info();
+  chk('Today button goes back to this month and today', y.month === 'November 2026' && y.today && y.today.day === '26' && y.todayShown, y);
+  await yr.keyboard.press('Escape'); await yr.waitForTimeout(100);
+  chk('Escape closes it and focus goes back to the button', await yr.isHidden('#yearBox') && await yr.evaluate(() => document.activeElement.id) === 'yearBtn');
+  await yr.selectOption('#city', 'Mumbra'); await yr.waitForTimeout(150);
+  await yr.click('#yearBtn'); await yr.waitForTimeout(200); y = await info();
+  const diffs = y.today.times.map((g, i) => toMin(g) % 720 - toMin(REF.Mumbra['2026-11-26'][i]) % 720);
+  chk('timetable follows the selected city (Mumbra)', y.city === 'Mumbra' && diffs.every(d => Math.abs(d) <= 1), { city: y.city, times: y.today.times, diffs });
+  await yr.mouse.click(5, 5); await yr.waitForTimeout(100);
+  chk('tapping outside closes it', await yr.isHidden('#yearBox') && !yr.errs.length, yr.errs);
+  await yr.context().close();
+  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const w of [320, 360]) {
+    const pg = await at('2026-11-26T04:30:00Z', lang, '', { viewport: { width: w, height: 740 } });
+    await pg.click('#yearBtn'); await pg.waitForTimeout(200);
+    const o = await pg.evaluate(() => { document.getElementById('yearBox').getAnimations({ subtree: true }).forEach(a => a.finish());   // measure where the popup ends up
+      const wrap = document.getElementById('yearTable'), d = document.querySelector('#yearBox .dialog');
+      return { sideways: wrap.scrollWidth > wrap.clientWidth, dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth,
+        fits: d.getBoundingClientRect().bottom <= innerHeight + 1, empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length, rtl: document.documentElement.dir }; });
+    chk(`timetable ${lang} ${w}px: no sideways scrolling, fits the screen, no empty labels`, !o.sideways && !o.dlg && !o.page && o.fits && !o.empty && (lang === 'ur') === (o.rtl === 'rtl') && !pg.errs.length, { o, errs: pg.errs });
+    await pg.context().close();
+  }
+
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

@@ -168,6 +168,9 @@ h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7.6vw, 2.75rem); line
 .wq-note { color: var(--ink); font-size: .78rem; font-weight: 700; }
 .wq.next { background: var(--gold-grad); border-color: transparent; box-shadow: 0 10px 20px -12px rgba(232, 185, 74, .9); }
 .wq.next .wq-n, .wq.next .wq-n svg, .wq.next .wq-t { color: var(--ink); }
+.nz-year { margin-top: 12px; width: 100%; min-height: 52px; padding: 6px 18px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: var(--r-md); border: 1px solid rgba(232, 185, 74, .5); background: rgba(232, 185, 74, .1); color: var(--gold-soft); font: 800 1.02rem var(--font-body); line-height: 1.25; cursor: pointer; }
+.nz-year svg { width: 20px; height: 20px; flex: none; }
+@media (min-width: 700px) { .nz-year { display: inline-flex; width: auto; } }
 
 /* ---- Search + filters ---- */
 .panel { padding: 16px; border-radius: var(--r-xl); background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .035)); border: 1px solid rgba(255, 255, 255, .1); box-shadow: var(--shadow-1); }
@@ -390,6 +393,64 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .pin span { display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50% 50% 50% 0; background: var(--gold); border: 3px solid var(--green-900); transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
 .pop-use { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--green-900); color: var(--gold-soft); font: 800 .95rem var(--font-body); cursor: pointer; }
 
+/* ---- Full-year timetable popup ---- */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
+.btn-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dialog .dlg-title { margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.dlg-city { color: var(--green-700); font-size: 1.05rem; }
+.dlg-wide { max-width: 760px; padding-inline: 14px; }
+.dlg-wide > .dlg-title, .dlg-wide > .hint { padding-inline: 6px; }
+@media (min-width: 640px) {
+  .dlg-wide { padding-inline: 28px; }
+  .dlg-wide > .dlg-title, .dlg-wide > .hint { padding-inline: 0; }
+}
+.month-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; margin: 14px 0 10px; }
+.mn-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid #C9D6CC; background: #fff; color: var(--green-800); cursor: pointer; }
+.mn-btn svg { width: 22px; height: 22px; }
+[dir="rtl"] .mn-btn svg { transform: scaleX(-1); }
+.mn-title { min-width: 0; text-align: center; }
+.mn-g { font-weight: 800; font-size: 1.2rem; line-height: 1.25; }
+.mn-h { margin-top: 2px; color: var(--green-700); font-weight: 700; font-size: .88rem; line-height: 1.3; }
+.mn-h:empty { display: none; }
+.mn-h span { display: inline-block; }   /* poora mahina ek saath agli line par jaye */
+.tt-wrap { position: relative; max-height: 62vh; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-md); background: #fff; }
+@media (min-height: 560px) {   /* lambi screen: popup screen mein fit, sirf table scroll hota hai */
+  .dlg-wide { display: flex; flex-direction: column; max-height: calc(100vh - 16px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); }
+  .dlg-wide > .tt-wrap { flex: 1 1 auto; min-height: 0; max-height: none; }
+}
+@media (min-width: 640px) and (min-height: 560px) { .dlg-wide { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); } }
+.tt { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.tt th, .tt td { padding: 9px 2px; text-align: center; border-bottom: 1px solid var(--line); }
+.tt thead th { position: sticky; top: 0; z-index: 1; padding: 8px 2px 7px; background: #EEF3EC; color: var(--muted); font-size: .74rem; font-weight: 800; line-height: 1.15; vertical-align: bottom; }
+.tt thead svg { display: block; width: 18px; height: 18px; margin: 0 auto 3px; color: var(--green-700); }
+.tt td { color: var(--ink); font-size: .95rem; font-weight: 700; white-space: nowrap; }
+.tt .tt-d { padding-inline: 8px 4px; text-align: start; white-space: nowrap; }
+.tt-dd { display: block; line-height: 1.2; }
+.tt-dd b { font-size: 1rem; font-weight: 800; }
+.tt-w { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.tt-h { display: block; margin-top: 1px; color: var(--green-700); font-size: .76rem; font-weight: 700; }
+.tt-h::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 3px; vertical-align: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23155A44' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }   /* chand = Islami tareekh */
+.tt tr.fri > * { background: #FFF6DD; }
+.tt tr.fri .tt-w { color: #7A4F00; font-weight: 800; }
+.tt tr.today > * { background: #F5CF6B; border-bottom-color: transparent; }
+.tt tr.today .tt-w, .tt tr.today .tt-h { color: var(--ink); }
+.tt-hm td { padding: 7px 10px; background: #E6F2E8; color: var(--green-800); font-size: .82rem; font-weight: 800; }
+@media (max-width: 359.98px) {
+  .dlg-wide { padding-inline: 8px; }
+  .tt th, .tt td { padding-inline: 1px; }
+  .tt .tt-d { padding-inline: 6px 2px; }
+  .tt thead th { font-size: .66rem; }
+  .tt td { font-size: .86rem; }
+}
+@media (hover: hover) {
+  .nz-year:hover { background: rgba(232, 185, 74, .18); }
+  .mn-btn:hover { background: #F4F8F3; border-color: #9FB8A8; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nz-year, .mn-btn { transition: transform .15s ease, background-color .2s ease, border-color .2s ease; }
+  .nz-year:active, .mn-btn:active { transform: scale(.97); }
+}
+
 /* ---- Hover (mouse only) ---- */
 @media (hover: hover) {
   .top-btn:hover { background: rgba(255, 255, 255, .12); }
@@ -494,6 +555,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <p class="nz-sub" data-i="nzSub">Namaz shuru hone ka waqt (hisaab se). Jamaat ka waqt neeche masjid card mein hai.</p>
     </div>
     <div class="nz-times" id="nzTimes"></div>
+    <button type="button" class="nz-year" id="yearBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-i="yearBtn">Poore Saal ke Waqt</span></button>
   </section>
 
   <div class="intro reveal" style="--d: 120ms">
@@ -631,6 +693,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <button class="save" type="button" id="locSave" disabled data-i="locSave">Location Save Karo</button>
         <a class="ghost" id="locCheck" target="_blank" rel="noopener" hidden data-i="locCheck">Maps mein check karo</a>
         <button class="ghost" type="button" id="locClose" data-i="close">Band Karo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="yearBox" role="dialog" aria-modal="true" aria-labelledby="yearTitle" hidden>
+    <div class="dialog dlg-wide">
+      <h2 class="dlg-title" id="yearTitle"><span data-i="yearBtn">Poore Saal ke Waqt</span> <span class="dlg-city" id="yearCity"></span></h2>
+      <p class="hint" data-i="method">Namaz shuru hone ka waqt. Karachi tareeqa (Fajr aur Isha 18°), Asr Hanafi.</p>
+      <div class="month-nav">
+        <button class="mn-btn" type="button" id="yearPrev" aria-label="Pichhla mahina" data-al="prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="mn-title" aria-live="polite"><div class="mn-g" id="yearMonth"></div><div class="mn-h" id="yearHijri"></div></div>
+        <button class="mn-btn" type="button" id="yearNext" aria-label="Agla mahina" data-al="nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="tt-wrap" id="yearTable" tabindex="0" role="region" aria-labelledby="yearMonth"></div>
+      <div class="btn-row two">
+        <button class="ghost" type="button" id="yearToday" data-i="today">Aaj</button>
+        <button class="ghost" type="button" id="yearClose" data-i="close">Band Karo</button>
       </div>
     </div>
   </div>
@@ -857,7 +936,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
       toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.',
       hMonths: 'Muharram|Safar|Rabi ul Awwal|Rabi us Sani|Jamadi ul Awwal|Jamadi us Sani|Rajab|Shaban|Ramzan|Shawwal|Zil Qada|Zil Hijja', hEra: 'Hijri',
-      nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Namaz shuru hone ka waqt (hisaab se). Jamaat ka waqt neeche masjid card mein hai.', p_sunrise: 'Sunrise'
+      nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Namaz shuru hone ka waqt (hisaab se). Jamaat ka waqt neeche masjid card mein hai.', p_sunrise: 'Sunrise',
+      yearBtn: 'Poore Saal ke Waqt', method: 'Namaz shuru hone ka waqt. Karachi tareeqa (Fajr aur Isha 18°), Asr Hanafi.', dateCol: 'Tareekh',
+      prevMonth: 'Pichhla mahina', nextMonth: 'Agla mahina'
     },
     en: {
       brand: 'Masjid Jamaat Times', salaam: 'Assalamu Alaikum', admin: 'Update Timings', cityLbl: 'Choose your city',
@@ -890,7 +971,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badTime: '{f} time is not valid. Write it like: 5:10 PM', saveFail: 'Could not save to the server. Check the internet and Save again.',
       toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.',
       hMonths: 'Muharram|Safar|Rabi al-Awwal|Rabi al-Thani|Jumada al-Ula|Jumada al-Akhirah|Rajab|Shaban|Ramadan|Shawwal|Dhul Qadah|Dhul Hijjah', hEra: 'AH',
-      nzTitle: "Today's Prayer Times", nzSub: 'Prayer start times (calculated). Jamaat times are on the masjid cards below.', p_sunrise: 'Sunrise'
+      nzTitle: "Today's Prayer Times", nzSub: 'Prayer start times (calculated). Jamaat times are on the masjid cards below.', p_sunrise: 'Sunrise',
+      yearBtn: 'Full Year Timetable', method: 'Prayer start times. Karachi method (Fajr and Isha 18°), Hanafi Asr.', dateCol: 'Date',
+      prevMonth: 'Previous month', nextMonth: 'Next month'
     },
     ur: {
       brand: 'مسجد جماعت ٹائمز', salaam: 'السلام علیکم', admin: 'اوقات اپڈیٹ کریں', cityLbl: 'اپنا شہر منتخب کریں',
@@ -923,7 +1006,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
       toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔',
       hMonths: 'محرم|صفر|ربیع الاول|ربیع الثانی|جمادی الاول|جمادی الثانی|رجب|شعبان|رمضان|شوال|ذوالقعدہ|ذوالحجہ', hEra: 'ہجری',
-      nzTitle: 'آج کے نماز کے اوقات', nzSub: 'نماز شروع ہونے کا وقت (حساب سے)۔ جماعت کا وقت نیچے مسجد کارڈ میں ہے۔', p_sunrise: 'طلوع'
+      nzTitle: 'آج کے نماز کے اوقات', nzSub: 'نماز شروع ہونے کا وقت (حساب سے)۔ جماعت کا وقت نیچے مسجد کارڈ میں ہے۔', p_sunrise: 'طلوع',
+      yearBtn: 'پورے سال کے اوقات', method: 'نماز شروع ہونے کا وقت۔ کراچی طریقہ (فجر اور عشاء 18°)، عصر حنفی۔', dateCol: 'تاریخ',
+      prevMonth: 'پچھلا مہینہ', nextMonth: 'اگلا مہینہ'
     },
     gu: {
       brand: 'મસ્જિદ જમાત ટાઈમ્સ', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
@@ -956,7 +1041,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
       toastOk: '{m} નો નવો સમય સેવ થઈ ગયો.', toastLive: ' હવે બધાને આ જ દેખાશે.', toastLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું, કારણ કે શેર્ડ ડેટાબેઝ સેટ નથી.',
       hMonths: 'મોહરમ|સફર|રબીઉલ અવ્વલ|રબીઉલ આખર|જમાદીલ અવ્વલ|જમાદીલ આખર|રજબ|શાબાન|રમઝાન|શવ્વાલ|ઝીલકાદ|ઝીલહજ', hEra: 'હિજરી',
-      nzTitle: 'આજના નમાજના સમય', nzSub: 'નમાજ શરૂ થવાનો સમય (ગણતરી મુજબ). જમાતનો સમય નીચે મસ્જિદ કાર્ડમાં છે.', p_sunrise: 'સૂર્યોદય'
+      nzTitle: 'આજના નમાજના સમય', nzSub: 'નમાજ શરૂ થવાનો સમય (ગણતરી મુજબ). જમાતનો સમય નીચે મસ્જિદ કાર્ડમાં છે.', p_sunrise: 'સૂર્યોદય',
+      yearBtn: 'આખા વર્ષના સમય', method: 'નમાજ શરૂ થવાનો સમય. કરાચી પદ્ધતિ (ફજર અને ઇશા 18°), અસર હનફી.', dateCol: 'તારીખ',
+      prevMonth: 'પાછલો મહિનો', nextMonth: 'આગલો મહિનો'
     }
   };
   /* ---- Nearby (mere paas) + masjid location update: text ---- */
@@ -1541,6 +1628,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     document.getElementById('nzCity').textContent = cityObj().name;
     document.getElementById('nzTimes').innerHTML = waqtTiles(times, next, next ? t('inDur', { d: dur(times[next] * 60 - nowSec) }) : '');
   }
+  /* ---- Mahine ke din (Poore Saal ke Waqt aur Calendar ke liye). Mahina = { y, m (1-12) } ---- */
+  function noonIST(y, m, d) { return new Date(Date.UTC(y, m - 1, d, 6, 30)); }   /* us din IST dopahar 12 baje */
+  function daysIn(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function addMonth(ym, n) { var x = ym.y * 12 + ym.m - 1 + n, y = Math.floor(x / 12); return { y: y, m: x - y * 12 + 1 }; }
+  function thisMonth() { var n = istYMD(new Date()); return { y: n.y, m: n.m }; }
+  function short12(min) { return (Math.floor(min / 60) % 12 || 12) + ':' + pad(min % 60); }   /* 318 -> "5:18" (table mein AM/PM nahi) */
+  /* Chuni hui zabaan mein tareekh ka format. Din aise dein: Date.UTC(y, m - 1, d) */
+  function dayFmt(opts) {
+    opts.timeZone = 'UTC';
+    try { return new Intl.DateTimeFormat(langObj().loc + '-u-nu-latn', opts); } catch (e) { return new Intl.DateTimeFormat('en-IN', opts); }
+  }
+  /* Is mahine mein kaun se Islami mahine hain: ['Jumada al-Ula', 'Jumada al-Akhirah 1448 AH'] */
+  function hijriSpan(ym) {
+    var a = hijriOf(noonIST(ym.y, ym.m, 1)), b = hijriOf(noonIST(ym.y, ym.m, daysIn(ym.y, ym.m)));
+    if (!a || !b) return [];
+    if (a.m === b.m && a.y === b.y) return [hijriMonth(a.m) + ' ' + a.y + ' ' + t('hEra')];
+    return [hijriMonth(a.m) + (a.y === b.y ? '' : ' ' + a.y), hijriMonth(b.m) + ' ' + b.y + ' ' + t('hEra')];
+  }
 
     var listEl = document.getElementById('list');
   var emptyEl = document.getElementById('empty');
@@ -1711,8 +1816,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return null;
   }
   function openOverlay(box, focusEl) { box.hidden = false; document.body.style.overflow = 'hidden'; focusEl.focus(); }
-  var langBox = $('langBox'), locBox = $('locBox');
-  function closeOverlays() { pwBox.hidden = true; updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; document.body.style.overflow = ''; }
+  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox');
+  function closeOverlays() { pwBox.hidden = true; updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -1785,7 +1890,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!pwBox.hidden || !updBox.hidden) cancel();
+    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!pwBox.hidden || !updBox.hidden) cancel();
   });
 
   $('updForm').addEventListener('submit', function (e) {
@@ -2198,6 +2303,53 @@ var syncState = 'local', syncChecked = false;
     if (b) { setLang(b.getAttribute('data-l')); closeLang(); }
     else if (e.target === langBox) closeLang();
   });
+  /* =====================================================================
+     POORE SAAL KE WAQT (popup): chune hue shehar ka ek mahine ka table.
+     Mahina aage / peeche karke saal bhar ke waqt dekh sakte hain.
+     ===================================================================== */
+  var yearYM = thisMonth();   /* jo mahina dikh raha hai */
+  function monthNav(id, ym) {   /* upar: "November 2026" aur us mahine ke Islami mahine */
+    $(id + 'Month').textContent = dayFmt({ month: 'long', year: 'numeric' }).format(Date.UTC(ym.y, ym.m - 1, 1));
+    $(id + 'Hijri').innerHTML = hijriSpan(ym).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' – ');
+  }
+  function renderYear() {
+    var ym = yearYM, now = istYMD(new Date()), rows = [];
+    var wd = dayFmt({ weekday: 'short' }), full = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    for (var d = 1; d <= daysIn(ym.y, ym.m); d++) {
+      var day = Date.UTC(ym.y, ym.m - 1, d), times = cityTimes(ym.y, ym.m, d), h = hijriOf(noonIST(ym.y, ym.m, d));
+      var today = ym.y === now.y && ym.m === now.m && d === now.d;
+      var cls = [today ? 'today' : '', new Date(day).getUTCDay() === 5 ? 'fri' : ''].join(' ').trim();   /* 5 = Jumma */
+      /* Islami mahine ka naam: table ke shuru mein, aur jahan naya Islami mahina shuru ho */
+      if (h && (d === 1 || h.d === 1)) rows.push('<tr class="tt-hm"><td colspan="7">' + esc(hijriMonth(h.m) + ' ' + h.y + ' ' + t('hEra')) + '</td></tr>');
+      rows.push('<tr' + (cls ? ' class="' + cls + '"' : '') + (today ? ' aria-current="date"' : '') + '><th scope="row" class="tt-d">' +
+        '<span class="tt-dd" aria-hidden="true"><b>' + d + '</b> <span class="tt-w">' + esc(wd.format(day)) + '</span>' + (h ? '<span class="tt-h">' + h.d + '</span>' : '') + '</span>' +
+        '<span class="vh">' + esc(full.format(day) + (h ? ', ' + hijriText(h) : '')) + '</span></th>' +
+        WAQT.map(function (k) { return '<td>' + short12(times[k]) + '</td>'; }).join('') + '</tr>');
+    }
+    monthNav('year', ym);
+    $('yearCity').textContent = cityObj().name;
+    $('yearTable').innerHTML = '<table class="tt"><thead><tr><th scope="col" class="tt-d">' + esc(t('dateCol')) + '</th>' +
+      WAQT.map(function (k) { return '<th scope="col">' + ICON[k] + '<span>' + esc(t(WAQT_KEY[k])) + '</span></th>'; }).join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  }
+  function yearScroll() {   /* aaj ka din table mein sab se upar (doosre mahine shuru se) */
+    var wrap = $('yearTable'), row = wrap.querySelector('tr.today');
+    wrap.scrollTop = row ? row.offsetTop - wrap.querySelector('thead').offsetHeight : 0;
+  }
+  function yearGo(ym) { yearYM = ym; renderYear(); yearScroll(); }
+  function closeYear() { closeOverlays(); $('yearBtn').focus({ preventScroll: true }); }
+  $('yearBtn').addEventListener('click', function () {
+    if (!CITY_CENTER[cityName]) return;
+    yearYM = thisMonth(); renderYear();
+    openOverlay(yearBox, $('yearTable'));
+    yearScroll();
+  });
+  $('yearPrev').addEventListener('click', function () { yearGo(addMonth(yearYM, -1)); });
+  $('yearNext').addEventListener('click', function () { yearGo(addMonth(yearYM, 1)); });
+  $('yearToday').addEventListener('click', function () { yearGo(thisMonth()); });
+  $('yearClose').addEventListener('click', closeYear);
+  yearBox.addEventListener('click', function (e) { if (e.target === yearBox) closeYear(); });
+
   animateList();   /* pehli baar page khulne par */
   applyLang();
 

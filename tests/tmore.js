@@ -116,6 +116,19 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     chk(reduced ? 'reduced motion: no card animations' : 'cards animate on filter change, not on the minute refresh', onTick === 0 && (reduced ? onFilter === 0 : onFilter > 0), { onTick, onFilter });
     await actx.close();
   }
+  // Update Timings: anyone can open the form and save, no password
+  const uctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  const upg = await uctx.newPage(); upg.errs = []; upg.on('pageerror', e => upg.errs.push(e.message));
+  await upg.goto('http://localhost:8792/index.html'); await upg.waitForTimeout(300);
+  await upg.click('#adminBtn'); await upg.waitForTimeout(150);
+  const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));
+  const ukey = await upg.inputValue('#uMasjid');
+  await upg.fill('#u-fajr', '5:55 AM'); await upg.click('#uSave'); await upg.waitForTimeout(300);
+  const us = await upg.evaluate(k => ({ closed: document.getElementById('updBox').hidden, card: (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '' }), ukey);
+  chk('Update Timings opens the form straight away (no password) and saves', uf.open && uf.focus === 'uMasjid' && uf.pw === 0 && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
+  await upg.click('#adminBtn'); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
+  chk('Escape closes the form and focus goes back to the button', await upg.evaluate(() => document.getElementById('updBox').hidden && document.activeElement.id === 'adminBtn'));
+  await uctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

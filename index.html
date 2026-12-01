@@ -348,12 +348,10 @@ h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7.6vw, 2.75rem); line
 }
 .dialog h2 { margin: 0 0 10px; font-weight: 800; font-size: 1.45rem; line-height: 1.2; letter-spacing: -.01em; }
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
-.dialog input[type="text"], .dialog input[type="password"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #C9D6CC; background: #fff; color: var(--ink); font: 400 1.1rem var(--font-body); }
+.dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #C9D6CC; background: #fff; color: var(--ink); font: 400 1.1rem var(--font-body); }
 .dialog select { font-weight: 700; }
 .dialog input::placeholder { color: #66786E; }
 .dialog input:focus-visible, .dialog select:focus-visible { border-color: var(--green-700); box-shadow: 0 0 0 4px rgba(21, 90, 68, .15); }
-.dialog .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
-.dialog .check input { width: 24px; height: 24px; accent-color: var(--green-800); }
 .dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF6DB; border: 1px solid #EFD27C; font-weight: 700; font-size: 1rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .fields > div { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }   /* do line wale label par bhi boxes ek line mein */
@@ -649,20 +647,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
 </main>
 
-  <div class="overlay" id="pwBox" role="dialog" aria-modal="true" aria-labelledby="pwTitle" hidden>
-    <form class="dialog" id="pwForm" autocomplete="off">
-      <h2 id="pwTitle" data-i="pwTitle">Password daalein</h2>
-      <label for="pw" data-i="pwLbl">Password</label>
-      <input id="pw" type="password" autocomplete="off">
-      <label class="check"><input type="checkbox" id="pwShow"><span data-i="pwShow">Password dikhao</span></label>
-      <div class="err" id="pwErr" role="alert"></div>
-      <div class="btn-row">
-        <button class="save" type="submit" data-i="open">Kholo</button>
-        <button class="ghost" type="button" id="pwCancel" data-i="close">Band Karo</button>
-      </div>
-    </form>
-  </div>
-
   <div class="overlay" id="updBox" role="dialog" aria-modal="true" aria-labelledby="updTitle" hidden>
     <form class="dialog" id="updForm" autocomplete="off" novalidate>
       <h2 id="updTitle" data-i="updTitle">Timings Update Karo</h2>
@@ -818,7 +802,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Yahan apne database ka link paste karein, jaise:
      'https://masjid-nanded-default-rtdb.asia-southeast1.firebasedatabase.app' */
   var FIREBASE_URL = '';
-  var ADMIN_PASSWORD = 'nanded123';     /* Sirf dikhawe ka lock hai: yeh page ke code mein dikh jata hai */
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab (-, Not Available, After Azaan) = null = "waqt nahi hai". */
   function tv(x) {
@@ -984,7 +967,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'Google Maps mein kholo',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
-      pwTitle: 'Password daalein', pwLbl: 'Password', pwShow: 'Password dikhao', open: 'Kholo', close: 'Band Karo', pwBad: 'Galat password hai',
+      close: 'Band Karo',
       updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
@@ -1020,7 +1003,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'Open in Google Maps',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
-      pwTitle: 'Enter password', pwLbl: 'Password', pwShow: 'Show password', open: 'Open', close: 'Close', pwBad: 'Wrong password',
+      close: 'Close',
       updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
@@ -1056,7 +1039,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'گوگل میپس میں کھولیں',
       min: 'منٹ', hr: 'گھنٹے', p_fajr: 'فجر', p_zuhr: 'ظہر', p_asr: 'عصر', p_maghrib: 'مغرب', p_isha: 'عشاء', p_jumuah: 'جمعہ',
       langTitle: 'Language / ભાષા / زبان',
-      pwTitle: 'پاس ورڈ درج کریں', pwLbl: 'پاس ورڈ', pwShow: 'پاس ورڈ دکھائیں', open: 'کھولیں', close: 'بند کریں', pwBad: 'غلط پاس ورڈ',
+      close: 'بند کریں',
       updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کے لیے "After Azaan" بھی لکھ سکتے ہیں۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
@@ -1092,7 +1075,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'ગૂગલ મેપ્સમાં ખોલો',
       min: 'મિનિટ', hr: 'કલાક', p_fajr: 'ફજર', p_zuhr: 'ઝુહર', p_asr: 'અસર', p_maghrib: 'મગરિબ', p_isha: 'ઇશા', p_jumuah: 'જુમ્આ',
       langTitle: 'Language / ભાષા / زبان',
-      pwTitle: 'પાસવર્ડ દાખલ કરો', pwLbl: 'પાસવર્ડ', pwShow: 'પાસવર્ડ બતાવો', open: 'ખોલો', close: 'બંધ કરો', pwBad: 'ખોટો પાસવર્ડ',
+      close: 'બંધ કરો',
       updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબ માટે "After Azaan" પણ લખી શકો છો.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
@@ -1851,11 +1834,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     qEl.value = ''; areaEl.value = 'all'; render(); animateList(); qEl.focus();
   });
 
-  /* ---- Timings Update Karo: password box + form ---- */
+  /* ---- Timings Update Karo: form (koi bhi bhar sakta hai) ---- */
   var $ = function (id) { return document.getElementById(id); };
   var FIELDS = [['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha'], ['jumuah', 'Jumuah']];
   var DEFAULT_AP = { fajr: 'AM', zuhr: 'PM', asr: 'PM', maghrib: 'PM', isha: 'PM', jumuah: 'PM' };
-  var pwBox = $('pwBox'), updBox = $('updBox'), toastTimer = 0;
+  var updBox = $('updBox'), toastTimer = 0;
 
   /* "5:10 PM", "5.10pm", "5:10" (AM/PM na ho to Fajr = AM, baaki = PM) -> "17:10". Galat ho to null. */
   function parse12(str, key) {
@@ -1878,7 +1861,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function openOverlay(box, focusEl) { box.hidden = false; document.body.style.overflow = 'hidden'; focusEl.focus(); }
   var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox');
-  function closeOverlays() { pwBox.hidden = true; updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; document.body.style.overflow = ''; }
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -1930,28 +1913,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   setCity(cityName);
 
   $('adminBtn').addEventListener('click', function () {
-    $('pw').value = ''; $('pw').type = 'password'; $('pwShow').checked = false; $('pwErr').textContent = '';
-    openOverlay(pwBox, $('pw'));
-  });
-  $('pwShow').addEventListener('change', function () { $('pw').type = $('pwShow').checked ? 'text' : 'password'; });
-  $('pwForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if ($('pw').value === ADMIN_PASSWORD) {
-      $('pw').value = ''; $('pwErr').textContent = '';
-      pwBox.hidden = true;
-      fillForm();
-      openOverlay(updBox, $('uMasjid'));
-    } else {
-      $('pwErr').textContent = t('pwBad');
-      $('pw').focus();
-    }
+    fillForm();
+    openOverlay(updBox, $('uMasjid'));
   });
   function cancel() { closeOverlays(); $('adminBtn').focus(); }
-  $('pwCancel').addEventListener('click', cancel);
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!pwBox.hidden || !updBox.hidden) cancel();
+    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!updBox.hidden) cancel();
   });
 
   $('updForm').addEventListener('submit', function (e) {

@@ -17,7 +17,6 @@ const { PAGE_URL, out } = require('./helpers');
   console.log('overflow', await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth));
   // update form: save Mumbra masjid with After Azaan + 2 Juma
   await pg.click('#adminBtn'); await pg.waitForTimeout(100);
-  await pg.fill('#pw', 'nanded123').catch(()=>{});
   console.log('ERR', JSON.stringify(errs));
   process.exitCode = errs.length ? 1 : 0;
   await b.close();

@@ -5,7 +5,7 @@ const { PAGE_URL } = require('./helpers');
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   const pg = await ctx.newPage(); const errs=[]; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(PAGE_URL); await pg.waitForTimeout(300);
-  await pg.click('#adminBtn'); await pg.fill('#pw','nanded123'); await pg.press('#pw','Enter'); await pg.waitForTimeout(200);
+  await pg.click('#adminBtn'); await pg.waitForTimeout(200);
   const opts = await pg.locator('#uMasjid option').count();
   const key = await pg.locator('#uMasjid option', {hasText:'Taiba Masjid'}).getAttribute('value');
   await pg.selectOption('#uMasjid', key); await pg.waitForTimeout(100);

@@ -26,7 +26,7 @@ const { PAGE_URL, out } = require('./helpers');
   // popups
   await pg.click('#langBtn'); await pg.waitForTimeout(100); await pg.screenshot({ path: out('u_lang.png') });
   await pg.click('#langClose');
-  await pg.click('#adminBtn'); await pg.fill('#pw','nanded123'); await pg.press('#pw','Enter'); await pg.waitForTimeout(150);
+  await pg.click('#adminBtn'); await pg.waitForTimeout(150);
   await pg.screenshot({ path: out('u_form.png') });
   console.log('400 overflow', await ov(pg));
   // Mumbra Friday noon, Urdu

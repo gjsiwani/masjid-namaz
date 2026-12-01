@@ -178,7 +178,8 @@ h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7.6vw, 2.75rem); line
 .chip { min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #fff; font: 700 .98rem/1.2 var(--font-body); cursor: pointer; overflow-wrap: anywhere; }
 .chip svg { width: 20px; height: 20px; flex: none; opacity: .9; }
 .chip[aria-pressed="true"] { background: var(--gold-grad); border-color: transparent; color: var(--ink); box-shadow: 0 8px 18px -10px rgba(232, 185, 74, .9); }
-.selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.selects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* phone par ek ke neeche ek, taaki poora naam dikhe */
+@media (min-width: 560px) { .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sel { min-width: 0; }
 .sel select:disabled { opacity: .45; cursor: not-allowed; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .1); color: var(--mist); font-size: .88rem; }

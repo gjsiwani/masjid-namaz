@@ -346,7 +346,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <select id="city"></select>
     </div>
     <div class="stats">
-      <div class="total" id="total">Total Masjids: 46</div>
+      <div class="total" id="total">Total Masjids: 8</div>
       <div class="mix" id="mix"></div>
     </div>
     <div class="sync" id="sync" role="status"><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
@@ -603,17 +603,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     CITIES.push({ name: name, label: label, list: list });
   }
 
-  /* ============================ SHEHAR 1: NANDED (46 masjid) ============================ */
+  /* ============================ SHEHAR 1: NANDED (8 masjid) ============================ */
   C('Nanded', 'Nanded', [
     M('Masjid-E-Ilahi', 'Hyder Bagh, Degloor Naka', {
       times: ['06:05', '13:30', '16:30', '17:48', '19:30', '13:30'],
       extras: [['Zuhr Azan', '1:15 PM'], ['Tahajjud', 'Start 11:59 PM - End 5:18 AM']],
       updated: '2026-11-26'
     }),
-    M('Masjid E Muhammadiya', 'Peer Nagar, Anand Nagar'),
-    M('Masjid E Suleman', 'Mafco Road, Sai Nagar'),
-    M('Masjid E Hazrat Yateem Shah Wali Qadri', 'Hyder Bagh, Tipu Sultan Road'),
-    M('Masjid E Aarefeen', 'Degloor Naka, Chuna Bhatti'),
     M('Masjid E Razavi Jamali', 'Maltekdi, Tipu Sultan Road', {
       times: ['06:10', '13:35', '16:30', '17:48', '19:45', '13:45'],
       updated: '2026-11-26'
@@ -622,12 +618,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       times: ['06:10', '13:30', '16:30', '17:49', '19:30', '13:45'],
       updated: '2026-11-26'
     }),
-    M('Mohammadi Sunni Masjid', 'Gawalipura'),
     M('Shahi Masjid', 'Sai Nagar, Shahi Nagar', {
       times: ['06:05', '13:35', '16:30', '17:47', '19:30', '13:30'],
       updated: '2026-11-26'
     }),
-    M('Chand Masjid', 'Sai Nagar, Raza Chowk'),
     M('Kacchi Madina Masjid', 'Old Mondha', {
       times: ['06:05', '13:30', '16:30', '17:48', '19:45', '13:30'],
       extras: [['Tulu / Sunrise', '6:34 AM'], ['Zawal End', '12:08 PM'], ['Gurub End', '5:41 PM'], ['Sahr', '5:08 AM'], ['Iftar', '5:46 PM']],
@@ -637,46 +631,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       times: ['06:10', '13:30', '16:30', '17:48', '19:45', '13:30'],
       updated: '2026-11-26'
     }),
-    M('Masjid E Badi Dargah', 'Badi Dargah Shareef, Gadipura'),
-    M('Jama Masjid', 'Qila Road, Chowk'),
-    M('Taajul Masjid', 'Taj Nagar, Chuna Bhatti'),
-    M('Masjid E Mohammedia', 'Bondhar Road, Qidwai Nagar, Iqbal Nagar'),
-    M('Masjid E Rifaiyya', 'Shri Nagar'),
-    M('Masjid E Dargah Hazrat Mastaan Shah Wali', 'Mohammad Ali Road, Chowk'),
-    M('Masjid E Saraye Fakhrullah Shah', 'Itwara'),
-    M('Masjid E Khwaja Gareeb Nawaz', 'Dhanegaon'),
     M('Masjid E Younus', 'Opp Nanded Railway Station, Nanded', {
       times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:10'],
       updated: '2026-11-26'
     }),
-    M('Mohammediya Masjid', 'Peer Burhanuddin Nagar, Anand Nagar'),
-    M('Mohammedia Masjid', 'Noori Chowk, Maltekdi'),
-    M('Masjid E Saraye Naavghaat', 'Naavghaat, Karbala'),
-    M('Masjid-E-Ghousiya', 'Durvesh Nagar'),
-    M('Masjid-E-Mohammediya', 'Mahbubnagar'),
-    M('Masjid-E-Garib Nawaz', 'Mahbub Nagar'),
-    M('Masjid E Sailani', 'Sailani Nagar'),
-    M('Masjid-E-Faizan E Raza', 'Karamveer Nagar, Gyan Mata School, Airport Road'),
-    M('Jama Masjid Kamtha', 'Kamtha'),
-    M('Masjid-E-Noori', 'Ashraf Nagar'),
-    M('Masjid E Turabuddin', 'Visawa Nagar / VIP Road, Nanded'),
-    M('Masjid E Rahmatiya', 'Nandi Gram Society'),
-    M('Masjid E Anwarullah', 'Danish Function Hall Ke Piche'),
-    M('Masjid E Abululai', 'Asra Nagar'),
-    M('Raza Masjid', 'Eidgah Road, Degloor Naka, Raza Nagar'),
-    M('Habibiya Masjid', 'Habibiya Colony'),
-    M('Masjid E Rahmaniya', 'Gadegao Road'),
-    M('Masjid E Faizane Maula Ali', 'Iqbal Nagar'),
-    M('Masjid E Muhammadiya', 'Rahmat Nagar'),
     M('Masjid-E-Sufi Azam', 'Khadakpura', {
       times: ['06:05', '13:30', '16:30', '17:48', '19:45', '13:45'],
       updated: '2026-11-26'
-    }),
-    M('Masjid E Gausiya', 'Gausiya Colony, Waghi Road'),
-    M('Masjid E Gulam Muhammad Khan', 'GM Colony, Waghi Road'),
-    M('Masjid E Rahmaniya', 'Dulha Shah, Rahman Nagar'),
-    M('Masjid E Usman', 'Shahi Mill'),
-    M('Masjid-E-Ghousiya', 'Vishnupuri')
+    })
   ]);
 
   /* ============================ SHEHAR 2: MUMBRA, THANE (10 masjid) ============================ */

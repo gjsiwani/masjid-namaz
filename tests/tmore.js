@@ -31,7 +31,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     await ctx.route('https://fb.example.com/**', r => { const u = r.request().url(), m = r.request().method(), h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
       if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
       if (m === 'PUT') { puts.push([u, r.request().postData()]); return r.fulfill({ status: putStatus, headers: h, contentType: 'application/json', body: putStatus === 200 ? r.request().postData() : '{}' }); }
-      if (u.includes('/location.json')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ [KEY]: { lat: 19.14, lng: 77.33, at: 1 }, junk: { lat: 'x' }, 'masjid-e-suleman-mafco-road-sai-nagar': { lat: 55, lng: 10, at: 1 } }) });
+      if (u.includes('/location.json')) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ [KEY]: { lat: 19.14, lng: 77.33, at: 1 }, junk: { lat: 'x' }, 'masjid-e-razavi-jamali-maltekdi-tipu-sultan-road': { lat: 55, lng: 10, at: 1 } }) });
       return r.fulfill({ headers: h, contentType: 'application/json', body: 'null' }); });
   });
   await pg.waitForTimeout(500);

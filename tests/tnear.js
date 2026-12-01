@@ -23,13 +23,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   let pg = await mk({ latitude: 19.1383, longitude: 77.3210, accuracy: 20 }, true);
   // 1. no coords yet
   chk('near button visible', await pg.isVisible('#nearBtn'));
-  chk('every card has location button (todo)', (await pg.locator('#list .btn.loc.todo').count()) === (await pg.locator('#list .card').count()));
+  const allCards = await pg.locator('#list .card').count();
+  chk('every card has location button (todo)', allCards > 0 && (await pg.locator('#list .btn.loc.todo').count()) === allCards);
   await pg.click('#nearBtn'); await pg.waitForTimeout(400);
   chk('near bar shown with none-note', await pg.isVisible('#nearBar') && /location/i.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
   chk('no cards, no empty box in near w/o coords', (await pg.locator('#list .card').count()) === 0 && !(await pg.isVisible('#empty')));
   chk('sort/area disabled', await pg.isDisabled('#sort') && await pg.isDisabled('#area'));
   await pg.click('#nearOff'); await pg.waitForTimeout(200);
-  chk('exit near restores list', (await pg.locator('#list .card').count()) > 40 && !(await pg.isDisabled('#sort')));
+  chk('exit near restores list', (await pg.locator('#list .card').count()) === allCards && !(await pg.isDisabled('#sort')));
   // 2. add locations
   const k0 = await addLoc(pg, 0, 'paste', 'https://maps.google.com/?q=19.1390,77.3215');
   chk('paste parsed', /19\.13900, 77\.32150/.test(await pg.textContent('#locRes')), await pg.textContent('#locRes'));

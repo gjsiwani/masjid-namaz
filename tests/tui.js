@@ -15,10 +15,10 @@ const { PAGE_URL, out } = require('./helpers');
   // evening (7:40 PM): done cards + missed box
   let pg = await page(400, '2026-11-26T14:10:00Z');
   await pg.locator('#list > *').nth(0).screenshot({ path: out('u_done.png') });
-  await pg.locator('#list > *').nth(2).screenshot({ path: out('u_dummy.png') });
-  // dummy + more details open
+  await pg.locator('#list > *').nth(2).screenshot({ path: out('u_card3.png') });
+  // more details open
   await pg.locator('#list > *').nth(2).locator('summary').click();
-  await pg.locator('#list > *').nth(2).screenshot({ path: out('u_dummy_open.png') });
+  await pg.locator('#list > *').nth(2).screenshot({ path: out('u_card3_open.png') });
   // empty
   await pg.fill('#q','zzzz'); await pg.waitForTimeout(100);
   await pg.screenshot({ path: out('u_empty.png'), clip:{x:0,y:900,width:400,height:700}, fullPage:true });

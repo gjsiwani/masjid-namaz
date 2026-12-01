@@ -171,6 +171,17 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     await pg.context().close();
   }
 
+  // 5. "After Azaan" Maghrib gets the "over" tick 10 min after the city's Maghrib (Mumbra, 26 Nov 2026: about 5:58 PM)
+  const azaanTicks = async iso => {
+    const pg = await at(iso, '', 'Mumbra');
+    const r = await pg.$$eval('#list .cell', cs => cs.filter(c => /Maghrib/.test(c.querySelector('.n').textContent) && /After Azaan/.test(c.textContent))
+      .map(c => c.classList.contains('done') && !!c.querySelector('.ico.ck')));
+    const errs = pg.errs; await pg.context().close();
+    return { r, errs };
+  };
+  const before = await azaanTicks('2026-11-26T12:35:00Z'), after = await azaanTicks('2026-11-26T12:42:00Z');   // 6:05 PM and 6:12 PM IST
+  chk('"After Azaan" Maghrib: no tick at 6:05 PM, tick at 6:12 PM', before.r.length === 10 && before.r.every(x => !x) && after.r.length === 10 && after.r.every(x => x) && !before.errs.length && !after.errs.length, { before, after });
+
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

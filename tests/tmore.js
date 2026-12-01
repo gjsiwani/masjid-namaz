@@ -88,6 +88,17 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const kept = await rpg.evaluate(k => { const a = document.activeElement; return { open: document.querySelectorAll('#list details[open]').length, focus: a.matches('.btn.dir') && a.closest('.card').getAttribute('data-key') === k }; }, fkey);
   chk('minute re-render keeps details open and focus', kept.open === 1 && kept.focus && !rpg.errs.length, { kept, errs: rpg.errs });
   await rctx.close();
+  // no dummy / placeholder data on any card of any city, details included
+  const dctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  const dpg = await dctx.newPage(); await dpg.goto('http://localhost:8792/index.html'); await dpg.waitForTimeout(300);
+  const leaks = [];
+  for (const city of await dpg.$$eval('#city option', os => os.map(o => o.value))) {
+    await dpg.selectOption('#city', city); await dpg.waitForTimeout(150);
+    const txt = await dpg.evaluate(() => { document.querySelectorAll('#list details').forEach(d => { d.open = true; }); return document.body.innerText; });
+    if (/dummy|placeholder|00000 00000/i.test(txt)) leaks.push(city);
+  }
+  chk('no dummy or placeholder data shown', !leaks.length, leaks);
+  await dctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

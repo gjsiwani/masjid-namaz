@@ -11,7 +11,7 @@ const { PAGE_URL, out } = require('./helpers');
   await pg.waitForTimeout(500);
   const st = async () => ({
     brand: await pg.textContent('.brand-name'), title: await pg.title(),
-    total: await pg.textContent('#total'), mix: await pg.textContent('#mix'),
+    total: await pg.textContent('#total'),
     cards: await pg.locator('#list > *').count(),
     overflow: await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth),
     zero: (await pg.textContent('#list')).includes('0:00'),

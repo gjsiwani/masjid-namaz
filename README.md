@@ -15,7 +15,7 @@ There is no build step and no dependency to install.
 
 ## Features
 
-- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, imam, contact, facilities.
+- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
 - **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Search, prayer filter, sort and area filter.**
@@ -26,7 +26,7 @@ There is no build step and no dependency to install.
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a WhatsApp / Google Maps link or plain `lat, lng`.
 - **Update the timings** button on every card (sends a WhatsApp message to the admin) and a password-protected form where the admin edits a masjid's timings.
-- Real vs. dummy data is clearly marked, and old timings show a "may be outdated" warning (after 30 days).
+- Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
 ## Settings
@@ -36,7 +36,6 @@ All settings are at the top of the `<script>` in `index.html`.
 | Setting | What it does |
 |---|---|
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
-| `SHOW_DUMMY` | `true` shows every masjid including placeholder data; set `false` at public launch to show only masajid with real timings |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
 | `REPORT_NUMBER` | Admin WhatsApp number with country code, no `+` (for example `919876543210`) |
@@ -61,7 +60,7 @@ M('Masjid E Younus', 'Opp Railway Station', {
 }),
 ```
 
-- A masjid without `times` is shown as dummy data.
+- Fill in only what you know. Nothing is filled with placeholder values: a masjid without `times` shows "Time not added yet", and imam, contact and facilities appear only when given.
 - Maghrib can be `'After Azaan'`; Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 

@@ -53,7 +53,7 @@ Each city is a block `C('Nanded', 'Nanded', [ ... ])` and each masjid is one `M(
 
 ```js
 M('Masjid E Younus', 'Opp Railway Station', {
-  times: ['06:10', '13:45', '16:30', '18:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
+  times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
   updated: '2026-11-30',
   imam: 'Imam Sahab', contact: '98765 43210',
   facilities: ['Wudu Khana', 'Parking'],

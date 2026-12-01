@@ -71,6 +71,12 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
   await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
+  // phones: standards mode at the device width, not a zoomed-out desktop page
+  const mctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
+  const mpg = await mctx.newPage(); await mpg.goto('http://localhost:8792/index.html'); await mpg.waitForTimeout(300);
+  const mv = await mpg.evaluate(() => ({ mode: document.compatMode, width: innerWidth, scale: visualViewport.scale }));
+  chk('phone: standards mode at device width', mv.mode === 'CSS1Compat' && mv.width === 360 && mv.scale === 1, mv);
+  await mctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

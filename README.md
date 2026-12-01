@@ -17,6 +17,10 @@ There is no build step and no dependency to install.
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
+- **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
+- **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
+- **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
+- **Calendar**: the English and Islamic date of every day. Choosing a day shows its full dates and its prayer times.
 - **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
@@ -37,6 +41,7 @@ All settings are at the top of the `<script>` in `index.html`.
 |---|---|
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
+| `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
 | `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
 | `ADMIN_PASSWORD` | Password of the timings form. It is only a light lock: anyone can read it in the page source |
 
@@ -64,7 +69,7 @@ M('Masjid E Younus', 'Opp Railway Station', {
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
 ### Add a city
-Add another `C('City', 'Label', [ ... ])` block and set its map start point in `CITY_CENTER`.
+Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times.
 
 ## Shared database (optional)
 
@@ -84,7 +89,7 @@ Without a database, edits live only in that phone's browser. To share them with 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -98,7 +103,7 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js` and `tmore.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js` and `tnamaz.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 
@@ -112,4 +117,5 @@ node tests/tnear.js
 - No masjid coordinates are bundled. "Near Me" fills up as locations are added.
 - Short Google links such as `maps.app.goo.gl/...` cannot be read; open them in Maps and paste the full link.
 - Distances are straight-line, not road distance.
+- Prayer times are calculated for the city centre and can differ by a minute or so across the city. The Islamic date can differ by a day from the local moon sighting announcement.
 - Always confirm the timing with the masjid before the prayer.

@@ -1,0 +1,176 @@
+// Islamic date, today's namaz times, full-year timetable and calendar.
+const { chromium } = require('playwright');
+const { serve } = require('./helpers');
+let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
+(async () => {
+  const srv = await serve(8793); const b = await chromium.launch();
+  // the page at a fixed moment, optionally in another language / city / screen size
+  async function at(iso, lang, city, ctxOpts) {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 400, height: 900 } }, ctxOpts || {}));
+    await ctx.addInitScript(([l, c]) => { try { if (l) localStorage.setItem('mjt-lang', l); if (c) localStorage.setItem('mjt-city', c); } catch (e) {} }, [lang || '', city || '']);
+    const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
+    await pg.clock.install({ time: new Date(iso) });
+    await pg.goto('http://localhost:8793/'); await pg.waitForTimeout(400);
+    return pg;
+  }
+
+  // 1. Islamic date: India is usually one day after Saudi (Umm al-Qura), so HIJRI_ADJUST = -1
+  for (const [iso, want, what] of [
+    ['2026-12-01T04:30:00Z', '20 Jumada al-Akhirah 1448 AH', 'on 1 Dec 2026'],
+    ['2025-03-02T04:30:00Z', '1 Ramadan 1446 AH', 'India 1st Ramadan 1446 (2 Mar 2025)'],
+    ['2025-03-31T04:30:00Z', '1 Shawwal 1446 AH', 'India Eid ul-Fitr 1446 (31 Mar 2025)'],
+    ['2025-06-07T04:30:00Z', '10 Dhul Hijjah 1446 AH', 'India Eid ul-Adha 1446 (7 Jun 2025)']]) {
+    const pg = await at(iso);
+    const got = (await pg.textContent('#hijri')).trim();
+    chk(`Islamic date ${what}: ${want}`, got === want && !pg.errs.length, { got, errs: pg.errs });
+    await pg.context().close();
+  }
+  const ur = await at('2026-12-01T04:30:00Z', 'ur');
+  const urTxt = (await ur.textContent('#hijri')).trim();
+  chk('Islamic date in Urdu', urTxt === '20 جمادی الثانی 1448 ہجری', urTxt);
+  await ur.context().close();
+
+  // 2. Today's namaz start times: within 1 minute of a reference
+  //    (api.aladhan.com, method 1 = University of Islamic Sciences Karachi, school 1 = Hanafi, Asia/Kolkata)
+  const REF = {
+    Nanded: { '2026-11-26': ['05:18', '06:35', '12:08', '16:06', '17:41', '18:58'], '2026-06-21': ['04:21', '05:44', '12:22', '17:00', '19:01', '20:24'] },
+    Mumbra: { '2026-11-26': ['05:35', '06:52', '12:25', '16:23', '17:58', '19:15'], '2026-06-21': ['04:38', '06:01', '12:40', '17:18', '19:18', '20:42'] }
+  };
+  const toMin = s => { const m = /(\d+):(\d+)\s*(AM|PM)?/.exec(s); let h = +m[1]; if (m[3]) h = h % 12 + (m[3] === 'PM' ? 12 : 0); return h * 60 + +m[2]; };
+  for (const city of Object.keys(REF)) for (const day of Object.keys(REF[city])) {
+    const pg = await at(day + 'T04:30:00Z', '', city);   // 10:00 AM IST
+    const got = await pg.$$eval('#nzTimes .wq-t', els => els.map(e => e.textContent.trim()));
+    const diffs = got.map((g, i) => toMin(g) - toMin(REF[city][day][i]));
+    const title = (await pg.textContent('#nzCity')).trim();
+    chk(`${city} ${day}: 6 start times within 1 min of reference`, got.length === 6 && diffs.every(d => Math.abs(d) <= 1) && title === city && !pg.errs.length, { got, diffs, title, errs: pg.errs });
+    const next = await pg.$$eval('#nzTimes .wq.next', els => els.map(e => e.textContent));
+    chk(`${city} ${day} 10 AM: next is Zuhr with a countdown`, next.length === 1 && /Zuhr/.test(next[0]) && /in \d/.test(next[0]), next);
+    await pg.context().close();
+  }
+  const late = await at('2026-11-26T17:30:00Z');   // 11 PM IST, after Isha
+  chk('after Isha nothing is marked next', (await late.$$('#nzTimes .wq.next')).length === 0 && (await late.$$('#nzTimes .wq')).length === 6);
+  await late.selectOption('#city', 'Mumbra'); await late.waitForTimeout(150);
+  chk('city change updates the card', (await late.textContent('#nzCity')).trim() === 'Mumbra');
+  await late.context().close();
+
+  // 3. Full-year timetable popup (month by month)
+  const yr = await at('2026-11-26T04:30:00Z');   // Thursday 26 Nov 2026, 10:00 AM IST, Nanded
+  await yr.click('#yearBtn'); await yr.waitForTimeout(300);
+  const info = () => yr.evaluate(() => {
+    const wrap = document.getElementById('yearTable'), today = wrap.querySelector('tr[aria-current="date"]');
+    const rows = [...wrap.querySelectorAll('tbody tr:not(.tt-hm)')];
+    return {
+      open: !document.getElementById('yearBox').hidden, month: document.getElementById('yearMonth').textContent,
+      hijri: document.getElementById('yearHijri').textContent, city: document.getElementById('yearCity').textContent,
+      days: rows.length, fri: wrap.querySelectorAll('tbody tr.fri').length,
+      hm: [...wrap.querySelectorAll('tr.tt-hm')].map(r => [r.textContent, r.nextElementSibling.querySelector('b').textContent]),
+      today: today && { day: today.querySelector('b').textContent, sr: today.querySelector('.vh').textContent, times: [...today.querySelectorAll('td')].map(td => td.textContent) },
+      todayShown: !!today && today.getBoundingClientRect().top >= wrap.getBoundingClientRect().top + wrap.querySelector('thead').offsetHeight - 2 && today.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().bottom + 1,
+      scrollTop: wrap.scrollTop, focus: document.activeElement.id,
+      sideways: wrap.scrollWidth > wrap.clientWidth, page: document.documentElement.scrollWidth > innerWidth
+    };
+  });
+  let y = await info();
+  const card = await yr.$$eval('#nzTimes .wq-t', els => els.map(e => e.textContent.replace(/\s*(AM|PM)$/, '').trim()));
+  chk('timetable opens on this month for the city', y.open && y.month === 'November 2026' && y.city === 'Nanded' && y.days === 30 && y.focus === 'yearTable', y);
+  chk('timetable shows the Islamic months of the month', y.hijri === 'Jumada al-Ula – Jumada al-Akhirah 1448 AH' && JSON.stringify(y.hm) === JSON.stringify([['Jumada al-Ula 1448 AH', '1'], ['Jumada al-Akhirah 1448 AH', '12']]), { hijri: y.hijri, hm: y.hm });
+  chk("today's row is marked, scrolled into view and matches the card", y.today && y.today.day === '26' && y.todayShown && JSON.stringify(y.today.times) === JSON.stringify(card), { today: y.today, card, shown: y.todayShown });
+  chk('screen readers get the full English and Islamic date of a row', /26 November,? 2026/.test(y.today.sr) && /Thursday/.test(y.today.sr) && y.today.sr.endsWith('15 Jumada al-Akhirah 1448 AH'), y.today.sr);
+  chk('Fridays are marked (4 in November 2026)', y.fri === 4, y.fri);
+  await yr.click('#yearNext'); y = await info();
+  chk('next month: December 2026, 31 days, starts at the top', y.month === 'December 2026' && y.days === 31 && !y.today && y.scrollTop === 0 && y.hijri === 'Jumada al-Akhirah – Rajab 1448 AH', y);
+  for (let i = 0; i < 14; i++) await yr.click('#yearNext');
+  y = await info();
+  chk('across years to February 2028 (leap year, 29 days)', y.month === 'February 2028' && y.days === 29, { month: y.month, days: y.days });
+  await yr.click('#yearPrev'); y = await info();
+  chk('previous month: January 2028', y.month === 'January 2028' && y.days === 31, y.month);
+  await yr.click('#yearToday'); y = await info();
+  chk('Today button goes back to this month and today', y.month === 'November 2026' && y.today && y.today.day === '26' && y.todayShown, y);
+  await yr.keyboard.press('Escape'); await yr.waitForTimeout(100);
+  chk('Escape closes it and focus goes back to the button', await yr.isHidden('#yearBox') && await yr.evaluate(() => document.activeElement.id) === 'yearBtn');
+  await yr.selectOption('#city', 'Mumbra'); await yr.waitForTimeout(150);
+  await yr.click('#yearBtn'); await yr.waitForTimeout(200); y = await info();
+  const diffs = y.today.times.map((g, i) => toMin(g) % 720 - toMin(REF.Mumbra['2026-11-26'][i]) % 720);
+  chk('timetable follows the selected city (Mumbra)', y.city === 'Mumbra' && diffs.every(d => Math.abs(d) <= 1), { city: y.city, times: y.today.times, diffs });
+  await yr.mouse.click(5, 5); await yr.waitForTimeout(100);
+  chk('tapping outside closes it', await yr.isHidden('#yearBox') && !yr.errs.length, yr.errs);
+  await yr.context().close();
+  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const w of [320, 360]) {
+    const pg = await at('2026-11-26T04:30:00Z', lang, '', { viewport: { width: w, height: 740 } });
+    await pg.click('#yearBtn'); await pg.waitForTimeout(200);
+    const o = await pg.evaluate(() => { document.getElementById('yearBox').getAnimations({ subtree: true }).forEach(a => a.finish());   // measure where the popup ends up
+      const wrap = document.getElementById('yearTable'), d = document.querySelector('#yearBox .dialog');
+      return { sideways: wrap.scrollWidth > wrap.clientWidth, dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth,
+        fits: d.getBoundingClientRect().bottom <= innerHeight + 1, empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length, rtl: document.documentElement.dir }; });
+    chk(`timetable ${lang} ${w}px: no sideways scrolling, fits the screen, no empty labels`, !o.sideways && !o.dlg && !o.page && o.fits && !o.empty && (lang === 'ur') === (o.rtl === 'rtl') && !pg.errs.length, { o, errs: pg.errs });
+    await pg.context().close();
+  }
+
+  // 4. Calendar popup: English and Islamic date of every day, details of the chosen day
+  const cal = await at('2026-12-01T04:30:00Z');   // Tuesday 1 Dec 2026, 10:00 AM IST, Nanded
+  await cal.click('#calBtn'); await cal.waitForTimeout(300);
+  const ci = () => cal.evaluate(() => {
+    const g = document.getElementById('calGrid'), sel = g.querySelector('[aria-pressed="true"]'), a = document.activeElement;
+    const tiles = el => [...el.querySelectorAll('.wq-t')].map(e => e.textContent.trim());
+    return {
+      open: !document.getElementById('calBox').hidden, month: document.getElementById('calMonth').textContent, hijri: document.getElementById('calHijri').textContent,
+      days: g.querySelectorAll('.cd').length, blanks: [...g.querySelector('tbody tr').children].filter(td => !td.firstChild).length,
+      fri: [...g.querySelectorAll('.cd.fri')].map(x => x.dataset.d).join(), h1: [...g.querySelectorAll('.cd.h1')].map(x => x.getAttribute('aria-label')),
+      todayBtn: (g.querySelector('[aria-current="date"]') || {}).dataset, pressed: g.querySelectorAll('[aria-pressed="true"]').length,
+      sel: sel && sel.dataset.d, focus: a === sel, focusId: a.id, label: sel && sel.getAttribute('aria-label'), tab0: g.querySelectorAll('[tabindex="0"]').length,
+      dayG: document.getElementById('calDayG').textContent, dayH: document.getElementById('calDayH').textContent,
+      city: document.getElementById('calCity').textContent, times: tiles(document.getElementById('calTimes')), card: tiles(document.getElementById('nzTimes'))
+    };
+  });
+  let c = await ci();
+  chk('calendar opens on today, focused and marked', c.open && c.month === 'December 2026' && c.days === 31 && c.blanks === 2 && c.sel === '1' && c.focus && c.todayBtn && c.todayBtn.d === '1' && c.pressed === 1 && c.tab0 === 1, c);
+  chk('each day has its English and Islamic date', c.label === 'Tuesday, 1 December 2026, 20 Jumada al-Akhirah 1448 AH' && c.hijri === 'Jumada al-Akhirah – Rajab 1448 AH' && JSON.stringify(c.h1) === JSON.stringify(['Friday, 11 December 2026, 1 Rajab 1448 AH']), { label: c.label, hijri: c.hijri, h1: c.h1 });
+  chk('Fridays are marked', c.fri === '4,11,18,25', c.fri);
+  chk("chosen day: both dates and that day's prayer times", c.dayG === 'Tuesday, 1 December 2026' && c.dayH === '20 Jumada al-Akhirah 1448 AH' && c.city === 'Nanded' && c.times.length === 6 && JSON.stringify(c.times) === JSON.stringify(c.card), c);
+  await cal.click('#calGrid .cd[data-d="25"]'); c = await ci();
+  chk('tapping a day shows that day', c.sel === '25' && c.focus && c.pressed === 1 && c.tab0 === 1 && c.dayG === 'Friday, 25 December 2026' && c.dayH === '15 Rajab 1448 AH' && c.times.length === 6, c);
+  const dec25 = c.times.map(x => x.replace(/\s*(AM|PM)$/, ''));
+  const keys = [['ArrowRight', 'December 2026', '26'], ['ArrowDown', 'January 2027', '2'], ['ArrowUp', 'December 2026', '26'], ['ArrowLeft', 'December 2026', '25'],
+    ['PageDown', 'January 2027', '25'], ['PageUp', 'December 2026', '25']];
+  const keyBad = [];
+  for (const [k, month, d] of keys) { await cal.keyboard.press(k); c = await ci(); if (c.month !== month || c.sel !== d || !c.focus) keyBad.push([k, c.month, c.sel, c.focus]); }
+  chk('arrow keys move by day / week, Page Up / Down by month (focus follows)', !keyBad.length, keyBad);
+  await cal.click('#calNext'); c = await ci();
+  chk('next month keeps the date (25 January 2027), focus stays on the button', c.month === 'January 2027' && c.sel === '25' && c.focusId === 'calNext', c);
+  await cal.click('#calGrid .cd[data-d="31"]'); await cal.click('#calNext'); c = await ci();
+  chk('31 January -> February 2027 picks the last day (28)', c.month === 'February 2027' && c.sel === '28' && c.days === 28, { month: c.month, sel: c.sel, days: c.days });
+  await cal.click('#calPrev'); await cal.click('#calPrev'); c = await ci();
+  chk('previous month goes back across the year', c.month === 'December 2026' && c.sel === '28', { month: c.month, sel: c.sel });
+  await cal.click('#calToday'); c = await ci();
+  chk('Today button goes back to today', c.month === 'December 2026' && c.sel === '1' && c.dayG === 'Tuesday, 1 December 2026', c);
+  await cal.keyboard.press('Escape'); await cal.waitForTimeout(100);
+  chk('Escape closes the calendar and focus goes back to its button', await cal.isHidden('#calBox') && await cal.evaluate(() => document.activeElement.id) === 'calBtn');
+  // the calendar and the timetable give the same times for a day
+  await cal.click('#yearBtn'); await cal.waitForTimeout(150);   // opens on this month, December 2026
+  const row25 = await cal.$$eval('#yearTable tbody tr:not(.tt-hm)', rs => [...rs[24].querySelectorAll('td')].map(td => td.textContent));
+  chk('calendar and timetable agree (25 December 2026)', JSON.stringify(row25) === JSON.stringify(dec25), { row25, dec25 });
+  await cal.keyboard.press('Escape');
+  await cal.click('#calBtn'); await cal.waitForTimeout(100); await cal.mouse.click(5, 5); await cal.waitForTimeout(100);
+  chk('tapping outside closes the calendar', await cal.isHidden('#calBox') && !cal.errs.length, cal.errs);
+  await cal.context().close();
+  // Urdu (right to left): the left arrow key goes to the next day
+  const calUr = await at('2026-12-01T04:30:00Z', 'ur');
+  await calUr.click('#calBtn'); await calUr.waitForTimeout(150); await calUr.keyboard.press('ArrowLeft');
+  const ur2 = await calUr.evaluate(() => ({ d: document.activeElement.dataset.d, label: document.activeElement.getAttribute('aria-label'), dir: document.documentElement.dir }));
+  chk('Urdu calendar: right to left, left arrow = next day, Urdu comma between the dates', ur2.dir === 'rtl' && ur2.d === '2' && ur2.label === 'بدھ، 2 دسمبر، 2026، 21 جمادی الثانی 1448 ہجری', ur2);
+  await calUr.context().close();
+  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const w of [320, 360]) {
+    const pg = await at('2026-12-01T04:30:00Z', lang, '', { viewport: { width: w, height: 740 } });
+    await pg.click('#calBtn'); await pg.waitForTimeout(200);
+    const o = await pg.evaluate(() => { document.getElementById('calBox').getAnimations({ subtree: true }).forEach(a => a.finish());
+      const d = document.querySelector('#calBox .dialog');
+      return { dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth,
+        cut: [...d.querySelectorAll('th, .cd, .wq')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length }; });
+    chk(`calendar ${lang} ${w}px: nothing cut off, no sideways scrolling`, !o.dlg && !o.page && !o.cut.length && !o.empty && !pg.errs.length, { o, errs: pg.errs });
+    await pg.context().close();
+  }
+
+  console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
+  process.exitCode = bad ? 1 : 0;
+})();

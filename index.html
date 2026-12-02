@@ -572,7 +572,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="cur" id="langCur"></span>
       </button>
-      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog">
+      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>
         <span class="lbl" data-i="admin">Timings Update Karo</span>
       </button>
@@ -2458,6 +2458,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Data /jamaat/<masjid-ka-slug> mein rehta hai. Page khulte hi wahan se padhta hai,
      aur local backup (localStorage) se pehle turant dikha deta hai. */
   var DB = String(FIREBASE_URL || '').trim().replace(/\/+$/, '');
+  $('adminBtn').hidden = !DB;   /* "Timings Update Karo" tabhi dikhe jab shared database ho: bina uske edit sirf usi phone mein rehta */
   var lastPull = 0;
 var syncState = 'local', syncChecked = false;
   function setSync(state, extra) {

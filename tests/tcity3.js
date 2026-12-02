@@ -6,7 +6,7 @@ const { PAGE_URL } = require('./helpers');
   const pg = await ctx.newPage(); const errs=[]; pg.on('pageerror', e => errs.push(e.message));
   await pg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // the form checks times against that day's prayer times
   await pg.goto(PAGE_URL); await pg.waitForTimeout(300);
-  await pg.click('#adminBtn'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(200);   // the button is hidden until the shared database is set up
   const opts = await pg.locator('#uMasjid option').count();
   const key = await pg.locator('#uMasjid option', {hasText:'Taiba Masjid'}).getAttribute('value');
   await pg.selectOption('#uMasjid', key); await pg.waitForTimeout(100);

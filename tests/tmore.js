@@ -116,11 +116,19 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     chk(reduced ? 'reduced motion: no card animations' : 'cards animate on filter change, not on the minute refresh', onTick === 0 && (reduced ? onFilter === 0 : onFilter > 0), { onTick, onFilter });
     await actx.close();
   }
-  // Update Timings: anyone can open the form and save, no password
-  const uctx = await b.newContext({ viewport: { width: 400, height: 900 } });
-  const upg = await uctx.newPage(); upg.errs = []; upg.on('pageerror', e => upg.errs.push(e.message));
-  await upg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
-  await upg.goto('http://localhost:8792/index.html'); await upg.waitForTimeout(300);
+  // Update Timings: the button shows only with the shared database (fb.html, a fake one here); anyone can then edit, no password
+  const fbMock = r => {
+    const h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' }, m = r.request().method();
+    if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+    return r.fulfill({ headers: h, contentType: 'application/json', body: m === 'PUT' ? r.request().postData() : 'null' });
+  };
+  const nodb = await mk('index.html', 400);
+  const upg = await mk('fb.html', 400, async ctx => {
+    await ctx.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
+    await ctx.route('https://fb.example.com/**', fbMock);
+  });
+  chk('Update Timings button is hidden until the shared database is set up', !(await nodb.isVisible('#adminBtn')) && await upg.isVisible('#adminBtn') && !nodb.errs.length);
+  await nodb.ctx.close();
   await upg.click('#adminBtn'); await upg.waitForTimeout(150);
   const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));
   const ukey = await upg.inputValue('#uMasjid');
@@ -148,9 +156,9 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   await upg.fill('#u-area', 'Hyder Bagh');
   const f4 = await trySave('jumuah2', '2:45 PM');
   chk('area is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
-  await uctx.close();
+  await upg.ctx.close();
   // keyboard focus stays inside an open popup; the page behind cannot be reached, and works again after closing
-  const fpg = await mk('index.html', 400);
+  const fpg = await mk('fb.html', 400, ctx => ctx.route('https://fb.example.com/**', fbMock));   // with the database, so the timings button shows
   const popups = [['#langBtn', '#langBox', 'langBtn'], ['#adminBtn', '#updBox', 'adminBtn'], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
     ['#list [data-loc]', '#locBox', null]];
   const trapBad = [];

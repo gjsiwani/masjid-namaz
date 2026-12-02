@@ -28,7 +28,7 @@ const { PAGE_URL, out } = require('./helpers');
   await pg.reload(); await pg.waitForTimeout(300);
   console.log('RELOAD remembers', (await pg.textContent('#cityName')));
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
-  await pg.click('#adminBtn'); await pg.waitForTimeout(200);
+  await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(200);   // the button is hidden until the shared database is set up
   console.log('ERRORS', JSON.stringify(errs));
   process.exitCode = errs.length ? 1 : 0;
   await b.close();

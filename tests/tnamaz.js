@@ -159,17 +159,24 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const ur2 = await calUr.evaluate(() => ({ d: document.activeElement.dataset.d, label: document.activeElement.getAttribute('aria-label'), dir: document.documentElement.dir }));
   chk('Urdu calendar: right to left, left arrow = next day, Urdu comma between the dates', ur2.dir === 'rtl' && ur2.d === '2' && ur2.label === 'بدھ، 2 دسمبر، 2026، 21 جمادی الثانی 1448 ہجری', ur2);
   await calUr.context().close();
-  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const w of [320, 360]) {
-    const pg = await at('2026-12-01T04:30:00Z', lang, '', { viewport: { width: w, height: 740 } });
+  // phones: nothing cut off, and Today / Close always on screen (a 6-row month: January 2027)
+  const calLayout = () => { document.getElementById('calBox').getAnimations({ subtree: true }).forEach(a => a.finish());
+    const d = document.querySelector('#calBox .dialog'), on = el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
+    return { dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth, height: Math.round(d.getBoundingClientRect().height),
+      cut: [...d.querySelectorAll('th, .cd, .wq')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+      empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length, buttons: on(document.getElementById('calToday')) && on(document.getElementById('calClose')) }; };
+  for (const lang of ['en', 'hing', 'ur', 'gu']) for (const [w, h] of [[320, 568], [360, 740]]) {
+    const pg = await at('2027-01-02T04:30:00Z', lang, '', { viewport: { width: w, height: h } });
     await pg.click('#calBtn'); await pg.waitForTimeout(200);
-    const o = await pg.evaluate(() => { document.getElementById('calBox').getAnimations({ subtree: true }).forEach(a => a.finish());
-      const d = document.querySelector('#calBox .dialog');
-      return { dlg: d.scrollWidth > d.clientWidth, page: document.documentElement.scrollWidth > innerWidth,
-        cut: [...d.querySelectorAll('th, .cd, .wq')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
-        empty: [...d.querySelectorAll('[data-i]')].filter(e => !e.textContent.trim()).length }; });
-    chk(`calendar ${lang} ${w}px: nothing cut off, no sideways scrolling`, !o.dlg && !o.page && !o.cut.length && !o.empty && !pg.errs.length, { o, errs: pg.errs });
+    const o = await pg.evaluate(calLayout);
+    chk(`calendar ${lang} ${w}x${h}: nothing cut off, no sideways scrolling, Today and Close on screen`, !o.dlg && !o.page && !o.cut.length && !o.empty && o.buttons && !pg.errs.length, { o, errs: pg.errs });
     await pg.context().close();
   }
+  const tall = await at('2027-01-02T04:30:00Z', '', '', { viewport: { width: 390, height: 844 } });
+  await tall.click('#calBtn'); await tall.waitForTimeout(200);
+  const to = await tall.evaluate(calLayout);
+  chk('on a 390 x 844 phone the whole calendar fits the screen, even a 6-row month', to.height <= 844 - 16 && to.buttons, to);
+  await tall.context().close();
 
   // 5. "After Azaan" Maghrib (all of Mumbra) has no clock time: its jamaat is taken as 5 min after the
   //    city's Maghrib (26 Nov 2026: about 5:58-5:59 PM, so about 6:03-6:04 PM)

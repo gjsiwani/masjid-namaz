@@ -119,6 +119,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   // Update Timings: anyone can open the form and save, no password
   const uctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   const upg = await uctx.newPage(); upg.errs = []; upg.on('pageerror', e => upg.errs.push(e.message));
+  await upg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
   await upg.goto('http://localhost:8792/index.html'); await upg.waitForTimeout(300);
   await upg.click('#adminBtn'); await upg.waitForTimeout(150);
   const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));
@@ -128,6 +129,25 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('Update Timings opens the form straight away (no password) and saves', uf.open && uf.focus === 'uMasjid' && uf.pw === 0 && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
   await upg.click('#adminBtn'); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
   chk('Escape closes the form and focus goes back to the button', await upg.evaluate(() => document.getElementById('updBox').hidden && document.activeElement.id === 'adminBtn'));
+  // the form refuses a time outside its prayer's own time (Nanded, 2 Dec 2026) and a 2nd Jumuah before the 1st
+  await upg.click('#adminBtn'); await upg.waitForTimeout(100);
+  const trySave = async (field, value) => {
+    await upg.fill('#u-' + field, value); await upg.click('#uSave'); await upg.waitForTimeout(150);
+    return upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, msg: document.getElementById('uMsg').textContent, focus: document.activeElement.id }));
+  };
+  const f1 = await trySave('fajr', '1:00 PM');
+  chk('Fajr at 1:00 PM is refused, with the allowed range', f1.open && /^Fajr time looks wrong\. It should be between 5:\d\d AM and 6:3\d AM\.$/.test(f1.msg) && f1.focus === 'u-fajr', f1);
+  await upg.fill('#u-fajr', '6:00 AM');
+  const f2 = await trySave('isha', '5:00 AM');
+  chk('Isha at 5:00 AM is refused', f2.open && /^Isha time looks wrong\. It should be between 6:\d\d PM and 11:59 PM\.$/.test(f2.msg) && f2.focus === 'u-isha', f2);
+  await upg.fill('#u-isha', '7:45 PM'); await upg.fill('#u-jumuah', '2:30 PM');
+  const f3 = await trySave('jumuah2', '1:00 PM');
+  chk('a 2nd Jumuah before the 1st is refused', f3.open && f3.msg === 'The 2nd Jumuah jamaat should be after the 1st.' && f3.focus === 'u-jumuah2', f3);
+  await upg.fill('#u-area', 'x'.repeat(200));
+  const areaLen = (await upg.inputValue('#u-area')).length;
+  await upg.fill('#u-area', 'Hyder Bagh');
+  const f4 = await trySave('jumuah2', '2:45 PM');
+  chk('area is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
   await uctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;

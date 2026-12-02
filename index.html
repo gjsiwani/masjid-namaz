@@ -664,7 +664,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       </div>
       <p class="hint" data-i="hint">Time aise likhein: 5:10 PM. Pata na ho to "-" likhein.</p>
       <label for="u-area" data-i="areaLbl2">Area / Location</label>
-      <input id="u-area" type="text" placeholder="Jaise: Laxmi Nagar" data-ph="areaPh" autocomplete="off">
+      <input id="u-area" type="text" placeholder="Jaise: Laxmi Nagar" data-ph="areaPh" autocomplete="off" maxlength="80">
       <div class="err" id="uMsg" role="alert"></div>
       <div class="btn-row">
         <button class="save" type="submit" id="uSave" data-i="save">Save Karo</button>
@@ -971,7 +971,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
-      badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
+      badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', badRange: '{f} ka time sahi nahi lagta. {a} aur {b} ke beech hona chahiye.',
+      badOrder: 'Jumuah ki 2nd jamaat 1st jamaat ke baad honi chahiye.', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
       toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.',
       hMonths: 'Muharram|Safar|Rabi ul Awwal|Rabi us Sani|Jamadi ul Awwal|Jamadi us Sani|Rajab|Shaban|Ramzan|Shawwal|Zil Qada|Zil Hijja', hEra: 'Hijri',
       nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Namaz shuru hone ka waqt (hisaab se). Jamaat ka waqt neeche masjid card mein hai.', p_sunrise: 'Sunrise',
@@ -1007,7 +1008,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamaat)', j2: 'Jumuah (2nd Jamaat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
-      badTime: '{f} time is not valid. Write it like: 5:10 PM', saveFail: 'Could not save to the server. Check the internet and Save again.',
+      badTime: '{f} time is not valid. Write it like: 5:10 PM', badRange: '{f} time looks wrong. It should be between {a} and {b}.',
+      badOrder: 'The 2nd Jumuah jamaat should be after the 1st.', saveFail: 'Could not save to the server. Check the internet and Save again.',
       toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.',
       hMonths: 'Muharram|Safar|Rabi al-Awwal|Rabi al-Thani|Jumada al-Ula|Jumada al-Akhirah|Rajab|Shaban|Ramadan|Shawwal|Dhul Qadah|Dhul Hijjah', hEra: 'AH',
       nzTitle: "Today's Prayer Times", nzSub: 'Prayer start times (calculated). Jamaat times are on the masjid cards below.', p_sunrise: 'Sunrise',
@@ -1043,7 +1045,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کے لیے "After Azaan" بھی لکھ سکتے ہیں۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
-      badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
+      badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', badRange: '{f} کا وقت درست نہیں لگتا۔ یہ {a} اور {b} کے درمیان ہونا چاہیے۔',
+      badOrder: 'جمعہ کی دوسری جماعت پہلی جماعت کے بعد ہونی چاہیے۔', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
       toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔',
       hMonths: 'محرم|صفر|ربیع الاول|ربیع الثانی|جمادی الاول|جمادی الثانی|رجب|شعبان|رمضان|شوال|ذوالقعدہ|ذوالحجہ', hEra: 'ہجری',
       nzTitle: 'آج کے نماز کے اوقات', nzSub: 'نماز شروع ہونے کا وقت (حساب سے)۔ جماعت کا وقت نیچے مسجد کارڈ میں ہے۔', p_sunrise: 'طلوع',
@@ -1079,7 +1082,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબ માટે "After Azaan" પણ લખી શકો છો.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
-      badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
+      badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', badRange: '{f} નો સમય ખોટો લાગે છે. તે {a} અને {b} ની વચ્ચે હોવો જોઈએ.',
+      badOrder: 'જુમ્આની બીજી જમાત પહેલી જમાત પછી હોવી જોઈએ.', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
       toastOk: '{m} નો નવો સમય સેવ થઈ ગયો.', toastLive: ' હવે બધાને આ જ દેખાશે.', toastLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું, કારણ કે શેર્ડ ડેટાબેઝ સેટ નથી.',
       hMonths: 'મોહરમ|સફર|રબીઉલ અવ્વલ|રબીઉલ આખર|જમાદીલ અવ્વલ|જમાદીલ આખર|રજબ|શાબાન|રમઝાન|શવ્વાલ|ઝીલકાદ|ઝીલહજ', hEra: 'હિજરી',
       nzTitle: 'આજના નમાજના સમય', nzSub: 'નમાજ શરૂ થવાનો સમય (ગણતરી મુજબ). જમાતનો સમય નીચે મસ્જિદ કાર્ડમાં છે.', p_sunrise: 'સૂર્યોદય',
@@ -1875,6 +1879,18 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (ap) h = (h % 12) + (ap === 'PM' ? 12 : 0);
     return pad(h) + ':' + pad(mi);
   }
+  /* Jamaat ka sahi waqt-khana (minute) har namaz ke liye, masjid ke shehar ke aaj ke namaz ke waqt w se.
+     Thodi chhoot: hisaab ka farq (5 min), pehle waqt par Asr padhne wali masjidein (90 min), pehle Isha (30 min). */
+  function jamaatWindow(key, w) {
+    if (key === 'fajr') return [w.fajr - 5, w.sunrise];
+    if (key === 'zuhr' || key === 'jumuah' || key === 'jumuah2') return [w.zuhr - 5, w.asr];
+    if (key === 'asr') return [w.asr - 90, w.maghrib];
+    if (key === 'maghrib') return [w.maghrib - 5, w.isha];
+    return [w.isha - 30, 24 * 60 - 1];   /* isha: aadhi raat se pehle */
+  }
+  /* Urdu (right to left) ke text mein "5:16 AM" ulta na dikhe: waqt ko left-to-right mein band kar do */
+  function ltrText(x) { return langObj().rtl ? '\u2066' + x + '\u2069' : x; }
+  function fieldName(key) { return key === 'jumuah2' ? t('j2') : (key === 'jumuah' ? t('j1') : t('p_' + key)); }
   function findMasjid(name) {
     for (var i = 0; i < MASJIDS.length; i++) if (MASJIDS[i].key === name) return MASJIDS[i];
     return null;
@@ -1958,11 +1974,26 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var j2 = parse12($('u-jumuah2').value, 'jumuah');
     if (!bad && !j2) bad = ['jumuah2', 'Jumuah (2nd Jamaat)'];
     if (bad) {
-      $('uMsg').textContent = t('badTime', { f: bad[0] === 'jumuah2' ? t('j2') : (bad[0] === 'jumuah' ? t('j1') : t('p_' + bad[0])) });
+      $('uMsg').textContent = t('badTime', { f: fieldName(bad[0]) });
       $('u-' + bad[0]).focus();
       return;
     }
     var base = MASJID_LIST.filter(function (b) { return b.key === name; })[0];
+    /* Har waqt us namaz ke waqt ke andar ho (masjid ka shehar, aaj), aur Jumuah ki 2nd jamaat 1st ke baad */
+    var day = istYMD(new Date()), w = cityTimes(day.y, day.m, day.d, base.city), vals = { jumuah: jum, jumuah2: j2 }, wrong = null;
+    Object.keys(tt).forEach(function (k) { vals[k] = tt[k]; });
+    if (w) ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah', 'jumuah2'].some(function (k) {
+      if (vals[k] === '-' || vals[k] === 'AZAAN') return false;
+      var r = jamaatWindow(k, w), mins = toMin(vals[k]);
+      if (mins < r[0] || mins > r[1]) wrong = { k: k, msg: t('badRange', { f: fieldName(k), a: ltrText(text12(hm(r[0]))), b: ltrText(text12(hm(r[1]))) }) };
+      return !!wrong;
+    });
+    if (!wrong && jum !== '-' && j2 !== '-' && toMin(j2) <= toMin(jum)) wrong = { k: 'jumuah2', msg: t('badOrder') };
+    if (wrong) {
+      $('uMsg').textContent = wrong.msg;
+      $('u-' + wrong.k).focus();
+      return;
+    }
     var entry = { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: $('u-area').value.trim() || base.area, at: Date.now() };
     var btn = $('uSave');
     btn.disabled = true; btn.textContent = t('saving');

@@ -4,7 +4,8 @@ const http = require('http');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const INDEX = path.join(__dirname, '..', 'index.html');
+const ROOT = path.join(__dirname, '..');
+const INDEX = path.join(ROOT, 'index.html');
 const PAGE_URL = pathToFileURL(INDEX).href;
 const STUB = path.join(__dirname, 'leaflet-stub.js');
 const out = name => path.join(__dirname, 'output', name);   // screenshots (git ignored)
@@ -24,14 +25,23 @@ function pageHtml(firebase) {
   return html;
 }
 
-// Serves / and /index.html (the page) and /fb.html (the page with Firebase on).
+// Files the page links to, served as they are: icons and the app manifest
+const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+
+// Serves / and /index.html (the page), /fb.html (the page with Firebase on) and the icon files.
 function serve(port) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
-    const firebase = p === '/fb.html';
-    if (!firebase && p !== '/' && p !== '/index.html') { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(pageHtml(firebase));
+    if (p === '/' || p === '/index.html' || p === '/fb.html') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(pageHtml(p === '/fb.html'));
+    }
+    let file;
+    try { file = path.join(ROOT, decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
+    const type = TYPES[path.extname(file)];
+    if (!type || !file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': type });
+    res.end(fs.readFileSync(file));
   });
   return new Promise(resolve => srv.listen(port, () => resolve(srv)));
 }
@@ -39,4 +49,4 @@ function serve(port) {
 // Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
 const BUNDLED = (fs.readFileSync(INDEX, 'utf8').match(/^\s+lat: \d/gm) || []).length;
 
-module.exports = { INDEX, PAGE_URL, STUB, out, serve, BUNDLED };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, BUNDLED };

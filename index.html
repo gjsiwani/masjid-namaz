@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Masjid Jamaat Times - Nanded</title>
+<meta name="description" content="Jamaat timings of masajid in Nanded and Mumbra: the next jamaat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
+<meta name="theme-color" content="#062219">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Link preview (WhatsApp, Facebook, X). These two links must be full addresses: change them if the site moves. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Masjid Jamaat Times">
+<meta property="og:title" content="Masjid Jamaat Times">
+<meta property="og:description" content="Jamaat timings of masajid: the next jamaat at every masjid, today's prayer times and the Islamic date.">
+<meta property="og:url" content="https://praynamazwithjamat.netlify.app/">
+<meta property="og:image" content="https://praynamazwithjamat.netlify.app/icons/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Masjid Jamaat Times logo, a masjid with a clock">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
@@ -80,8 +97,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 .topbar-in { display: flex; align-items: center; gap: 12px; min-height: var(--topbar-h); }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
-.logo { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 13px; background: linear-gradient(145deg, #16654C, #0B3B2D); border: 1px solid rgba(232, 185, 74, .45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); }
-.logo svg { width: 30px; height: 30px; }
+.logo { display: block; width: 42px; height: 42px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgba(232, 185, 74, .45); }   /* icons/icon.svg ke kone jaisa */
 .brand-text { min-width: 0; }
 .brand-name { font-weight: 800; font-size: 1.02rem; line-height: 1.2; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
 .brand-city { margin-top: 1px; font-weight: 700; font-size: .86rem; line-height: 1.2; color: var(--gold-soft); }
@@ -538,13 +554,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 <header class="topbar">
   <div class="wrap topbar-in">
     <div class="brand">
-      <span class="logo" aria-hidden="true">
-        <svg viewBox="0 0 48 48">
-          <mask id="cut"><rect width="48" height="48" fill="#fff"/><circle cx="31" cy="22" r="14" fill="#000"/></mask>
-          <circle cx="24" cy="24" r="18" fill="#E6B94A" mask="url(#cut)"/>
-          <path d="M37 10l1.4 3.6 3.8.2-3 2.4 1 3.7-3.2-2.1-3.2 2.1 1-3.7-3-2.4 3.8-.2z" fill="#E6B94A"/>
-        </svg>
-      </span>
+      <img class="logo" src="icons/icon.svg" width="42" height="42" alt="">
       <div class="brand-text">
         <div class="brand-name" data-i="brand">Masjid Jamaat Times</div>
         <div class="brand-city" id="cityName">Nanded</div>

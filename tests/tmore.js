@@ -1,5 +1,5 @@
-const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
-const { INDEX, STUB, out, serve } = require('./helpers');
+const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
+const { ROOT, INDEX, STUB, out, serve } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -168,6 +168,29 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   }
   chk('Tab stays inside every popup; the page works again after closing', !trapBad.length && !fpg.errs.length, { trapBad, errs: fpg.errs });
   await fpg.ctx.close();
+  // logo, icons, link preview and app manifest
+  const file = f => path.join(ROOT, f);
+  const pngSize = f => { const d = fs.readFileSync(file(f)); return d.toString('ascii', 1, 4) === 'PNG' ? d.readUInt32BE(16) + 'x' + d.readUInt32BE(20) : ''; };
+  const jpgSize = f => { const d = fs.readFileSync(file(f)); for (let i = 2; i + 8 < d.length; i += 2 + d.readUInt16BE(i + 2)) { const m = d[i + 1]; if (m >= 0xC0 && m <= 0xC3) return d.readUInt16BE(i + 7) + 'x' + d.readUInt16BE(i + 5); } return ''; };
+  const meta = (attr, name) => (html.match(new RegExp('<meta ' + attr + '="' + name + '" content="([^"]*)"')) || [])[1] || '';
+  const links = rel => [...html.matchAll(new RegExp('<link rel="' + rel + '" href="([^"]+)"', 'g'))].map(x => x[1]);
+  const icons = links('icon'), apple = links('apple-touch-icon')[0], manifest = links('manifest')[0];
+  chk('tab icon, home screen icon and app manifest are linked and exist', JSON.stringify(icons) === '["favicon.ico","icons/icon.svg"]' && icons.every(f => fs.existsSync(file(f))) &&
+    pngSize(apple) === '180x180' && manifest === 'manifest.webmanifest' && meta('name', 'theme-color') === '#062219' && meta('name', 'description').length > 40, { icons, apple, manifest });
+  const ico = fs.readFileSync(file('favicon.ico'));
+  chk('favicon.ico holds 16, 32 and 48 px images', ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).join() === '16,32,48');
+  const site = meta('property', 'og:url'), img = meta('property', 'og:image'), imgFile = img.slice(site.length);
+  chk('link preview: title, description and a small 1200 x 630 image', site === 'https://praynamazwithjamat.netlify.app/' && img.startsWith(site) && fs.existsSync(file(imgFile)) &&
+    jpgSize(imgFile) === meta('property', 'og:image:width') + 'x' + meta('property', 'og:image:height') && jpgSize(imgFile) === '1200x630' && fs.statSync(file(imgFile)).size < 300000 &&
+    !!meta('property', 'og:title') && !!meta('property', 'og:description') && meta('name', 'twitter:card') === 'summary_large_image', { site, img, size: jpgSize(imgFile) });
+  const man = JSON.parse(fs.readFileSync(file('manifest.webmanifest'), 'utf8'));
+  const manBad = man.icons.filter(i => pngSize(i.src) !== i.sizes).map(i => i.src);
+  chk('app manifest: name, start page, standalone, 192 / 512 / maskable icons', man.name && man.short_name && man.short_name.length <= 12 && man.start_url && man.display === 'standalone' &&
+    man.icons.some(i => i.sizes === '192x192') && man.icons.some(i => i.sizes === '512x512' && !i.purpose) && man.icons.some(i => i.purpose === 'maskable') && !manBad.length, { man, manBad });
+  const ipg = await mk('index.html', 400);
+  const live = await ipg.evaluate(async () => ({ logo: document.querySelector('.logo').naturalWidth, manifest: (await fetch('manifest.webmanifest')).ok }));
+  chk('the page shows the logo in the top bar and serves the manifest', live.logo > 0 && live.manifest && !ipg.errs.length, { live, errs: ipg.errs });
+  await ipg.ctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

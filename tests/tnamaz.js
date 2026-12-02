@@ -190,6 +190,27 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const before = await mumbra('2026-11-26T12:30:00Z'), after = await mumbra('2026-11-26T12:37:00Z');   // 6:00 PM and 6:07 PM
   chk('"After Azaan" Maghrib: no tick at 6:00 PM, tick at 6:07 PM, then the next jamaat moves on', before.r.every(c => !c.done && c.next) && after.r.every(c => c.done && !c.next && !/Maghrib/.test(c.big)) && !before.errs.length && !after.errs.length, { before: before.r.map(c => c.big), after: after.r.map(c => c.big) });
 
+  // 6. After each namaz's last jamaat in the city: one message above the list (no box repeated on every card)
+  const BAN = [
+    ['2026-12-02T04:30:00Z', 'Nanded', null, 'Fajr jamaat is over at all masjids | Next Jamaat: Zuhr · 1:30 PM · Masjid-E-Ilahi', 'after Fajr (10 AM)'],
+    ['2026-12-02T08:10:00Z', 'Nanded', null, '', 'not while Zuhr is still on somewhere (1:40 PM)'],
+    ['2026-12-02T08:30:00Z', 'Nanded', null, 'Zuhr jamaat is over at all masjids | Next Jamaat: Asr · 4:30 PM · Masjid-E-Ilahi', 'after Zuhr (2 PM)'],
+    ['2026-12-02T17:30:00Z', 'Nanded', null, 'Isha jamaat is over at all masjids | Next Jamaat: Fajr · 6:05 AM · tomorrow · Masjid-E-Ilahi', 'after Isha (11 PM)'],
+    ['2026-12-02T19:00:00Z', 'Nanded', null, '', 'not after midnight (12:30 AM)'],
+    ['2026-12-04T08:30:00Z', 'Nanded', null, 'Jumuah jamaat is over at all masjids | Next Jamaat: Asr · 4:30 PM · Masjid-E-Ilahi', 'Friday after Jumuah'],
+    ['2026-12-02T08:30:00Z', 'Nanded', 'fajr', 'Fajr jamaat is over at all masjids | Next Jamaat: Fajr · 6:05 AM · tomorrow · Masjid-E-Ilahi', 'with the Fajr filter'],
+    ['2026-12-02T12:40:00Z', 'Mumbra', null, 'Maghrib jamaat is over at all masjids | Next Jamaat: Isha · 7:55 PM · Sunni Jama Masjid', 'Mumbra after "After Azaan" Maghrib']];
+  const banBad = [];
+  for (const [iso, city, chip, want, what] of BAN) {
+    const pg = await at(iso, '', city);
+    if (chip) { await pg.click(`.chip[data-p="${chip}"]`); await pg.waitForTimeout(150); }
+    const r = await pg.evaluate(() => ({ shown: !document.getElementById('allDone').hidden, text: document.getElementById('allDone').innerText.trim().replace(/\s*\n+\s*/g, ' | '),
+      boxes: document.querySelectorAll('#list .missed').length }));
+    if (r.text !== want || r.shown !== !!want || (want && r.boxes) || pg.errs.length) banBad.push({ what, r, errs: pg.errs });
+    await pg.context().close();
+  }
+  chk('one "jamaat is over at all masjids" message after each namaz, with the next jamaat', !banBad.length, banBad);
+
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

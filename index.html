@@ -219,6 +219,13 @@ h1 { margin: 0; font-weight: 800; font-size: clamp(1.8rem, 7.6vw, 2.75rem); line
 .count { display: flex; align-items: center; gap: 10px; margin: 28px 2px 14px; color: var(--gold-soft); font-weight: 800; font-size: 1.05rem; }
 .count::before { content: ""; width: 22px; height: 3px; border-radius: 3px; flex: none; background: var(--gold); }
 .count:empty { display: none; }
+.all-done { margin: 28px 2px 0; padding: 14px 16px; border-radius: var(--r-md); background: #FFF6DB; border: 1px solid #EFD27C; color: var(--ink); }   /* "jamaat sab masjidon mein ho gayi" */
+.all-done:not([hidden]) + .count { margin-top: 18px; }
+.ad-t { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
+.ad-t svg { width: 20px; height: 20px; flex: none; margin-top: 2px; color: #A86F00; }
+.ad-n { margin: 6px 0 0; padding-inline-start: 28px; color: #3D4A43; font-weight: 700; font-size: .95rem; line-height: 1.4; }
+.ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
+@media (prefers-reduced-motion: no-preference) { .all-done:not([hidden]) { animation: rise .35s var(--ease) backwards; } }
 
 /* ---- Masjid cards ---- */
 .list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
@@ -637,6 +644,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     </div>
   </section>
 
+  <div class="all-done" id="allDone" role="status" hidden></div>
   <div class="count" id="count" aria-live="polite"></div>
   <div class="list" id="list"></div>
   <div class="empty" id="empty" hidden>
@@ -961,7 +969,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
-      missed0: 'Is Masjid ki Jamaat ho gayi. Aaj kisi masjid mein yeh jamaat baaki nahi. Agli jamaat ka waqt neeche dekhein.',
+      allDone: '{p} ki jamaat sab masjidon mein ho gayi',
       missed1: 'Is Masjid ki Jamaat ho gayi. Yahan abhi bhi time hai:', inDur: '{d} mein',
       more: 'Poori Jaankari', cityK: 'Shehar', areaAddr: 'Area / Address', contact: 'Contact Number', imam: 'Imam', fac: 'Facilities', mapLink: 'Location / Map Link',
       openMaps: 'Google Maps mein kholo',
@@ -998,7 +1006,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
       jumuah: 'Jumuah', jumuah2: 'Jumuah (2nd)',
-      missed0: 'The jamaat at this masjid is over. No masjid has this jamaat left today. See the next jamaat time below.',
+      allDone: '{p} jamaat is over at all masjids',
       missed1: 'The jamaat at this masjid is over. You can still catch it here:', inDur: 'in {d}',
       more: 'Full Details', cityK: 'City', areaAddr: 'Area / Address', contact: 'Contact Number', imam: 'Imam', fac: 'Facilities', mapLink: 'Location / Map Link',
       openMaps: 'Open in Google Maps',
@@ -1035,7 +1043,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
       jumuah: 'جمعہ', jumuah2: 'جمعہ (دوسری)',
-      missed0: 'اس مسجد کی جماعت ہو چکی۔ آج کسی مسجد میں یہ جماعت باقی نہیں۔ اگلی جماعت کا وقت نیچے دیکھیں۔',
+      allDone: '{p} کی جماعت سب مسجدوں میں ہو گئی',
       missed1: 'اس مسجد کی جماعت ہو چکی۔ یہاں ابھی وقت ہے:', inDur: '{d} میں',
       more: 'مکمل معلومات', cityK: 'شہر', areaAddr: 'علاقہ / پتہ', contact: 'رابطہ نمبر', imam: 'امام', fac: 'سہولیات', mapLink: 'مقام / نقشے کا لنک',
       openMaps: 'گوگل میپس میں کھولیں',
@@ -1072,7 +1080,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
       jumuah: 'જુમ્આ', jumuah2: 'જુમ્આ (બીજી)',
-      missed0: 'આ મસ્જિદની જમાત થઈ ગઈ. આજે કોઈ મસ્જિદમાં આ જમાત બાકી નથી. હવે પછીની જમાતનો સમય નીચે જુઓ.',
+      allDone: '{p}ની જમાત બધી મસ્જિદોમાં થઈ ગઈ',
       missed1: 'આ મસ્જિદની જમાત થઈ ગઈ. અહીં હજી સમય છે:', inDur: '{d} માં',
       more: 'પૂરી માહિતી', cityK: 'શહેર', areaAddr: 'વિસ્તાર / સરનામું', contact: 'સંપર્ક નંબર', imam: 'ઇમામ', fac: 'સુવિધાઓ', mapLink: 'સ્થાન / નકશાની લિંક',
       openMaps: 'ગૂગલ મેપ્સમાં ખોલો',
@@ -1457,9 +1465,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
     function missedBox(alts) {
     var h = '<div class="missed">';
-    if (!alts.length) {
-      return h + '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed0')) + '</span></div></div>';
-    }
     h += '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed1')) + '</span></div><ul class="alts">';
     alts.forEach(function (a) {
       h += '<li><span class="who"><span class="an">' + esc(a.m.label) + '</span><span class="aa">' + esc(a.m.area) + '</span></span>' +
@@ -1504,7 +1509,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           '<div class="big">' + esc(t('noTime')) + '</div>' +
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
     return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx, 9) + '" data-key="' + esc(m.key) + '">' +
-      (f.st === 'done' ? missedBox(ctx.alts) : '') +
+      (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
       '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div></div>' +
@@ -1715,6 +1720,31 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return [hijriMonth(a.m) + (a.y === b.y ? '' : ' ' + a.y), hijriMonth(b.m) + ' ' + b.y + ' ' + t('hEra')];
   }
 
+  /* List ke upar ek hi sandesh: jis namaz ki jamaat sab masjidon mein ho chuki ho, jab tak agli namaz ki
+     koi jamaat shuru na ho. Saath mein agli jamaat: sabse pehle kab aur kis masjid mein. */
+  var allDoneEl = document.getElementById('allDone'), allDoneShown = null;
+  function showAllDone(list, now, pool) {
+    var nowSec = secOf(now), last = null, next = null, html = '';
+    pool.forEach(function (m) {
+      list.forEach(function (p) {
+        slotsOf(m, p, now.dow).forEach(function (s) {
+          var sec = toMin(s.time) * 60;
+          if (sec <= nowSec && (!last || sec > last.sec)) last = { p: p, sec: sec, label: s.label };
+        });
+      });
+    });
+    var left = last && pool.some(function (m) { return slotsOf(m, last.p, now.dow).some(function (s) { return toMin(s.time) * 60 > nowSec; }); });
+    if (last && !left) {
+      pool.forEach(function (m) { var n = nextFor(m, list, now); if (n && (!next || n.d < next.n.d)) next = { m: m, n: n }; });
+      html = '<p class="ad-t">' + ICON.clock + '<span>' + esc(t('allDone', { p: pn(last.label.indexOf('Jumuah') === 0 ? 'Jumuah' : NAMES[last.p]) })) + '</span></p>' +
+        (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + ' · ' + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + ' · <bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
+    }
+    if (html === allDoneShown) return;   /* har minute wahi sandesh dobara na likho (screen reader dobara na bole) */
+    allDoneShown = html;
+    allDoneEl.innerHTML = html;
+    allDoneEl.hidden = !html;
+  }
+
     var listEl = document.getElementById('list');
   var emptyEl = document.getElementById('empty');
   var countEl = document.getElementById('count');
@@ -1822,6 +1852,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
     showDates();
     renderToday();
+    showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());
     countEl.textContent = rows.length ? t('count', { n: rows.length }) + (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     nearUI(pool);
   }

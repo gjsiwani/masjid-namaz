@@ -36,4 +36,7 @@ function serve(port) {
   return new Promise(resolve => srv.listen(port, () => resolve(srv)));
 }
 
-module.exports = { INDEX, PAGE_URL, STUB, out, serve };
+// Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
+const BUNDLED = (fs.readFileSync(INDEX, 'utf8').match(/^\s+lat: \d/gm) || []).length;
+
+module.exports = { INDEX, PAGE_URL, STUB, out, serve, BUNDLED };

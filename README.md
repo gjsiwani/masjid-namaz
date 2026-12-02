@@ -29,7 +29,7 @@ There is no build step and no dependency to install.
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a Google Maps link or plain `lat, lng`.
-- **Update Timings**: a form where anyone can edit a masjid's timings (no password). Each time is checked against that prayer's time in the city, for example Fajr must be before sunrise.
+- **Update Timings**: a form where anyone can edit a masjid's timings (no password). The button shows only once the shared database is set up, because until then an edit would stay on that one phone. Each time is checked against that prayer's time in the city, for example Fajr must be before sunrise.
 - **App icon and link preview**: the site can be added to a phone's home screen with its own icon, and a shared link shows the logo, name and a short description.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
@@ -43,12 +43,12 @@ All settings are at the top of the `<script>` in `index.html`.
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
-| `FIREBASE_URL` | Realtime Database URL; empty means data is saved on the user's phone only |
+| `FIREBASE_URL` | Realtime Database URL. While it is empty, the Update Timings button is hidden and masjid locations are saved on the user's phone only |
 
 ## Updating the data
 
 ### Timings
-- **Quickest**: open the page, tap **Timings Update Karo**, pick the masjid and save.
+- **Quickest** (once the shared database is set up): open the page, tap **Timings Update Karo**, pick the masjid and save.
 - **Permanent**: edit the masjid in the source (`M(...)`, see below) and commit.
 
 ### Add or edit a masjid
@@ -73,7 +73,7 @@ Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat
 
 ## Shared database (optional)
 
-Without a database, edits live only in that phone's browser. To share them with everyone:
+Without a database, the Update Timings button is hidden and masjid locations people add stay on their own phone. To share edits with everyone:
 
 1. Create a Firebase **Realtime Database** and paste its URL into `FIREBASE_URL`.
 2. Data is stored under `/jamaat/<masjid-key>` (timings) and `/location/<masjid-key>` (coordinates).

@@ -70,7 +70,10 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('no WhatsApp in location dialog (all languages)', !waLangs.length, waLangs);
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
-  await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
+  await pg.click('#langBtn'); await pg.waitForTimeout(60);
+  const langOrder = await pg.$$eval('.lang-opt', os => os.map(o => o.dataset.l).join());
+  chk('language list starts with English', langOrder === 'en,hing,ur,gu', langOrder);
+  await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
   await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
   // phones: standards mode at the device width, not a zoomed-out desktop page

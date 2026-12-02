@@ -121,7 +121,7 @@ node tests/tnear.js
 
 ## Known limits
 
-- No masjid coordinates are bundled. "Near Me" fills up as locations are added.
+- Only a few masjid coordinates are bundled (the ones with `lat` / `lng` in `index.html`). "Near Me" fills up as locations are added.
 - Short Google links such as `maps.app.goo.gl/...` cannot be read; open them in Maps and paste the full link.
 - Distances are straight-line, not road distance.
 - Prayer times are calculated for the city centre and can differ by a minute or so across the city. The Islamic date can differ by a day from the local moon sighting announcement.

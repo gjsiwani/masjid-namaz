@@ -178,7 +178,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('on a 390 x 844 phone the whole calendar fits the screen, even a 6-row month', to.height <= 844 - 16 && to.buttons, to);
   await tall.context().close();
 
-  // 5. "After Azaan" Maghrib (all of Mumbra) has no clock time: its jamaat is taken as 5 min after the
+  // 5. "After Azaan" Maghrib (most of Mumbra) has no clock time: its jamaat is taken as 5 min after the
   //    city's Maghrib (26 Nov 2026: about 5:58-5:59 PM, so about 6:03-6:04 PM)
   const mumbra = async iso => {
     const pg = await at(iso, '', 'Mumbra');
@@ -186,36 +186,55 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
       const mg = [...c.querySelectorAll('.cell')].find(x => /Maghrib/.test(x.querySelector('.n').textContent));
       return { big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent, pill: (c.querySelector('.pill') || {}).textContent || '',
         azaan: /After Azaan/.test(mg.textContent), next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
-    }));
+    }).filter(c => c.azaan));
     const errs = pg.errs; await pg.context().close();
     return { r, errs };
   };
   let mb = await mumbra('2026-11-26T12:00:00Z');   // 5:30 PM
-  chk('"After Azaan" Maghrib is the next jamaat at 5:30 PM (not Isha or tomorrow)', mb.r.length === 10 && mb.r.every(c => c.azaan && c.next && !c.done && /^Maghrib in 3[34] min$/.test(c.big) && /^After Azaan · about 6:0[34] PM · today$/.test(c.sub)) && !mb.errs.length, mb);
+  chk('"After Azaan" Maghrib is the next jamaat at 5:30 PM (not Isha or tomorrow)', mb.r.length > 0 && mb.r.every(c => c.next && !c.done && /^Maghrib in 3[34] min$/.test(c.big) && /^After Azaan · about 6:0[34] PM · today$/.test(c.sub)) && !mb.errs.length, mb);
   mb = await mumbra('2026-11-26T12:20:00Z');   // 5:50 PM
   chk('within 15 min it gets the green "Maghrib jamaat in ..." label', mb.r.every(c => /^Maghrib jamaat in 1[34] min$/.test(c.pill)), mb.r.map(c => c.pill));
   const before = await mumbra('2026-11-26T12:30:00Z'), after = await mumbra('2026-11-26T12:37:00Z');   // 6:00 PM and 6:07 PM
   chk('"After Azaan" Maghrib: no tick at 6:00 PM, tick at 6:07 PM, then the next jamaat moves on', before.r.every(c => !c.done && c.next) && after.r.every(c => c.done && !c.next && !/Maghrib/.test(c.big)) && !before.errs.length && !after.errs.length, { before: before.r.map(c => c.big), after: after.r.map(c => c.big) });
 
-  // 6. After each namaz's last jamaat in the city: one message above the list (no box repeated on every card)
-  const BAN = [
-    ['2026-12-02T04:30:00Z', 'Nanded', null, 'Fajr jamaat is over at all masjids | Next Jamaat: Zuhr · 1:30 PM · Masjid-E-Ilahi', 'after Fajr (10 AM)'],
-    ['2026-12-02T08:10:00Z', 'Nanded', null, '', 'not while Zuhr is still on somewhere (1:40 PM)'],
-    ['2026-12-02T08:30:00Z', 'Nanded', null, 'Zuhr jamaat is over at all masjids | Next Jamaat: Asr · 4:30 PM · Masjid-E-Ilahi', 'after Zuhr (2 PM)'],
-    ['2026-12-02T17:30:00Z', 'Nanded', null, 'Isha jamaat is over at all masjids | Next Jamaat: Fajr · 6:05 AM · tomorrow · Masjid-E-Ilahi', 'after Isha (11 PM)'],
-    ['2026-12-02T19:00:00Z', 'Nanded', null, '', 'not after midnight (12:30 AM)'],
-    ['2026-12-04T08:30:00Z', 'Nanded', null, 'Jumuah jamaat is over at all masjids | Next Jamaat: Asr · 4:30 PM · Masjid-E-Ilahi', 'Friday after Jumuah'],
-    ['2026-12-02T08:30:00Z', 'Nanded', 'fajr', 'Fajr jamaat is over at all masjids | Next Jamaat: Fajr · 6:05 AM · tomorrow · Masjid-E-Ilahi', 'with the Fajr filter'],
-    ['2026-12-02T12:40:00Z', 'Mumbra', null, 'Maghrib jamaat is over at all masjids | Next Jamaat: Isha · 7:55 PM · Sunni Jama Masjid', 'Mumbra after "After Azaan" Maghrib']];
-  const banBad = [];
-  for (const [iso, city, chip, want, what] of BAN) {
+  // 6. After each namaz's last jamaat in the city: one message above the list (no box repeated on every card).
+  //    The expected next jamaat is read from the cards, so this does not depend on the masjid list.
+  const t12 = x => { const m = /(\d+):(\d+)\s*(AM|PM)/.exec(x); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
+  const look = async (iso, city, chip) => {
     const pg = await at(iso, '', city);
     if (chip) { await pg.click(`.chip[data-p="${chip}"]`); await pg.waitForTimeout(150); }
-    const r = await pg.evaluate(() => ({ shown: !document.getElementById('allDone').hidden, text: document.getElementById('allDone').innerText.trim().replace(/\s*\n+\s*/g, ' | '),
-      boxes: document.querySelectorAll('#list .missed').length }));
-    if (r.text !== want || r.shown !== !!want || (want && r.boxes) || pg.errs.length) banBad.push({ what, r, errs: pg.errs });
-    await pg.context().close();
+    const r = await pg.evaluate(() => ({
+      shown: !document.getElementById('allDone').hidden, boxes: document.querySelectorAll('#list .missed').length,
+      title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').trim(),
+      cards: [...document.querySelectorAll('#list .card')].map(c => ({ name: c.querySelector('h2').textContent.trim(),
+        cells: [...c.querySelectorAll('.cell')].map(x => ({ n: x.querySelector('.n').textContent.trim(), t: [...x.querySelectorAll('.t, .t2')].map(e => e.textContent.trim()) })) }))
+    }));
+    r.errs = pg.errs; await pg.context().close(); return r;
+  };
+  const earliest = (cards, p) => {   // first masjid in list order with the earliest jamaat of prayer p
+    let best = null;
+    cards.forEach(c => c.cells.filter(x => x.n === p).forEach(x => x.t.forEach(tx => { const v = t12(tx); if (v !== null && (!best || v < best.v)) best = { v, tx: tx.replace(/^\S+\s(?=\d)/, ''), name: c.name }; })));
+    return best;
+  };
+  const istIso = (day, min) => new Date(Date.parse(day + 'T00:00:00+05:30') + min * 60000).toISOString();
+  const banBad = [];
+  const want = (what, r, title, p, tomorrow) => {
+    const e = earliest(r.cards, p), next = e && `Next Jamaat: ${p} · ${e.tx}${tomorrow ? ' · tomorrow' : ''} · ${e.name}`;
+    if (!r.shown || r.title !== title || r.next !== next || r.boxes || r.errs.length) banBad.push({ what, title: r.title, next: r.next, expected: next, boxes: r.boxes, errs: r.errs });
+  };
+  let r = await look(istIso('2026-12-02', 11 * 60), 'Nanded');   // Wednesday 11 AM
+  want('after Fajr', r, 'Fajr jamaat is over at all masjids', 'Zuhr', false);
+  const zuhr = r.cards.flatMap(c => c.cells.filter(x => x.n === 'Zuhr').flatMap(x => x.t.map(t12))).filter(v => v !== null);
+  if (Math.max(...zuhr) > Math.min(...zuhr)) {   // one minute after the first Zuhr jamaat, others still to come
+    r = await look(istIso('2026-12-02', Math.min(...zuhr) + 1), 'Nanded');
+    if (r.shown || r.errs.length) banBad.push({ what: 'shown while Zuhr is still on at some masjid', r: r.title });
   }
+  want('after Isha', await look(istIso('2026-12-02', 23 * 60 + 30), 'Nanded'), 'Isha jamaat is over at all masjids', 'Fajr', true);
+  r = await look(istIso('2026-12-03', 30), 'Nanded');   // 12:30 AM: nothing is over yet today
+  if (r.shown || r.errs.length) banBad.push({ what: 'shown after midnight', r: r.title });
+  want('Friday after Jumuah', await look(istIso('2026-12-04', 15 * 60 + 30), 'Nanded'), 'Jumuah jamaat is over at all masjids', 'Asr', false);
+  want('with the Fajr filter', await look(istIso('2026-12-02', 14 * 60), 'Nanded', 'fajr'), 'Fajr jamaat is over at all masjids', 'Fajr', true);
+  want('Mumbra after Maghrib (also "After Azaan")', await look(istIso('2026-12-02', 19 * 60), 'Mumbra'), 'Maghrib jamaat is over at all masjids', 'Isha', false);
   chk('one "jamaat is over at all masjids" message after each namaz, with the next jamaat', !banBad.length, banBad);
 
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();

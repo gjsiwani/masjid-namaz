@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs');
-const { STUB, serve } = require('./helpers');
+const { STUB, serve, BUNDLED } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8791); const URL = 'http://localhost:8791/';
@@ -24,10 +24,10 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   // 1. no coords yet
   chk('near button visible', await pg.isVisible('#nearBtn'));
   const allCards = await pg.locator('#list .card').count();
-  chk('every card has location button (todo)', allCards > 0 && (await pg.locator('#list .btn.loc.todo').count()) === allCards);
+  chk('every card has location button (todo)', allCards > 0 && (await pg.locator('#list .btn.loc.todo').count()) === allCards - BUNDLED);
   await pg.click('#nearBtn'); await pg.waitForTimeout(400);
   chk('near bar shown with none-note', await pg.isVisible('#nearBar') && /location/i.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
-  chk('no cards, no empty box in near w/o coords', (await pg.locator('#list .card').count()) === 0 && !(await pg.isVisible('#empty')));
+  chk('no cards, no empty box in near w/o coords', (await pg.locator('#list .card').count()) <= BUNDLED && !(await pg.isVisible('#empty')));
   chk('sort/area disabled', await pg.isDisabled('#sort') && await pg.isDisabled('#area'));
   await pg.click('#nearOff'); await pg.waitForTimeout(200);
   chk('exit near restores list', (await pg.locator('#list .card').count()) === allCards && !(await pg.isDisabled('#sort')));

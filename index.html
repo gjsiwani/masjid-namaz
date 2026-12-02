@@ -877,20 +877,37 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     CITIES.push({ name: name, label: label, list: list });
   }
 
-  /* ============================ SHEHAR 1: NANDED (8 masjid) ============================ */
+  /* ============================ SHEHAR 1: NANDED (27 masjid) ============================ */
   C('Nanded', 'Nanded', [
     M('Masjid-E-Ilahi', 'Hyder Bagh, Degloor Naka', {
       times: ['06:05', '13:30', '16:30', '17:48', '19:30', '13:30'],
       extras: [['Zuhr Azan', '1:15 PM'], ['Tahajjud', 'Start 11:59 PM - End 5:18 AM']],
       updated: '2026-11-26'
     }),
+    M('Masjid E Suleman', 'Mafco Road, Sai Nagar', {
+      times: ['06:00', '14:15', '17:00', 'After Azaan', '21:00', '14:20'],
+      extras: [['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '2:00 PM'], ['Asr Azan', '4:45 PM'], ['Isha Azan', '8:45 PM'], ['Jumuah Azan', '1:40 PM']],
+      contact: '94234 38113 / 94219 71714',
+      updated: '2026-12-02'
+    }),
+    M('Masjid E Hazrat Yateem Shah Wali Qadri', 'Hyder Bagh, Tipu Sultan Road', {
+      times: ['06:05', '13:15', '16:30', '17:48', '19:45', '13:15'],
+      extras: [['Fajr Last Time', '6:25 AM']],
+      contact: '98221 17932',
+      updated: '2026-11-27'
+    }),
+    M('Masjid E Aarefeen', 'Degloor Naka, Chuna Bhatti', {
+      times: ['06:10', '13:20', '16:30', '17:48', '19:15', '14:30'],
+      extras: [['Fajr Last Time', '6:30 AM']],
+      updated: '2026-11-27'
+    }),
     M('Masjid E Razavi Jamali', 'Maltekdi, Tipu Sultan Road', {
       times: ['06:10', '13:35', '16:30', '17:48', '19:45', '13:45'],
       updated: '2026-11-26'
     }),
     M('Sunni Masjid Shaikh Farid Ganj Shakar', 'Harsh Nagar, Hamalpura', {
-      times: ['06:10', '13:30', '16:30', '17:49', '19:30', '13:45'],
-      updated: '2026-11-26'
+      times: ['06:05', '13:30', '16:30', '17:50', '19:30', '13:45'],
+      updated: '2026-11-29'
     }),
     M('Shahi Masjid', 'Sai Nagar, Shahi Nagar', {
       times: ['06:05', '13:35', '16:30', '17:47', '19:30', '13:30'],
@@ -909,43 +926,139 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:10'],
       updated: '2026-11-26'
     }),
-    M('Masjid-E-Sufi Azam', 'Khadakpura', {
-      times: ['06:05', '13:30', '16:30', '17:48', '19:45', '13:45'],
+    M('Masjid-E-Sufi Azam', 'New Eidgah, Waghi Road', {
+      times: ['06:10', '13:30', '16:30', '17:47', '19:45', '13:30'],
+      extras: [['Fajr Last Time', '6:27 AM'], ['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Maghrib Azan', '5:47 PM'], ['Isha Azan', '7:30 PM'], ['Jumuah Azan', '12:45 PM']],
+      imam: 'Hafiz Abdul Qadir Sahab', contact: '88889 19537',
+      lat: 19.15211, lng: 77.29545,
+      updated: '2026-11-27'
+    }),
+    M('Jama Masjid', 'Qila Road, Chowk', {
+      times: ['06:05', '13:30', '16:30', '17:50', '19:30', '13:30'],
+      updated: '2026-11-27'
+    }),
+    M('Masjid E Faizane Maula Ali', 'Iqbal Nagar', {
+      times: ['06:05', '13:30', '16:30', '17:50', '19:45', '13:30'],
       updated: '2026-11-26'
+    }),
+    M('Masjid E Dargah Hazrat Mastaan Shah Wali', 'Mohammad Ali Road, Chowk', {
+      times: ['06:00', '13:00', '16:30', '17:50', '19:15', '13:00'],
+      updated: '2026-11-27'
+    }),
+    M('Jama Masjid Barad', 'Nanded', {
+      times: ['06:05', '13:30', '16:30', '17:50', '19:45', '13:50'],
+      updated: '2026-11-26'
+    }),
+    M('Masjid-E-Ghousiya', 'Waghi Road', {
+      times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:45'],
+      extras: [['Fajr Azan', '5:45 AM'], ['Tulu / Sunrise', '6:30 AM'], ['Zawal End', '12:19 PM'], ['Gurub End', '5:48 PM']],
+      imam: 'Hafiz MD Ali Sahab', contact: '90287 86991',
+      updated: '2026-11-29'
+    }),
+    M('Ayesha Masjid', 'Sayeed Nagar, Bhokar', {
+      times: ['06:00', '13:30', '16:30', '17:50', '20:00', '13:30'],
+      extras: [['Fajr Azan', '5:30 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Maghrib Azan', '5:46 PM'], ['Isha Azan', '7:45 PM'], ['Jumuah Azan', '12:40 PM'], ['Tulu / Sunrise', '6:33 AM'], ['Zawal End', '12:06 PM'], ['Gurub End', '5:39 PM'], ['Sahr', '4:36 AM'], ['Iftar', '5:45 PM']],
+      imam: 'Mohammad Shahid Hussain Sahab', contact: '74770 74408',
+      updated: '2026-11-27'
+    }),
+    M('Masjid E Rifaiyya', 'Shri Nagar', {
+      times: ['06:05', '13:45', '16:30', '17:46', '19:30', '14:00'],
+      extras: [['Sahr', '5:18 AM']],
+      updated: '2026-11-27'
+    }),
+    M('Masjid Khaja Gareeb Nawaz', 'Hyderabad Road, Dhanegaon', {
+      times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:45'],
+      extras: [['Maghrib Azan', '5:48 PM'], ['Makrooh', '5:38 PM'], ['Sahr', '5:18 AM']],
+      updated: '2026-11-27'
+    }),
+    M('Chand Masjid', 'Sai Nagar, Opp Khoja Colony, Raza Chowk', {
+      times: ['06:05', '13:45', '16:30', '17:51', '19:30', '13:45'],
+      extras: [['Fajr Azan', '5:35 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:15 PM'], ['Maghrib Azan', '5:48 PM'], ['Isha Azan', '7:15 PM'], ['Jumuah Azan', '12:45 PM'], ['Tulu / Sunrise', '6:35 AM'], ['Zawal End', '12:08 PM'], ['Gurub End', '5:41 PM'], ['Sahr', '5:11 AM'], ['Iftar', '5:47 PM']],
+      updated: '2026-11-27'
+    }),
+    M('Rahmaniya Masjid', 'Dule Shah Rahman Nagar, Adam Chowk', {
+      times: ['06:10', '13:30', '16:45', '18:00', '19:30', '13:50'],
+      extras: [['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:30 PM'], ['Maghrib Azan', '5:58 PM'], ['Isha Azan', '7:15 PM'], ['Jumuah Azan', '12:45 PM']],
+      updated: '2026-11-27'
+    }),
+    M('Madina Masjid', 'Kamtha', {
+      times: ['06:20', '13:30', '16:30', '', '19:30'],
+      updated: '2026-12-02'
+    }),
+    M('Jama Masjid Kamtha', 'Kamtha', {
+      times: ['06:10', '13:45', '16:30', 'After Azaan', '19:30', '13:45'],
+      extras: [['Fajr Last Time', '6:32 AM'], ['Zuhr Azan', '1:30 PM'], ['Jumuah Azan', '12:40 PM']],
+      updated: '2026-11-29'
+    }),
+    M('Raza Masjid', 'Eidgah Road, Degloor Naka, Raza Nagar', {
+      times: ['06:10', '13:30', '16:30', '17:50', '19:30', '13:45'],
+      extras: [['Maghrib Azan', '5:47 PM'], ['Sahr', '5:19 AM']],
+      updated: '2026-11-29'
+    }),
+    M('Habibiya Masjid', 'Habibiya Colony', {
+      times: ['06:05', '13:30', '16:30', '17:52', '19:30', '13:45'],
+      extras: [['Fajr Azan', '5:35 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Maghrib Azan', '5:48 PM'], ['Isha Azan', '7:15 PM'], ['Tulu / Sunrise', '6:30 AM'], ['Zawal End', '12:19 PM'], ['Gurub End', '5:48 PM']],
+      updated: '2026-11-29'
+    }),
+    M('Taajul Masjid', 'Taj Nagar, Chuna Bhatti', {
+      times: ['06:05', '13:30', '16:30', '17:50', '19:30', '13:45'],
+      extras: [['Sahr End (Subah Sadiq)', '5:31 AM'], ['Tulu / Sunrise', '6:30 AM'], ['Ishraq', '6:50 AM']],
+      updated: '2026-11-29'
+    }),
+    M('Masjid E Turabuddin', 'Visawa Nagar / VIP Road, Nanded', {
+      times: ['06:10', '14:00', '16:30', '17:50', '19:45', '14:30'],
+      updated: '2026-12-02'
     })
   ]);
 
-  /* ============================ SHEHAR 2: MUMBRA, THANE (10 masjid) ============================ */
+  /* ============================ SHEHAR 2: MUMBRA, THANE (13 masjid) ============================ */
   C('Mumbra', 'Mumbra, Thane', [
     M('Sunni Jama Masjid', 'Mumbra Station', {
-      times: ['6:25 AM', '1:30 PM', '5:00 PM', 'After Azaan', '7:55 PM', ['1:30 PM', '2:40 PM']], updated: '2026-11-26'
+      times: ['6:30 AM', '1:30 PM', '5:00 PM', 'After Azaan', '7:55 PM', ['1:30 PM', '2:40 PM']], updated: '2026-12-02'
     }),
     M('Garib Nawaz Masjid', 'Bombay Colony', {
-      times: ['6:20 AM', '1:30 PM', '5:00 PM', 'After Azaan', '8:35 PM', ['1:30 PM', '2:15 PM']], updated: '2026-11-26'
+      times: ['6:25 AM', '1:30 PM', '5:00 PM', 'After Azaan', '8:30 PM', ['1:30 PM', '2:15 PM']], updated: '2026-12-02'
     }),
     M('Barkatiya Masjid', 'Near Kids Camp', {
-      times: ['Not Available', '1:20 PM', 'Not Available', 'After Azaan', 'Not Available', '1:20 PM'], updated: '2026-11-26'
+      times: ['Not Available', '1:20 PM', 'Not Available', 'After Azaan', 'Not Available', '1:20 PM'], updated: '2026-12-02'
     }),
     M('Taiba Masjid', 'Amrut Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:40 PM'], updated: '2026-11-26'
+      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:40 PM'], updated: '2026-12-02'
     }),
     M('Faizan-e-Attar', 'Dabholkar', {
-      times: ['6:20 AM', '1:15 PM', '5:00 PM', 'After Azaan', '9:00 PM', '1:35 PM'], updated: '2026-11-26'
+      times: ['6:20 AM', '1:15 PM', '4:55 PM', 'After Azaan', '9:00 PM', '1:35 PM'], updated: '2026-12-02'
     }),
     M('Gausia Masjid', 'Sanjay Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:30 PM'], updated: '2026-11-26'
+      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:30 PM'], updated: '2026-12-02'
     }),
     M('Masjid-o-Qadriya', 'Shailesh Nagar', {
-      times: ['6:05 AM', '1:30 PM', '5:10 PM', 'After Azaan', '8:15 PM', '1:40 PM'], updated: '2026-11-26'
+      times: ['6:05 AM', '1:30 PM', '5:10 PM', 'After Azaan', '8:15 PM', '1:40 PM'], updated: '2026-12-02'
     }),
     M('Dargah Masjid', 'Amrut Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:30 PM'], updated: '2026-11-26'
+      times: ['6:25 AM', '1:30 PM', '4:50 PM', '6:06 PM', '8:05 PM', '1:30 PM'],
+      extras: [['Fajr Azan', '5:55 AM'], ['Sahr', '5:26 AM'], ['Iftar', '5:58 PM']],
+      updated: '2026-11-30'
     }),
     M('Raza-e-Mustafa Masjid', 'Chand Nagar, Kausa', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:30 PM'], updated: '2026-11-26'
+      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', 'Not Available', '1:30 PM'], updated: '2026-12-02'
     }),
     M('Noori Masjid', 'Narayan Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', '8:00 PM', '1:30 PM'], updated: '2026-11-26'
+      times: ['Not Available', '1:30 PM', 'Not Available', 'After Azaan', '8:00 PM', '1:30 PM'], updated: '2026-12-02'
+    }),
+    M('Raza Masjid', 'Amrut Nagar', {
+      times: ['6:25 AM', '1:30 PM', '5:00 PM', '6:07 PM', '8:35 PM', '1:40 PM'],
+      extras: [['Fajr Azan', '5:55 AM'], ['Tulu / Sunrise', '6:54 AM'], ['Zawal End', '12:27 PM'], ['Gurub End', '5:59 PM'], ['Sahr', '5:28 AM'], ['Iftar', '6:03 PM']],
+      updated: '2026-12-01'
+    }),
+    M('Sunni Noori Jama Masjid', 'Kausa', {
+      times: ['6:25 AM', '1:30 PM', '5:00 PM', '6:08 PM', '8:10 PM', '1:45 PM'],
+      extras: [['Fajr Azan', '5:55 AM'], ['Tulu / Sunrise', '6:55 AM'], ['Zawal End', '12:27 PM'], ['Gurub End', '5:59 PM'], ['Sahr', '5:37 AM'], ['Iftar', '6:02 PM']],
+      updated: '2026-12-01'
+    }),
+    M('Sunni Muhammediya Masjid', 'Mumbra', {
+      times: ['6:20 AM', '1:30 PM', '4:55 PM', '6:07 PM', '8:15 PM', '1:30 PM'],
+      extras: [['Isha Azan', '7:55 PM'], ['Tulu / Sunrise', '6:55 AM'], ['Zawal End', '12:27 PM'], ['Gurub End', '5:59 PM'], ['Sahr', '5:38 AM'], ['Iftar', '5:59 PM']],
+      updated: '2026-11-30'
     })
   ]);
 

@@ -171,16 +171,24 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     await pg.context().close();
   }
 
-  // 5. "After Azaan" Maghrib gets the "over" tick 10 min after the city's Maghrib (Mumbra, 26 Nov 2026: about 5:58 PM)
-  const azaanTicks = async iso => {
+  // 5. "After Azaan" Maghrib (all of Mumbra) has no clock time: its jamaat is taken as 5 min after the
+  //    city's Maghrib (26 Nov 2026: about 5:58-5:59 PM, so about 6:03-6:04 PM)
+  const mumbra = async iso => {
     const pg = await at(iso, '', 'Mumbra');
-    const r = await pg.$$eval('#list .cell', cs => cs.filter(c => /Maghrib/.test(c.querySelector('.n').textContent) && /After Azaan/.test(c.textContent))
-      .map(c => c.classList.contains('done') && !!c.querySelector('.ico.ck')));
+    const r = await pg.$$eval('#list .card', cs => cs.map(c => {
+      const mg = [...c.querySelectorAll('.cell')].find(x => /Maghrib/.test(x.querySelector('.n').textContent));
+      return { big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent, pill: (c.querySelector('.pill') || {}).textContent || '',
+        azaan: /After Azaan/.test(mg.textContent), next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
+    }));
     const errs = pg.errs; await pg.context().close();
     return { r, errs };
   };
-  const before = await azaanTicks('2026-11-26T12:35:00Z'), after = await azaanTicks('2026-11-26T12:42:00Z');   // 6:05 PM and 6:12 PM IST
-  chk('"After Azaan" Maghrib: no tick at 6:05 PM, tick at 6:12 PM', before.r.length === 10 && before.r.every(x => !x) && after.r.length === 10 && after.r.every(x => x) && !before.errs.length && !after.errs.length, { before, after });
+  let mb = await mumbra('2026-11-26T12:00:00Z');   // 5:30 PM
+  chk('"After Azaan" Maghrib is the next jamaat at 5:30 PM (not Isha or tomorrow)', mb.r.length === 10 && mb.r.every(c => c.azaan && c.next && !c.done && /^Maghrib in 3[34] min$/.test(c.big) && /^After Azaan · about 6:0[34] PM · today$/.test(c.sub)) && !mb.errs.length, mb);
+  mb = await mumbra('2026-11-26T12:20:00Z');   // 5:50 PM
+  chk('within 15 min it gets the green "Maghrib jamaat in ..." label', mb.r.every(c => /^Maghrib jamaat in 1[34] min$/.test(c.pill)), mb.r.map(c => c.pill));
+  const before = await mumbra('2026-11-26T12:30:00Z'), after = await mumbra('2026-11-26T12:37:00Z');   // 6:00 PM and 6:07 PM
+  chk('"After Azaan" Maghrib: no tick at 6:00 PM, tick at 6:07 PM, then the next jamaat moves on', before.r.every(c => !c.done && c.next) && after.r.every(c => c.done && !c.next && !/Maghrib/.test(c.big)) && !before.errs.length && !after.errs.length, { before: before.r.map(c => c.big), after: after.r.map(c => c.big) });
 
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;

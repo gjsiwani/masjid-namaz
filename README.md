@@ -1,6 +1,6 @@
 # Masjid Jamaat Times
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML file with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -9,14 +9,14 @@ Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English
 There is no build step and no dependency to install.
 
 1. Open `index.html` in a browser, or
-2. Host the file as it is (Netlify, GitHub Pages, any static host).
+2. Host the folder as it is (Netlify, GitHub Pages, any static host). The page uses `favicon.ico`, `manifest.webmanifest` and the `icons/` folder next to it.
 
 > Map, GPS and place search need **https**. They work on a hosted site but not from a sandboxed preview.
 
 ## Features
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
-- **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested.
+- **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested. When a namaz's jamaat is over at every masjid, one message above the list says so and shows the next jamaat.
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
@@ -29,7 +29,8 @@ There is no build step and no dependency to install.
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a Google Maps link or plain `lat, lng`.
-- **Update Timings**: a form where anyone can edit a masjid's timings (no password).
+- **Update Timings**: a form where anyone can edit a masjid's timings (no password). Each time is checked against that prayer's time in the city, for example Fajr must be before sunrise.
+- **App icon and link preview**: the site can be added to a phone's home screen with its own icon, and a shared link shows the logo, name and a short description.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
 
@@ -64,7 +65,7 @@ M('Masjid E Younus', 'Opp Railway Station', {
 ```
 
 - Fill in only what you know. Nothing is filled with placeholder values: a masjid without `times` shows "Time not added yet", and imam, contact and facilities appear only when given.
-- Maghrib can be `'After Azaan'`; Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
+- Maghrib can be `'After Azaan'`: its jamaat is then taken as 5 minutes after the city's Maghrib time (`MAGHRIB_GAP` in `index.html`). Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
 ### Add a city
@@ -78,16 +79,23 @@ Without a database, edits live only in that phone's browser. To share them with 
 2. Data is stored under `/jamaat/<masjid-key>` (timings) and `/location/<masjid-key>` (coordinates).
 3. Set the database rules deliberately. The page has no real login, so anyone who can reach the database can write to it unless the rules restrict it.
 
+## Logo and icons
+
+The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the site name, rebuild the app icons, `favicon.ico` and the link preview image with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
+
 ## Deploying
 
-- **Netlify**: link this repository (Site configuration → Build & deploy → Link repository) so every push to `main` is published, or drag and drop `index.html` into the Deploys tab.
-- No build command and no publish directory settings are needed (the file is at the repository root).
+- **Netlify**: link this repository (Site configuration → Build & deploy → Link repository) so every push to `main` is published, or drag and drop the project folder into the Deploys tab.
+- No build command and no publish directory settings are needed (the site is the repository root).
+- The link preview needs the site's full address in `index.html` (`og:url` and `og:image`). Update both if the address changes.
 
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
+| `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
+| `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
 | `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |

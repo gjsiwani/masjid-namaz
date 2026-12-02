@@ -46,7 +46,16 @@ function serve(port) {
   return new Promise(resolve => srv.listen(port, () => resolve(srv)));
 }
 
+// A fake shared database for fb.html: reads return nothing, writes succeed.
+// Use it as: context.route('https://fb.example.com/**', fbMock)
+function fbMock(route) {
+  const h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
+  const m = route.request().method();
+  if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+  return route.fulfill({ headers: h, contentType: 'application/json', body: m === 'PUT' ? route.request().postData() : 'null' });
+}
+
 // Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
 const BUNDLED = (fs.readFileSync(INDEX, 'utf8').match(/^\s+lat: \d/gm) || []).length;
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, BUNDLED };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED };

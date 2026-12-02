@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, BUNDLED } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -48,8 +48,8 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('failed PUT: dialog stays, error shown, not saved', await pg.isVisible('#locBox') && (await pg.textContent('#locMsg')).length > 5 && !(await pg.isDisabled('#locSave')) && !(await pg.evaluate(k => (JSON.parse(localStorage.getItem('mjt-locations-v1')) || {})[k], other2)), await pg.textContent('#locMsg'));
   chk('no page errors (firebase)', pg.errs.length === 0, pg.errs);
   await pg.ctx.close();
-  // all languages: near + dialog, narrow screen
-  pg = await mk('index.html', 320);
+  // all languages: near + dialog, narrow screen (with the shared database: the location buttons show only then)
+  pg = await mk('fb.html', 320, ctx => ctx.route('https://fb.example.com/**', fbMock));
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
   const waLangs = [];
   for (const id of ids) {
@@ -120,17 +120,18 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     await actx.close();
   }
   // Update Timings: the button shows only with the shared database (fb.html, a fake one here); anyone can then edit, no password
-  const fbMock = r => {
-    const h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' }, m = r.request().method();
-    if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
-    return r.fulfill({ headers: h, contentType: 'application/json', body: m === 'PUT' ? r.request().postData() : 'null' });
-  };
   const nodb = await mk('index.html', 400);
   const upg = await mk('fb.html', 400, async ctx => {
     await ctx.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
     await ctx.route('https://fb.example.com/**', fbMock);
   });
-  chk('Update Timings button is hidden until the shared database is set up', !(await nodb.isVisible('#adminBtn')) && await upg.isVisible('#adminBtn') && !nodb.errs.length);
+  const edits = p => p.evaluate(() => ({ timings: !document.getElementById('adminBtn').hidden, locButtons: document.querySelectorAll('#list .btn.loc').length,
+    note: !document.getElementById('sync').hidden, cards: document.querySelectorAll('#list .card').length }));
+  const e0 = await edits(nodb), e1 = await edits(upg);
+  await nodb.click('#nearBtn'); await nodb.waitForTimeout(300);
+  const nearNote = await nodb.textContent('#nearM');
+  chk('without the shared database: no Update Timings or location buttons, no database note; with it they are back',
+    !e0.timings && e0.locButtons === 0 && !e0.note && e0.cards > 0 && e1.timings && e1.locButtons === e1.cards && e1.note && !/Update masjid location/.test(nearNote) && !nodb.errs.length, { e0, e1, nearNote });
   await nodb.ctx.close();
   await upg.click('#adminBtn'); await upg.waitForTimeout(150);
   const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));

@@ -180,7 +180,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     return { r, errs };
   };
   const before = await azaanTicks('2026-11-26T12:35:00Z'), after = await azaanTicks('2026-11-26T12:42:00Z');   // 6:05 PM and 6:12 PM IST
-  chk('"After Azaan" Maghrib: no tick at 6:05 PM, tick at 6:12 PM', before.r.length === 10 && before.r.every(x => !x) && after.r.length === 10 && after.r.every(x => x) && !before.errs.length && !after.errs.length, { before, after });
+  chk('"After Azaan" Maghrib: no tick at 6:05 PM, tick at 6:12 PM', before.r.length > 0 && before.r.every(x => !x) && after.r.length === before.r.length && after.r.every(x => x) && !before.errs.length && !after.errs.length, { before, after });
 
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;

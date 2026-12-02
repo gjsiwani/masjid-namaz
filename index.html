@@ -23,13 +23,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Outfit:wght@300..700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
 <style>
 /* ==========================================================================
-   Design: deep emerald + gold, light cards for the data. Modern but calm:
-   large readable text, tap targets >= 48px, soft depth, gentle motion.
-   Mobile first; wide screens get more columns (see "Wide screens").
-   Page order: top bar > clock + city > heading > search / filters > masjid cards.
+   Design: midnight emerald + gold, glass panels on a deep background, light
+   cards for the masjid data. Outfit for display text (clock, headings, times),
+   Atkinson Hyperlegible for reading. Large readable text, tap targets >= 48px,
+   layered depth, gentle motion (off when the device asks for reduced motion).
+   Mobile first; wide screens get more columns.
+   Page order: top bar > clock + city | today's times > heading > search / filters > masjid cards.
    ========================================================================== */
 :root {
   --green-950: #062219;
@@ -52,11 +54,20 @@
   --r-xl: 28px;
   --r-lg: 22px;
   --r-md: 16px;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .16), 0 10px 28px -10px rgba(0, 0, 0, .45);
-  --shadow-2: 0 2px 6px rgba(0, 0, 0, .18), 0 22px 48px -16px rgba(0, 0, 0, .55);
+  --glass: rgba(255, 255, 255, .055);          /* panels on the dark background */
+  --glass-2: rgba(255, 255, 255, .09);
+  --stroke: rgba(255, 255, 255, .09);          /* hairline borders */
+  --stroke-2: rgba(255, 255, 255, .16);
+  --gold-line: rgba(232, 185, 74, .42);
+  --shadow-1: 0 1px 1px rgba(0, 0, 0, .12), 0 14px 34px -18px rgba(0, 0, 0, .65);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, .16), 0 30px 64px -26px rgba(0, 0, 0, .75);
+  --glow-gold: 0 12px 30px -14px rgba(232, 185, 74, .75);
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
   --topbar-h: 64px;
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', 'Noto Sans Gujarati', sans-serif;
+  --font-display: 'Outfit', 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Naskh Arabic', 'Noto Sans Gujarati', sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -70,14 +81,21 @@ body {
   font-size: 17px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-body::before {   /* soft glow behind everything; fixed, so it does not move while scrolling */
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+body::before {   /* deep background with soft emerald and gold light; fixed, so it does not move while scrolling */
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(900px 520px at 8% -6%, rgba(74, 222, 128, .15), transparent 62%),
-    radial-gradient(760px 480px at 100% 0%, rgba(232, 185, 74, .13), transparent 60%),
-    linear-gradient(180deg, #0D4232 0%, var(--green-900) 42%, var(--green-950) 100%);
+    radial-gradient(1100px 620px at 8% -14%, rgba(52, 211, 153, .15), transparent 60%),
+    radial-gradient(900px 560px at 96% -8%, rgba(232, 185, 74, .13), transparent 58%),
+    radial-gradient(1200px 900px at 50% 118%, rgba(21, 90, 68, .4), transparent 62%),
+    linear-gradient(180deg, #0B3527 0%, #072A1F 38%, #04170F 100%);
 }
+body::after {   /* very light grain: richer look, no colour banding in the gradients */
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, .time, .brand-name { font-family: var(--font-display); }
 button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .page { padding-block: 18px 48px; }
@@ -85,24 +103,25 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
   .page { padding-top: 24px; }
 }
-:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
 .card :focus-visible, .dialog :focus-visible { outline-color: var(--green-700); }
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain) */
 :is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .time) { letter-spacing: normal; }
 
 /* ---- Top bar (stays on top while scrolling) ---- */
-.topbar { position: sticky; top: 0; z-index: 40; padding-top: env(safe-area-inset-top, 0px); background: rgba(6, 34, 25, .9); border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.topbar { position: sticky; top: 0; z-index: 40; padding-top: env(safe-area-inset-top, 0px); background: rgba(5, 24, 17, .9); border-bottom: 1px solid var(--stroke); }
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .topbar { background: rgba(6, 34, 25, .74); -webkit-backdrop-filter: saturate(150%) blur(12px); backdrop-filter: saturate(150%) blur(12px); }
+  .topbar { background: rgba(5, 24, 17, .62); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); }
 }
+.topbar::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--gold-line) 50%, transparent); }
 .topbar-in { display: flex; align-items: center; gap: 12px; min-height: var(--topbar-h); }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
 .logo { display: block; width: 42px; height: 42px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgba(232, 185, 74, .45); }   /* icons/icon.svg ke kone jaisa */
 .brand-text { min-width: 0; }
-.brand-name { font-weight: 800; font-size: 1.02rem; line-height: 1.2; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
-.brand-city { margin-top: 1px; font-weight: 700; font-size: .86rem; line-height: 1.2; color: var(--gold-soft); }
+.brand-name { font-weight: 600; font-size: 1.1rem; line-height: 1.15; letter-spacing: -.015em; color: #fff; text-wrap: balance; }
+.brand-city { margin-top: 2px; font-weight: 700; font-size: .82rem; line-height: 1.2; color: var(--gold-soft); }
 .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-.top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: var(--gold-soft); font: 700 .95rem var(--font-body); cursor: pointer; }
+.top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--stroke-2); background: var(--glass); color: var(--gold-soft); font: 700 .95rem var(--font-body); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 .top-btn svg { width: 20px; height: 20px; flex: none; }
 .admin-btn { color: #fff; }
 /* Chhoti screen par sirf icon; naam screen reader ke liye maujood rehta hai */

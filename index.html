@@ -1866,7 +1866,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var left = last && pool.some(function (m) { return slotsOf(m, last.p, now.dow).some(function (s) { return toMin(s.time) * 60 > nowSec; }); });
     if (last && !left) {
       pool.forEach(function (m) { var n = nextFor(m, list, now); if (n && (!next || n.d < next.n.d)) next = { m: m, n: n }; });
-      html = '<p class="ad-t">' + ICON.clock + '<span>' + esc(t('allDone', { p: pn(last.label.indexOf('Jumuah') === 0 ? 'Jumuah' : NAMES[last.p]) })) + '</span></p>' +
+      html = '<p class="ad-t">' + ICON.clock + '<span>' + esc(t('allDone', { p: pn(last.p === 'zuhr' && now.dow === 5 ? 'Jumuah' : NAMES[last.p]) })) + '</span></p>' +
         (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + ' · ' + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + ' · <bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
     }
     if (html === allDoneShown) return;   /* har minute wahi sandesh dobara na likho (screen reader dobara na bole) */

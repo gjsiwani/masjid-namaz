@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, BUNDLED } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -48,8 +48,8 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('failed PUT: dialog stays, error shown, not saved', await pg.isVisible('#locBox') && (await pg.textContent('#locMsg')).length > 5 && !(await pg.isDisabled('#locSave')) && !(await pg.evaluate(k => (JSON.parse(localStorage.getItem('mjt-locations-v1')) || {})[k], other2)), await pg.textContent('#locMsg'));
   chk('no page errors (firebase)', pg.errs.length === 0, pg.errs);
   await pg.ctx.close();
-  // all languages: near + dialog, narrow screen
-  pg = await mk('index.html', 320);
+  // all languages: near + dialog, narrow screen (with the shared database: the location buttons show only then)
+  pg = await mk('fb.html', 320, ctx => ctx.route('https://fb.example.com/**', fbMock));
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
   const waLangs = [];
   for (const id of ids) {
@@ -70,7 +70,10 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('no WhatsApp in location dialog (all languages)', !waLangs.length, waLangs);
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
-  await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
+  await pg.click('#langBtn'); await pg.waitForTimeout(60);
+  const langOrder = await pg.$$eval('.lang-opt', os => os.map(o => o.dataset.l).join());
+  chk('language list starts with English', langOrder === 'en,hing,ur,gu', langOrder);
+  await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
   await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
   // phones: standards mode at the device width, not a zoomed-out desktop page
@@ -116,11 +119,20 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     chk(reduced ? 'reduced motion: no card animations' : 'cards animate on filter change, not on the minute refresh', onTick === 0 && (reduced ? onFilter === 0 : onFilter > 0), { onTick, onFilter });
     await actx.close();
   }
-  // Update Timings: anyone can open the form and save, no password
-  const uctx = await b.newContext({ viewport: { width: 400, height: 900 } });
-  const upg = await uctx.newPage(); upg.errs = []; upg.on('pageerror', e => upg.errs.push(e.message));
-  await upg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
-  await upg.goto('http://localhost:8792/index.html'); await upg.waitForTimeout(300);
+  // Update Timings: the button shows only with the shared database (fb.html, a fake one here); anyone can then edit, no password
+  const nodb = await mk('index.html', 400);
+  const upg = await mk('fb.html', 400, async ctx => {
+    await ctx.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
+    await ctx.route('https://fb.example.com/**', fbMock);
+  });
+  const edits = p => p.evaluate(() => ({ timings: !document.getElementById('adminBtn').hidden, locButtons: document.querySelectorAll('#list .btn.loc').length,
+    note: !document.getElementById('sync').hidden, cards: document.querySelectorAll('#list .card').length }));
+  const e0 = await edits(nodb), e1 = await edits(upg);
+  await nodb.click('#nearBtn'); await nodb.waitForTimeout(300);
+  const nearNote = await nodb.textContent('#nearM');
+  chk('without the shared database: no Update Timings or location buttons, no database note; with it they are back',
+    !e0.timings && e0.locButtons === 0 && !e0.note && e0.cards > 0 && e1.timings && e1.locButtons === e1.cards && e1.note && !/Update masjid location/.test(nearNote) && !nodb.errs.length, { e0, e1, nearNote });
+  await nodb.ctx.close();
   await upg.click('#adminBtn'); await upg.waitForTimeout(150);
   const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));
   const ukey = await upg.inputValue('#uMasjid');
@@ -148,9 +160,9 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   await upg.fill('#u-area', 'Hyder Bagh');
   const f4 = await trySave('jumuah2', '2:45 PM');
   chk('area is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
-  await uctx.close();
+  await upg.ctx.close();
   // keyboard focus stays inside an open popup; the page behind cannot be reached, and works again after closing
-  const fpg = await mk('index.html', 400);
+  const fpg = await mk('fb.html', 400, ctx => ctx.route('https://fb.example.com/**', fbMock));   // with the database, so the timings button shows
   const popups = [['#langBtn', '#langBox', 'langBtn'], ['#adminBtn', '#updBox', 'adminBtn'], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
     ['#list [data-loc]', '#locBox', null]];
   const trapBad = [];

@@ -572,7 +572,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="cur" id="langCur"></span>
       </button>
-      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog">
+      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>
         <span class="lbl" data-i="admin">Timings Update Karo</span>
       </button>
@@ -597,7 +597,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="stats">
         <div class="total" id="total">Total Masjids: 8</div>
       </div>
-      <div class="sync" id="sync" role="status"><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
+      <div class="sync" id="sync" role="status" hidden><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
     </section>
   </div>
 
@@ -1075,8 +1075,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      ===================================================================== */
   var DEFAULT_LANG = 'en';
   var LANGS = [
-    { id: 'hing', name: 'Hinglish', loc: 'en-IN' },
     { id: 'en', name: 'English', loc: 'en-IN' },
+    { id: 'hing', name: 'Hinglish', loc: 'en-IN' },
     { id: 'ur', name: 'اردو', loc: 'ur-IN', rtl: true },
     { id: 'gu', name: 'ગુજરાતી', loc: 'gu-IN' }
   ];
@@ -1239,7 +1239,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearOn: 'Aapke paas ki masjid ({n}), sabse nazdeek pehle', nearAcc: 'Location ka andaza: ±{m} m', nearLine: 'Doori seedhi line mein hai, road ki doori alag ho sakti hai.',
       nearOff: 'Saari masjid dikhao', nearRefresh: 'Location dobara lo',
       nearMissing: '{n} masjid ki location abhi add nahi hui, isliye woh yahan nahi hain.',
-      nearNone: 'Abhi kisi masjid ki location add nahi hui, isliye doori nahi dikha sakte. Masjid card par "Masjid ki location update karo" dabakar add karein.',
+      nearNone: 'Abhi kisi masjid ki location add nahi hui, isliye doori nahi dikha sakte.', nearHow: ' Masjid card par "Masjid ki location update karo" dabakar add karein.',
       distTag: '{d} door', uM: 'm', uKm: 'km',
       locBtn: 'Masjid ki location update karo', locRow: 'Exact Location', locNone: 'Abhi add nahi hui', locTitle: 'Masjid ki Location',
       locGps: 'Main masjid mein hoon: meri location lo', locGpsHint: 'Masjid ke andar ya bahar khule mein khade hokar dabayein.', locFinding: 'Location le rahe hain...',
@@ -1257,7 +1257,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearOn: 'Mosques near you ({n}), nearest first', nearAcc: 'Location accuracy: ±{m} m', nearLine: 'Distance is in a straight line; road distance may differ.',
       nearOff: 'Show all masjids', nearRefresh: 'Refresh location',
       nearMissing: '{n} masjids have no location added yet, so they are not shown here.',
-      nearNone: 'No masjid has a location yet, so distance cannot be shown. Tap "Update masjid location" on a masjid card to add it.',
+      nearNone: 'No masjid has a location yet, so distance cannot be shown.', nearHow: ' Tap "Update masjid location" on a masjid card to add it.',
       distTag: '{d} away', uM: 'm', uKm: 'km',
       locBtn: 'Update masjid location', locRow: 'Exact Location', locNone: 'Not added yet', locTitle: 'Masjid Location',
       locGps: 'I am at the masjid: use my location', locGpsHint: 'Press this while standing inside or just outside the masjid, in the open.', locFinding: 'Getting location...',
@@ -1275,7 +1275,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearOn: 'آپ کے قریب کی مساجد ({n})، قریب ترین پہلے', nearAcc: 'لوکیشن کا اندازہ: ±{m} میٹر', nearLine: 'فاصلہ سیدھی لکیر میں ہے، سڑک کا فاصلہ مختلف ہو سکتا ہے۔',
       nearOff: 'تمام مساجد دکھائیں', nearRefresh: 'لوکیشن دوبارہ لیں',
       nearMissing: '{n} مساجد کی لوکیشن ابھی شامل نہیں ہوئی، اس لیے وہ یہاں نہیں ہیں۔',
-      nearNone: 'ابھی کسی مسجد کی لوکیشن شامل نہیں ہوئی، اس لیے فاصلہ نہیں دکھا سکتے۔ مسجد کارڈ پر "مسجد کی لوکیشن اپڈیٹ کریں" دبا کر شامل کریں۔',
+      nearNone: 'ابھی کسی مسجد کی لوکیشن شامل نہیں ہوئی، اس لیے فاصلہ نہیں دکھا سکتے۔', nearHow: ' مسجد کارڈ پر "مسجد کی لوکیشن اپڈیٹ کریں" دبا کر شامل کریں۔',
       distTag: '{d} دور', uM: 'میٹر', uKm: 'کلومیٹر',
       locBtn: 'مسجد کی لوکیشن اپڈیٹ کریں', locRow: 'درست لوکیشن', locNone: 'ابھی شامل نہیں ہوئی', locTitle: 'مسجد کی لوکیشن',
       locGps: 'میں مسجد میں ہوں: میری لوکیشن لیں', locGpsHint: 'مسجد کے اندر یا باہر کھلی جگہ پر کھڑے ہو کر دبائیں۔', locFinding: 'لوکیشن لی جا رہی ہے...',
@@ -1293,7 +1293,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearOn: 'તમારી નજીકની મસ્જિદ ({n}), સૌથી નજીકની પહેલાં', nearAcc: 'લોકેશનનો અંદાજ: ±{m} મી', nearLine: 'અંતર સીધી લીટીમાં છે, રસ્તાનું અંતર અલગ હોઈ શકે.',
       nearOff: 'બધી મસ્જિદ બતાવો', nearRefresh: 'લોકેશન ફરી લો',
       nearMissing: '{n} મસ્જિદનું લોકેશન હજી ઉમેરાયું નથી, તેથી તે અહીં નથી.',
-      nearNone: 'હજી કોઈ મસ્જિદનું લોકેશન ઉમેરાયું નથી, તેથી અંતર બતાવી શકતા નથી. મસ્જિદ કાર્ડ પર "મસ્જિદનું લોકેશન અપડેટ કરો" દબાવી ઉમેરો.',
+      nearNone: 'હજી કોઈ મસ્જિદનું લોકેશન ઉમેરાયું નથી, તેથી અંતર બતાવી શકતા નથી.', nearHow: ' મસ્જિદ કાર્ડ પર "મસ્જિદનું લોકેશન અપડેટ કરો" દબાવી ઉમેરો.',
       distTag: '{d} દૂર', uM: 'મી', uKm: 'કિમી',
       locBtn: 'મસ્જિદનું લોકેશન અપડેટ કરો', locRow: 'સાચું લોકેશન', locNone: 'હજી ઉમેરાયું નથી', locTitle: 'મસ્જિદનું લોકેશન',
       locGps: 'હું મસ્જિદમાં છું: મારું લોકેશન લો', locGpsHint: 'મસ્જિદની અંદર કે બહાર ખુલ્લી જગ્યાએ ઊભા રહીને દબાવો.', locFinding: 'લોકેશન લઈ રહ્યા છીએ...',
@@ -1647,7 +1647,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
-        '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + ICON.loc + '<span>' + esc(t('locBtn')) + '</span></button>' +
+        (DB ? '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + ICON.loc + '<span>' + esc(t('locBtn')) + '</span></button>' : '') +   /* bina database ke location sirf usi phone mein rehti */
       '</div>' +
       footHTML(m) +
     '</article>';
@@ -1918,7 +1918,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var missing = MASJIDS.filter(function (m) { return !hasLL(m); }).length;
     $('nearT').textContent = t('nearOn', { n: pool.length });
     $('nearS').textContent = t('nearAcc', { m: Math.round(userPos.acc || 0) }) + ' · ' + t('nearLine');
-    var note = !pool.length ? t('nearNone') : (missing ? t('nearMissing', { n: missing }) : '');
+    var note = !pool.length ? t('nearNone') + (DB ? t('nearHow') : '') : (missing ? t('nearMissing', { n: missing }) : '');
     $('nearM').textContent = note; $('nearM').hidden = !note;
   }
 
@@ -2458,6 +2458,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Data /jamaat/<masjid-ka-slug> mein rehta hai. Page khulte hi wahan se padhta hai,
      aur local backup (localStorage) se pehle turant dikha deta hai. */
   var DB = String(FIREBASE_URL || '').trim().replace(/\/+$/, '');
+  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak "Timings Update Karo", har card par
+     "Masjid ki location update karo" aur database wala sandesh chhupe rehte hain */
+  $('adminBtn').hidden = !DB;
+  $('sync').hidden = !DB;
   var lastPull = 0;
 var syncState = 'local', syncChecked = false;
   function setSync(state, extra) {

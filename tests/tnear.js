@@ -1,13 +1,14 @@
 const { chromium } = require('playwright'); const fs = require('fs');
-const { STUB, serve, BUNDLED } = require('./helpers');
+const { STUB, serve, fbMock, BUNDLED } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
-  const srv = await serve(8791); const URL = 'http://localhost:8791/';
+  const srv = await serve(8791); const URL = 'http://localhost:8791/fb.html';   // with a (fake) shared database: the location buttons show only then
   const b = await chromium.launch();
   async function mk(geo, perms) {
     const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, geolocation: geo, permissions: perms ? ['geolocation'] : [] });
     await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
     await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
+    await ctx.route('https://fb.example.com/**', fbMock);
     ctx.nomReq = []; ctx.ovReq = [];
     await ctx.route('https://nominatim.openstreetmap.org/**', r => { ctx.nomReq.push(r.request().url()); r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ lat: '19.15', lon: '77.31', display_name: 'Vazirabad, Nanded <b>x</b>' }, { lat: '51.5', lon: '-0.1', display_name: 'London' }]) }); });
     await ctx.route('https://overpass-api.de/**', r => { ctx.ovReq.push(r.request().postData()); r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ elements: [{ type: 'node', lat: 19.1401, lon: 77.3222, tags: { name: '<img src=x onerror=alert(1)>Masjid A' } }, { type: 'way', center: { lat: 19.1405, lon: 77.3230 }, tags: {} }] }) }); });

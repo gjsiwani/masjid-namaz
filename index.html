@@ -1895,9 +1895,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     for (var i = 0; i < MASJIDS.length; i++) if (MASJIDS[i].key === name) return MASJIDS[i];
     return null;
   }
-  function openOverlay(box, focusEl) { box.hidden = false; document.body.style.overflow = 'hidden'; focusEl.focus(); }
+  /* Popup khula ho to peeche ka page "inert": Tab se wahan focus nahi jata, screen reader bhi use nahi padhta */
+  function setInert(box) {
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el.tagName === 'SCRIPT') return;
+      if (box && el !== box) el.setAttribute('inert', ''); else el.removeAttribute('inert');
+    });
+  }
+  function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
   var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; document.body.style.overflow = ''; }
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -2373,7 +2380,7 @@ var syncState = 'local', syncChecked = false;
     }
     $('langMain').innerHTML = LANGS.map(btn).join('');
   }
-  function closeLang() { langBox.hidden = true; document.body.style.overflow = ''; $('langBtn').focus({ preventScroll: true }); }
+  function closeLang() { langBox.hidden = true; setInert(null); document.body.style.overflow = ''; $('langBtn').focus({ preventScroll: true }); }
   $('langBtn').addEventListener('click', function () {
     fillLangList();
     openOverlay(langBox, $('langClose'));

@@ -149,6 +149,25 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const f4 = await trySave('jumuah2', '2:45 PM');
   chk('area is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
   await uctx.close();
+  // keyboard focus stays inside an open popup; the page behind cannot be reached, and works again after closing
+  const fpg = await mk('index.html', 400);
+  const popups = [['#langBtn', '#langBox', 'langBtn'], ['#adminBtn', '#updBox', 'adminBtn'], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
+    ['#list [data-loc]', '#locBox', null]];
+  const trapBad = [];
+  for (const [opener, box, back] of popups) {
+    await fpg.click(opener); await fpg.waitForTimeout(250);
+    const outside = [];
+    for (let i = 0; i < 40; i++) {
+      await fpg.keyboard.press('Tab');
+      const where = await fpg.evaluate(b => { const a = document.activeElement; return a === document.body || a.closest(b) ? '' : (a.id || a.className || a.tagName); }, box);
+      if (where) outside.push(where);
+    }
+    await fpg.keyboard.press('Escape'); await fpg.waitForTimeout(120);
+    const after = await fpg.evaluate(() => ({ inert: document.querySelectorAll('[inert]').length, focus: document.activeElement.id }));
+    if (outside.length || after.inert || (back && after.focus !== back)) trapBad.push({ box, outside: outside.slice(0, 3), after });
+  }
+  chk('Tab stays inside every popup; the page works again after closing', !trapBad.length && !fpg.errs.length, { trapBad, errs: fpg.errs });
+  await fpg.ctx.close();
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

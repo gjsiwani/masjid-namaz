@@ -117,7 +117,7 @@ node tests/tnear.js
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts: Atkinson Hyperlegible Next and Noto (Google Fonts).
+- Fonts: Outfit (clock, headings and times), Atkinson Hyperlegible Next and Noto (Google Fonts).
 
 ## Known limits
 

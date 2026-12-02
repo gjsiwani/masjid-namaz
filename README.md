@@ -24,7 +24,7 @@ There is no build step and no dependency to install.
 - **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
-- **Update masjid location**: a namazi can set the exact location of a masjid by
+- **Update masjid location** (shown once the shared database is set up): a namazi can set the exact location of a masjid by
   - GPS ("I am at the masjid"),
   - tapping or dragging a pin on the map, or searching a place,
   - picking a masjid already mapped on OpenStreetMap, or
@@ -43,7 +43,7 @@ All settings are at the top of the `<script>` in `index.html`.
 | `DEFAULT_CITY` / `DEFAULT_LANG` | City and language shown first |
 | `STALE_DAYS` | Days after which timings are flagged as possibly outdated |
 | `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
-| `FIREBASE_URL` | Realtime Database URL. While it is empty, the Update Timings button is hidden and masjid locations are saved on the user's phone only |
+| `FIREBASE_URL` | Realtime Database URL. While it is empty, the Update Timings and Update masjid location buttons and the database note are hidden, because an edit would stay on one phone |
 
 ## Updating the data
 
@@ -73,7 +73,7 @@ Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat
 
 ## Shared database (optional)
 
-Without a database, the Update Timings button is hidden and masjid locations people add stay on their own phone. To share edits with everyone:
+Without a database, the Update Timings and Update masjid location buttons are hidden, because an edit would stay on that one phone. To share edits with everyone:
 
 1. Create a Firebase **Realtime Database** and paste its URL into `FIREBASE_URL`.
 2. Data is stored under `/jamaat/<masjid-key>` (timings) and `/location/<masjid-key>` (coordinates).

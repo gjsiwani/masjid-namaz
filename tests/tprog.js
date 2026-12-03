@@ -17,6 +17,8 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
       tags: [...document.querySelectorAll('.pill.prog')].map(e => e.textContent + ' @ ' + e.closest('.card').querySelector('h2').textContent) }; });
   let pg = await run('2026-12-03T10:00:00Z'), o = await info(pg);   // Thu 3 Dec 2026, 3:30 PM IST
   chk('program day: strip shows Today, title, masjid and time', !o.hidden && /Today/.test(o.text) && /Halqa-e-Zikr-e-Ilahi/.test(o.text) && /Masjid-E-Ilahi/.test(o.text) && /7:30 PM/.test(o.text), o.text);
+  const img = await pg.evaluate(() => { const i = document.querySelector('#programs .pg-img img'); return i ? { src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0, link: document.querySelector('#programs .pg-img').getAttribute('href') } : null; });
+  chk('poster is shown, loads, and links to the full image', !!img && img.ok && img.src === img.link && /^posters\//.test(img.src), img);
   chk('program day: the masjid card has a "Program today" tag', o.tags.length === 1 && /Program today @ Masjid-E-Ilahi/.test(o.tags[0]), o.tags);
   await pg.click('.pg-go'); await pg.waitForTimeout(300);
   chk('"Show this masjid" filters the list to that masjid', (await pg.locator('#list .card').count()) === 1 && /Ilahi/.test(await pg.textContent('#list .card h2')));

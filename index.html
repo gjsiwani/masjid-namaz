@@ -287,6 +287,25 @@ h1 { margin: 0; font-weight: 700; font-size: clamp(2.05rem, 7.4vw, 3.3rem); line
 .ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
 @media (prefers-reduced-motion: no-preference) { .all-done:not([hidden]) { animation: rise .35s var(--ease) backwards; } }
 
+/* ---- Programs: masjid mein hone wale khaas program (zikr ki mehfil, bayan, ijtima) ---- */
+.programs { margin: 24px 2px 0; display: grid; gap: 12px; }
+.programs:not([hidden]) + .panel { margin-top: 24px; }
+.programs[hidden] { display: none; }
+.pg-h { margin: 0; display: flex; align-items: center; gap: 10px; color: var(--gold-soft); font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; letter-spacing: -.01em; }
+.pg-h::before { content: ""; width: 26px; height: 2px; border-radius: 2px; flex: none; background: linear-gradient(90deg, var(--gold), transparent); }
+[dir="rtl"] .pg-h::before { background: linear-gradient(270deg, var(--gold), transparent); }
+.pg { min-width: 0; padding: 16px 18px; border-radius: 20px; background: linear-gradient(135deg, rgba(232, 185, 74, .16), rgba(232, 185, 74, .05)); border: 1px solid var(--gold-line); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+.pg.now { border-color: var(--gold); }
+.pg-when { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); font-weight: 700; font-size: .8rem; line-height: 1.2; }
+.pg-t { margin: 8px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
+.pg-m { margin: 4px 0 0; color: var(--mist); font-weight: 700; font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.pg-time { margin: 6px 0 0; font-weight: 700; font-size: 1.02rem; color: var(--gold-soft); }
+.pg-n { margin: 6px 0 0; color: var(--mist); font-size: .95rem; line-height: 1.45; overflow-wrap: anywhere; }
+.pg-go { margin-top: 12px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--gold-line); background: transparent; color: var(--gold-soft); font: inherit; font-weight: 700; cursor: pointer; }
+.pg-go:hover, .pg-go:focus-visible { background: rgba(232, 185, 74, .14); }
+.pill.prog { background: var(--gold); color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .programs:not([hidden]) { animation: rise .35s var(--ease) backwards; } }
+
 /* ---- Masjid cards ---- */
 .list { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
 .card { position: relative; min-width: 0; display: flex; flex-direction: column; border-radius: 24px; background: linear-gradient(180deg, #FFFEFA, #FAF8F0); color: var(--ink); overflow: hidden; box-shadow: 0 1px 1px rgba(0, 0, 0, .12), 0 22px 46px -24px rgba(0, 0, 0, .75), inset 0 1px 0 #fff; }
@@ -669,6 +688,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.</p>
   </div>
 
+  <section class="programs" id="programs" aria-live="polite" hidden></section>
   <section class="panel toolbar reveal" style="--d: 200ms">
     <div class="tb-top">
       <button type="button" class="near-btn" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
@@ -1127,6 +1147,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     })
   ]);
 
+  /* =====================================================================
+     PROGRAMS - masjid mein hone wale khaas program (zikr ki mehfil, bayan, ijtima...).
+     Jodne ke liye ek line badhayein. Ye list ke upar dikhte hain jab program 7 din ke andar ho,
+     aur us masjid ke card par "Program today" ka tag lagta hai. Beet jaane par apne aap hat jaate hain.
+       masjid + city : masjid ka naam aur shehar, bilkul waise jaise upar M(...) / C(...) mein hai
+       date          : 'YYYY-MM-DD' (pehli tareekh)
+       every         : (optional) har kitne din baad dobara hota hai, jaise 14 = ek hafte chhod kar
+       until         : (optional) 'YYYY-MM-DD' - is tareekh ke baad nahi dikhega
+       time, note    : seedha text (jaisa likhenge waisa dikhega)
+     ===================================================================== */
+  var PROGRAM_DAYS_AHEAD = 7;
+  var PROGRAMS = [
+    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi',
+      date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',
+      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.' }
+  ];
+
   /* NAYA SHEHAR yahan jodein: upar ka Mumbra block copy karke yahan paste karein aur naam/list badlein. */
   /* ================= list yahan khatam ================================= */
 
@@ -1160,6 +1197,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
+      progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progTagToday: 'Aaj program', progTagTom: 'Kal program',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1197,6 +1235,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
+      progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progTagToday: 'Program today', progTagTom: 'Program tomorrow',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1234,6 +1273,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
+      progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progTagToday: 'آج پروگرام', progTagTom: 'کل پروگرام',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1271,6 +1311,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
+      progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progTagToday: 'આજે કાર્યક્રમ', progTagTom: 'કાલે કાર્યક્રમ',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -1694,6 +1735,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (idx === 0 && ctx.sort === 'time' && !f.none && f.st !== 'done') tags += '<span class="badge">' + esc(t('badge')) + '</span>';
     if (f.st === 'green' || f.st === 'yellow') tags += '<span class="pill ' + f.st + '"><i></i>' + esc(t('pillSoon', { p: pn(f.label), d: dur(f.d) })) + '</span>';
     if (f.st === 'done') tags += '<span class="pill done"><i></i>' + esc(t('pillDone', { p: pn(f.label) })) + '</span>';
+    var pd = ctx.progBy ? ctx.progBy[m.key] : undefined;
+    if (pd === 0 || pd === 1) tags += '<span class="pill prog">' + esc(t(pd === 0 ? 'progTagToday' : 'progTagTom')) + '</span>';
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
     var name = esc(m.label);
     var nextBox = n
@@ -2018,6 +2061,54 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (el) el.focus({ preventScroll: true });
   }
 
+  /* ---- Programs ---- */
+  var programsEl = document.getElementById('programs');
+  function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+  function ymdNum(str) { var a = String(str || '').split('-'); return a.length === 3 ? dayNum(+a[0], +a[1], +a[2]) : NaN; }
+  /* Aaj se aage (aaj samet) jo program PROGRAM_DAYS_AHEAD din ke andar ho, unki list: [{p, m, days, y, mo, d}] */
+  function upcomingPrograms() {
+    var n = istYMD(new Date()), today = dayNum(n.y, n.m, n.d), out = [];
+    PROGRAMS.forEach(function (p) {
+      if (p.city !== cityName) return;
+      var m = null;
+      for (var i = 0; i < MASJIDS.length; i++) if (MASJIDS[i].name === p.masjid && MASJIDS[i].city === p.city) { m = MASJIDS[i]; break; }
+      var first = ymdNum(p.date), until = p.until ? ymdNum(p.until) : Infinity;
+      if (!m || isNaN(first)) return;
+      var day = first;
+      if (day < today) {
+        if (!(p.every > 0)) return;
+        day = first + Math.ceil((today - first) / p.every) * p.every;   /* agli baari */
+      }
+      if (day > until || day - today > PROGRAM_DAYS_AHEAD) return;
+      var dt = new Date(day * 864e5);
+      out.push({ p: p, m: m, days: day - today, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() });
+    });
+    out.sort(function (a, b) { return a.days - b.days; });
+    return out;
+  }
+  function renderPrograms(list) {
+    if (!list.length) { programsEl.hidden = true; programsEl.innerHTML = ''; return; }
+    var f = dayFmt({ weekday: 'short', day: 'numeric', month: 'short' });
+    programsEl.innerHTML = '<h2 class="pg-h">' + esc(t('progHead')) + '</h2>' + list.map(function (x) {
+      var when = x.days === 0 ? t('progToday') : (x.days === 1 ? t('progTom') : f.format(new Date(Date.UTC(x.y, x.mo - 1, x.d))));
+      return '<article class="pg' + (x.days === 0 ? ' now' : '') + '">' +
+        '<span class="pg-when">' + esc(when) + '</span>' +
+        '<h3 class="pg-t" dir="auto">' + esc(x.p.title) + '</h3>' +
+        '<p class="pg-m" dir="auto">' + esc(x.m.name) + ' · ' + esc(x.m.area) + '</p>' +
+        (x.p.time ? '<p class="pg-time" dir="auto">' + esc(x.p.time) + '</p>' : '') +
+        (x.p.note ? '<p class="pg-n" dir="auto">' + esc(x.p.note) + '</p>' : '') +
+        '<button type="button" class="pg-go" data-pg="' + esc(x.m.name) + '">' + esc(t('progShow')) + '</button></article>';
+    }).join('');
+    programsEl.hidden = false;
+  }
+  programsEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-pg]') : null;
+    if (!b) return;
+    qEl.value = b.getAttribute('data-pg'); areaEl.value = 'all';
+    render();
+    listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   function render() {
     var now = istNow();
     var q = qEl.value.trim().toLowerCase();
@@ -2025,7 +2116,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var on = !!(near && userPos);
     var pool = on ? nearPool() : null;
     var p = focusPrayer(mode, now, pool);
-    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on };
+    var progs = upcomingPrograms(), progBy = {};
+    progs.forEach(function (x) { if (!(x.m.key in progBy)) progBy[x.m.key] = x.days; });
+    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on, progBy: progBy };
     var rows = (on ? pool : cityMasjids()).filter(function (m) {
       var hit = !q || m.name.toLowerCase().indexOf(q) > -1 || m.area.toLowerCase().indexOf(q) > -1;
       return hit && (on || area === 'all' || areaTokens(m.area).indexOf(area) > -1);
@@ -2052,6 +2145,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     listEl.innerHTML = rows.map(function (r, i) { return card(r, i, ctx); }).join('');
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
+    renderPrograms(progs);
     showDates();
     renderToday();
     showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());

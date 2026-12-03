@@ -23,10 +23,16 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await pg.click('.pg-go'); await pg.waitForTimeout(300);
   chk('"Show this masjid" filters the list to that masjid', (await pg.locator('#list .card').count()) === 1 && /Ilahi/.test(await pg.textContent('#list .card h2')));
   chk('no page errors, no sideways scroll', !pg.errs.length && !o.over, pg.errs); await pg.context().close();
+  pg = await run('2026-12-05T10:00:00Z'); o = await info(pg);       // Sat 5 Dec: Jalsa is tomorrow
+  const full = await pg.evaluate(() => { const a = [...document.querySelectorAll('#programs .pg-pl')].find(x => /full message/i.test(x.textContent)); return a && a.getAttribute('href'); });
+  chk('Jalsa tomorrow: strip and card tag shown, with a link to the full message', !o.hidden && /Jalsa/.test(o.text) && /Tomorrow/.test(o.text) && o.tags.some(x => /Program tomorrow @ Masjid-E-Ghousiya/.test(x)) && /^programs\/.+\.html$/.test(full), { o, full });
+  const pp = await pg.context().newPage(); const resp = await pp.goto('http://localhost:8796/' + full); const txt = await pp.textContent('body');
+  chk('full message page opens and keeps the original text (Roman Urdu, Urdu, emoji)', resp.ok() && /JALSA/.test(txt) && /MASJIDE GAUSIYA WAGHI ROAD NANDED/.test(txt) && /انتظامی کمیٹی/.test(txt) && /6️⃣/.test(txt) && (await pp.locator('strong').count()) >= 8, txt.slice(0, 80));
+  await pg.context().close();
   pg = await run('2026-12-02T10:00:00Z'); o = await info(pg);       // day before the first one
   chk('day before: strip says Tomorrow and the card says "Program tomorrow"', !o.hidden && /Tomorrow/.test(o.text) && o.tags.length === 1 && /Program tomorrow/.test(o.tags[0]), o); await pg.context().close();
-  pg = await run('2026-12-04T10:00:00Z'); o = await info(pg);       // day after: next one is 17 Dec, 13 days away
-  chk('day after: strip and tag are gone (next one is more than 7 days away)', o.hidden && !o.tags.length, o); await pg.context().close();
+  pg = await run('2026-12-08T10:00:00Z'); o = await info(pg);       // after the Jalsa: the next programme is 17 Dec, 9 days away
+  chk('between programmes: strip and tag are gone (next one is more than 7 days away)', o.hidden && !o.tags.length, o); await pg.context().close();
   pg = await run('2026-12-11T10:00:00Z'); o = await info(pg);       // 6 days before 17 Dec
   chk('within 7 days: shows the weekday and date, no tag on the card yet', !o.hidden && /Thu, 17 Dec/.test(o.text) && !o.tags.length, o); await pg.context().close();
   pg = await run('2026-12-16T10:00:00Z'); o = await info(pg);       // day before the next one

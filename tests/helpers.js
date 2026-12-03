@@ -26,7 +26,7 @@ function pageHtml(firebase) {
 }
 
 // Files the page links to, served as they are: icons and the app manifest
-const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8' };
 
 // Serves / and /index.html (the page), /fb.html (the page with Firebase on) and the icon files.
 function serve(port) {

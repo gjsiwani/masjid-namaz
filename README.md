@@ -22,6 +22,7 @@ There is no build step and no dependency to install.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
 - **Calendar**: the English and Islamic date of every day. Choosing a day shows its full dates and its prayer times.
 - **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
+- **Programs & Gatherings**: a special programme at a masjid (a zikr gathering, a bayan, an ijtima) shows in a strip above the filters when it is within 7 days, and the masjid's card gets a "Program today" or "Program tomorrow" tag. A programme can repeat (for example every other Thursday) and disappears by itself once it is over.
 - **Search, prayer filter, sort and area filter.**
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location** (shown once the shared database is set up): a namazi can set the exact location of a masjid by
@@ -68,6 +69,19 @@ M('Masjid E Younus', 'Opp Railway Station', {
 - Maghrib can be `'After Azaan'`: its jamaat is then taken as 5 minutes after the city's Maghrib time (`MAGHRIB_GAP` in `index.html`). Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
+### Add a programme
+Programmes are listed in `PROGRAMS`, just below the city blocks in `index.html`. Add one line per programme:
+
+```js
+{ masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi',
+  date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',
+  note: 'A gathering of remembrance of Allah. Held every other Thursday.' }
+```
+
+- `masjid` and `city` must match the masjid's name and the city exactly as written in its `M(...)` and `C(...)`.
+- `date` is the first date. `every` (optional) repeats it every that many days (`14` is every other week). `until` (optional) is the last date.
+- `time` and `note` are shown as written (they are not translated). A programme shows for the 7 days before it (`PROGRAM_DAYS_AHEAD`).
+
 ### Add a city
 Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times.
 
@@ -96,7 +110,7 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
 | `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 

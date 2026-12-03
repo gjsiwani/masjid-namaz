@@ -81,6 +81,7 @@ Programmes are listed in `PROGRAMS`, just below the city blocks in `index.html`.
 - `masjid` and `city` must match the masjid's name and the city exactly as written in its `M(...)` and `C(...)`.
 - `date` is the first date. `every` (optional) repeats it every that many days (`14` is every other week). `until` (optional) is the last date.
 - `time` and `note` are shown as written (they are not translated). A programme shows for the 7 days before it (`PROGRAM_DAYS_AHEAD`).
+- `image` (optional) is the poster, for example `'posters/halqa-zikr-e-ilahi.jpg'`. Save the file in the `posters` folder (crop out any phone screenshot borders, about 900 px wide keeps it light). Visitors see a small preview and tap it to open the full poster.
 
 ### Add a city
 Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times.

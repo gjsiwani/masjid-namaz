@@ -1165,13 +1165,18 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
        until         : (optional) 'YYYY-MM-DD' - is tareekh ke baad nahi dikhega
        time, note    : seedha text (jaisa likhenge waisa dikhega)
        image         : (optional) poster ki file, jaise 'posters/naam.jpg' (posters folder mein rakhein); tap karne par poori khulti hai
+       full          : (optional) lamba message jaise bheja gaya waise hi, ek page ki tarah: 'programs/naam.html' (programs folder mein rakhein)
      ===================================================================== */
   var PROGRAM_DAYS_AHEAD = 7;
   var PROGRAMS = [
     { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi',
       date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',
       note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.',
-      image: 'posters/halqa-zikr-e-ilahi.jpg' }
+      image: 'posters/halqa-zikr-e-ilahi.jpg' },
+    { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar',
+      date: '2026-12-06', time: 'After Isha',
+      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
+      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }
   ];
 
   /* NAYA SHEHAR yahan jodein: upar ka Mumbra block copy karke yahan paste karein aur naam/list badlein. */
@@ -1207,7 +1212,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
-      progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progTagToday: 'Aaj program', progTagTom: 'Kal program',
+      progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein', progTagToday: 'Aaj program', progTagTom: 'Kal program',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1245,7 +1250,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
-      progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progTagToday: 'Program today', progTagTom: 'Program tomorrow',
+      progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message', progTagToday: 'Program today', progTagTom: 'Program tomorrow',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1283,7 +1288,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
-      progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progTagToday: 'آج پروگرام', progTagTom: 'کل پروگرام',
+      progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں', progTagToday: 'آج پروگرام', progTagTom: 'کل پروگرام',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1321,7 +1326,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
-      progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progTagToday: 'આજે કાર્યક્રમ', progTagTom: 'કાલે કાર્યક્રમ',
+      progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો', progTagToday: 'આજે કાર્યક્રમ', progTagTom: 'કાલે કાર્યક્રમ',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -2109,6 +2114,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         (x.p.note ? '<p class="pg-n" dir="auto">' + esc(x.p.note) + '</p>' : '') +
         (x.p.image ? '<a class="pg-img" href="' + esc(x.p.image) + '" target="_blank" rel="noopener"><img src="' + esc(x.p.image) + '" alt="' + esc(x.p.title) + '" loading="lazy" decoding="async"></a>' +
           '<a class="pg-pl" href="' + esc(x.p.image) + '" target="_blank" rel="noopener">' + esc(t('progPoster')) + '</a><br>' : '') +
+        (x.p.full ? '<a class="pg-pl" href="' + esc(x.p.full) + '" target="_blank" rel="noopener">' + esc(t('progFull')) + '</a><br>' : '') +
         '<button type="button" class="pg-go" data-pg="' + esc(x.m.name) + '">' + esc(t('progShow')) + '</button></article>';
     }).join('');
     programsEl.hidden = false;

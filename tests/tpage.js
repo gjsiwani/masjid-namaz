@@ -11,13 +11,13 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
 (async () => {
   const srv = await serve(8797); const b = await chromium.launch();
   chk('page buttons for long lists: first and last always, "…" in between, never more than 7', !slotCases.length, slotCases);
-  // the page on Wed 2 Dec 2026, 10 AM IST, in Nanded (27 masjids). Reduced motion unless asked, so the cards can be measured.
+  // the page on Wed 2 Dec 2026, 10 AM IST (or opts.time), in Nanded (27 masjids). Reduced motion unless asked, so the cards can be measured.
   async function at(w, h, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, opts.lang || 'en');
     if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
-    await pg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });
+    await pg.clock.install({ time: new Date(opts.time || '2026-12-02T04:30:00Z') });
     await pg.goto('http://localhost:8797/' + (opts.db ? 'fb.html' : '')); await pg.waitForTimeout(400);
     return pg;
   }
@@ -38,6 +38,7 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
       prev: btn('.pager-prev'), next: btn('.pager-next'), focus: document.activeElement.id,
       multi: list.classList.contains('multi'), cols: getComputedStyle(list).gridTemplateColumns.split(' ').length,
       heights: cards.map(c => Math.round(box(c).height)), rows: Object.keys(rows).length,
+      tagged: cards.filter(c => c.querySelector('.tags > :not(.num)')).length, tagRows: cards.filter(c => getComputedStyle(c.querySelector('.tags')).display !== 'contents').length,
       aligned: Object.values(rows).every(cs => inLine(cs, 'h2', 'top') && inLine(cs, '.more', 'top') && inLine(cs, '.btn.dir', 'top') && inLine(cs, '.card-foot', 'bottom')),
       sideways: document.documentElement.scrollWidth > innerWidth,
       pagerFits: [...pager.querySelectorAll('button, .pager-info')].every(e => box(e).left >= 0 && box(e).right <= innerWidth)
@@ -51,12 +52,12 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
   chk('laptop: 9 masjids, "Showing 1–9 of 27 masjids", page buttons 1 2 3 with 1 current and Previous off',
     s.keys.length === 9 && s.count === 'Showing 1–9 of 27 masjids' && s.pager && !s.compact && s.label === 'Masjid list pages' && s.buttons.join() === '1,2,3' &&
     s.cur === '1' && s.curLabel === 'Page 1' && s.prev.off && !s.next.off && s.prev.name === 'Previous' && s.next.name === 'Next' && s.pagerFits, s);
-  chk('laptop: all 9 cards the same size; names, Full Details, buttons and Last Updated in line across each row',
-    s.multi && s.cols === 3 && same(s.heights) && s.rows === 3 && s.aligned, { heights: s.heights, rows: s.rows, aligned: s.aligned });
+  chk('laptop: all 9 cards the same size; names, Full Details, buttons and Last Updated in line across each row (#1 has "Program tomorrow", so all keep the tag strip)',
+    s.multi && s.cols === 3 && same(s.heights) && s.rows === 3 && s.aligned && s.tagged === 1 && s.tagRows === 9, { heights: s.heights, rows: s.rows, aligned: s.aligned, tagged: s.tagged, tagRows: s.tagRows });
   const nums = [...s.nums], keys = [...s.keys];
   await pg.click('#pager .pager-next'); s = await state(pg); nums.push(...s.nums); keys.push(...s.keys);
-  chk('Next: masjids 10–18 on page 2, focus moves to the count above the list',
-    s.count === 'Showing 10–18 of 27 masjids' && s.cur === '2' && !s.prev.off && !s.next.off && s.focus === 'count' && same(s.heights) && s.aligned, s);
+  chk('Next: masjids 10–18 on page 2, focus moves to the count above the list; no tag on this page, so no empty tag strip',
+    s.count === 'Showing 10–18 of 27 masjids' && s.cur === '2' && !s.prev.off && !s.next.off && s.focus === 'count' && same(s.heights) && s.aligned && !s.tagged && !s.tagRows, s);
   await pg.click('#pager .pager-num[data-page="2"]'); s = await state(pg); nums.push(...s.nums); keys.push(...s.keys);
   chk('page 3: masjids 19–27, Next off; the 3 pages show all 27 masjids once each, in list order',
     s.count === 'Showing 19–27 of 27 masjids' && s.cur === '3' && s.next.off && !s.prev.off && nums.join() === NUMS(27) && new Set(keys).size === 27, { s, nums });
@@ -95,6 +96,12 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
   chk('600 px: one column, 6 at a time, short pager "Page 2 of 5", cards keep their own height',
     s.cols === 1 && !s.multi && s.compact && s.info === 'Page 2 of 5' && s.count === 'Showing 7–12 of 27 masjids' && s.nums.includes('#10') && !same(s.heights) && s.pagerFits && !s.sideways, s);
   chk('no page errors (laptop)', !pg.errs.length, pg.errs);
+  await pg.context().close();
+
+  // 1:10 PM: most cards say "Zuhr jamaat in ... min", one does not; all keep the tag strip so the names stay in line
+  pg = await at(1440, 900, { time: '2026-12-02T07:40:00Z' }); s = await state(pg);
+  chk('some cards with a tag, some without: same size, names and buttons still in line',
+    s.tagged > 0 && s.tagged < s.keys.length && s.tagRows === s.keys.length && same(s.heights) && s.aligned && !pg.errs.length, { tagged: s.tagged, tagRows: s.tagRows, heights: s.heights, aligned: s.aligned, errs: pg.errs });
   await pg.context().close();
 
   // 2. phones: "Page 1 of 5" between two round arrow buttons that still have a name for screen readers

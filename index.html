@@ -532,6 +532,14 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 /* card ke neeche: kab update hua */
 .card-foot { margin: 0 18px; padding: 10px 0 16px; border-top: 1px solid var(--line); text-align: center; }
 .upd { color: var(--text-3); font-size: .84rem; font-weight: 700; }
+/* Computer / tablet (card ek se zyada column mein, .multi render() lagata hai): saare card ek hi size ke,
+   naam do line ki jagah, aur "Poori Jaankari", buttons aur "Last Updated" har card mein neeche ek seedh mein */
+.list.multi { grid-auto-rows: 1fr; align-items: stretch; }
+.list.multi:has(details[open]) { grid-auto-rows: auto; }   /* kisi card ki poori jaankari khuli ho to sirf us qatar ke card bade hote hain */
+.list.multi .tags, .list.multi .tags:not(:has(> :not(.num))) { display: flex; min-height: 26px; }
+.list.multi .card h2 { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+.list.multi .card > .more { margin-top: auto; }
+
 /* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9) ---- */
 .pager { margin: 36px 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .pager ol { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -2510,6 +2518,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
     var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
     pageSizeNow = size; ctx.first = page * size;
+    listEl.classList.toggle('multi', cols > 1);
     pageKeys = rows.map(function (r) { return r.m.key; });
     var keep = listState();
     ctx.open = keep.open;

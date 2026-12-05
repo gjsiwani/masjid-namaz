@@ -67,11 +67,7 @@
   --line-2: rgba(255, 255, 255, .18);
   --glass: rgba(255, 255, 255, .055);
   --glass-2: rgba(255, 255, 255, .09);
-  --paper: #FFFBF2;           /* program card: halka kaghaz */
-  --paper-3: #E3DAC6;
-  --ink: #111735;
-  --ink-soft: #4B5272;
-  --indigo: #383D8C;          /* kaghaz par headings aur lines */
+  --ink: #111735;             /* sunehre par likha text */
   --dlg: #0D1331;             /* popups ki gehri raat wali sataah */
   --ok: #128A5D;
   --r-xl: 28px;
@@ -390,33 +386,32 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .ad-n { margin: 6px 0 0; padding-inline-start: 36px; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; }
 .ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
 
-/* ---- Program aur ijtima: masjid ke khaas program, chhapi hui dawat (invitation) jaise kaghaz ke card ---- */
+/* ---- Program aur ijtima: masjid ke khaas program, dawat (invitation) jaise card, dohri sunehri kinaari ---- */
 .programs { margin: 4px 2px 30px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
 .pg-h { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 14px; color: var(--text); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; }
 .pg-h::before { content: ""; width: 38px; height: 1px; flex: none; background: linear-gradient(90deg, var(--gold), transparent); }
 [dir="rtl"] .pg-h::before { background: linear-gradient(270deg, var(--gold), transparent); }
 :is(:lang(ur), :lang(gu)) .pg-h { font-style: normal; letter-spacing: normal; }
 .pg {
-  position: relative; min-width: 0; padding: 30px 20px 20px; color: var(--ink); border-radius: 50% 50% 22px 22px / 30px 30px 22px 22px;
-  background: radial-gradient(120% 60% at 50% 0%, #FFF1CC, transparent 72%), var(--paper);
-  box-shadow: inset 0 0 0 1px rgba(227, 155, 48, .5), inset 0 0 0 5px var(--paper), inset 0 0 0 6px rgba(227, 155, 48, .35), var(--shadow);   /* dohri sunehri kinaari */
+  position: relative; min-width: 0; padding: 30px 20px 20px; color: var(--text); border-radius: 50% 50% 22px 22px / 30px 30px 22px 22px;
+  background: radial-gradient(120% 60% at 50% 0%, rgba(244, 195, 90, .15), transparent 72%), var(--dlg);
+  box-shadow: inset 0 0 0 1px rgba(244, 195, 90, .55), inset 0 0 0 5px var(--dlg), inset 0 0 0 6px rgba(244, 195, 90, .3), var(--shadow);   /* dohri sunehri kinaari */
 }
 .pg::before {   /* mehraab ke upar chhota sitara */
   content: ""; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%); pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23E39B30'%3E%3Crect x='5' y='5' width='14' height='14'/%3E%3Crect x='5' y='5' width='14' height='14' transform='rotate(45 12 12)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23F4C35A'%3E%3Crect x='5' y='5' width='14' height='14'/%3E%3Crect x='5' y='5' width='14' height='14' transform='rotate(45 12 12)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pg.now { box-shadow: inset 0 0 0 1.5px #E39B30, inset 0 0 0 5px var(--paper), inset 0 0 0 6px rgba(227, 155, 48, .55), 0 0 54px -12px rgba(244, 195, 90, .7), var(--shadow); }
-.pg :focus-visible { outline-color: var(--indigo); }
-.pg-when { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 999px; background: var(--ink); color: var(--gold-2); font-weight: 800; font-size: .86rem; line-height: 1.2; }
-.pg.now .pg-when { background: var(--gold-grad); color: var(--ink); }
+.pg.now { box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 0 0 5px var(--dlg), inset 0 0 0 6px rgba(244, 195, 90, .55), 0 0 54px -12px rgba(244, 195, 90, .6), var(--shadow); }
+.pg-when { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 999px; background: rgba(244, 195, 90, .14); border: 1px solid var(--gold-line); color: var(--gold-2); font-weight: 800; font-size: .86rem; line-height: 1.2; }
+.pg.now .pg-when { background: var(--gold-grad); border-color: transparent; color: var(--ink); }
 .pg-t { margin: 10px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.38rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.pg-m { margin: 6px 0 0; color: var(--ink-soft); font-weight: 700; font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
-.pg-time { margin: 8px 0 0; color: var(--indigo); font-weight: 800; font-size: 1.04rem; }
-.pg-n { margin: 6px 0 0; color: var(--ink-soft); font-size: .96rem; line-height: 1.5; overflow-wrap: anywhere; }
-.pg-img { display: block; width: min(100%, 260px); margin-top: 14px; border-radius: 14px; overflow: hidden; border: 1px solid var(--paper-3); box-shadow: 0 12px 26px -16px rgba(17, 23, 53, .7); }
+.pg-m { margin: 6px 0 0; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
+.pg-time { margin: 8px 0 0; color: var(--gold-2); font-weight: 800; font-size: 1.04rem; }
+.pg-n { margin: 6px 0 0; color: var(--text-2); font-size: .96rem; line-height: 1.5; overflow-wrap: anywhere; }
+.pg-img { display: block; width: min(100%, 260px); margin-top: 14px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .9); }
 .pg-img img { display: block; width: 100%; height: auto; }
-.pg-pl { display: inline-block; margin-top: 8px; color: var(--indigo); font-weight: 800; font-size: .94rem; text-underline-offset: 3px; }
-.pg-go { margin-top: 14px; min-height: 48px; padding: 8px 20px; border-radius: 999px; border: 0; background: linear-gradient(145deg, #1D2557, #0E1433); color: var(--gold-2); font: 800 1rem var(--font-body); cursor: pointer; box-shadow: 0 12px 24px -14px rgba(14, 20, 51, .95); }
+.pg-pl { display: inline-block; margin-top: 8px; color: var(--gold-2); font-weight: 800; font-size: .94rem; text-underline-offset: 3px; }
+.pg-go { margin-top: 14px; min-height: 48px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--gold-line); background: rgba(244, 195, 90, .1); color: var(--gold-2); font: 800 1rem var(--font-body); cursor: pointer; }
 
 /* ---- Masjid cards: mehraab (arch) jaise, ek qatar mein jaise masjid ka daalaan ---- */
 .list { display: grid; gap: 44px 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; padding-top: 14px; }
@@ -719,8 +714,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .btn.loc.todo:hover { background: rgba(255, 201, 77, .14); }
   .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
-  .pg-go:hover { filter: brightness(1.18); }
-  .pg-pl:hover { color: var(--ink); }
+  .pg-go:hover { background: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
+  .pg-pl:hover { color: var(--gold); }
   .cd:hover:not([aria-pressed="true"]) { border-color: var(--gold-line); }
   .more summary:hover { color: var(--gold); }
   .card:hover::after { opacity: 1; }

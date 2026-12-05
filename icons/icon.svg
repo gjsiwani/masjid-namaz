@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Logo: a masjid with a clock. icons/make.js builds the PNG icons and favicon.ico from this file. -->
+  <!-- Logo: a masjid with a clock, in gold, under the site's night sky. icons/make.js builds the PNG icons and favicon.ico from this file. -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17684E"/><stop offset="1" stop-color="#072A20"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8DC8A"/><stop offset="1" stop-color="#E0AA36"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C2263"/><stop offset=".52" stop-color="#0D1238"/><stop offset=".82" stop-color="#120F3A"/><stop offset="1" stop-color="#2A1F5E"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A6"/><stop offset="1" stop-color="#E39B30"/></linearGradient>
     <mask id="moon"><rect width="512" height="512" fill="#fff"/><circle cx="268" cy="92" r="24" fill="#000"/></mask>
   </defs>
   <rect id="tile" width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g id="stars" fill="#fff"><circle cx="104" cy="118" r="6" opacity=".9"/><circle cx="410" cy="100" r="5" opacity=".8"/><circle cx="436" cy="206" r="3.5" opacity=".6"/><circle cx="68" cy="232" r="3.5" opacity=".55"/><circle cx="168" cy="64" r="3" opacity=".5"/></g>
   <g id="mark">
     <g fill="url(#gold)">
       <circle cx="256" cy="104" r="30" mask="url(#moon)"/>
       <rect x="248" y="128" width="16" height="40" rx="8"/>
       <path d="M96 408V300C96 232 170 196 256 160C342 196 416 232 416 300V408Z"/>
     </g>
-    <circle cx="256" cy="318" r="62" fill="#0B3B2D"/>
+    <circle cx="256" cy="318" r="62" fill="#0B1036"/>
     <path d="M256 318V276M256 318L290 338" fill="none" stroke="url(#gold)" stroke-width="16" stroke-linecap="round"/>
   </g>
 </svg>

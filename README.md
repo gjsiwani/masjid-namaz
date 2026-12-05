@@ -25,6 +25,7 @@ There is no build step and no dependency to install.
 - **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
 - **Programs & Gatherings**: a special programme at a masjid (a zikr gathering, a bayan, an ijtima) shows in a strip above the filters when it is within 7 days, and the masjid's card gets a "Program today" or "Program tomorrow" tag. A programme can repeat (for example every other Thursday) and disappears by itself once it is over.
 - **Search, prayer filter, sort and area filter.**
+- **Pages**: the list shows a few masajid at a time, 6 on a phone, 8 on a tablet and 9 on a laptop, with page buttons below it ("Page 2 of 5" on a phone). A new search, filter, sort or city starts again from page 1. On a tablet or laptop every card is the same size, so the buttons of the cards line up.
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location** (shown once the shared database is set up): a namazi can set the exact location of a masjid by
   - GPS ("I am at the masjid"),
@@ -113,7 +114,7 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
 | `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, list pages) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -127,7 +128,7 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js`, `tmore.js` and `tnamaz.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js`, `tnamaz.js` and `tpage.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 

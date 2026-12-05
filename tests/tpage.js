@@ -52,8 +52,8 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
   chk('laptop: 9 masjids, "Showing 1–9 of 27 masjids", page buttons 1 2 3 with 1 current and Previous off',
     s.keys.length === 9 && s.count === 'Showing 1–9 of 27 masjids' && s.pager && !s.compact && s.label === 'Masjid list pages' && s.buttons.join() === '1,2,3' &&
     s.cur === '1' && s.curLabel === 'Page 1' && s.prev.off && !s.next.off && s.prev.name === 'Previous' && s.next.name === 'Next' && s.pagerFits, s);
-  chk('laptop: all 9 cards the same size; names, Full Details, buttons and Last Updated in line across each row (#1 has "Program tomorrow", so all keep the tag strip)',
-    s.multi && s.cols === 3 && same(s.heights) && s.rows === 3 && s.aligned && s.tagged === 1 && s.tagRows === 9, { heights: s.heights, rows: s.rows, aligned: s.aligned, tagged: s.tagged, tagRows: s.tagRows });
+  chk('laptop: all 9 cards the same size; names, Full Details, buttons and Last Updated in line across each row (no tags at 10 AM, so no empty tag strip)',
+    s.multi && s.cols === 3 && same(s.heights) && s.rows === 3 && s.aligned && !s.tagged && !s.tagRows, { heights: s.heights, rows: s.rows, aligned: s.aligned, tagged: s.tagged, tagRows: s.tagRows });
   const nums = [...s.nums], keys = [...s.keys];
   await pg.click('#pager .pager-next'); s = await state(pg); nums.push(...s.nums); keys.push(...s.keys);
   chk('Next: masjids 10–18 on page 2, focus moves to the count above the list; no tag on this page, so no empty tag strip',

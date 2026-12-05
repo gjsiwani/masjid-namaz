@@ -108,7 +108,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain), aur tircha (italic) nahi */
-:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms) { letter-spacing: normal; }
+:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title) { letter-spacing: normal; }
 :is(:lang(ur), :lang(gu)) :is(.hijri, h1 .acc, .count) { font-style: normal; }
 
 /* ---- Aasmaan (sky): poore page ke peeche, apni jagah par ruka hua. Rang script badalta hai. ---- */
@@ -164,6 +164,45 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 767.98px) {
   .admin-btn { padding: 0; }
   .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---- Do hisse (tabs): Namaz aur Program. Computer par upar ki patti ke beech mein, phone / tablet par neeche
+   tairti patti (angoothe ki pahunch mein). Chune hue hisse ke peeche sunehri patti khisak kar aati hai (script rakhta hai). ---- */
+.tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 5px; border-radius: 999px; }   /* dono tab barabar chaude (upar wali patti: sabse lambe naam jitne) */
+.tab {
+  position: relative; z-index: 1; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 4px 16px; border-radius: 999px; color: var(--text-2); font: 700 1rem/1.15 var(--font-body); text-decoration: none; white-space: nowrap;
+}
+.tab svg { width: 22px; height: 22px; flex: none; color: var(--gold-2); }
+.tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tab[aria-current="page"], .tab[aria-current="page"] svg { color: var(--ink); }
+.tab-badge { min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 999px; background: var(--gold); color: var(--ink); font: 600 .8rem/1 var(--font-num); font-variant-numeric: tabular-nums; }
+.tab[aria-current="page"] .tab-badge { background: var(--ink); color: var(--gold-2); }
+.tab-ind { position: absolute; top: 5px; left: 0; z-index: 0; height: calc(100% - 10px); border-radius: 999px; background: var(--gold-grad); box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55); pointer-events: none; }
+.tabs:not(.js-ind) .tab[aria-current="page"] { background: var(--gold-grad); }   /* bina script ke bhi chuna hua dikhe */
+.tabs:not(.js-ind) .tab-ind { display: none; }
+.tabs-top { display: none; }
+.tabs-bottom {
+  position: fixed; z-index: 45; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 32px), 440px); margin-inline: auto;
+  border: 1px solid var(--line-2); background: rgba(5, 8, 24, .92);
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tabs-bottom { background: rgba(5, 8, 24, .62); -webkit-backdrop-filter: saturate(170%) blur(20px); backdrop-filter: saturate(170%) blur(20px); }
+}
+@media (max-width: 1023.98px) {
+  .page { padding-bottom: calc(56px + 74px + env(safe-area-inset-bottom, 0px)); }   /* aakhri hissa neeche ki patti ke peeche na chhupe */
+  .toast { padding-bottom: calc(16px + 74px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 399.98px) { .tab { gap: 6px; padding-inline: 8px; } }   /* phone: nishaan, naam aur ginti (2 ank tak) teeno poore aayein */
+@media (max-width: 359.98px) { .tab svg { display: none; } }   /* chhoti screen: naam poora dikhe */
+@media (min-width: 1024px) {
+  .tabs-bottom { display: none; }
+  .tabs-top { display: grid; flex: none; padding: 3px; border: 1px solid var(--line); background: rgba(0, 0, 0, .28); }   /* top bar ki oonchai lagbhag pehle jaisi */
+  .tabs-top .tab { min-height: 44px; padding-inline: 18px; }
+  .tabs-top .tab-ind { top: 3px; height: calc(100% - 6px); }
+  .topbar-in .brand, .topbar-in .top-actions { flex: 1 1 0; }   /* tabs beech mein */
+  .topbar-in .top-actions { justify-content: flex-end; }
 }
 
 /* ---- Top of the page: the masjid clock + city, and today's prayer times (side by side on wide screens) ---- */
@@ -400,32 +439,124 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .ad-n { margin: 6px 0 0; padding-inline-start: 36px; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; }
 .ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
 
-/* ---- Program aur ijtima: masjid ke khaas program, dawat (invitation) jaise card, dohri sunehri kinaari ---- */
-.programs { margin: 4px 2px 30px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
-.pg-h { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 14px; color: var(--text); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; }
-.pg-h::before { content: ""; width: 38px; height: 1px; flex: none; background: linear-gradient(90deg, var(--gold), transparent); }
-[dir="rtl"] .pg-h::before { background: linear-gradient(270deg, var(--gold), transparent); }
-:is(:lang(ur), :lang(gu)) .pg-h { font-style: normal; letter-spacing: normal; }
-.pg {
-  position: relative; min-width: 0; padding: 30px 20px 20px; color: var(--text); border-radius: 50% 50% 22px 22px / 30px 30px 22px 22px;
-  background: radial-gradient(120% 60% at 50% 0%, rgba(244, 195, 90, .15), transparent 72%), var(--dlg);
-  box-shadow: inset 0 0 0 1px rgba(244, 195, 90, .55), inset 0 0 0 5px var(--dlg), inset 0 0 0 6px rgba(244, 195, 90, .3), var(--shadow);   /* dohri sunehri kinaari */
+/* ---- Hissa (view): Namaz ya Program, ek waqt mein ek hi dikhta hai ---- */
+.view:focus { outline: none; }   /* naya hissa khulne par focus yahan aata hai (padhne wale ke liye), dikhane ki zaroorat nahi */
+
+/* ---- Program aur Ijtima (apna hissa): upar heading aur shehar, phir din ke hisaab se program (aaj, kal, ...).
+   Har din ki tareekh chhoti mehraab mein; poster mehraab jaisi khidki mein; aaj ke program par sunehri kinaari. ---- */
+.pv-head { margin: 26px 2px 38px; display: grid; gap: 14px; }
+@media (min-width: 900px) {
+  .pv-head { margin: 52px 2px 54px; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; column-gap: 56px; }
+  .pv-head .salaam { grid-column: 1 / -1; }
 }
-.pg::before {   /* mehraab ke upar chhota sitara */
-  content: ""; position: absolute; top: 9px; left: 50%; width: 14px; height: 14px; transform: translateX(-50%); pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23F4C35A'%3E%3Crect x='5' y='5' width='14' height='14'/%3E%3Crect x='5' y='5' width='14' height='14' transform='rotate(45 12 12)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+.pv-title { font-size: clamp(2.5rem, 10.4vw, 5.2rem); }
+.pv-side { display: grid; gap: 16px; }
+.pv-side .lead { max-width: 46ch; }
+.pv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.pv-city { position: relative; min-width: 0; max-width: 100%; }
+.pv-city::before {   /* jagah ka nishaan */
+  content: ""; position: absolute; top: 50%; inset-inline-start: 16px; width: 18px; height: 18px; margin-top: -9px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pg.now { box-shadow: inset 0 0 0 1.5px var(--gold), inset 0 0 0 5px var(--dlg), inset 0 0 0 6px rgba(244, 195, 90, .55), 0 0 54px -12px rgba(244, 195, 90, .6), var(--shadow); }
-.pg-when { display: inline-flex; align-items: center; min-height: 28px; padding: 3px 12px; border-radius: 999px; background: rgba(244, 195, 90, .14); border: 1px solid var(--gold-line); color: var(--gold-2); font-weight: 800; font-size: .86rem; line-height: 1.2; }
-.pg.now .pg-when { background: var(--gold-grad); border-color: transparent; color: var(--ink); }
-.pg-t { margin: 10px 0 0; font-family: var(--font-display); font-weight: 600; font-size: 1.38rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.pg-m { margin: 6px 0 0; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
-.pg-time { margin: 8px 0 0; color: var(--gold-2); font-weight: 800; font-size: 1.04rem; }
-.pg-n { margin: 6px 0 0; color: var(--text-2); font-size: .96rem; line-height: 1.5; overflow-wrap: anywhere; }
-.pg-img { display: block; width: min(100%, 260px); margin-top: 14px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 12px 26px -16px rgba(0, 0, 0, .9); }
-.pg-img img { display: block; width: 100%; height: auto; }
-.pg-pl { display: inline-block; margin-top: 8px; color: var(--gold-2); font-weight: 800; font-size: .94rem; text-underline-offset: 3px; }
-.pg-go { margin-top: 14px; min-height: 48px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--gold-line); background: rgba(244, 195, 90, .1); color: var(--gold-2); font: 800 1rem var(--font-body); cursor: pointer; }
+.pv-city select {
+  display: block; max-width: 100%; min-height: 48px; padding: 0 44px; border-radius: 999px; border: 1px solid var(--gold-line); color: var(--gold-2); font: 700 1.02rem var(--font-body);
+  background: rgba(244, 195, 90, .1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 14px;
+  -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer;
+}
+[dir="rtl"] .pv-city select { background-position: left 16px center; }
+.pv-city select:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
+.pv-city option { color: var(--ink); background: #fff; font-family: var(--font-body); font-size: 1rem; }
+.pv-count { margin: 0; color: var(--text-2); font-weight: 700; font-size: .95rem; }
+.pv-count:empty { display: none; }
+
+/* din ke hisaab se: har din ek hissa (tareekh, phir us din ke program) */
+.pv-list { display: grid; gap: 46px; }
+.pv-day { display: grid; gap: 18px; }
+.pv-date { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pv-tile {   /* tareekh ki chhoti mehraab */
+  position: relative; z-index: 1; width: 62px; min-height: 72px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding-top: 8px;
+  border-radius: 50% 50% 14px 14px / 24px 24px 14px 14px; border: 1px solid var(--gold-line); color: var(--text);
+  background: linear-gradient(180deg, #1A2250 0%, #0D1331 100%); box-shadow: 0 14px 26px -14px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.pv-tile .mo { color: var(--gold-2); font-weight: 800; font-size: .66rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+.pv-tile .dd { font-family: var(--font-num); font-weight: 600; font-size: 1.62rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pv-day.today .pv-tile { border-color: transparent; background: var(--gold-grad); color: var(--ink); box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55); }
+.pv-day.today .pv-tile .mo { color: var(--ink); }
+.pv-dtext { min-width: 0; }
+.pv-dh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; }
+.pv-dh .full { flex-basis: 100%; color: var(--text-2); font-family: var(--font-body); font-weight: 700; font-size: .95rem; line-height: 1.35; letter-spacing: 0; }
+.pv-in { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: rgba(244, 195, 90, .12); border: 1px solid var(--gold-line); color: var(--gold-2); font: 700 .8rem/1.2 var(--font-body); letter-spacing: 0; }
+.pv-hijri { margin: 3px 0 0; display: flex; align-items: center; gap: 6px; color: var(--gold-2); font-weight: 700; font-size: .9rem; line-height: 1.35; }
+.pv-hijri::before { content: ""; width: 15px; height: 15px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }   /* chand = Islami tareekh */
+.pv-hijri:empty { display: none; }
+.pv-cards { display: grid; gap: 18px; container-type: inline-size; }
+/* Computer: tareekh baayen apne column mein (scroll karte waqt upar ruki rehti hai), beech mein patli lakeer din ko jodti hai */
+@media (min-width: 900px) {
+  .pv-day { position: relative; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
+  .pv-date { position: sticky; top: calc(var(--topbar-h) + 20px); }
+  .pv-day:not(:last-child)::before { content: ""; position: absolute; top: 36px; bottom: -46px; inset-inline-start: 31px; width: 1px; pointer-events: none; background: var(--gold-line); }   /* agle din ki tareekh tak */
+}
+
+/* program card: poster mehraab jaisi khidki mein; phone par upar, chaudi jagah par baayen */
+.pc {
+  position: relative; min-width: 0; display: grid; gap: 0; padding: 10px; color: var(--text); border-radius: var(--r-xl);
+  border: 1px solid rgba(255, 255, 255, .13); background: linear-gradient(180deg, #141C42 0%, #0C122D 55%, #090E25 100%);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+.pc.now { border-color: rgba(244, 195, 90, .75); box-shadow: 0 0 0 1px rgba(244, 195, 90, .25), 0 0 56px -14px rgba(244, 195, 90, .55), var(--shadow); }   /* aaj ka program */
+.pc-media {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; cursor: zoom-in;
+  border: 0; border-radius: 50% 50% 18px 18px / 40px 40px 18px 18px; background: #0A0F28; box-shadow: inset 0 0 0 1px rgba(244, 195, 90, .35);
+}
+.pc-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }   /* poster ka upar ka hissa (naam wahin hota hai) */
+.pc-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(244, 195, 90, .4), inset 0 -60px 50px -40px rgba(4, 7, 26, .85); }
+.pc-zoom {   /* "poster dekhein" ka nishaan */
+  position: absolute; z-index: 1; bottom: 10px; inset-inline-end: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px;
+  border-radius: 999px; background: rgba(4, 7, 26, .78); border: 1px solid var(--gold-line); color: var(--gold-2); font: 700 .84rem/1.2 var(--font-body);
+}
+.pc-zoom svg { width: 15px; height: 15px; flex: none; }
+.pc-body { min-width: 0; display: flex; flex-direction: column; padding: 16px 10px 8px; }
+.pc-time { margin: 0; display: flex; align-items: flex-start; gap: 8px; color: var(--gold-2); font-weight: 800; font-size: 1.02rem; line-height: 1.35; }
+.pc-time svg, .pc-place svg, .pc-rep svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.pc-title { margin: 8px 0 0; font-weight: 600; font-size: 1.55rem; line-height: 1.18; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.pc-place { margin: 10px 0 0; display: flex; align-items: flex-start; gap: 8px; color: var(--text); font-weight: 700; font-size: 1rem; line-height: 1.4; }
+.pc-place svg { color: var(--gold-2); }
+.pc-place .ar { display: block; color: var(--text-3); font-weight: 400; font-size: .95rem; }
+.pc-note { margin: 10px 0 0; color: var(--text-2); font-size: 1rem; line-height: 1.55; overflow-wrap: anywhere; }
+.pc-rep { align-self: flex-start; margin: 12px 0 0; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line-2); color: var(--text-2); font-weight: 700; font-size: .86rem; line-height: 1.2; }
+.pc-rep svg { margin-top: 0; width: 15px; height: 15px; color: var(--gold-2); }
+.pc-link { align-self: flex-start; margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--gold-2); font-weight: 800; font-size: 1rem; text-underline-offset: 4px; }
+.pc-link svg { width: 18px; height: 18px; flex: none; }
+[dir="rtl"] .pc-link svg { transform: scaleX(-1); }
+.pc-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 10px; }   /* jagah kam ho to ek ke neeche ek */
+@container (min-width: 620px) {   /* chaudi jagah (computer / tablet): poster baayen, baaki daayen */
+  .pc { padding: 12px; }
+  .pc.has-poster { grid-template-columns: 210px minmax(0, 1fr); gap: 8px; }
+  .pc-media { aspect-ratio: auto; min-height: 280px; border-radius: 50% 50% 18px 18px / 56px 56px 18px 18px; }
+  .pc-body { padding: 12px 16px 8px; }
+  .pc-actions { grid-template-columns: repeat(2, minmax(0, max-content)); }
+  .pc-actions .btn { padding-inline: 22px; }
+}
+
+/* is shehar mein koi program nahi */
+.pv-empty { padding: 40px 20px; text-align: center; border-radius: var(--r-xl); background: rgba(8, 12, 32, .82); border: 1.5px dashed var(--gold-line); }
+.pv-empty::before {   /* calendar par sitara, halke sunehre gol mein */
+  content: ""; display: block; width: 60px; height: 60px; margin: 0 auto 16px; border-radius: 50%;
+  background: rgba(244, 195, 90, .14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3Cpath d='M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z' fill='%23FFDF96' stroke-width='1'/%3E%3C/svg%3E") center / 26px no-repeat;
+}
+.pv-empty h2 { margin: 0; font-weight: 600; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; }
+.pv-empty p { margin: 8px auto 0; max-width: 44ch; color: var(--text-2); font-size: 1.02rem; }
+.pv-other { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pv-other h3 { margin: 0 0 12px; color: var(--text-3); font-family: var(--font-body); font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.pv-other-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pv-other button { min-height: 48px; padding: 0 22px; display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; border: 1px solid var(--gold-line); background: rgba(244, 195, 90, .1); color: var(--gold-2); font: 800 1rem var(--font-body); cursor: pointer; }
+.pv-other .n { min-width: 24px; height: 24px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--gold); color: var(--ink); font: 600 .82rem/1 var(--font-num); }
+
+/* ---- Poster (popup): poori poster, screen mein fit; zoom ke liye "Poori size mein kholo" ---- */
+.poster-dialog { max-width: 620px; }
+.poster-dialog h2 { margin-bottom: 4px; overflow-wrap: anywhere; }
+.poster-img { margin-top: 14px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line-2); background: #0A0F28; }
+.poster-img img { display: block; width: 100%; height: auto; max-height: calc(100vh - 240px); max-height: calc(100dvh - 240px); object-fit: contain; }
 
 /* ---- Masjid cards: mehraab (arch) jaise, ek qatar mein jaise masjid ka daalaan ---- */
 .list { display: grid; gap: 44px 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; padding-top: 14px; }
@@ -465,7 +596,6 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pill.yellow { background: rgba(255, 201, 77, .15); border: 1px solid rgba(255, 201, 77, .5); color: #FFE5A8; }
 .pill.yellow i { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
 .pill.done { background: rgba(255, 255, 255, .08); border: 1px solid var(--line-2); color: var(--text-2); }
-.pill.prog { background: var(--gold-grad); color: var(--ink); }   /* aaj / kal is masjid mein program */
 .stale { background: rgba(255, 140, 90, .14); color: #FFCDB5; border: 1px solid rgba(255, 140, 90, .5); }
 .card h2 { margin: 0; font-weight: 600; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
 .card.st-done h2 { color: var(--text-2); }
@@ -550,7 +680,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
    naam do line ki jagah, aur "Poori Jaankari", buttons aur "Last Updated" har card mein neeche ek seedh mein */
 .list.multi { grid-auto-rows: 1fr; align-items: stretch; }
 .list.multi:has(details[open]) { grid-auto-rows: auto; }   /* kisi card ki poori jaankari khuli ho to sirf us qatar ke card bade hote hain */
-/* kisi card par tag ho ("10 min mein jamaat", "Program aaj") to sab cards mein utni jagah, taaki naam ek seedh mein rahein */
+/* kisi card par tag ho ("10 min mein jamaat", "Sabse jaldi jamaat") to sab cards mein utni jagah, taaki naam ek seedh mein rahein */
 .list.multi:has(.tags > :not(.num)) .tags, .list.multi:has(.tags > :not(.num)) .tags:not(:has(> :not(.num))) { display: flex; min-height: 26px; }
 .list.multi .card h2 { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 .list.multi .card > .more { margin-top: auto; }
@@ -752,9 +882,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .btn.loc.todo:hover { background: rgba(255, 201, 77, .14); }
   .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
-  .pg-go:hover { background: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
-  .pg-pl:hover { color: var(--gold); }
-  .tb-clear:hover { background-color: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
+  .tab:not([aria-current="page"]):hover { color: #fff; background-color: rgba(255, 255, 255, .07); }
+  .pv-city select:hover, .pv-other button:hover, .tb-clear:hover { background-color: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
+  .pc-media:hover .pc-zoom { background: var(--gold-grad); border-color: transparent; color: var(--ink); }
+  .pc-link:hover { color: var(--gold); }
   .cd:hover:not([aria-pressed="true"]) { border-color: var(--gold-line); }
   .more summary:hover { color: var(--gold); }
   .card:hover::after { opacity: 1; }
@@ -790,7 +921,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   [data-reveal="title"].in h1 .acc::after { animation: swash .9s var(--ease-out) .95s backwards; }
   [data-reveal="title"].in .lead { animation: rise .9s var(--ease-out) .5s backwards; }
   .list.enter > .card { animation: card-rise .75s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }   /* sirf nayi list par, har minute par nahi */
-  .near-msg:not([hidden]), .near-bar:not([hidden]), .all-done:not([hidden]), .programs:not([hidden]) { animation: rise .45s var(--ease-out) backwards; }
+  .near-msg:not([hidden]), .near-bar:not([hidden]), .all-done:not([hidden]) { animation: rise .45s var(--ease-out) backwards; }
+  .view.v-in { animation: view-in .5s var(--ease-out) backwards; }   /* doosra hissa (Namaz / Program) khulte hi halke se aata hai */
+  .pv-list.enter .pv-day { animation: rise .7s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
   .overlay:not([hidden]) { animation: fade .25s ease-out; }
   .overlay:not([hidden]) > .dialog { animation: sheet .55s var(--ease-out); }
   .toast:not([hidden]) > div { animation: toast-in .55s var(--ease-spring); }
@@ -799,19 +932,21 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .more[open]::details-content { block-size: auto; }
   .more summary::after { transition: transform .3s var(--ease-out); }
   /* buttons aur fields: rang dheere badalta hai, mouse par halka upar, dabane par halka andar */
-  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .pg-go, .tb-clear, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .tab, .tb-clear, .pv-other button, .pv-city select, .pc-zoom, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
   .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox select, .sel select, .more summary {
     transition: transform .22s var(--ease-out), background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, filter .25s ease;
   }
-  .seg-ind { transition: transform .55s var(--ease-spring), width .3s var(--ease), height .3s var(--ease); }
+  .seg-ind, .tab-ind { transition: transform .55s var(--ease-spring), width .3s var(--ease), height .3s var(--ease); }
+  .pc-media img { transition: transform .6s var(--ease-out); }
   @media (hover: hover) {
     .near-btn:hover, .btn:hover, .cal-btn:hover, .nz-year:hover, .top-btn:hover, .empty button:hover, .alts a:hover { transform: translateY(-1px); }
     .wq:not(.next):hover { transform: translateY(-3px); }
     .card { transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .45s var(--ease-out); }
     .card:hover { transform: translateY(-6px); }
     .card::after { transition: opacity .35s ease; }
+    .pc-media:hover img { transform: scale(1.04); }
   }
-  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .pg-go:active, .tb-clear:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
+  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .tab:active, .tb-clear:active, .pv-other button:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
   .cal-btn:active, .nz-year:active, .mn-btn:active, .cd:active { transform: scale(.97); }
   @media (min-width: 640px) { .overlay:not([hidden]) > .dialog { animation-name: pop; } }
 }
@@ -829,6 +964,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 @keyframes swash { from { transform: scaleX(0); } }
 @keyframes card-rise { from { opacity: 0; transform: translateY(44px) scale(.96); } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes view-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes sheet { from { opacity: .4; transform: translateY(64px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(28px) scale(.97); } }
@@ -849,6 +985,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="brand-city" id="cityName">Nanded</div>
       </div>
     </div>
+    <nav class="tabs tabs-top" aria-label="Hisse" data-al="tabNav">
+      <a class="tab" href="./" data-view="namaz" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><path d="M5.5 20.5V14a6.5 6.5 0 0 1 13 0v6.5"/><path d="M12 3.5v4"/><path d="M10 20.5v-3a2 2 0 0 1 4 0v3"/></svg><span class="tab-name" data-i="tabNamaz">Namaz</span></a>
+      <a class="tab" href="#programs" data-view="programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span class="tab-name" data-i="tabProg">Program</span><span class="tab-badge" hidden></span></a>
+    </nav>
     <div class="top-actions">
       <button class="top-btn lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-label="Language / ભાષા / زبان">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
@@ -864,6 +1004,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 </header>
 
 <main class="wrap page">
+  <section class="view" id="viewNamaz" aria-label="Namaz" data-al="tabNamaz">
   <div class="top-grid">
   <div class="hero">
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
@@ -932,7 +1073,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamaat ka waqt dekhein.</p>
   </div>
 
-  <section class="programs" id="programs" aria-live="polite" hidden></section>
   <section class="panel toolbar" data-reveal="fade">
     <div class="tb-top">
       <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
@@ -991,10 +1131,32 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <p data-i="emptyTxt">Koi masjid nahi mili. Dusra naam ya area try karein.</p>
     <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
   </div>
+  </section>
+
+  <section class="view pv" id="viewProgs" aria-labelledby="pvTitle" hidden>
+    <header class="pv-head">
+      <p class="salaam" data-i="progEyebrow">Masjidon mein</p>
+      <h1 class="pv-title" id="pvTitle" data-i="progHead">Program aur Ijtima</h1>
+      <div class="pv-side">
+        <p class="lead" id="pvLead"></p>
+        <div class="pv-bar">
+          <div class="pv-city"><label class="vh" for="pvCity" data-i="cityLbl">Shehar (City) chunein</label><select id="pvCity"></select></div>
+          <p class="pv-count" id="pvCount"></p>
+        </div>
+      </div>
+    </header>
+    <div class="pv-list" id="pvList"></div>
+    <div class="pv-empty" id="pvEmpty" hidden></div>
+  </section>
 
   <div class="callig" lang="ar" dir="rtl" aria-hidden="true" data-reveal="up">حَيَّ عَلَى الصَّلَاةِ</div>
   <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
 </main>
+
+<nav class="tabs tabs-bottom" aria-label="Hisse" data-al="tabNav">
+  <a class="tab" href="./" data-view="namaz" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><path d="M5.5 20.5V14a6.5 6.5 0 0 1 13 0v6.5"/><path d="M12 3.5v4"/><path d="M10 20.5v-3a2 2 0 0 1 4 0v3"/></svg><span class="tab-name" data-i="tabNamaz">Namaz</span></a>
+  <a class="tab" href="#programs" data-view="programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span class="tab-name" data-i="tabProg">Program</span><span class="tab-badge" hidden></span></a>
+</nav>
 
   <div class="overlay" id="updBox" role="dialog" aria-modal="true" aria-labelledby="updTitle" hidden>
     <form class="dialog" id="updForm" autocomplete="off" novalidate>
@@ -1098,6 +1260,18 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="btn-row two">
         <button class="ghost" type="button" id="calToday" data-i="today">Aaj</button>
         <button class="ghost" type="button" id="calClose" data-i="close">Band Karo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="posterBox" role="dialog" aria-modal="true" aria-labelledby="posterTitle" hidden>
+    <div class="dialog poster-dialog">
+      <h2 id="posterTitle" dir="auto"></h2>
+      <p class="hint" id="posterWhere" dir="auto"></p>
+      <div class="poster-img"><img id="posterImg" alt=""></div>
+      <div class="btn-row two">
+        <a class="ghost" id="posterOpen" target="_blank" rel="noopener" data-i="posterOpen">Poori size mein kholo</a>
+        <button class="ghost" type="button" id="posterClose" data-i="close">Band Karo</button>
       </div>
     </div>
   </div>
@@ -1405,8 +1579,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* =====================================================================
      PROGRAMS - masjid mein hone wale khaas program (zikr ki mehfil, bayan, ijtima...).
-     Jodne ke liye ek line badhayein. Ye list ke upar dikhte hain jab program 7 din ke andar ho,
-     aur us masjid ke card par "Program today" ka tag lagta hai. Beet jaane par apne aap hat jaate hain.
+     Jodne ke liye ek line badhayein. Ye apne alag hisse "Program" (tab) mein tareekh ke hisaab se dikhte hain,
+     aur beet jaane par apne aap hat jaate hain. Tab par aane wale PROGRAM_DAYS_AHEAD din ke program ki ginti dikhti hai.
+     Program sirf unhi masjidon ka dikhta hai jo upar list mein hain aur jinke namaz ke waqt add hain.
        masjid + city : masjid ka naam aur shehar, bilkul waise jaise upar M(...) / C(...) mein hai
        date          : 'YYYY-MM-DD' (pehli tareekh)
        every         : (optional) har kitne din baad dobara hota hai, jaise 14 = ek hafte chhod kar
@@ -1460,8 +1635,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
-      progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein', progTagToday: 'Aaj program', progTagTom: 'Kal program',
-      clearF: 'Filter hatao',
+      progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein',
+      tabNav: 'Hisse', tabNamaz: 'Namaz', tabProg: 'Program', tabSoon: 'agle {d} din mein {n}',
+      progEyebrow: 'Masjidon mein', progLead: '{c} ki masjidon mein zikr ki mehfil, bayan aur jalsa: tareekh, waqt aur jagah ke saath.',
+      progCount: '{n} aane wale program', progEmpty: '{c} mein abhi koi program nahi hai', progEmptySub: 'Jab koi masjid program ka elaan karegi, woh yahan dikhega.',
+      progOther: 'Doosre shehar ke program', progInDays: '{n} din mein', progWeekly: 'Har hafte', progWeeks: 'Har {n} hafte mein', progDays: 'Har {n} din mein',
+      posterOpen: 'Poori size mein kholo', clearF: 'Filter hatao',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1500,8 +1679,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
-      progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message', progTagToday: 'Program today', progTagTom: 'Program tomorrow',
-      clearF: 'Clear filters',
+      progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message',
+      tabNav: 'Sections', tabNamaz: 'Namaz', tabProg: 'Programs', tabSoon: '{n} in the next {d} days',
+      progEyebrow: 'At the masajid', progLead: 'Zikr gatherings, bayans and jalsas at the masajid of {c}, with the date, time and place.',
+      progCount: '{n} upcoming', progEmpty: 'No upcoming programs in {c}', progEmptySub: 'When a masjid announces a program, it will show here.',
+      progOther: 'Programs in other cities', progInDays: 'in {n} days', progWeekly: 'Every week', progWeeks: 'Every {n} weeks', progDays: 'Every {n} days',
+      posterOpen: 'Open full size', clearF: 'Clear filters',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1540,8 +1723,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
-      progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں', progTagToday: 'آج پروگرام', progTagTom: 'کل پروگرام',
-      clearF: 'فلٹر ہٹائیں',
+      progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
+      tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
+      progEyebrow: 'مساجد میں', progLead: '{c} کی مساجد میں ذکر کی محفلیں، بیان اور جلسے: تاریخ، وقت اور جگہ کے ساتھ۔',
+      progCount: '{n} آنے والے پروگرام', progEmpty: '{c} میں ابھی کوئی پروگرام نہیں ہے', progEmptySub: 'جب کوئی مسجد پروگرام کا اعلان کرے گی، وہ یہاں نظر آئے گا۔',
+      progOther: 'دوسرے شہروں کے پروگرام', progInDays: '{n} دن میں', progWeekly: 'ہر ہفتے', progWeeks: 'ہر {n} ہفتے میں', progDays: 'ہر {n} دن میں',
+      posterOpen: 'پورے سائز میں کھولیں', clearF: 'فلٹر ہٹائیں',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1580,8 +1767,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
-      progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો', progTagToday: 'આજે કાર્યક્રમ', progTagTom: 'કાલે કાર્યક્રમ',
-      clearF: 'ફિલ્ટર હટાવો',
+      progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો',
+      tabNav: 'વિભાગો', tabNamaz: 'નમાજ', tabProg: 'કાર્યક્રમો', tabSoon: 'આગામી {d} દિવસમાં {n}',
+      progEyebrow: 'મસ્જિદોમાં', progLead: '{c} ની મસ્જિદોમાં ઝિક્રની મહેફિલ, બયાન અને જલસા: તારીખ, સમય અને જગ્યા સાથે.',
+      progCount: '{n} આગામી કાર્યક્રમ', progEmpty: '{c} માં હજી કોઈ કાર્યક્રમ નથી', progEmptySub: 'જ્યારે કોઈ મસ્જિદ કાર્યક્રમની જાહેરાત કરશે, ત્યારે તે અહીં દેખાશે.',
+      progOther: 'બીજાં શહેરોના કાર્યક્રમો', progInDays: '{n} દિવસમાં', progWeekly: 'દર અઠવાડિયે', progWeeks: 'દર {n} અઠવાડિયે', progDays: 'દર {n} દિવસે',
+      posterOpen: 'પૂરી સાઇઝમાં ખોલો', clearF: 'ફિલ્ટર હટાવો',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -2006,8 +2197,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (idx === 0 && ctx.sort === 'time' && !f.none && f.st !== 'done') tags += '<span class="badge">' + esc(t('badge')) + '</span>';
     if (f.st === 'green' || f.st === 'yellow') tags += '<span class="pill ' + f.st + '"><i></i>' + esc(t('pillSoon', { p: pn(f.label), d: dur(f.d) })) + '</span>';
     if (f.st === 'done') tags += '<span class="pill done"><i></i>' + esc(t('pillDone', { p: pn(f.label) })) + '</span>';
-    var pd = ctx.progBy ? ctx.progBy[m.key] : undefined;
-    if (pd === 0 || pd === 1) tags += '<span class="pill prog">' + esc(t(pd === 0 ? 'progTagToday' : 'progTagTom')) + '</span>';
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
     var name = esc(m.label);
     var nextBox = n
@@ -2404,7 +2593,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (d && d.open) st.open[c.getAttribute('data-key')] = true;
     });
     var a = document.activeElement, c = a && a.closest && listEl.contains(a) ? a.closest('.card') : null;
-    if (c) FOCUS_SEL.some(function (sel) {
+    if (c && a === c) st.focus = { key: c.getAttribute('data-key'), sel: '' };
+    else if (c) FOCUS_SEL.some(function (sel) {
       var n = Array.prototype.indexOf.call(c.querySelectorAll(sel), a);
       if (n > -1) st.focus = { key: c.getAttribute('data-key'), sel: sel, n: n };
       return n > -1;
@@ -2414,60 +2604,218 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function restoreFocus(f) {
     if (!f) return;
     var c = listEl.querySelector('.card[data-key="' + f.key + '"]');
+    if (c && !f.sel) { focusQuiet(c); return; }   /* poore card par focus tha (program se "Masjid dekhein") */
     var el = c && c.querySelectorAll(f.sel)[f.n];
     if (el) el.focus({ preventScroll: true });
   }
+  /* Jo cheez khud focus nahi hoti (hissa, card), us par focus; focus hat-te hi tabindex bhi hat jata hai */
+  function focusQuiet(el) {
+    el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    el.addEventListener('blur', function () { el.removeAttribute('tabindex'); }, { once: true });
+  }
 
-  /* ---- Programs ---- */
-  var programsEl = document.getElementById('programs');
+  /* ---- Program aur Ijtima: apna hissa (#programs), din ke hisaab se (aaj, kal, ...) ----
+     Program sirf list ki un masjidon ke dikhte hain jinke namaz ke waqt add hain (masjid aur shehar ka naam bilkul list jaisa).
+     Aage program jodne ka form bhi sirf unhi masjidon ke liye hoga. */
+  var pvListEl = document.getElementById('pvList'), pvEmptyEl = document.getElementById('pvEmpty'), pvKey = '', pvEnterTimer = 0;
+  var ICO_ZOOM = svgIcon('<path d="M14.5 3.5h6v6M9.5 20.5h-6v-6M20.5 3.5l-7 7M3.5 20.5l7-7"/>');
+  var ICO_REP = svgIcon('<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>');
+  var ICO_GO = svgIcon('<path d="M5 12h14M13 6l6 6-6 6"/>');
   function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
   function ymdNum(str) { var a = String(str || '').split('-'); return a.length === 3 ? dayNum(+a[0], +a[1], +a[2]) : NaN; }
-  /* Aaj se aage (aaj samet) jo program PROGRAM_DAYS_AHEAD din ke andar ho, unki list: [{p, m, days, y, mo, d}] */
-  function upcomingPrograms() {
+  function hasTimes(m) { return PRAYERS.some(function (p) { return !!m.t[p]; }) || !!m.maghribAzaan || m.jumuahList.length > 0; }
+  function progMasjid(p) {   /* program ki masjid; null jab woh list mein nahi, ya uske namaz ke waqt nahi */
+    for (var i = 0; i < MASJIDS.length; i++) {
+      if (MASJIDS[i].name === p.masjid && MASJIDS[i].city === p.city) return hasTimes(MASJIDS[i]) ? MASJIDS[i] : null;
+    }
+    return null;
+  }
+  /* Ek shehar ke aane wale program (aaj samet), har program ki agli baari, tareekh ke hisaab se: [{ p, i, m, day, days, y, mo, d }] */
+  function upcomingPrograms(city) {
     var n = istYMD(new Date()), today = dayNum(n.y, n.m, n.d), out = [];
-    PROGRAMS.forEach(function (p) {
-      if (p.city !== cityName) return;
-      var m = null;
-      for (var i = 0; i < MASJIDS.length; i++) if (MASJIDS[i].name === p.masjid && MASJIDS[i].city === p.city) { m = MASJIDS[i]; break; }
-      var first = ymdNum(p.date), until = p.until ? ymdNum(p.until) : Infinity;
+    PROGRAMS.forEach(function (p, i) {
+      if (p.city !== city) return;
+      var m = progMasjid(p), first = ymdNum(p.date), until = p.until ? ymdNum(p.until) : Infinity, day = first;
       if (!m || isNaN(first)) return;
-      var day = first;
       if (day < today) {
         if (!(p.every > 0)) return;
         day = first + Math.ceil((today - first) / p.every) * p.every;   /* agli baari */
       }
-      if (day > until || day - today > PROGRAM_DAYS_AHEAD) return;
+      if (day > until) return;
       var dt = new Date(day * 864e5);
-      out.push({ p: p, m: m, days: day - today, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() });
+      out.push({ p: p, i: i, m: m, day: day, days: day - today, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() });
     });
-    out.sort(function (a, b) { return a.days - b.days; });
+    out.sort(function (a, b) { return a.day - b.day || a.i - b.i; });
     return out;
   }
-  function renderPrograms(list) {
-    if (!list.length) { programsEl.hidden = true; programsEl.innerHTML = ''; return; }
-    var f = dayFmt({ weekday: 'short', day: 'numeric', month: 'short' });
-    programsEl.innerHTML = '<h2 class="pg-h">' + esc(t('progHead')) + '</h2>' + list.map(function (x) {
-      var when = x.days === 0 ? t('progToday') : (x.days === 1 ? t('progTom') : f.format(new Date(Date.UTC(x.y, x.mo - 1, x.d))));
-      return '<article class="pg' + (x.days === 0 ? ' now' : '') + '">' +
-        '<span class="pg-when">' + esc(when) + '</span>' +
-        '<h3 class="pg-t" dir="auto">' + esc(x.p.title) + '</h3>' +
-        '<p class="pg-m" dir="auto">' + esc(x.m.name) + ' · ' + esc(x.m.area) + '</p>' +
-        (x.p.time ? '<p class="pg-time" dir="auto">' + esc(x.p.time) + '</p>' : '') +
-        (x.p.note ? '<p class="pg-n" dir="auto">' + esc(x.p.note) + '</p>' : '') +
-        (x.p.image ? '<a class="pg-img" href="' + esc(x.p.image) + '" target="_blank" rel="noopener"><img src="' + esc(x.p.image) + '" alt="' + esc(x.p.title) + '" loading="lazy" decoding="async"></a>' +
-          '<a class="pg-pl" href="' + esc(x.p.image) + '" target="_blank" rel="noopener">' + esc(t('progPoster')) + '</a><br>' : '') +
-        (x.p.full ? '<a class="pg-pl" href="' + esc(x.p.full) + '" target="_blank" rel="noopener">' + esc(t('progFull')) + '</a><br>' : '') +
-        '<button type="button" class="pg-go" data-pg="' + esc(x.m.name) + '">' + esc(t('progShow')) + '</button></article>';
-    }).join('');
-    programsEl.hidden = false;
-  }
-  programsEl.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-pg]') : null;
-    if (!b) return;
-    qEl.value = b.getAttribute('data-pg'); areaEl.value = 'all';
-    render();
-    listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* PROGRAMS mein galti ho (masjid ya shehar ka naam list se alag, masjid ke waqt nahi, tareekh galat) to woh program nahi dikhta: console mein batate hain */
+  PROGRAMS.forEach(function (p) {
+    if ((!progMasjid(p) || isNaN(ymdNum(p.date))) && window.console && console.warn) {
+      console.warn('PROGRAMS: "' + p.title + '" is not shown. Its masjid and city must match a masjid in the list that has namaz times, and its date must be YYYY-MM-DD.');
+    }
   });
+  function everyText(n) { return n % 7 ? t('progDays', { n: n }) : (n === 7 ? t('progWeekly') : t('progWeeks', { n: n / 7 })); }
+  function dayText(x) {   /* { when: Aaj / Kal / din ka naam, full: poori tareekh } */
+    var at = Date.UTC(x.y, x.mo - 1, x.d);
+    return {
+      at: at,
+      when: x.days === 0 ? t('progToday') : (x.days === 1 ? t('progTom') : dayFmt({ weekday: 'long' }).format(at)),
+      full: dayFmt(x.days < 2 ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }).format(at)
+    };
+  }
+  function progCard(x) {
+    var p = x.p, m = x.m;
+    return '<article class="pc' + (x.days === 0 ? ' now' : '') + (p.image ? ' has-poster' : '') + '">' +
+      (p.image ? '<button type="button" class="pc-media" data-poster="' + x.i + '" aria-label="' + esc(t('progPoster') + ': ' + p.title) + '">' +
+        '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"><span class="pc-zoom" aria-hidden="true">' + ICO_ZOOM + '<span>' + esc(t('progPoster')) + '</span></span></button>' : '') +
+      '<div class="pc-body">' +
+        (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
+        '<h3 class="pc-title" dir="auto">' + esc(p.title) + '</h3>' +
+        '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p>' +
+        (p.note ? '<p class="pc-note" dir="auto">' + esc(p.note) + '</p>' : '') +
+        (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') +
+        (p.full ? '<a class="pc-link" href="' + esc(p.full) + '">' + esc(t('progFull')) + ICO_GO + '</a>' : '') +
+        '<div class="pc-actions">' +
+          '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
+          '<button type="button" class="btn map" data-go="' + esc(m.key) + '">' + ICON.clock + '<span>' + esc(t('progShow')) + '</span></button>' +
+        '</div>' +
+      '</div></article>';
+  }
+  /* Program wala hissa + tab par aane wale 7 din (PROGRAM_DAYS_AHEAD) ke program ki ginti.
+     Har minute bulaya jata hai, par sirf tab dobara banta hai jab kuch badle (din, shehar, bhasha), taaki focus wahi rahe. */
+  function renderProgView() {
+    var list = upcomingPrograms(cityName), now = istYMD(new Date()), c = cityObj(), sep = langObj().rtl ? '، ' : ', ';   /* sep: sirf padhne wale ke liye ruk-ne ki jagah */
+    var key = [cityName, curLang, now.y, now.m, now.d, list.map(function (x) { return x.i + '@' + x.day + '@' + x.m.area; }).join(',')].join('|');
+    if (key === pvKey) return;
+    pvKey = key;
+    var soon = list.filter(function (x) { return x.days <= PROGRAM_DAYS_AHEAD; }).length;
+    Array.prototype.forEach.call(document.querySelectorAll('.tab-badge'), function (b) {
+      b.hidden = !soon;
+      b.innerHTML = soon ? '<span aria-hidden="true">' + soon + '</span><span class="vh">' + sep + esc(t('tabSoon', { n: soon, d: PROGRAM_DAYS_AHEAD })) + '</span>' : '';
+    });
+    document.getElementById('pvLead').textContent = t('progLead', { c: c.name });
+    document.getElementById('pvCount').textContent = list.length ? t('progCount', { n: list.length }) : '';
+    var groups = [], mon = dayFmt({ month: 'short' });
+    list.forEach(function (x) {
+      var g = groups[groups.length - 1];
+      if (!g || g.x.day !== x.day) groups.push(g = { x: x, items: [] });
+      g.items.push(x);
+    });
+    pvListEl.innerHTML = groups.map(function (g, gi) {
+      var x = g.x, dt = dayText(x), h = hijriOf(noonIST(x.y, x.mo, x.d));
+      return '<section class="pv-day' + (x.days === 0 ? ' today' : '') + '" style="--i:' + gi + '" aria-labelledby="pvd' + gi + '">' +
+        '<div class="pv-date"><div class="pv-tile" aria-hidden="true"><span class="mo">' + esc(mon.format(dt.at)) + '</span><span class="dd">' + x.d + '</span></div>' +
+          '<div class="pv-dtext"><h2 class="pv-dh" id="pvd' + gi + '"><span>' + esc(dt.when) + '</span>' +
+            (x.days > 1 ? '<span class="vh">' + sep + '</span><span class="pv-in">' + esc(t('progInDays', { n: x.days })) + '</span>' : '') +
+            '<span class="vh">' + sep + '</span><span class="full">' + esc(dt.full) + '</span></h2>' +
+            (h ? '<p class="pv-hijri">' + esc(hijriText(h)) + '</p>' : '') + '</div></div>' +
+        '<div class="pv-cards">' + g.items.map(progCard).join('') + '</div></section>';
+    }).join('');
+    pvListEl.hidden = !list.length;
+    pvEmptyEl.hidden = !!list.length;
+    var others = list.length ? [] : CITIES.filter(function (o) { return o.name !== cityName; })
+      .map(function (o) { return { c: o, n: upcomingPrograms(o.name).length }; }).filter(function (o) { return o.n; });
+    pvEmptyEl.innerHTML = list.length ? '' : '<h2>' + esc(t('progEmpty', { c: c.name })) + '</h2><p>' + esc(t('progEmptySub')) + '</p>' +
+      (others.length ? '<div class="pv-other"><h3>' + esc(t('progOther')) + '</h3><div class="pv-other-list">' + others.map(function (o) {
+        return '<button type="button" data-city="' + esc(o.c.name) + '" aria-label="' + esc(o.c.label + sep + t('progCount', { n: o.n })) + '">' + esc(o.c.label) +
+          '<span class="n" aria-hidden="true">' + o.n + '</span></button>';
+      }).join('') + '</div></div>' : '');
+    placeTabInd();
+  }
+  function animateProgs() {   /* naye shehar ke program halke se aate hain */
+    pvListEl.classList.add('enter');
+    clearTimeout(pvEnterTimer);
+    pvEnterTimer = setTimeout(function () { pvListEl.classList.remove('enter'); }, 1400);
+  }
+  document.getElementById('viewProgs').addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-poster], [data-go], [data-city]') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-poster')) openPoster(+el.getAttribute('data-poster'), el);
+    else if (el.hasAttribute('data-go')) showMasjid(el.getAttribute('data-go'));
+    else { changeCity(el.getAttribute('data-city')); document.getElementById('pvCity').focus({ preventScroll: true }); }
+  });
+
+  /* ---- Do hisse: Namaz aur Program. Address mein #programs = Program wala hissa. Tab dabane par page dobara nahi khulta,
+     browser ka Back / Forward bhi chalta hai, aur har hissa apni scroll ki jagah yaad rakhta hai. ---- */
+  var VIEWS = { namaz: document.getElementById('viewNamaz'), programs: document.getElementById('viewProgs') };
+  var view = 'namaz', viewY = { namaz: 0, programs: 0 }, homeHref = location.pathname + location.search;
+  var tabLinks = Array.prototype.slice.call(document.querySelectorAll('.tab[data-view]'));
+  tabLinks.forEach(function (a) { if (a.getAttribute('data-view') === 'namaz') a.setAttribute('href', homeHref); });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabs'), function (nav) {   /* chune hue tab ke peeche khisakne wali sunehri patti */
+    var ind = document.createElement('span');
+    ind.className = 'tab-ind'; ind.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(ind, nav.firstChild);
+    if (window.ResizeObserver) new ResizeObserver(function () { placeTabInd(); }).observe(nav);
+  });
+  if (!window.ResizeObserver) window.addEventListener('resize', function () { placeTabInd(); });
+  function placeTabInd() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs'), function (nav) {
+      var a = nav.querySelector('.tab[aria-current="page"]'), ind = nav.querySelector('.tab-ind');
+      if (!a || !ind || !a.offsetWidth) return;   /* yeh patti abhi chhupi hai (phone / computer) */
+      ind.style.width = a.offsetWidth + 'px';
+      ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+      nav.classList.add('js-ind');   /* pehli baar patti seedhe apni jagah dikhti hai (chhupi cheez par animation nahi chalta) */
+    });
+  }
+  function hashView() { return location.hash === '#programs' ? 'programs' : 'namaz'; }
+  function setTitle() {
+    try { document.title = (view === 'programs' ? t('progHead') + ' - ' : '') + 'Masjid Jamaat Times - ' + cityObj().name; } catch (e) { /* chalega */ }
+  }
+  function applyView() {   /* chuna hua hissa dikhe, baaki chhupe; tab par "abhi yahan" */
+    Object.keys(VIEWS).forEach(function (k) { VIEWS[k].hidden = k !== view; });
+    tabLinks.forEach(function (a) {
+      if (a.getAttribute('data-view') === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    placeTabInd();
+    setTitle();
+  }
+  function showView(v) {   /* hissa badlo; pichhle hisse ki scroll ki jagah yaad rakho */
+    viewY[view] = window.pageYOffset;
+    view = v;
+    applyView();
+    render();
+    VIEWS[v].classList.add('v-in');   /* dikhte hi halke se aata hai (har baar, kyunki chhupne par animation ruk jata hai) */
+  }
+  function focusView() { focusQuiet(VIEWS[view]); }   /* naye hisse par focus (dikhta nahi): padhne wale ko uska naam sunai deta hai, Tab wahin se aage */
+  function goView(v) {
+    if (v === view) {   /* wahi tab dobara: upar jao */
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      return;
+    }
+    try { history.pushState(null, '', v === 'programs' ? '#programs' : homeHref); } catch (e) { /* address na badle tab bhi hissa badalta hai */ }
+    var y = viewY[v] || 0;
+    showView(v);
+    window.scrollTo(0, y);
+    focusView();
+  }
+  tabLinks.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   /* naye tab / window mein kholna waise hi chale */
+      e.preventDefault();
+      goView(a.getAttribute('data-view'));
+    });
+  });
+  function onRoute() {   /* Back / Forward, ya address mein khud #programs likha */
+    var v = hashView();
+    if (v === view) return;
+    var y = viewY[v] || 0;
+    showView(v);
+    window.scrollTo(0, y);
+    focusView();
+  }
+  window.addEventListener('popstate', onRoute);
+  window.addEventListener('hashchange', onRoute);
+  function showMasjid(key) {   /* program se: Namaz wale hisse mein us masjid ka card (chamak ke saath) */
+    goView('namaz');
+    if (pageKeys.indexOf(key) < 0) {   /* search, area ya "mere paas" ki wajah se list mein nahi */
+      qEl.value = ''; areaEl.value = 'all';
+      if (near) { near = false; userPos = null; nearErr = ''; }
+      render();
+    }
+    flashCard(key, true);
+  }
 
   /* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9).
      Search / filter / sort / area / shehar / "mere paas" badle to pehla page; har minute wala naya render wahi page rakhta hai. ---- */
@@ -2515,9 +2863,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var on = !!(near && userPos);
     var pool = on ? nearPool() : null;
     var p = focusPrayer(mode, now, pool);
-    var progs = upcomingPrograms(), progBy = {};
-    progs.forEach(function (x) { if (!(x.m.key in progBy)) progBy[x.m.key] = x.days; });
-    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on, progBy: progBy };
+    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on };
     var rows = (on ? pool : cityMasjids()).filter(function (m) {
       var hit = !q || m.name.toLowerCase().indexOf(q) > -1 || m.area.toLowerCase().indexOf(q) > -1;
       return hit && (on || area === 'all' || areaTokens(m.area).indexOf(area) > -1);
@@ -2550,7 +2896,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     listEl.innerHTML = rows.slice(ctx.first, ctx.first + size).map(function (r, i) { return card(r, ctx.first + i, ctx); }).join('');
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
-    renderPrograms(progs);
+    renderProgView();
     showDates();
     renderToday();
     showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());
@@ -2681,8 +3027,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
-  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox');
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -2699,7 +3045,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { $('toast').hidden = true; }, 5000);
   }
-  function flashCard(name) {
+  function flashCard(name, focus) {
     var shown = [].some.call(listEl.querySelectorAll('.card'), function (c) { return c.getAttribute('data-key') === name; });
     var at = pageKeys.indexOf(name);
     if (!shown && at > -1) { pageFirst = at; render(); }   /* doosre page par ho to wahan jao */
@@ -2710,6 +3056,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         c.classList.add('flash');
         c.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        if (focus) focusQuiet(c);
         setTimeout(function () { c.classList.remove('flash'); }, 3500);
         return;
       }
@@ -2727,13 +3074,20 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     cityName = name;
     try { localStorage.setItem(CITY_KEY, name); } catch (e) { /* chalega */ }
     var sel = $('city'); if (sel) sel.value = name;
+    var pv = $('pvCity'); if (pv) pv.value = name;
     $('cityName').textContent = cityObj().name;
-    try { document.title = 'Masjid Jamaat Times - ' + cityObj().name; } catch (e2) { /* chalega */ }
+    setTitle();
     areaEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area na rahe */
     fillAreas();
   }
-  $('city').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.label) + '</option>'; }).join('');
-  $('city').addEventListener('change', function () { if (near) { near = false; userPos = null; } setCity($('city').value); render(); animateList(); });
+  $('city').innerHTML = $('pvCity').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.label) + '</option>'; }).join('');
+  function changeCity(name) {   /* Namaz ya Program, kisi bhi hisse se shehar badlo */
+    if (near) { near = false; userPos = null; }
+    setCity(name); render();
+    if (view === 'programs') animateProgs(); else animateList();
+  }
+  $('city').addEventListener('change', function () { changeCity($('city').value); });
+  $('pvCity').addEventListener('change', function () { changeCity($('pvCity').value); });
   setCity(cityName);
 
   $('adminBtn').addEventListener('click', function () {
@@ -2744,8 +3098,29 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!updBox.hidden) cancel();
+    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!updBox.hidden) cancel();
   });
+
+  /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
+  var posterOpener = null;
+  function openPoster(i, opener) {
+    var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
+    if (!x || !x.p.image) return;
+    $('posterTitle').textContent = x.p.title;
+    $('posterWhere').textContent = x.m.label + ' · ' + dayText(x).full;
+    $('posterImg').src = x.p.image;
+    $('posterImg').alt = x.p.title;
+    $('posterOpen').href = x.p.image;
+    posterOpener = opener || null;
+    openOverlay(posterBox, $('posterClose'));
+  }
+  function closePoster() {
+    closeOverlays();
+    if (posterOpener && document.body.contains(posterOpener)) posterOpener.focus({ preventScroll: true });
+    posterOpener = null;
+  }
+  $('posterClose').addEventListener('click', closePoster);
+  posterBox.addEventListener('click', function (e) { if (e.target === posterBox) closePoster(); });
 
   $('updForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -2797,6 +3172,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (q && upd.name.toLowerCase().indexOf(q) < 0 && upd.area.toLowerCase().indexOf(q) < 0) qEl.value = '';
       render();
       closeOverlays();
+      if (view !== 'namaz') goView('namaz');
       $('adminBtn').focus({ preventScroll: true });
       flashCard(name);
       toast(t('toastOk', { m: upd.label }) + (DB ? t('toastLive') : t('toastLocal')));
@@ -3142,6 +3518,7 @@ var syncState = 'local', syncChecked = false;
     root.setAttribute('dir', L.rtl ? 'rtl' : 'ltr');
     Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.textContent = t(el.getAttribute('data-i')); });
     dressH1();
+    dressPvTitle();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $('langCur').textContent = L.name;
@@ -3151,13 +3528,18 @@ var syncState = 'local', syncChecked = false;
     document.getElementById('date').textContent = dateFmt.format(new Date());
     setSync(syncState, syncChecked ? checkedAt() : '');
     fillAreas();
+    setTitle();
     render();
   }
   /* Bada heading: "Jamaat" har bhasha mein sunehra (apni lakeer ke saath) */
   var ACC_RE = /jamaat|جماعت|જમાત/i;
   function dressH1() {
-    var h = document.querySelector('h1');
+    var h = document.querySelector('.intro h1');
     h.innerHTML = h.textContent.trim().split(/\s+/).map(function (w) { return ACC_RE.test(w) ? '<span class="acc">' + esc(w) + '</span>' : esc(w); }).join(' ');
+  }
+  function dressPvTitle() {   /* Program wale heading ka aakhri lafz sunehra ("Ijtima") */
+    var h = $('pvTitle'), w = h.textContent.trim().split(/\s+/), last = w.pop();
+    h.innerHTML = (w.length ? esc(w.join(' ')) + ' ' : '') + '<span class="acc">' + esc(last) + '</span>';
   }
   function setLang(id) {
     if (!langKnown(id)) id = DEFAULT_LANG;
@@ -3339,6 +3721,8 @@ var syncState = 'local', syncChecked = false;
   });
   setTimeout(function () { document.documentElement.classList.remove('boot'); }, 3200);   /* khulne wala animation sirf ek baar */
 
+  view = hashView();   /* address mein #programs ho to Program wala hissa */
+  applyView();
   animateList();   /* pehli baar page khulne par */
   applyLang();
 

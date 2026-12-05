@@ -2143,9 +2143,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* 6 waqt ke tile; next = agla waqt (uske neeche note). nowMin diya ho to beete hue waqt halke,
      aur prog (0-1) = pichhle waqt se agle waqt tak kitna samay beeta (agle tile mein patli line) */
   function waqtTiles(times, next, note, nowMin, prog) {
-    return WAQT.map(function (k) {
+    return WAQT.map(function (k, i) {
       var past = nowMin != null && k !== next && times[k] <= nowMin;
-      return '<div class="wq' + (k === next ? ' next' : '') + (past ? ' past' : '') + '"><span class="wq-n">' + ICON[k] + '<span>' + esc(t(WAQT_KEY[k])) + '</span></span>' +
+      return '<div class="wq' + (k === next ? ' next' : '') + (past ? ' past' : '') + '" data-k="' + k + '" style="--i: ' + i + '"><span class="wq-n">' + ICON[k] + '<span>' + esc(t(WAQT_KEY[k])) + '</span></span>' +
         '<span class="wq-t">' + html12(hm(times[k])) + '</span>' + (k === next && note ? '<span class="wq-note">' + esc(note) + '</span>' : '') +
         (k === next && prog != null ? '<span class="wq-bar" aria-hidden="true"><i style="--p: ' + prog.toFixed(3) + '"></i></span>' : '') + '</div>';
     }).join('');
@@ -2187,6 +2187,52 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     root.classList.toggle('is-night', night > .4);
     if (themeMeta) themeMeta.setAttribute('content', hexC(c[0]));   /* phone ke browser ki upar wali patti bhi aasmaan ke rang ki */
   }
+  /* Gumbad: suraj nikalne (baayen) se Maghrib (daayen) tak suraj; raat mein chand. Minar ke diye = Fajr aur Isha. */
+  var domeEl = document.querySelector('.dome'), domeHl = '', domeHlTimer = 0, beaconEl = document.querySelector('.beacon'), beaconFor = null;
+  var orb = { el: domeEl && domeEl.querySelector('.orb'), trails: domeEl ? domeEl.querySelectorAll('.dm-trail') : [], f: 0, day: true, started: false, anim: false };
+  function arcPt(f) { var a = Math.PI * (1 - f); return [200 + 150 * Math.cos(a), 198 - 150 * Math.sin(a)]; }
+  function drawOrb(f, day) {
+    var p = arcPt(f);
+    orb.el.setAttribute('transform', 'translate(' + p[0].toFixed(2) + ' ' + p[1].toFixed(2) + ')');
+    Array.prototype.forEach.call(orb.trails, function (el) { el.setAttribute('stroke-dasharray', (day ? f : 0).toFixed(4) + ' 1'); });
+  }
+  function orbTo(f, day) {
+    orb.f = f; orb.day = day;
+    if (orb.anim) return;   /* chalta hua animation naye waqt par hi rukega */
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (orb.started || calm || !window.requestAnimationFrame) { orb.started = true; drawOrb(f, day); return; }
+    orb.started = orb.anim = true;   /* pehli baar: suraj / chand shuru ki jagah se abhi ki jagah tak chalta hai */
+    var t0 = null;
+    drawOrb(0, day);
+    window.requestAnimationFrame(function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min(1, Math.max(0, (ts - t0 - 450) / 1900)), e = 1 - Math.pow(1 - p, 3);
+      drawOrb(orb.f * e, orb.day);
+      if (p < 1) window.requestAnimationFrame(step); else orb.anim = false;
+    });
+  }
+  function paintDome(w, nowMin, next) {
+    if (!domeEl || !orb.el) return;
+    var span = w.maghrib - w.sunrise, day = nowMin >= w.sunrise && nowMin < w.maghrib;
+    function fOf(min) { return Math.max(0, Math.min(1, (min - w.sunrise) / span)); }
+    Array.prototype.forEach.call(domeEl.querySelectorAll('.mk'), function (g) {
+      var k = g.getAttribute('data-k'), lamp = k === 'fajr' || k === 'isha';
+      if (!lamp) { var p = arcPt(fOf(w[k])); g.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')'); }
+      g.setAttribute('class', 'mk' + (lamp ? ' lamp' : '') + (k === next ? ' next' : (w[k] <= nowMin ? ' past' : '')) + (k === domeHl ? ' hl' : ''));
+    });
+    if (beaconEl) {   /* agle waqt par chhalla (Urdu mein gumbad ulta hai, to jagah bhi) */
+      var nm = next && domeEl.querySelector('.mk[data-k="' + next + '"]'), xy = nm ? /translate\(([\d.]+) ([\d.]+)\)/.exec(nm.getAttribute('transform')) : null;
+      if (xy) {
+        var bx = +xy[1]; if (document.documentElement.dir === 'rtl') bx = 400 - bx;
+        beaconEl.style.left = (bx / 4).toFixed(2) + '%'; beaconEl.style.top = (+xy[2] / 2.1).toFixed(2) + '%';
+      }
+      if (next !== beaconFor) { beaconEl.classList.remove('on'); if (next) { void beaconEl.offsetWidth; beaconEl.classList.add('on'); } beaconFor = next; }
+    }
+    var nightLen = w.sunrise + 1440 - w.maghrib;   /* Maghrib se kal subah tak */
+    var f = day ? fOf(nowMin) : ((nowMin >= w.maghrib ? nowMin - w.maghrib : nowMin + 1440 - w.maghrib) / nightLen);
+    domeEl.classList.toggle('is-night', !day);
+    orbTo(Math.max(0, Math.min(1, f)), day);
+  }
   /* "Aaj ke namaz ke waqt" card; agla waqt peela */
   function renderToday() {
     var ymd = istYMD(new Date()), times = cityTimes(ymd.y, ymd.m, ymd.d);
@@ -2194,6 +2240,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var w = times || namazTimes(ymd.y, ymd.m, ymd.d, 20.6, 78.9);   /* shehar ki jagah na ho to aasmaan India ke beech ke hisaab se */
     WAQT.some(function (k) { if (w[k] * 60 > nowSec) next = k; return !!next; });
     paintSky(w, nowSec / 60);
+    paintDome(w, nowSec / 60, next);
     document.getElementById('namaz').hidden = !times;
     if (!times) return;
     if (next) {   /* pichhle waqt (Fajr se pehle: kal ki Isha) se agle waqt tak */
@@ -3124,6 +3171,19 @@ var syncState = 'local', syncChecked = false;
       host[i].style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + L[0] + '" height="' + L[0] + '"><g fill="#fff">' + s + '</g></svg>') + '")';
     });
   })();
+  function domeMark(k) {   /* namaz ki khidki par mouse / ungli: gumbad par uska nishaan chamakta hai */
+    domeHl = k || '';
+    if (domeEl) Array.prototype.forEach.call(domeEl.querySelectorAll('.mk'), function (g) { g.classList.toggle('hl', g.getAttribute('data-k') === domeHl); });
+  }
+  $('nzTimes').addEventListener('pointerover', function (e) {
+    var tile = e.target.closest ? e.target.closest('.wq') : null;
+    clearTimeout(domeHlTimer);
+    if (tile) domeMark(tile.getAttribute('data-k'));
+  });
+  $('nzTimes').addEventListener('pointerout', function (e) {
+    clearTimeout(domeHlTimer);
+    domeHlTimer = setTimeout(function () { domeMark(''); }, e.pointerType === 'mouse' ? 0 : 1600);
+  });
   setTimeout(function () { document.documentElement.classList.remove('boot'); }, 3200);   /* khulne wala animation sirf ek baar */
 
   animateList();   /* pehli baar page khulne par */

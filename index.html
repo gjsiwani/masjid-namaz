@@ -3012,6 +3012,7 @@ var syncState = 'local', syncChecked = false;
     root.setAttribute('lang', L.id === 'hing' ? 'hi-Latn' : L.id);
     root.setAttribute('dir', L.rtl ? 'rtl' : 'ltr');
     Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.textContent = t(el.getAttribute('data-i')); });
+    dressH1();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $('langCur').textContent = L.name;
@@ -3022,6 +3023,12 @@ var syncState = 'local', syncChecked = false;
     setSync(syncState, syncChecked ? checkedAt() : '');
     fillAreas();
     render();
+  }
+  /* Bada heading: "Jamaat" har bhasha mein sunehra (apni lakeer ke saath) */
+  var ACC_RE = /jamaat|جماعت|જમાત/i;
+  function dressH1() {
+    var h = document.querySelector('h1');
+    h.innerHTML = h.textContent.trim().split(/\s+/).map(function (w) { return ACC_RE.test(w) ? '<span class="acc">' + esc(w) + '</span>' : esc(w); }).join(' ');
   }
   function setLang(id) {
     if (!langKnown(id)) id = DEFAULT_LANG;
@@ -3171,6 +3178,14 @@ var syncState = 'local', syncChecked = false;
       host[i].style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + L[0] + '" height="' + L[0] + '"><g fill="#fff">' + s + '</g></svg>') + '")';
     });
   })();
+  var calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calmMotion && 'IntersectionObserver' in window) {   /* heading, search aur footer screen par aate hi ubharte hain */
+    document.documentElement.classList.add('io');
+    var seen = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { seen.observe(el); });
+  }
   function domeMark(k) {   /* namaz ki khidki par mouse / ungli: gumbad par uska nishaan chamakta hai */
     domeHl = k || '';
     if (domeEl) Array.prototype.forEach.call(domeEl.querySelectorAll('.mk'), function (g) { g.classList.toggle('hl', g.getAttribute('data-k') === domeHl); });

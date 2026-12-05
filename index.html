@@ -536,7 +536,8 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
    naam do line ki jagah, aur "Poori Jaankari", buttons aur "Last Updated" har card mein neeche ek seedh mein */
 .list.multi { grid-auto-rows: 1fr; align-items: stretch; }
 .list.multi:has(details[open]) { grid-auto-rows: auto; }   /* kisi card ki poori jaankari khuli ho to sirf us qatar ke card bade hote hain */
-.list.multi .tags, .list.multi .tags:not(:has(> :not(.num))) { display: flex; min-height: 26px; }
+/* kisi card par tag ho ("10 min mein jamaat", "Program aaj") to sab cards mein utni jagah, taaki naam ek seedh mein rahein */
+.list.multi:has(.tags > :not(.num)) .tags, .list.multi:has(.tags > :not(.num)) .tags:not(:has(> :not(.num))) { display: flex; min-height: 26px; }
 .list.multi .card h2 { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 .list.multi .card > .more { margin-top: auto; }
 

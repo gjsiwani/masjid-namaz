@@ -1,6 +1,6 @@
 # Masjid Jamaat Times
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -17,6 +17,7 @@ There is no build step and no dependency to install.
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested. When a namaz's jamaat is over at every masjid, one message above the list says so and shows the next jamaat.
+- **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
@@ -133,7 +134,7 @@ node tests/tnear.js
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts: Outfit (clock, headings and times), Atkinson Hyperlegible Next and Noto (Google Fonts).
+- Fonts (Google Fonts): Fraunces (headings and the clock), Sora (times and numbers), Atkinson Hyperlegible Next (reading text), Noto Naskh Arabic and Noto Sans Gujarati (Urdu and Gujarati), and Amiri (the Arabic line at the bottom of the page, downloaded for just those letters).
 
 ## Known limits
 

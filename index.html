@@ -67,12 +67,12 @@
   --line-2: rgba(255, 255, 255, .18);
   --glass: rgba(255, 255, 255, .055);
   --glass-2: rgba(255, 255, 255, .09);
-  --paper: #FFFBF2;           /* popups: halka kaghaz */
-  --paper-2: #F4EEE0;
+  --paper: #FFFBF2;           /* program card: halka kaghaz */
   --paper-3: #E3DAC6;
   --ink: #111735;
   --ink-soft: #4B5272;
   --indigo: #383D8C;          /* kaghaz par headings aur lines */
+  --dlg: #0D1331;             /* popups ki gehri raat wali sataah */
   --ok: #128A5D;
   --r-xl: 28px;
   --r-lg: 22px;
@@ -110,7 +110,6 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .wrap { padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
 }
 :focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
-.dialog :focus-visible { outline-color: var(--indigo); }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain), aur tircha (italic) nahi */
 :is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms) { letter-spacing: normal; }
@@ -554,7 +553,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 }
 .foot { margin: 4px auto 0; max-width: 62ch; text-align: center; color: var(--text-2); font-size: .95rem; }
 
-/* ---- Popups: phone par neeche se sheet, badi screen par beech mein; upar mehraab jaisa ---- */
+/* ---- Popups: phone par neeche se sheet, badi screen par beech mein; upar mehraab jaisa, page jaise raat ke rang ---- */
 .overlay {
   position: fixed; inset: 0; z-index: 50;
   display: flex; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain;
@@ -566,34 +565,34 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
   .overlay { background: rgba(3, 5, 15, .6); -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%); }
 }
-.dialog { position: relative; width: 100%; max-width: 540px; margin-top: auto; padding: 26px 20px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 50% 50% 0 0 / 30px 30px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -18px 50px rgba(0, 0, 0, .45); }
+.dialog { position: relative; width: 100%; max-width: 540px; margin-top: auto; padding: 26px 20px calc(22px + env(safe-area-inset-bottom, 0px)); border-radius: 50% 50% 0 0 / 30px 30px 0 0; background: radial-gradient(120% 220px at 50% 0%, rgba(244, 195, 90, .12), transparent), var(--dlg); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 223, 150, .4), 0 -18px 50px rgba(0, 0, 0, .6); }
 .dialog::before {   /* upar beech mein chhota sunehra sitara */
   content: ""; position: absolute; top: 7px; left: 50%; width: 16px; height: 16px; transform: translateX(-50%); pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23E39B30'%3E%3Crect x='5' y='5' width='14' height='14'/%3E%3Crect x='5' y='5' width='14' height='14' transform='rotate(45 12 12)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23F4C35A'%3E%3Crect x='5' y='5' width='14' height='14'/%3E%3Crect x='5' y='5' width='14' height='14' transform='rotate(45 12 12)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 @media (min-width: 640px) {
   .overlay { padding: 24px; }
-  .dialog { margin-block: auto; padding: 30px 28px 28px; border-radius: 50% 50% var(--r-xl) var(--r-xl) / 36px 36px var(--r-xl) var(--r-xl); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7); }
+  .dialog { margin-block: auto; padding: 30px 28px 28px; border-radius: 50% 50% var(--r-xl) var(--r-xl) / 36px 36px var(--r-xl) var(--r-xl); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 223, 150, .4), 0 30px 80px -20px rgba(0, 0, 0, .85); }
 }
 .dialog h2 { margin: 0 0 10px; font-weight: 600; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; }
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
-.dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid #D3C9B3; background: #fff; color: var(--ink); font: 400 1.1rem var(--font-body); box-shadow: 0 1px 2px rgba(17, 23, 53, .05); }
+.dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--text); font: 400 1.1rem var(--font-body); }
 .dialog select { font-weight: 700; }
-.dialog input::placeholder { color: #69708C; }
-.dialog input:focus-visible, .dialog select:focus-visible { border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(56, 61, 140, .16); }
-.dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: #FFF3D6; border: 1px solid #EFD07A; font-weight: 700; font-size: 1rem; }
+.dialog input::placeholder { color: #AEB3CC; }
+.dialog input:focus-visible, .dialog select:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
+.dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 201, 77, .1); border: 1px solid rgba(255, 201, 77, .42); color: #FFE5A8; font-weight: 700; font-size: 1rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .fields > div { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }   /* do line wale label par bhi boxes ek line mein */
-.hint { margin: 8px 0 0; color: var(--ink-soft); font-size: .92rem; }
-.err { min-height: 1.4em; margin: 10px 0 0; color: #A31F1F; font-weight: 700; font-size: 1rem; }
+.hint { margin: 8px 0 0; color: var(--text-3); font-size: .92rem; }
+.err { min-height: 1.4em; margin: 10px 0 0; color: #FF9C8F; font-weight: 700; font-size: 1rem; }
 .btn-row { display: grid; gap: 10px; margin-top: 14px; }
-.save { min-height: 56px; border: 0; border-radius: var(--r-md); background: linear-gradient(145deg, #1D2557, #0E1433); color: var(--gold-2); font: 800 1.1rem var(--font-body); cursor: pointer; box-shadow: 0 12px 24px -14px rgba(14, 20, 51, .95), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.save { min-height: 56px; border: 0; border-radius: var(--r-md); background: var(--gold-grad); color: var(--ink); font: 800 1.1rem var(--font-body); cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .save:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.ghost { min-height: 52px; border-radius: var(--r-md); border: 1px solid var(--paper-3); background: #fff; color: var(--ink); font: 700 1.04rem var(--font-body); cursor: pointer; box-shadow: 0 1px 2px rgba(17, 23, 53, .06); }
+.ghost { min-height: 52px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--text); font: 700 1.04rem var(--font-body); cursor: pointer; }
 a.ghost { display: flex; align-items: center; justify-content: center; padding: 4px 12px; text-align: center; text-decoration: none; line-height: 1.25; }
 .langs { display: grid; gap: 10px; margin-top: 14px; }
-.lang-opt { min-height: 58px; padding: 0 20px; border-radius: var(--r-md); border: 1px solid var(--paper-3); background: #fff; color: var(--ink); font: 700 1.14rem var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; box-shadow: 0 1px 2px rgba(17, 23, 53, .06); }
-.lang-opt[aria-pressed="true"] { background: linear-gradient(145deg, #1D2557, #0E1433); border-color: transparent; color: var(--gold-2); box-shadow: 0 12px 24px -14px rgba(14, 20, 51, .95); }
+.lang-opt { min-height: 58px; padding: 0 20px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05); color: var(--text); font: 700 1.14rem var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; }
+.lang-opt[aria-pressed="true"] { background: var(--gold-grad); border-color: transparent; color: var(--ink); box-shadow: var(--glow-gold); }
 
 /* ---- Toast (neeche chhota "save ho gaya" sandesh) ---- */
 .toast {
@@ -609,16 +608,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
 /* ---- Masjid ki location wala popup + map ---- */
 .loc-name { margin: 0; font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
-.loc-cur { margin: 2px 0 0; color: var(--ink-soft); font-size: .95rem; }
+.loc-cur { margin: 2px 0 0; color: var(--text-3); font-size: .95rem; }
 #locGpsBtn { width: 100%; margin-top: 16px; padding: 8px 14px; line-height: 1.25; }
 .map-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 18px; }
 .map-search .ghost { padding: 0 18px; }
 .map-res { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.map-res button { width: 100%; min-height: 48px; padding: 8px 12px; text-align: start; border-radius: 12px; border: 1.5px solid var(--paper-3); background: #fff; color: var(--ink); font: 400 1rem/1.3 var(--font-body); cursor: pointer; }
-.map-box { margin-top: 12px; border-radius: var(--r-md); overflow: hidden; border: 1.5px solid #D3C9B3; }
-#locMap { height: min(52vh, 360px); min-height: 240px; background: #E7E3DA; }
+.map-res button { width: 100%; min-height: 48px; padding: 8px 12px; text-align: start; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05); color: var(--text); font: 400 1rem/1.3 var(--font-body); cursor: pointer; }
+.map-box { margin-top: 12px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line-2); }
+#locMap { height: min(52vh, 360px); min-height: 240px; background: #0A0F28; }
 .map-find { width: 100%; margin-top: 10px; }
-.loc-res { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #E3F3EA; border: 1px solid #93CBAE; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.loc-res { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: rgba(62, 230, 169, .12); border: 1px solid rgba(62, 230, 169, .45); font-weight: 700; color: #C5F8E4; overflow-wrap: anywhere; }
 .leaflet-container { font-family: var(--font-body); }
 .pin span { display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50% 50% 50% 0; background: var(--gold); border: 3px solid var(--ink); transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
 .pop-use { margin-top: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--ink); color: var(--gold-2); font: 800 .95rem var(--font-body); cursor: pointer; }
@@ -626,7 +625,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 /* ---- Poore saal ke waqt (timetable popup) ---- */
 .btn-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dialog .dlg-title { margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.dlg-city { color: var(--indigo); font-size: 1.05rem; }
+.dlg-city { color: var(--gold-2); font-size: 1.05rem; }
 .dlg-wide { max-width: 760px; padding-inline: 14px; }
 .dlg-wide > .dlg-title, .dlg-wide > .hint { padding-inline: 6px; }
 @media (min-width: 640px) {
@@ -634,36 +633,37 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .dlg-wide > .dlg-title, .dlg-wide > .hint { padding-inline: 0; }
 }
 .month-nav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; margin: 14px 0 10px; }
-.mn-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1.5px solid var(--paper-3); background: #fff; color: var(--indigo); cursor: pointer; }
+.mn-btn { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--gold-2); cursor: pointer; }
 .mn-btn svg { width: 22px; height: 22px; }
 [dir="rtl"] .mn-btn svg { transform: scaleX(-1); }
 .mn-title { min-width: 0; text-align: center; }
 .mn-g { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.015em; }
-.mn-h { margin-top: 2px; color: var(--indigo); font-weight: 700; font-size: .88rem; line-height: 1.3; }
+.mn-h { margin-top: 2px; color: var(--gold-2); font-weight: 700; font-size: .88rem; line-height: 1.3; }
 .mn-h:empty { display: none; }
 .mn-h span { display: inline-block; }   /* poora mahina ek saath agli line par jaye */
-.tt-wrap { position: relative; max-height: 62vh; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--paper-3); border-radius: var(--r-md); background: #fff; }
+.tt-wrap { position: relative; max-height: 62vh; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: var(--r-md); background: #0A0F28; }
 @media (min-height: 560px) {   /* lambi screen: popup screen mein fit, sirf table scroll hota hai */
   .dlg-wide { display: flex; flex-direction: column; max-height: calc(100vh - 16px - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); }
   .dlg-wide > .tt-wrap { flex: 1 1 auto; min-height: 0; max-height: none; }
 }
 @media (min-width: 640px) and (min-height: 560px) { .dlg-wide { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); } }
 .tt { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
-.tt th, .tt td { padding: 9px 2px; text-align: center; border-bottom: 1px solid #EEE7D8; }
-.tt thead th { position: sticky; top: 0; z-index: 1; padding: 8px 2px 7px; background: var(--paper-2); color: var(--ink-soft); font-size: .74rem; font-weight: 800; line-height: 1.15; vertical-align: bottom; }
-.tt thead svg { display: block; width: 18px; height: 18px; margin: 0 auto 3px; color: var(--indigo); }
-.tt td { color: var(--ink); font-family: var(--font-num); font-size: .96rem; font-weight: 600; white-space: nowrap; }
+.tt th, .tt td { padding: 9px 2px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.tt thead th { position: sticky; top: 0; z-index: 1; padding: 8px 2px 7px; background: #161D45; color: var(--text-3); font-size: .74rem; font-weight: 800; line-height: 1.15; vertical-align: bottom; }
+.tt thead svg { display: block; width: 18px; height: 18px; margin: 0 auto 3px; color: var(--gold-2); }
+.tt td { color: var(--text); font-family: var(--font-num); font-size: .96rem; font-weight: 600; white-space: nowrap; }
 .tt .tt-d { padding-inline: 8px 4px; text-align: start; white-space: nowrap; }
 .tt-dd { display: block; line-height: 1.2; }
 .tt-dd b { font-family: var(--font-num); font-size: 1.02rem; font-weight: 600; }
-.tt-w { color: var(--ink-soft); font-size: .78rem; font-weight: 700; }
-.tt-h { display: block; margin-top: 1px; color: var(--indigo); font-family: var(--font-num); font-size: .76rem; font-weight: 600; }
-.tt-h::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 3px; vertical-align: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23383D8C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }   /* chand = Islami tareekh */
-.tt tr.fri > * { background: #FFF5DA; }
-.tt tr.fri .tt-w { color: #7A4F00; font-weight: 800; }
-.tt tr.today > * { background: #F7D277; border-bottom-color: transparent; }
+.tt-w { color: var(--text-3); font-size: .78rem; font-weight: 700; }
+.tt-h { display: block; margin-top: 1px; color: var(--gold-2); font-family: var(--font-num); font-size: .76rem; font-weight: 600; }
+.tt-h::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 3px; vertical-align: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }   /* chand = Islami tareekh */
+.tt tr.fri > * { background: rgba(244, 195, 90, .08); }
+.tt tr.fri .tt-w { color: var(--gold-2); font-weight: 800; }
+.tt tr.today > * { background: #F2C25C; color: var(--ink); border-bottom-color: transparent; }   /* aaj: sunehri, jaise page par agla waqt */
 .tt tr.today .tt-w, .tt tr.today .tt-h { color: var(--ink); }
-.tt-hm td { padding: 7px 10px; background: #ECEBF8; color: var(--indigo); font-family: var(--font-body); font-size: .82rem; font-weight: 800; }
+.tt tr.today .tt-h::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111735' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E"); }
+.tt-hm td { padding: 7px 10px; background: rgba(124, 108, 240, .18); color: #DAD4FF; font-family: var(--font-body); font-size: .82rem; font-weight: 800; }
 @media (max-width: 359.98px) {
   .dlg-wide { padding-inline: 8px; }
   .tt th, .tt td { padding-inline: 1px; }
@@ -674,34 +674,36 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
 /* ---- Calendar popup (English + Islami tareekh) ---- */
 .cal { width: calc(100% + 8px); margin-inline: -4px; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
-.cal th { padding: 2px 0; color: var(--ink-soft); font-size: .76rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal th { padding: 2px 0; color: var(--text-3); font-size: .76rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal td { padding: 0; }
-.cd { width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 0; border-radius: 12px; border: 1.5px solid transparent; background: var(--paper-2); color: var(--ink); font-family: var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.cd { width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 0; border-radius: 12px; border: 1.5px solid transparent; background: rgba(255, 255, 255, .055); color: var(--text); font-family: var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
 .cd-g { font-family: var(--font-num); font-weight: 600; font-size: 1.08rem; line-height: 1.1; }
-.cd-h { min-width: 20px; padding: 0 4px; border-radius: 999px; color: var(--indigo); font-family: var(--font-num); font-size: .74rem; font-weight: 600; line-height: 1.35; }   /* Islami tareekh */
-.cd.fri { background: #FFF1CC; }
+.cd-h { min-width: 20px; padding: 0 4px; border-radius: 999px; color: var(--gold-2); font-family: var(--font-num); font-size: .74rem; font-weight: 600; line-height: 1.35; }   /* Islami tareekh */
+.cd.fri { background: rgba(244, 195, 90, .07); }
+.cd.fri:not([aria-pressed="true"]) .cd-g { color: var(--gold-2); }   /* Juma: sunehri tareekh */
 .cd.h1 .cd-h { background: var(--gold-grad); color: var(--ink); }   /* Islami mahine ki pehli tareekh */
-.cd[aria-current="date"] { border-color: var(--indigo); }
-.cd[aria-pressed="true"] { background: linear-gradient(140deg, #1D2557, #0E1433); border-color: transparent; color: var(--gold-2); box-shadow: 0 8px 18px -10px rgba(14, 20, 51, .9); }
-.cd[aria-pressed="true"][aria-current="date"] { box-shadow: inset 0 0 0 2px var(--gold); }
-.cd[aria-pressed="true"]:not(.h1) .cd-h { color: #C9CCF2; }
-.cal-day { margin-top: 8px; padding: 12px; border-radius: var(--r-md); background: var(--paper-2); border: 1px solid var(--paper-3); }
+.cd[aria-current="date"] { border-color: var(--gold-2); }
+.cd[aria-pressed="true"] { background: var(--gold-grad); border-color: transparent; color: var(--ink); box-shadow: var(--glow-gold); }   /* chuna hua din: sunehra */
+.cd[aria-pressed="true"][aria-current="date"] { box-shadow: inset 0 0 0 2px var(--ink), var(--glow-gold); }
+.cd[aria-pressed="true"]:not(.h1) .cd-h { color: #3A3F6B; }
+.cd[aria-pressed="true"].h1 .cd-h { background: var(--ink); color: var(--gold-2); }
+.cal-day { margin-top: 8px; padding: 12px; border-radius: var(--r-md); background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
 .cal-g { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.06rem; line-height: 1.3; }
-.cal-h { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; color: var(--indigo); font-weight: 800; line-height: 1.3; }
-.cal-h::before { content: ""; width: 16px; height: 16px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23383D8C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cal-h { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; color: var(--gold-2); font-weight: 800; line-height: 1.3; }
+.cal-h::before { content: ""; width: 16px; height: 16px; flex: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .cal-h:empty { display: none; }
 .cal-wt { margin: 10px 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 1rem; font-weight: 800; }
 .cal-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.dialog .wq { min-height: 70px; padding: 8px 4px; justify-content: center; border-radius: 14px; background: #fff; border-color: var(--paper-3); box-shadow: none; }   /* namaz ke tile, kaghaz wale popup mein */
-.dialog .wq-n { color: var(--ink-soft); }
-.dialog .wq-n svg { color: var(--indigo); }
-.dialog .wq-t { color: var(--ink); font-size: 1.04rem; }
+.dialog .wq { min-height: 70px; padding: 8px 4px; justify-content: center; border-radius: 14px; background: rgba(255, 255, 255, .05); border-color: var(--line); box-shadow: none; }   /* namaz ke tile, popup mein */
+.dialog .wq-n { color: var(--text-2); }
+.dialog .wq-n svg { color: var(--gold-2); }
+.dialog .wq-t { color: var(--text); font-size: 1.04rem; }
 .cal-times .wq { min-height: 0; padding: 7px 4px; gap: 2px; }   /* chhote tile: icon naam ke saath */
 .cal-times .wq-n { flex-direction: row; gap: 5px; }
 .cal-times .wq-n svg { width: 16px; height: 16px; }
 .cal-dialog .month-nav { margin: 10px 0 6px; }
 /* Phone par popup screen se lamba ho to "Aaj" aur "Band Karo" neeche chipke rehte hain */
-.cal-dialog .btn-row { position: sticky; bottom: 0; z-index: 1; margin: 10px -20px 0; padding: 10px 20px env(safe-area-inset-bottom, 0px); background: var(--paper); box-shadow: 0 -12px 12px -12px rgba(17, 23, 53, .25); }
+.cal-dialog .btn-row { position: sticky; bottom: 0; z-index: 1; margin: 10px -20px 0; padding: 10px 20px env(safe-area-inset-bottom, 0px); background: var(--dlg); box-shadow: 0 -14px 14px -12px rgba(0, 0, 0, .65); }
 @media (min-width: 640px) { .cal-dialog .btn-row { margin-inline: -28px; padding-inline: 28px; } }
 
 /* ---- Hover (sirf mouse) ---- */
@@ -715,10 +717,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .wq:not(.next):hover { border-color: var(--line-2); background-color: rgba(255, 255, 255, .06); }
   .btn.map:hover, .btn.loc:hover, .nb-btns button:hover { background: var(--glass-2); border-color: var(--gold-line); }
   .btn.loc.todo:hover { background: rgba(255, 201, 77, .14); }
-  .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: #FBF6EA; border-color: #C9BC9F; }
-  .save:hover:not(:disabled), .pg-go:hover { filter: brightness(1.18); }
+  .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
+  .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
+  .pg-go:hover { filter: brightness(1.18); }
   .pg-pl:hover { color: var(--ink); }
-  .cd:hover:not([aria-pressed="true"]) { border-color: #B9AD92; }
+  .cd:hover:not([aria-pressed="true"]) { border-color: var(--gold-line); }
   .more summary:hover { color: var(--gold); }
   .card:hover::after { opacity: 1; }
 }

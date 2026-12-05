@@ -151,6 +151,24 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
     s.cur === '3' && s.keys.includes(target) && !!lit && lit.flash && lit.fajr && await pg.evaluate(() => document.getElementById('updBox').hidden) && !pg.errs.length, { s, lit, errs: pg.errs });
   await pg.context().close();
 
+  // 6. "Clear filters": shows only while a search, namaz or area filter is on, and clears all three at once
+  pg = await at(390, 844);
+  const filt = () => pg.evaluate(() => ({ clear: !document.getElementById('clearAll').hidden, q: document.getElementById('q').value, area: document.getElementById('area').value,
+    chip: document.querySelector('.chip[aria-pressed="true"]').getAttribute('data-p'), sort: document.getElementById('sort').value, count: document.getElementById('count').textContent.trim(), focus: document.activeElement.getAttribute('data-p') || document.activeElement.id }));
+  const f0 = await filt();
+  await pg.fill('#q', 'masjid'); const f1 = await filt(); await pg.fill('#q', '');
+  await pg.click('.chip[data-p="isha"]'); const f2 = await filt(); await pg.click('.chip[data-p="all"]');
+  const area = await pg.evaluate(() => document.querySelector('#area option:nth-child(2)').value);
+  await pg.selectOption('#area', area); const f3 = await filt(); await pg.selectOption('#area', 'all');
+  await pg.selectOption('#sort', 'name'); const f4 = await filt();
+  chk('"Clear filters" is hidden with no filter on, shows for a search, a namaz or an area, but not for the sort order',
+    !f0.clear && f1.clear && f2.clear && f3.clear && !f4.clear, { f0, f1, f2, f3, f4 });
+  await pg.fill('#q', 'masjid'); await pg.click('.chip[data-p="isha"]'); await pg.selectOption('#area', area);
+  await pg.click('#clearAll'); await pg.waitForTimeout(100); const f5 = await filt();
+  chk('"Clear filters" clears the search, the namaz and the area (not the sort), hides itself and puts the focus on "All"',
+    !f5.clear && f5.q === '' && f5.area === 'all' && f5.chip === 'all' && f5.sort === 'name' && f5.focus === 'all' && /^Showing 1–6 of 27 masjids$/.test(f5.count) && !pg.errs.length, { f5, errs: pg.errs });
+  await pg.context().close();
+
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

@@ -239,7 +239,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 /* Shehar: bade akshar mein, neeche sunehri lakeer */
 .city { width: 100%; margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .citybox { width: min(100%, 380px); min-width: 0; }
-.citybox label, .sel label { display: block; margin: 0 2px 6px; color: var(--text-3); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+.citybox label { display: block; margin: 0 2px 6px; color: var(--text-3); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
 .citybox select {
   display: block; width: 100%; min-height: 60px; padding: 2px 46px; border: 0; border-bottom: 1.5px solid var(--gold-line); border-radius: 0;
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 18px;
@@ -318,20 +318,20 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   .panel { background: linear-gradient(180deg, rgba(16, 22, 52, .7), rgba(8, 12, 32, .8)); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
 }
 @media (min-width: 768px) { .panel { padding: 24px; } }
-.toolbar { display: grid; gap: 16px; }
-.tb-top { display: flex; flex-wrap: wrap; gap: 12px; }
-.near-btn { flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 6px 26px; border: 0; border-radius: 999px; background: var(--gold-grad); color: var(--ink); font: 800 1.08rem/1.2 var(--font-body); cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(140, 90, 10, .2); }
-.near-btn svg { width: 24px; height: 24px; flex: none; overflow: visible; }
+.toolbar { display: grid; gap: 14px; }
+/* upar: search (sabse zaroori) aur "mere paas"; badi screen par ek hi qatar mein */
+.tb-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 768px) { .tb-top { grid-template-columns: minmax(0, 1fr) auto; } }
+.near-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 6px 24px; border: 0; border-radius: 999px; background: var(--gold-grad); color: var(--ink); font: 800 1.02rem/1.2 var(--font-body); cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(140, 90, 10, .2); }
+.near-btn svg { width: 22px; height: 22px; flex: none; overflow: visible; }
 .nb-ico { position: relative; display: inline-flex; flex: none; }
 .nb-ico::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; pointer-events: none; }   /* radar jaisa chhalla */
 .near-btn:disabled { opacity: .7; cursor: progress; }
-@media (min-width: 760px) { .near-btn { flex: 0 0 auto; } }
 .search {
-  display: block; flex: 1 1 100%; width: 100%; min-width: 0; min-height: 60px; padding: 0 22px 0 54px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text); font: 400 1.1rem var(--font-body);
-  background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat left 21px center / 20px;
+  display: block; width: 100%; min-width: 0; min-height: 56px; padding: 0 20px 0 52px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text); font: 400 1.08rem var(--font-body);
+  background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat left 20px center / 20px;
 }
-[dir="rtl"] .search { padding: 0 54px 0 22px; background-position: right 21px center; }
-@media (min-width: 760px) { .search { flex: 1 1 280px; } }
+[dir="rtl"] .search { padding: 0 52px 0 20px; background-position: right 20px center; }
 .search::placeholder { color: #AEB3CC; opacity: 1; }
 .search::-webkit-search-cancel-button {   /* search field ka "x" button, sunehra */
   -webkit-appearance: none; width: 18px; height: 18px; cursor: pointer;
@@ -346,26 +346,40 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .nb-btns { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .nb-btns button { min-height: 48px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--text); font: 700 1rem/1.2 var(--font-body); cursor: pointer; }
 .nb-btns button:disabled { opacity: .6; }
+/* beech mein: namaz ka filter, phir sort aur area (bahut chaudi screen par ek hi qatar mein) */
+.tb-mid { display: grid; gap: 12px; }
+@media (min-width: 1180px) { .tb-mid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
 /* Namaz filter: ek control; chuni hui chip ke peeche sunehri patti khisak kar aati hai (script rakhta hai) */
-.filters { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 24px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+.filters { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 22px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
 @media (min-width: 560px) { .filters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.chip { position: relative; z-index: 1; min-width: 0; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 4px; border-radius: 18px; border: 1px solid transparent; background: transparent; color: var(--text-2); font: 700 .96rem/1.2 var(--font-body); cursor: pointer; overflow-wrap: anywhere; }
-.chip svg { width: 20px; height: 20px; flex: none; color: var(--gold-2); }
+.chip { position: relative; z-index: 1; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; border-radius: 17px; border: 1px solid transparent; background: transparent; color: var(--text-2); font: 700 .95rem/1.2 var(--font-body); cursor: pointer; overflow-wrap: anywhere; }
+.chip svg { width: 19px; height: 19px; flex: none; color: var(--gold-2); }
+@media (min-width: 768px) {   /* jagah ho to icon naam ke saath, patli chip */
+  .chip { min-height: 50px; flex-direction: row; gap: 7px; }
+  .chip svg { width: 18px; height: 18px; }
+}
 .chip[aria-pressed="true"], .chip[aria-pressed="true"] svg { color: var(--ink); }
 .filters:not(.js-ind) .chip[aria-pressed="true"] { background: var(--gold-grad); box-shadow: var(--glow-gold); }   /* bina script ke bhi chuna hua dikhe */
-.seg-ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 18px; background: var(--gold-grad); box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55); pointer-events: none; }
+.seg-ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 17px; background: var(--gold-grad); box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55); pointer-events: none; }
 .filters:not(.js-ind) .seg-ind { display: none; }
-.selects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* phone par ek ke neeche ek, taaki poora naam dikhe */
+.selects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* phone par ek ke neeche ek, taaki poora naam dikhe */
 @media (min-width: 560px) { .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.sel { min-width: 0; }
+.sel { position: relative; min-width: 0; }
+/* naam ("SORT", "AREA") box ke andar upar, chhote akshar mein: alag line ki jagah nahi lagti */
+.sel label { position: absolute; z-index: 1; top: 10px; inset-inline-start: 19px; margin: 0; pointer-events: none; color: var(--text-3); font-weight: 700; font-size: .68rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
+.sel:has(select:disabled) label { opacity: .45; }
 .sel select {
-  display: block; width: 100%; min-height: 56px; padding: 0 46px 0 18px; border-radius: 16px; border: 1px solid var(--line-2); color: var(--text); font: 700 1.06rem var(--font-body);
+  display: block; width: 100%; min-height: 58px; padding: 19px 46px 3px 18px; border-radius: 18px; border: 1px solid var(--line-2); color: var(--text); font: 700 1.04rem var(--font-body);
   background: rgba(255, 255, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center / 16px;
   -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer;
 }
-[dir="rtl"] .sel select { padding: 0 18px 0 46px; background-position: left 16px center; }
+[dir="rtl"] .sel select { padding: 19px 18px 3px 46px; background-position: left 16px center; }
 .sel select:disabled { opacity: .45; cursor: not-allowed; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--text-2); font-size: .88rem; }
+/* neeche: rangon ka matlab, aur koi filter laga ho to "Filter hatao" */
+.tb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--text-2); font-size: .86rem; }
+.tb-clear { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--gold-line); background: rgba(244, 195, 90, .1); color: var(--gold-2); font: 800 .95rem/1.2 var(--font-body); cursor: pointer; }
+.tb-clear svg { width: 15px; height: 15px; flex: none; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
 .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .sw.g { background: var(--jade); box-shadow: 0 0 10px rgba(62, 230, 169, .8); }
@@ -740,6 +754,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
   .pg-go:hover { background: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
   .pg-pl:hover { color: var(--gold); }
+  .tb-clear:hover { background-color: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
   .cd:hover:not([aria-pressed="true"]) { border-color: var(--gold-line); }
   .more summary:hover { color: var(--gold); }
   .card:hover::after { opacity: 1; }
@@ -784,7 +799,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .more[open]::details-content { block-size: auto; }
   .more summary::after { transition: transform .3s var(--ease-out); }
   /* buttons aur fields: rang dheere badalta hai, mouse par halka upar, dabane par halka andar */
-  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .pg-go, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .pg-go, .tb-clear, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
   .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox select, .sel select, .more summary {
     transition: transform .22s var(--ease-out), background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, filter .25s ease;
   }
@@ -796,7 +811,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     .card:hover { transform: translateY(-6px); }
     .card::after { transition: opacity .35s ease; }
   }
-  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .pg-go:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
+  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .pg-go:active, .tb-clear:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
   .cal-btn:active, .nz-year:active, .mn-btn:active, .cd:active { transform: scale(.97); }
   @media (min-width: 640px) { .overlay:not([hidden]) > .dialog { animation-name: pop; } }
 }
@@ -920,8 +935,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <section class="programs" id="programs" aria-live="polite" hidden></section>
   <section class="panel toolbar" data-reveal="fade">
     <div class="tb-top">
-      <button type="button" class="near-btn" id="nearBtn"><span class="nb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
       <input id="q" class="search" type="search" placeholder="Masjid ya area ka naam likhein" data-ph="ph" autocomplete="off" aria-label="Masjid ya area search" data-al="ph">
+      <button type="button" class="near-btn" id="nearBtn"><span class="nb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span data-i="nearBtn">Mere Paas Ki Masjid Dikhao</span></button>
     </div>
     <div class="near-msg" id="nearMsg" role="status" hidden></div>
     <div class="near-bar" id="nearBar" tabindex="-1" hidden>
@@ -931,6 +946,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="nb-btns"><button type="button" id="nearRefresh" data-i="nearRefresh">Location dobara lo</button><button type="button" id="nearOff" data-i="nearOff">Saari masjid dikhao</button></div>
     </div>
 
+    <div class="tb-mid">
     <div class="filters" role="group" aria-label="Namaz ke hisaab se filter" data-al="fAria">
       <button class="chip" type="button" data-p="all" aria-pressed="true"><span data-i="all">All</span></button>
       <button class="chip" type="button" data-p="fajr" aria-pressed="false"><span data-i="p_fajr">Fajr</span></button>
@@ -955,11 +971,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <select id="area"><option value="all">All Areas</option></select>
       </div>
     </div>
+    </div>
 
-    <div class="legend" aria-label="Rang ka matlab" data-al="legAria">
-      <span><i class="sw g"></i><span data-i="legG">Hara: 15 min ke andar jamaat</span></span>
-      <span><i class="sw y"></i><span data-i="legY">Peela: 30 min ke andar jamaat</span></span>
-      <span><i class="sw x"></i><span data-i="legX">Grey: jamaat ho gayi</span></span>
+    <div class="tb-foot">
+      <div class="legend" aria-label="Rang ka matlab" data-al="legAria">
+        <span><i class="sw g"></i><span data-i="legG">Hara: 15 min ke andar jamaat</span></span>
+        <span><i class="sw y"></i><span data-i="legY">Peela: 30 min ke andar jamaat</span></span>
+        <span><i class="sw x"></i><span data-i="legX">Grey: jamaat ho gayi</span></span>
+      </div>
+      <button type="button" class="tb-clear" id="clearAll" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i="clearF">Filter hatao</span></button>
     </div>
   </section>
 
@@ -1441,6 +1461,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
       progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein', progTagToday: 'Aaj program', progTagTom: 'Kal program',
+      clearF: 'Filter hatao',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1480,6 +1501,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
       progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message', progTagToday: 'Program today', progTagTom: 'Program tomorrow',
+      clearF: 'Clear filters',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1519,6 +1541,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں', progTagToday: 'آج پروگرام', progTagTom: 'کل پروگرام',
+      clearF: 'فلٹر ہٹائیں',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1558,6 +1581,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
       progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો', progTagToday: 'આજે કાર્યક્રમ', progTagTom: 'કાલે કાર્યક્રમ',
+      clearF: 'ફિલ્ટર હટાવો',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -2533,6 +2557,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     countEl.textContent = rows.length ? (pages > 1 ? t('countRange', { a: ctx.first + 1, b: Math.min(rows.length, ctx.first + size), n: rows.length }) : t('count', { n: rows.length })) +
       (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     renderPager(page, pages, cols === 1);
+    clearEl.hidden = !(q || mode !== 'all' || (!on && area !== 'all'));
     nearUI(pool);
   }
 
@@ -2597,6 +2622,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   });
   qEl.addEventListener('input', render);
+  var clearEl = document.getElementById('clearAll');
+  clearEl.addEventListener('click', function () {   /* search, namaz aur area ek saath saaf; focus "All" par (button chhup jata hai) */
+    qEl.value = ''; areaEl.value = 'all'; mode = 'all';
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === 'all' ? 'true' : 'false'); });
+    placeInd();
+    render(); animateList();
+    chips[0].focus({ preventScroll: true });
+  });
   sortEl.addEventListener('change', function () { render(); animateList(); });
   areaEl.addEventListener('change', function () { render(); animateList(); });
   document.getElementById('clear').addEventListener('click', function () {

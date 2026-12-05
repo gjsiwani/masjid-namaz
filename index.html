@@ -1967,9 +1967,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           '<div class="big">' + esc(t('noTime')) + '</div>' +
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
     return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx, 9) + '" data-key="' + esc(m.key) + '">' +
-      (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
+      (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
       '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div></div>' +
       moreHTML(m, ctx.open[m.key]) +
       '<div class="actions">' +
@@ -3185,6 +3185,15 @@ var syncState = 'local', syncChecked = false;
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
     Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { seen.observe(el); });
+  }
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {   /* computer: card par mouse ke saath halki roshni */
+    listEl.addEventListener('pointermove', function (e) {
+      var c = e.target.closest ? e.target.closest('.card') : null;
+      if (!c) return;
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', Math.round(e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', Math.round(e.clientY - r.top) + 'px');
+    });
   }
   function domeMark(k) {   /* namaz ki khidki par mouse / ungli: gumbad par uska nishaan chamakta hai */
     domeHl = k || '';

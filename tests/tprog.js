@@ -1,6 +1,6 @@
 // Programs & Gatherings: the strip above the filters and the "Program today" tag on a card.
 const { chromium } = require('playwright');
-const { serve } = require('./helpers');
+const { serve, eachPage } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8796); const b = await chromium.launch();
@@ -12,9 +12,13 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     await pg.goto('http://localhost:8796/'); await pg.waitForTimeout(400);
     return pg;
   }
-  const info = pg => pg.evaluate(() => { const el = document.getElementById('programs');
-    return { hidden: el.hidden, text: el.innerText, over: document.documentElement.scrollWidth > innerWidth,
-      tags: [...document.querySelectorAll('.pill.prog')].map(e => e.textContent + ' @ ' + e.closest('.card').querySelector('h2').textContent) }; });
+  const info = async pg => {
+    const o = await pg.evaluate(() => { const el = document.getElementById('programs');
+      return { hidden: el.hidden, text: el.innerText, over: document.documentElement.scrollWidth > innerWidth }; });
+    o.tags = (await eachPage(pg, p => p.evaluate(() =>   // the tags on every page of the list
+      [...document.querySelectorAll('.pill.prog')].map(e => e.textContent + ' @ ' + e.closest('.card').querySelector('h2').textContent)))).flat();
+    return o;
+  };
   let pg = await run('2026-12-03T10:00:00Z'), o = await info(pg);   // Thu 3 Dec 2026, 3:30 PM IST
   chk('program day: strip shows Today, title, masjid and time', !o.hidden && /Today/.test(o.text) && /Halqa-e-Zikr-e-Ilahi/.test(o.text) && /Masjid-E-Ilahi/.test(o.text) && /7:30 PM/.test(o.text), o.text);
   const img = await pg.evaluate(() => { const i = document.querySelector('#programs .pg-img img'); return i ? { src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0, link: document.querySelector('#programs .pg-img').getAttribute('href') } : null; });

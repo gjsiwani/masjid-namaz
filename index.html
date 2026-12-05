@@ -532,6 +532,21 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 /* card ke neeche: kab update hua */
 .card-foot { margin: 0 18px; padding: 10px 0 16px; border-top: 1px solid var(--line); text-align: center; }
 .upd { color: var(--text-3); font-size: .84rem; font-weight: 700; }
+/* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9) ---- */
+.pager { margin: 36px 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.pager ol { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pager button { min-width: 48px; height: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(8, 12, 32, .8); color: var(--text); font: 700 1rem var(--font-body); cursor: pointer; }
+.pager .pager-num { padding: 0; font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pager .pager-num[aria-current="page"] { background: var(--gold-grad); border-color: transparent; color: var(--ink); box-shadow: var(--glow-gold); }
+.pager button:disabled { opacity: .38; cursor: default; }
+.pager svg { width: 18px; height: 18px; flex: none; }
+[dir="rtl"] .pager svg { transform: scaleX(-1); }
+.pager .gap { min-width: 20px; text-align: center; color: var(--text-3); font-weight: 700; }
+.pager-info { padding: 0 8px; color: var(--text); font-weight: 700; white-space: nowrap; }
+/* ek column (phone): Pichhla / Agla sirf teer (naam screen reader ke liye), beech mein "Page 2 / 5" */
+.pager.compact .pager-prev, .pager.compact .pager-next { width: 48px; padding: 0; }
+.pager.compact .pager-prev span, .pager.compact .pager-next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.count:focus { outline: none; }   /* naya page: focus yahan aata hai (padhne wale ke liye), dikhane ki zaroorat nahi */
 
 /* ---- Kuch nahi mila + page ka aakhri hissa ---- */
 .empty { margin-top: 8px; padding: 40px 20px; text-align: center; border-radius: var(--r-xl); background: rgba(8, 12, 32, .82); border: 1.5px dashed var(--gold-line); }
@@ -710,7 +725,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .citybox select:hover { border-bottom-color: var(--gold); }
   .cal-btn:hover, .nz-year:hover { background: rgba(244, 195, 90, .16); border-color: var(--gold-2); }
   .wq:not(.next):hover { border-color: var(--line-2); background-color: rgba(255, 255, 255, .06); }
-  .btn.map:hover, .btn.loc:hover, .nb-btns button:hover { background: var(--glass-2); border-color: var(--gold-line); }
+  .btn.map:hover, .btn.loc:hover, .nb-btns button:hover, .pager button:not(:disabled):not([aria-current]):hover { background: var(--glass-2); border-color: var(--gold-line); }
   .btn.loc.todo:hover { background: rgba(255, 201, 77, .14); }
   .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
@@ -760,7 +775,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .more[open]::details-content { block-size: auto; }
   .more summary::after { transition: transform .3s var(--ease-out); }
   /* buttons aur fields: rang dheere badalta hai, mouse par halka upar, dabane par halka andar */
-  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .pg-go, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .pg-go, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
   .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox select, .sel select, .more summary {
     transition: transform .22s var(--ease-out), background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, filter .25s ease;
   }
@@ -940,8 +955,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   </section>
 
   <div class="all-done" id="allDone" role="status" hidden></div>
-  <div class="count" id="count" aria-live="polite"></div>
+  <div class="count" id="count" aria-live="polite" tabindex="-1"></div>
   <div class="list" id="list"></div>
+  <nav class="pager" id="pager" aria-label="Masjid list ke page" data-al="pgNav" hidden></nav>
   <div class="empty" id="empty" hidden>
     <p data-i="emptyTxt">Koi masjid nahi mili. Dusra naam ya area try karein.</p>
     <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
@@ -1437,6 +1453,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Namaz shuru hone ka waqt (hisaab se). Jamaat ka waqt neeche masjid card mein hai.', p_sunrise: 'Sunrise',
       yearBtn: 'Poore Saal ke Waqt', method: 'Namaz shuru hone ka waqt. Karachi tareeqa (Fajr aur Isha 18°), Asr Hanafi.', dateCol: 'Tareekh',
       prevMonth: 'Pichhla mahina', nextMonth: 'Agla mahina',
+      pgPrev: 'Pichhla', pgNext: 'Agla', pgNav: 'Masjid list ke page', pgPage: 'Page {n}', pgOf: 'Page {n} / {t}', countRange: '{n} mein se {a}–{b} masjid dikh rahe hain',
       calBtn: 'Calendar', calHint: 'Chhote number Islami tareekh hain.', waqtTitle: 'Namaz ke Waqt'
     },
     en: {
@@ -1475,6 +1492,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nzTitle: "Today's Prayer Times", nzSub: 'Prayer start times (calculated). Jamaat times are on the masjid cards below.', p_sunrise: 'Sunrise',
       yearBtn: 'Full Year Timetable', method: 'Prayer start times. Karachi method (Fajr and Isha 18°), Hanafi Asr.', dateCol: 'Date',
       prevMonth: 'Previous month', nextMonth: 'Next month',
+      pgPrev: 'Previous', pgNext: 'Next', pgNav: 'Masjid list pages', pgPage: 'Page {n}', pgOf: 'Page {n} of {t}', countRange: 'Showing {a}–{b} of {n} masjids',
       calBtn: 'Calendar', calHint: 'Small numbers are the Islamic dates.', waqtTitle: 'Prayer Times'
     },
     ur: {
@@ -1513,6 +1531,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nzTitle: 'آج کے نماز کے اوقات', nzSub: 'نماز شروع ہونے کا وقت (حساب سے)۔ جماعت کا وقت نیچے مسجد کارڈ میں ہے۔', p_sunrise: 'طلوع',
       yearBtn: 'پورے سال کے اوقات', method: 'نماز شروع ہونے کا وقت۔ کراچی طریقہ (فجر اور عشاء 18°)، عصر حنفی۔', dateCol: 'تاریخ',
       prevMonth: 'پچھلا مہینہ', nextMonth: 'اگلا مہینہ',
+      pgPrev: 'پچھلا', pgNext: 'اگلا', pgNav: 'مساجد کی فہرست کے صفحات', pgPage: 'صفحہ {n}', pgOf: 'صفحہ {n} از {t}', countRange: '{n} میں سے {a} تا {b} مساجد نظر آ رہی ہیں',
       calBtn: 'کیلنڈر', calHint: 'چھوٹے نمبر اسلامی تاریخیں ہیں۔', waqtTitle: 'نماز کے اوقات'
     },
     gu: {
@@ -1551,6 +1570,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nzTitle: 'આજના નમાજના સમય', nzSub: 'નમાજ શરૂ થવાનો સમય (ગણતરી મુજબ). જમાતનો સમય નીચે મસ્જિદ કાર્ડમાં છે.', p_sunrise: 'સૂર્યોદય',
       yearBtn: 'આખા વર્ષના સમય', method: 'નમાજ શરૂ થવાનો સમય. કરાચી પદ્ધતિ (ફજર અને ઇશા 18°), અસર હનફી.', dateCol: 'તારીખ',
       prevMonth: 'પાછલો મહિનો', nextMonth: 'આગલો મહિનો',
+      pgPrev: 'પાછળ', pgNext: 'આગળ', pgNav: 'મસ્જિદ યાદીનાં પાનાં', pgPage: 'પાનું {n}', pgOf: 'પાનું {n} / {t}', countRange: '{n} માંથી {a}–{b} મસ્જિદ દેખાય છે',
       calBtn: 'કેલેન્ડર', calHint: 'નાના આંકડા ઇસ્લામી તારીખો છે.', waqtTitle: 'નમાજના સમય'
     }
   };
@@ -1964,7 +1984,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       : '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
           '<div class="big">' + esc(t('noTime')) + '</div>' +
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
-    return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx, 9) + '" data-key="' + esc(m.key) + '">' +
+    return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx - (ctx.first || 0), 9) + '" data-key="' + esc(m.key) + '">' +
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
       (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
@@ -2416,6 +2436,45 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  /* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9).
+     Search / filter / sort / area / shehar / "mere paas" badle to pehla page; har minute wala naya render wahi page rakhta hai. ---- */
+  var pagerEl = document.getElementById('pager'), pageSig = '', pageFirst = 0, pageKeys = [], pagerKey = '', pageSizeNow = 6;
+  var ARROW_PREV = svgIcon('<path d="m15 18-6-6 6-6"/>'), ARROW_NEXT = svgIcon('<path d="m9 18 6-6-6-6"/>');
+  function listCols() {   /* list mein kitne column hain ('(' = abhi layout nahi hua, tab 1) */
+    var tpl = String(getComputedStyle(listEl).gridTemplateColumns || '');
+    return tpl.indexOf('(') > -1 ? 1 : (tpl.split(' ').filter(Boolean).length || 1);
+  }
+  function pageSize(cols) { return cols === 1 ? 6 : (cols === 2 ? 8 : cols * 3); }   /* 1 column = 6, 2 = 8, 3 = 9: poori qataarein */
+  function pageSlots(cur, total, max) {   /* dikhane wale page (0 se), '…' = beech ke chhode hue; pehla aur aakhri hamesha */
+    var out = [], i;
+    if (total <= max) { for (i = 0; i < total; i++) out.push(i); return out; }
+    var side = max - 2, lo = cur - Math.floor((side - 1) / 2), hi = lo + side - 1;
+    if (lo < 1) { lo = 1; hi = side; }
+    if (hi > total - 2) { hi = total - 2; lo = hi - side + 1; }
+    out.push(0);
+    for (i = lo; i <= hi; i++) out.push(i);
+    out.push(total - 1);
+    if (out[1] !== 1) out[1] = '…';
+    if (out[out.length - 2] !== total - 2) out[out.length - 2] = '…';
+    return out;
+  }
+  function renderPager(page, pages, compact) {   /* compact: list ek column mein (phone), page number ki jagah "Page 2 / 5" */
+    var key = [page, pages, compact, curLang].join('|');
+    if (key === pagerKey) return;   /* har minute dobara nahi banta, taaki focus wahi rahe */
+    pagerKey = key;
+    pagerEl.hidden = pages < 2;
+    pagerEl.classList.toggle('compact', compact);
+    if (pages < 2) { pagerEl.innerHTML = ''; return; }
+    var mid = compact
+      ? '<span class="pager-info">' + esc(t('pgOf', { n: page + 1, t: pages })) + '</span>'
+      : '<ol>' + pageSlots(page, pages, 7).map(function (p) {
+          return p === '…' ? '<li class="gap" aria-hidden="true">…</li>'
+            : '<li><button type="button" class="pager-num" data-page="' + p + '"' + (p === page ? ' aria-current="page"' : '') + ' aria-label="' + esc(t('pgPage', { n: p + 1 })) + '">' + (p + 1) + '</button></li>';
+        }).join('') + '</ol>';
+    pagerEl.innerHTML = '<button type="button" class="pager-prev" data-page="' + (page - 1) + '"' + (page > 0 ? '' : ' disabled') + '>' + ARROW_PREV + '<span>' + esc(t('pgPrev')) + '</span></button>' + mid +
+      '<button type="button" class="pager-next" data-page="' + (page + 1) + '"' + (page < pages - 1 ? '' : ' disabled') + '><span>' + esc(t('pgNext')) + '</span>' + ARROW_NEXT + '</button>';
+  }
+
   function render() {
     var now = istNow();
     var q = qEl.value.trim().toLowerCase();
@@ -2447,16 +2506,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ? alternatives(p, now, pool.map(function (m) { return { m: m, d: distKm(userPos, m) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 10).map(function (x) { return x.m; }))
       : alternatives(p, now);
     ctx.rows = rows; showTotal();
+    var sig = [cityName, mode, q, area, sort, on ? 'near' : ''].join('|');
+    if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
+    var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
+    pageSizeNow = size; ctx.first = page * size;
+    pageKeys = rows.map(function (r) { return r.m.key; });
     var keep = listState();
     ctx.open = keep.open;
-    listEl.innerHTML = rows.map(function (r, i) { return card(r, i, ctx); }).join('');
+    listEl.innerHTML = rows.slice(ctx.first, ctx.first + size).map(function (r, i) { return card(r, ctx.first + i, ctx); }).join('');
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
     renderPrograms(progs);
     showDates();
     renderToday();
     showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());
-    countEl.textContent = rows.length ? t('count', { n: rows.length }) + (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
+    countEl.textContent = rows.length ? (pages > 1 ? t('countRange', { a: ctx.first + 1, b: Math.min(rows.length, ctx.first + size), n: rows.length }) : t('count', { n: rows.length })) +
+      (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
+    renderPager(page, pages, cols === 1);
     nearUI(pool);
   }
 
@@ -2499,6 +2565,25 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       placeInd();
       render(); animateList();
+    });
+  });
+  /* Page badalna: naye card halke se aate hain, list ke upar scroll, focus ginti par (padhne wale ko "10–18 of 27" sunai deta hai) */
+  function goPage(p) {
+    pageFirst = Math.max(0, p) * pageSizeNow;
+    render(); animateList();
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    countEl.focus({ preventScroll: true });
+    countEl.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }
+  pagerEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-page]') : null;
+    if (b && !b.disabled) goPage(+b.getAttribute('data-page'));
+  });
+  var resizeRaf = 0;
+  window.addEventListener('resize', function () {   /* phone ghumane par column badle to page ka size bhi (pehla dikhta card wahi rehta hai) */
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(function () {
+      if (pageSize(listCols()) !== pageSizeNow) render();
     });
   });
   qEl.addEventListener('input', render);
@@ -2572,6 +2657,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     toastTimer = setTimeout(function () { $('toast').hidden = true; }, 5000);
   }
   function flashCard(name) {
+    var shown = [].some.call(listEl.querySelectorAll('.card'), function (c) { return c.getAttribute('data-key') === name; });
+    var at = pageKeys.indexOf(name);
+    if (!shown && at > -1) { pageFirst = at; render(); }   /* doosre page par ho to wahan jao */
     var cards = listEl.querySelectorAll('.card');
     for (var i = 0; i < cards.length; i++) {
       if (cards[i].getAttribute('data-key') === name) {

@@ -58,4 +58,17 @@ function fbMock(route) {
 // Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
 const BUNDLED = (fs.readFileSync(INDEX, 'utf8').match(/^\s+lat: \d/gm) || []).length;
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED };
+// The list shows a few masjids at a time. Runs fn(pg) on each page, first to last, returns what each
+// call gave, and leaves the list on its first page again.
+async function eachPage(pg, fn) {
+  const prev = pg.locator('#pager .pager-prev'), next = pg.locator('#pager .pager-next');
+  const can = async b => await pg.isVisible('#pager') && !(await b.isDisabled());
+  const toFirst = async () => { for (let i = 0; await can(prev); i++) { if (i > 50) throw new Error('the list never got back to its first page'); await prev.click(); } };
+  await toFirst();
+  const out = [await fn(pg)];
+  for (let i = 0; await can(next); i++) { if (i > 50) throw new Error('the list never reached its last page'); await next.click(); out.push(await fn(pg)); }
+  await toFirst();
+  return out;
+}
+
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, eachPage };

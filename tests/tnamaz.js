@@ -1,6 +1,6 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { serve } = require('./helpers');
+const { serve, eachPage } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8793); const b = await chromium.launch();
@@ -182,11 +182,11 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   //    city's Maghrib (26 Nov 2026: about 5:58-5:59 PM, so about 6:03-6:04 PM)
   const mumbra = async iso => {
     const pg = await at(iso, '', 'Mumbra');
-    const r = await pg.$$eval('#list .card', cs => cs.map(c => {
+    const r = (await eachPage(pg, p => p.$$eval('#list .card', cs => cs.map(c => {   // every page of the list
       const mg = [...c.querySelectorAll('.cell')].find(x => /Maghrib/.test(x.querySelector('.n').textContent));
       return { big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent, pill: (c.querySelector('.pill') || {}).textContent || '',
         azaan: /After Azaan/.test(mg.textContent), next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
-    }).filter(c => c.azaan));
+    }).filter(c => c.azaan)))).flat();
     const errs = pg.errs; await pg.context().close();
     return { r, errs };
   };
@@ -204,11 +204,15 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     const pg = await at(iso, '', city);
     if (chip) { await pg.click(`.chip[data-p="${chip}"]`); await pg.waitForTimeout(150); }
     const r = await pg.evaluate(() => ({
-      shown: !document.getElementById('allDone').hidden, boxes: document.querySelectorAll('#list .missed').length,
-      title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').trim(),
+      shown: !document.getElementById('allDone').hidden,
+      title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').trim()
+    }));
+    const pages = await eachPage(pg, p => p.evaluate(() => ({   // every page of the list, in list order
+      boxes: document.querySelectorAll('#list .missed').length,
       cards: [...document.querySelectorAll('#list .card')].map(c => ({ name: c.querySelector('h2').textContent.trim(),
         cells: [...c.querySelectorAll('.cell')].map(x => ({ n: x.querySelector('.n').textContent.trim(), t: [...x.querySelectorAll('.t, .t2')].map(e => e.textContent.trim()) })) }))
-    }));
+    })));
+    r.boxes = pages.reduce((n, x) => n + x.boxes, 0); r.cards = pages.flatMap(x => x.cards);
     r.errs = pg.errs; await pg.context().close(); return r;
   };
   const earliest = (cards, p) => {   // first masjid in list order with the earliest jamaat of prayer p

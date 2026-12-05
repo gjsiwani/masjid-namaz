@@ -2150,13 +2150,52 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         (k === next && prog != null ? '<span class="wq-bar" aria-hidden="true"><i style="--p: ' + prog.toFixed(3) + '"></i></span>' : '') + '</div>';
     }).join('');
   }
+  /* =====================================================================
+     AASMAAN (sirf sajawat, screen reader ise nahi padhta). Rang chune hue shehar ke aaj ke namaz ke waqt se
+     chalta hai: raat (taare), Fajr, suraj nikalna, din, Asr, Maghrib, Isha. Har minute badalta hai.
+     ===================================================================== */
+  var SKY = [   /* [waqt, us waqt se minute (- pehle, + baad), upar, beech, neeche, roshni [r, g, b, a], raat 0-1] */
+    ['fajr', -50, '#03050F', '#070B22', '#120F33', [110, 100, 255, .2], 1],
+    ['fajr', 0, '#050A22', '#0F1440', '#2A1F55', [150, 110, 240, .3], .85],
+    ['sunrise', -12, '#0B1940', '#2A2A60', '#4D2D5E', [255, 135, 110, .55], .3],
+    ['sunrise', 30, '#0A2A52', '#14406E', '#23426A', [255, 200, 140, .42], 0],
+    ['zuhr', 0, '#072A4C', '#0E4370', '#145A7E', [150, 220, 255, .3], 0],
+    ['asr', 0, '#08284A', '#123E66', '#2A4A62', [255, 205, 130, .4], 0],
+    ['maghrib', -40, '#0F1F4A', '#2A2D5C', '#5A3550', [255, 160, 80, .55], 0],
+    ['maghrib', 0, '#0E1240', '#2E1C55', '#5E2346', [255, 100, 80, .6], .15],
+    ['maghrib', 25, '#070B2C', '#181A4C', '#2E1D52', [200, 100, 180, .38], .6],
+    ['isha', 0, '#04071C', '#0B0F33', '#1A1544', [140, 110, 230, .24], .9],
+    ['isha', 70, '#03050F', '#070B22', '#120F33', [110, 100, 255, .2], 1]
+  ];
+  function rgbOf(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function mixC(a, b, f) { return a.map(function (v, i) { return v + (b[i] - v) * f; }); }
+  function cssC(c) { var r = c.slice(0, 3).map(Math.round).join(', '); return c.length > 3 ? 'rgba(' + r + ', ' + c[3].toFixed(3) + ')' : 'rgb(' + r + ')'; }
+  function hexC(c) { return '#' + c.slice(0, 3).map(function (v) { var x = Math.round(v).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function paintSky(w, nowMin) {
+    var keys = SKY.map(function (k) { return { t: w[k[0]] + k[1], c: [rgbOf(k[2]), rgbOf(k[3]), rgbOf(k[4]), k[5]], n: k[6] }; });
+    var a = keys[0], b = keys[0], f = 0;   /* pehle aur aakhri ke beech (aadhi raat ke aas paas) = raat */
+    for (var i = 0; i < keys.length - 1; i++) {
+      if (nowMin >= keys[i].t && nowMin < keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; f = (nowMin - a.t) / (b.t - a.t); break; }
+    }
+    var c = [0, 1, 2, 3].map(function (j) { return mixC(a.c[j], b.c[j], f); }), night = a.n + (b.n - a.n) * f, root = document.documentElement;
+    root.style.setProperty('--sky-1', cssC(c[0]));
+    root.style.setProperty('--sky-2', cssC(c[1]));
+    root.style.setProperty('--sky-3', cssC(c[2]));
+    root.style.setProperty('--sky-glow', cssC(c[3]));
+    root.style.setProperty('--night', night.toFixed(3));
+    root.classList.toggle('is-night', night > .4);
+    if (themeMeta) themeMeta.setAttribute('content', hexC(c[0]));   /* phone ke browser ki upar wali patti bhi aasmaan ke rang ki */
+  }
   /* "Aaj ke namaz ke waqt" card; agla waqt peela */
   function renderToday() {
     var ymd = istYMD(new Date()), times = cityTimes(ymd.y, ymd.m, ymd.d);
+    var nowSec = secOf(istNow()), next = null, prog = null;
+    var w = times || namazTimes(ymd.y, ymd.m, ymd.d, 20.6, 78.9);   /* shehar ki jagah na ho to aasmaan India ke beech ke hisaab se */
+    WAQT.some(function (k) { if (w[k] * 60 > nowSec) next = k; return !!next; });
+    paintSky(w, nowSec / 60);
     document.getElementById('namaz').hidden = !times;
     if (!times) return;
-    var nowSec = secOf(istNow()), next = null, prog = null;
-    WAQT.some(function (k) { if (times[k] * 60 > nowSec) next = k; return !!next; });
     if (next) {   /* pichhle waqt (Fajr se pehle: kal ki Isha) se agle waqt tak */
       var i = WAQT.indexOf(next), prev = i ? times[WAQT[i - 1]] : times.isha - 1440;
       prog = Math.max(0, Math.min(1, (nowSec / 60 - prev) / (times[next] - prev)));
@@ -3072,6 +3111,19 @@ var syncState = 'local', syncChecked = false;
     renderCal(); calDayBtn().focus();
   });
 
+  /* ---- Sajawat (sirf dekhne ke liye) ---- */
+  (function stars() {   /* teen parat taare, har baar wahi jagah (raat mein bade taare timtimaate hain) */
+    var host = document.querySelectorAll('.sky-stars i'), seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    [[420, 34, .5, 1], [620, 22, .7, 1.3], [900, 10, 1.1, 1.8]].forEach(function (L, i) {   /* [tukde ka size, kitne, chhota, bada] */
+      if (!host[i]) return;
+      var s = '';
+      for (var j = 0; j < L[1]; j++) {
+        s += '<circle cx="' + (rnd() * L[0]).toFixed(1) + '" cy="' + (rnd() * L[0]).toFixed(1) + '" r="' + (L[2] + rnd() * (L[3] - L[2])).toFixed(2) + '" opacity="' + (.45 + rnd() * .55).toFixed(2) + '"/>';
+      }
+      host[i].style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + L[0] + '" height="' + L[0] + '"><g fill="#fff">' + s + '</g></svg>') + '")';
+    });
+  })();
   setTimeout(function () { document.documentElement.classList.remove('boot'); }, 3200);   /* khulne wala animation sirf ek baar */
 
   animateList();   /* pehli baar page khulne par */

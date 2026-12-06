@@ -1669,13 +1669,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      wahan English dikhta hai (Hinglish poori hai).
      {n}, {p}, {d} jaise nishaan baad mein asli value se badal jaate hain - unhe mat badlein.
      Masjid ke naam, area, shehar ke naam aur facilities data hain, unka anuvaad nahi hota.
+     nu: tareekh ke ank us zabaan ke apne ankon mein (arabext = Urdu ke ۰۱۲..., gujr = Gujarati ke ૦૧૨...); na likhein to 0-9.
      ===================================================================== */
   var DEFAULT_LANG = 'en';
   var LANGS = [
     { id: 'en', name: 'English', loc: 'en-IN' },
     { id: 'hing', name: 'Hinglish', loc: 'en-IN' },
-    { id: 'ur', name: 'اردو', loc: 'ur-IN', rtl: true },
-    { id: 'gu', name: 'ગુજરાતી', loc: 'gu-IN' }
+    { id: 'ur', name: 'اردو', loc: 'ur-IN', rtl: true, nu: 'arabext' },
+    { id: 'gu', name: 'ગુજરાતી', loc: 'gu-IN', nu: 'gujr' }
   ];
   var STR = {
     hing: {
@@ -2010,6 +2011,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var LANG_KEY = 'mjt-lang';
   function langKnown(id) { return LANGS.some(function (l) { return l.id === id; }); }
   function langObj() { return LANGS.filter(function (l) { return l.id === curLang; })[0] || LANGS[0]; }
+  /* Tareekh ke ank chuni hui zabaan ke apne ankon mein (Urdu ۶, Gujarati ૬). LANGS mein `nu` na ho to 0-9 hi rehte hain. */
+  var NU_DIGITS = { arabext: '۰۱۲۳۴۵۶۷۸۹', gujr: '૦૧૨૩૪૫૬૭૮૯' };
+  function dg(x) {
+    var set = NU_DIGITS[langObj().nu];
+    return set ? String(x).replace(/[0-9]/g, function (c) { return set.charAt(+c); }) : String(x);
+  }
   function loadLang() {
     try { var l = localStorage.getItem(LANG_KEY); if (l && langKnown(l)) return l; } catch (e) { /* default */ }
     return DEFAULT_LANG;
@@ -2361,7 +2368,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function isStale(m) { return !!(m.updatedAt && ageDays(m.updatedAt) > STALE_DAYS); }
   function updatedText(m) {
     var d = new Date(m.updatedAt), p = istParts(d);
-    var day = dayKey.format(d) === dayKey.format(new Date()) ? t('today') : dayShort.format(d);
+    var day = dayKey.format(d) === dayKey.format(new Date()) ? t('today') : dg(dayShort.format(d));
     if (m.updatedDayOnly) return day;
     return day + ', ' + (p.h % 12 || 12) + ':' + pad(p.m) + ' ' + (p.h >= 12 ? 'PM' : 'AM');
   }
@@ -2394,7 +2401,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return h.d && h.m >= 1 && h.m <= 12 && h.y ? h : null;
   }
   function hijriMonth(m) { return t('hMonths').split('|')[m - 1] || ''; }
-  function hijriText(h) { return h ? h.d + ' ' + hijriMonth(h.m) + ' ' + h.y + ' ' + t('hEra') : ''; }
+  function hijriText(h) { return h ? dg(h.d) + ' ' + hijriMonth(h.m) + ' ' + dg(h.y) + ' ' + t('hEra') : ''; }
   function showDates() { document.getElementById('hijri').textContent = hijriText(hijriOf(new Date())); }
 
   /* =====================================================================
@@ -2564,7 +2571,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Chuni hui zabaan mein tareekh ka format. Din aise dein: Date.UTC(y, m - 1, d) */
   function dayFmt(opts) {
     opts.timeZone = 'UTC';
-    try { return new Intl.DateTimeFormat(langObj().loc + '-u-nu-latn', opts); } catch (e) { return new Intl.DateTimeFormat('en-IN', opts); }
+    var f;
+    try { f = new Intl.DateTimeFormat(langObj().loc + '-u-nu-latn', opts); } catch (e) { f = new Intl.DateTimeFormat('en-IN', opts); }
+    return { format: function (x) { return dg(f.format(x)); } };   /* ank zabaan ke apne (dg) */
   }
   /* Poori tareekh dono calendar mein: "Tuesday, 1 December 2026, 20 Jumada al-Akhirah 1448 AH" */
   function bothDates(text, h) { return h ? text + (langObj().rtl ? '، ' : ', ') + hijriText(h) : text; }
@@ -2572,8 +2581,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function hijriSpan(ym) {
     var a = hijriOf(noonIST(ym.y, ym.m, 1)), b = hijriOf(noonIST(ym.y, ym.m, daysIn(ym.y, ym.m)));
     if (!a || !b) return [];
-    if (a.m === b.m && a.y === b.y) return [hijriMonth(a.m) + ' ' + a.y + ' ' + t('hEra')];
-    return [hijriMonth(a.m) + (a.y === b.y ? '' : ' ' + a.y), hijriMonth(b.m) + ' ' + b.y + ' ' + t('hEra')];
+    if (a.m === b.m && a.y === b.y) return [hijriMonth(a.m) + ' ' + dg(a.y) + ' ' + t('hEra')];
+    return [hijriMonth(a.m) + (a.y === b.y ? '' : ' ' + dg(a.y)), hijriMonth(b.m) + ' ' + dg(b.y) + ' ' + t('hEra')];
   }
 
   /* List ke upar ek hi sandesh: jis namaz ki jamaat sab masjidon mein ho chuki ho, jab tak agli namaz ki
@@ -2729,7 +2738,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       console.warn('PROGRAMS: "' + p.title + '" is not shown. Its masjid and city must match a masjid in the list that has namaz times, and its date must be YYYY-MM-DD.');
     }
   });
-  function everyText(n) { return n % 7 ? t('progDays', { n: n }) : (n === 7 ? t('progWeekly') : t('progWeeks', { n: n / 7 })); }
+  function everyText(n) { return n % 7 ? t('progDays', { n: dg(n) }) : (n === 7 ? t('progWeekly') : t('progWeeks', { n: dg(n / 7) })); }
   function dayText(x) {   /* { when: Aaj / Kal / din ka naam, full: poori tareekh } */
     var at = Date.UTC(x.y, x.mo - 1, x.d);
     return {
@@ -2779,9 +2788,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pvListEl.innerHTML = groups.map(function (g, gi) {
       var x = g.x, dt = dayText(x), h = hijriOf(noonIST(x.y, x.mo, x.d));
       return '<section class="pv-day' + (x.days === 0 ? ' today' : '') + '" style="--i:' + gi + '" aria-labelledby="pvd' + gi + '">' +
-        '<div class="pv-date"><div class="pv-tile" aria-hidden="true"><span class="mo">' + esc(mon.format(dt.at)) + '</span><span class="dd">' + x.d + '</span></div>' +
+        '<div class="pv-date"><div class="pv-tile" aria-hidden="true"><span class="mo">' + esc(mon.format(dt.at)) + '</span><span class="dd">' + dg(x.d) + '</span></div>' +
           '<div class="pv-dtext"><h2 class="pv-dh" id="pvd' + gi + '"><span>' + esc(dt.when) + '</span>' +
-            (x.days > 1 ? '<span class="vh">' + sep + '</span><span class="pv-in">' + esc(t('progInDays', { n: x.days })) + '</span>' : '') +
+            (x.days > 1 ? '<span class="vh">' + sep + '</span><span class="pv-in">' + esc(t('progInDays', { n: dg(x.days) })) + '</span>' : '') +
             '<span class="vh">' + sep + '</span><span class="full">' + esc(dt.full) + '</span></h2>' +
             (h ? '<p class="pv-hijri">' + esc(hijriText(h)) + '</p>' : '') + '</div></div>' +
         '<div class="pv-cards">' + g.items.map(progCard).join('') + '</div></section>';
@@ -2988,7 +2997,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     document.getElementById('hms').textContent = (now.h % 12 || 12) + ':' + pad(now.m);   /* bade akshar: ghanta aur minute */
     document.getElementById('sec').textContent = ':' + pad(now.s);
     document.getElementById('ampm').textContent = now.h >= 12 ? 'PM' : 'AM';
-    document.getElementById('date').textContent = dateFmt.format(new Date());
+    document.getElementById('date').textContent = dg(dateFmt.format(new Date()));
     var key = now.dow * 1440 + now.h * 60 + now.m;
     if (key !== lastKey) { lastKey = key; render(); }
   }
@@ -3262,7 +3271,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     for (i = 0; i < first; i++) cells.push('<td></td>');
     for (var d = 1; d <= daysIn(s.y, s.m); d++) {
       var h = hijriOf(noonIST(s.y, s.m, d)), on = map[d] || [], dn = dayNum(s.y, s.m, d);
-      var inner = '<span class="cd-g">' + d + '</span>' + (h ? '<span class="cd-h">' + h.d + '</span>' : '') +
+      var inner = '<span class="cd-g">' + dg(d) + '</span>' + (h ? '<span class="cd-h">' + dg(h.d) + '</span>' : '') +
         '<span class="cd-dots" aria-hidden="true">' + on.slice(0, 3).map(function () { return '<i></i>'; }).join('') + '</span>';   /* har program ka ek bindu (3 tak) */
       cells.push('<td>' + (dn < today ? '<span class="cd past" aria-hidden="true">' + inner + '</span>' :
         '<button type="button" class="cd' + (on.length ? ' has-prog' : '') + '" data-d="' + d + '" tabindex="' + (d === s.d ? 0 : -1) + '" aria-pressed="' + (d === s.d) + '"' +
@@ -3279,7 +3288,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     /* chune hue din ki tareekh, aur us din ke program (na ho to agla program) */
     var sel = map[s.d] || [], sd = pcalNum(s), rel = sd - today, nx = sel.length ? 0 : pcalNextDay(sd);
     $('pcalDay').innerHTML = '<div class="pcal-dh"><p class="cal-g">' + esc(full.format(Date.UTC(s.y, s.m - 1, s.d))) + '</p><span class="pv-in">' +
-        esc(rel === 0 ? t('progToday') : (rel === 1 ? t('progTom') : t('progInDays', { n: rel }))) + '</span></div>' +
+        esc(rel === 0 ? t('progToday') : (rel === 1 ? t('progTom') : t('progInDays', { n: dg(rel) }))) + '</span></div>' +
       '<p class="cal-h">' + esc(hijriText(hijriOf(noonIST(s.y, s.m, s.d)))) + '</p>' +
       (sel.length ? '<div class="pcal-list">' + sel.map(pcalItem).join('') + '</div>' :
         '<p class="pcal-none">' + esc(t('progCalNone')) + '</p>' + (nx ? '<button type="button" class="pcal-next" data-day="' + nx + '">' +
@@ -3747,7 +3756,7 @@ var syncState = 'local', syncChecked = false;
     try { dateFmt = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
-    document.getElementById('date').textContent = dateFmt.format(new Date());
+    document.getElementById('date').textContent = dg(dateFmt.format(new Date()));
     setSync(syncState, syncChecked ? checkedAt() : '');
     fillAreas();
     setTitle();
@@ -3804,9 +3813,9 @@ var syncState = 'local', syncChecked = false;
       var today = ym.y === now.y && ym.m === now.m && d === now.d;
       var cls = [today ? 'today' : '', new Date(day).getUTCDay() === 5 ? 'fri' : ''].join(' ').trim();   /* 5 = Jumma */
       /* Islami mahine ka naam: table ke shuru mein, aur jahan naya Islami mahina shuru ho */
-      if (h && (d === 1 || h.d === 1)) rows.push('<tr class="tt-hm"><td colspan="7">' + esc(hijriMonth(h.m) + ' ' + h.y + ' ' + t('hEra')) + '</td></tr>');
+      if (h && (d === 1 || h.d === 1)) rows.push('<tr class="tt-hm"><td colspan="7">' + esc(hijriMonth(h.m) + ' ' + dg(h.y) + ' ' + t('hEra')) + '</td></tr>');
       rows.push('<tr' + (cls ? ' class="' + cls + '"' : '') + (today ? ' aria-current="date"' : '') + '><th scope="row" class="tt-d">' +
-        '<span class="tt-dd" aria-hidden="true"><b>' + d + '</b> <span class="tt-w">' + esc(wd.format(day)) + '</span>' + (h ? '<span class="tt-h">' + h.d + '</span>' : '') + '</span>' +
+        '<span class="tt-dd" aria-hidden="true"><b>' + dg(d) + '</b> <span class="tt-w">' + esc(wd.format(day)) + '</span>' + (h ? '<span class="tt-h">' + dg(h.d) + '</span>' : '') + '</span>' +
         '<span class="vh">' + esc(bothDates(full.format(day), h)) + '</span></th>' +
         WAQT.map(function (k) { return '<td>' + short12(times[k]) + '</td>'; }).join('') + '</tr>');
     }
@@ -3857,8 +3866,8 @@ var syncState = 'local', syncChecked = false;
       var h = hijriOf(noonIST(s.y, s.m, d));
       cells.push('<td><button type="button" class="cd' + ((first + d - 1) % 7 === 5 ? ' fri' : '') + (h && h.d === 1 ? ' h1' : '') + '" data-d="' + d + '"' +
         ' tabindex="' + (d === s.d ? 0 : -1) + '" aria-pressed="' + (d === s.d) + '"' + (s.y === now.y && s.m === now.m && d === now.d ? ' aria-current="date"' : '') +
-        ' aria-label="' + esc(bothDates(full.format(Date.UTC(s.y, s.m - 1, d)), h)) + '"><span class="cd-g">' + d + '</span>' +
-        (h ? '<span class="cd-h">' + h.d + '</span>' : '') + '</button></td>');
+        ' aria-label="' + esc(bothDates(full.format(Date.UTC(s.y, s.m - 1, d)), h)) + '"><span class="cd-g">' + dg(d) + '</span>' +
+        (h ? '<span class="cd-h">' + dg(h.d) + '</span>' : '') + '</button></td>');
     }
     while (cells.length % 7) cells.push('<td></td>');
     for (i = 0; i < cells.length; i += 7) rows += '<tr>' + cells.slice(i, i + 7).join('') + '</tr>';

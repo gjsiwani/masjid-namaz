@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   }
   const ur = await at('2026-12-01T04:30:00Z', 'ur');
   const urTxt = (await ur.textContent('#hijri')).trim();
-  chk('Islamic date in Urdu', urTxt === '20 جمادی الثانی 1448 ہجری', urTxt);
+  chk('Islamic date in Urdu, in Urdu digits', urTxt === '۲۰ جمادی الثانی ۱۴۴۸ ہجری', urTxt);
   await ur.context().close();
 
   // 2. Today's namaz start times: within 1 minute of a reference
@@ -157,8 +157,30 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const calUr = await at('2026-12-01T04:30:00Z', 'ur');
   await calUr.click('#calBtn'); await calUr.waitForTimeout(150); await calUr.keyboard.press('ArrowLeft');
   const ur2 = await calUr.evaluate(() => ({ d: document.activeElement.dataset.d, label: document.activeElement.getAttribute('aria-label'), dir: document.documentElement.dir }));
-  chk('Urdu calendar: right to left, left arrow = next day, Urdu comma between the dates', ur2.dir === 'rtl' && ur2.d === '2' && ur2.label === 'بدھ، 2 دسمبر، 2026، 21 جمادی الثانی 1448 ہجری', ur2);
+  chk('Urdu calendar: right to left, left arrow = next day, Urdu comma between the dates, Urdu digits', ur2.dir === 'rtl' && ur2.d === '2' && ur2.label === 'بدھ، ۲ دسمبر، ۲۰۲۶، ۲۱ جمادی الثانی ۱۴۴۸ ہجری', ur2);
   await calUr.context().close();
+  // changing the language with the language button: every date follows it (Urdu ۶, Gujarati ૬, English and Hinglish 0-9); clock times stay 0-9
+  const sw = await at('2026-12-01T04:30:00Z', 'en');
+  const dates = () => sw.evaluate(async () => {
+    const $ = id => document.getElementById(id), txt = el => el.textContent.replace(/\s+/g, ' ').trim(), wait = ms => new Promise(r => setTimeout(r, ms));
+    const out = { header: txt($('date')) + ' | ' + txt($('hijri')) };
+    $('calBtn').click(); await wait(80);
+    out.cal = [txt($('calMonth')), txt($('calHijri')), [...document.querySelector('#calGrid .cd').children].map(txt).join(' '), txt($('calDayG')), txt($('calDayH'))].join(' | '); $('calClose').click(); await wait(50);
+    $('yearBtn').click(); await wait(80);
+    const row = document.querySelector('#yearTable tbody tr:not(.tt-hm)');
+    out.year = [txt($('yearMonth')), [...row.querySelectorAll('.tt-dd > *')].map(txt).join(' ')].join(' | '); out.times = [...row.querySelectorAll('td')].map(txt).join(' '); $('yearClose').click(); await wait(50);
+    return out;
+  });
+  const switchTo = async l => { await sw.click('#langBtn'); await sw.waitForTimeout(150); await sw.click(`.lang-opt[data-l="${l}"]`); await sw.waitForTimeout(300); return dates(); };
+  const dEn = await dates(), dUr = await switchTo('ur'), dGu = await switchTo('gu'), dHi = await switchTo('hing'), dEn2 = await switchTo('en');
+  const only = (o, re) => Object.entries(o).filter(([k]) => k !== 'times').every(([, v]) => !re.test(v));
+  chk('after changing the language, dates in the header, calendar and timetable use its digits (Urdu ۲۰۲۶, Gujarati ૨૦૨૬; English and Hinglish 2026); clock times stay 0-9',
+    dUr.cal.startsWith('دسمبر ۲۰۲۶ | جمادی الثانی – رجب ۱۴۴۸ ہجری | ۱ ۲۰ | منگل، ۱ دسمبر، ۲۰۲۶ | ۲۰ جمادی الثانی ۱۴۴۸ ہجری') && only(dUr, /[0-9૦-૯]/) &&
+    dGu.cal.startsWith('ડિસેમ્બર ૨૦૨૬ | ') && dGu.year.startsWith('ડિસેમ્બર ૨૦૨૬ | ૧ ') && only(dGu, /[0-9۰-۹]/) &&
+    dHi.cal.startsWith('December 2026 | Jamadi us Sani – Rajab 1448 Hijri | 1 20 | Tuesday, 1 December 2026') && only(dHi, /[۰-۹૦-૯]/) &&
+    JSON.stringify(dEn2) === JSON.stringify(dEn) && only(dEn, /[۰-۹૦-૯]/) && [dEn, dUr, dGu, dHi].every(d => /^(\d{1,2}:\d{2} ){5}\d{1,2}:\d{2}$/.test(d.times)) && !sw.errs.length,
+    { dEn, dUr, dGu, dHi, errs: sw.errs });
+  await sw.context().close();
   // phones: nothing cut off, and Today / Close always on screen (a 6-row month: January 2027)
   const calLayout = () => { document.getElementById('calBox').getAnimations({ subtree: true }).forEach(a => a.finish());
     const d = document.querySelector('#calBox .dialog'), on = el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };

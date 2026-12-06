@@ -22,7 +22,7 @@ There is no build step and no dependency to install.
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
 - **Calendar**: the English and Islamic date of every day. Choosing a day shows its full dates and its prayer times.
-- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
+- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati. In Urdu and Gujarati the dates use their own digits (۶ / ૬); clock times stay in 0-9.
 - **Two sections, Namaz and Programs**: tabs at the bottom of a phone or tablet screen and in the top bar of a laptop. The Programs section has its own address (`#programs`), so it can be shared, and the browser's Back button moves between the two.
 - **Programs & Gatherings**: special programmes at the masajid (a zikr gathering, a bayan, a jalsa), day by day: Today, Tomorrow, then the weekday and date with the Islamic date. Each shows the time, the masjid and area, a note, the poster (tap to see it in full), a link to the full message, Directions, and "Show this masjid", which opens the masjid's card in the Namaz section. The Programs tab shows how many programmes are in the next 7 days. A programme can repeat (for example every other Thursday) and disappears by itself once it is over. Only masajid in the list whose namaz times are added can have programmes.
 - **Program Calendar**: the Calendar button in the Programs section opens a month calendar (English and Islamic dates) where a gold dot marks each day with a programme, repeating ones included. Tap a day to see its programmes (time, title, masjid) and "View details" to go to the programme in the list. It covers today and the next 12 months.
@@ -35,6 +35,7 @@ There is no build step and no dependency to install.
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a Google Maps link or plain `lat, lng`.
 - **Update Timings**: a form where anyone can edit a masjid's timings (no password). The button shows only once the shared database is set up, because until then an edit would stay on that one phone. Each time is checked against that prayer's time in the city, for example Fajr must be before sunrise.
+- **Installable app that works without internet**: an Install button in the top bar (shown when the browser can install the site; on iPhone it explains Share → Add to Home Screen) adds it to the phone like an app, with its own icon and window. Once opened, it also works offline: timings, prayer times, calendars and programmes (with posters and full messages) open from the copy saved on the phone, with a short note that there is no internet. See Install and offline below.
 - **App icon and link preview**: the site can be added to a phone's home screen with its own icon, and a shared link shows the logo, name and a short description.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
@@ -104,6 +105,16 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the site name, rebuild the app icons, `favicon.ico` and the link preview image with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
 
+## Install and offline
+
+`sw.js` (the service worker) makes the site installable and lets it open without internet. It must sit next to `index.html`; hosting it as it is (Netlify, Cloudflare Pages, GitHub Pages) is enough, over HTTPS.
+
+- **The page** (`index.html`, the programme pages) comes from the internet first, so changed timings show at once. Without internet, or when the internet takes more than 4 seconds, the copy saved on the phone opens.
+- **Icons, posters and fonts** open from the saved copy and are refreshed in the background.
+- **Not saved, always from the internet**: the shared database, the map and the place search.
+- On each visit the page asks for the current programmes' posters and full messages to be saved, so they also open offline.
+- When you change `sw.js` itself (for example its `CORE` list), raise `VERSION` at its top so phones replace the old saved files. Changing `index.html`, posters or programme pages does not need this.
+
 ## Deploying
 
 - **Netlify**: link this repository (Site configuration → Build & deploy → Link repository) so every push to `main` is published, or drag and drop the project folder into the Deploys tab.
@@ -116,10 +127,11 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
+| `sw.js` | Service worker: installable app and offline use (see Install and offline) |
 | `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
 | `posters/` | Programme posters (see Add a programme) |
 | `programs/` | Full programme messages, one page each (see Add a programme) |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -133,7 +145,7 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js` and `tpage.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js` and `tapp.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 
@@ -148,4 +160,5 @@ node tests/tnear.js
 - Short Google links such as `maps.app.goo.gl/...` cannot be read; open them in Maps and paste the full link.
 - Distances are straight-line, not road distance.
 - Prayer times are calculated for the city centre and can differ by a minute or so across the city. The Islamic date can differ by a day from the local moon sighting announcement.
+- Offline, the site shows the timings saved on the phone at the last visit; changes made since then appear once it is back online. The map for setting a masjid's location needs internet.
 - Always confirm the timing with the masjid before the prayer.

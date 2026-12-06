@@ -2631,20 +2631,29 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }
     return null;
   }
+  /* Ek program kin dinon par hai (din number), from se to tak, zyada se zyada max baariyan. List aur calendar dono yahi use karte hain.
+     every = har kitne din mein; until = aakhri din. Tareekh galat ho to koi din nahi. */
+  function progRuns(p, from, to, max) {
+    var first = ymdNum(p.date), step = Math.round(+p.every) || 0, until = p.until ? ymdNum(p.until) : Infinity, out = [], day = first;
+    if (isNaN(first)) return out;
+    if (day < from) {
+      if (step <= 0) return out;
+      day = first + Math.ceil((from - first) / step) * step;   /* agli baari */
+    }
+    for (; day <= to && !(day > until) && out.length < max; day += step > 0 ? step : Infinity) out.push(day);
+    return out;
+  }
+  function progAt(p, i, m, day, today) {   /* ek baari: { p, i, m, day, days, y, mo, d } */
+    var dt = new Date(day * 864e5);
+    return { p: p, i: i, m: m, day: day, days: day - today, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
   /* Ek shehar ke aane wale program (aaj samet), har program ki agli baari, tareekh ke hisaab se: [{ p, i, m, day, days, y, mo, d }] */
   function upcomingPrograms(city) {
     var n = istYMD(new Date()), today = dayNum(n.y, n.m, n.d), out = [];
     PROGRAMS.forEach(function (p, i) {
       if (p.city !== city) return;
-      var m = progMasjid(p), first = ymdNum(p.date), until = p.until ? ymdNum(p.until) : Infinity, day = first;
-      if (!m || isNaN(first)) return;
-      if (day < today) {
-        if (!(p.every > 0)) return;
-        day = first + Math.ceil((today - first) / p.every) * p.every;   /* agli baari */
-      }
-      if (day > until) return;
-      var dt = new Date(day * 864e5);
-      out.push({ p: p, i: i, m: m, day: day, days: day - today, y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() });
+      var m = progMasjid(p), day = m ? progRuns(p, today, Infinity, 1)[0] : undefined;
+      if (day !== undefined) out.push(progAt(p, i, m, day, today));
     });
     out.sort(function (a, b) { return a.day - b.day || a.i - b.i; });
     return out;

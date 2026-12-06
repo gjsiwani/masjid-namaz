@@ -10,6 +10,11 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Phone par app ki tarah (home screen se, bina browser ki patti ke). iPhone ke liye alag naam aur upar ki patti -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jamaat Times">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Link preview (WhatsApp, Facebook, X). These two links must be full addresses: change them if the site moves. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Masjid Jamaat Times">
@@ -21,11 +26,11 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Masjid Jamaat Times logo, a masjid with a clock">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fraunces:ital,opsz,wght@0,72,400..700;1,72,400..700&family=Sora:wght@200..700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fraunces:ital,opsz,wght@0,72,400..700;1,72,400..700&family=Sora:wght@200..700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
 <!-- Footer ki sajawat "حَيَّ عَلَى الصَّلَاةِ": font ke sirf yahi akshar (bahut chhoti file) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AD%D9%8E%D9%8A%D9%8E%D9%91%20%D8%B9%D9%8E%D9%84%D9%8E%D9%89%20%D8%A7%D9%84%D8%B5%D9%8E%D9%91%D9%84%D9%8E%D8%A7%D8%A9%D9%90&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AD%D9%8E%D9%8A%D9%8E%D9%91%20%D8%B9%D9%8E%D9%84%D9%8E%D9%89%20%D8%A7%D9%84%D8%B5%D9%8E%D9%91%D9%84%D9%8E%D8%A7%D8%A9%D9%90&display=swap">
 <style>
 /* ==========================================================================
    Design: "living sky". The page is the sky above a masjid. Its colours follow
@@ -153,7 +158,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .brand-city { margin-top: 3px; display: flex; align-items: center; gap: 7px; color: var(--gold-2); font-weight: 700; font-size: .76rem; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; }
 .brand-city::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
 .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
-.top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--gold-2); font: 700 .95rem var(--font-body); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+.top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 16px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--gold-2); font: 700 .95rem var(--font-body); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 .top-btn svg { width: 20px; height: 20px; flex: none; }
 .admin-btn { color: var(--text); }
 /* Chhoti screen par sirf icon; naam screen reader ke liye maujood rehta hai */
@@ -164,6 +169,10 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 767.98px) {
   .admin-btn { padding: 0; }
   .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 1279.98px) {   /* install: badi screen se chhoti par sirf nishaan, taaki upar ki patti mein naam do line mein na tootein */
+  .install-btn { padding: 0; }
+  .install-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* ---- Do hisse (tabs): Namaz aur Program. Computer par upar ki patti ke beech mein, phone / tablet par neeche
@@ -1028,6 +1037,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <a class="tab" href="#programs" data-view="programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg><span class="tab-name" data-i="tabProg">Program</span><span class="tab-badge" hidden></span></a>
     </nav>
     <div class="top-actions">
+      <button class="top-btn install-btn" type="button" id="installBtn" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 20.5h14"/></svg>
+        <span class="lbl" data-i="install">App install karein</span>
+      </button>
       <button class="top-btn lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-label="Language / ભાષા / زبان">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="cur" id="langCur"></span>
@@ -1701,6 +1714,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       posterOpen: 'Poori size mein kholo', clearF: 'Filter hatao',
       progCalTitle: 'Program Calendar', progCalHint: 'Sunehre dot wale din par program hai. Din dabakar dekhein.', progCalNone: 'Is din koi program nahi.',
       progCalNext: 'Agla program: {d}', progCalGo: 'Poori jaankari dekhein', progCalOn: 'Program: {t}',
+      install: 'App install karein', installIos: 'iPhone par install: yeh page Safari mein kholein, Share dabayein, phir "Add to Home Screen" chunein.',
+      installed: 'App install ho gaya. Bina internet ke bhi chalega.', offline: 'Internet nahi hai. Saved waqt dikha rahe hain.',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1747,6 +1762,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       posterOpen: 'Open full size', clearF: 'Clear filters',
       progCalTitle: 'Program Calendar', progCalHint: 'A gold dot marks a day with a program. Tap a day to see it.', progCalNone: 'No program on this day.',
       progCalNext: 'Next program: {d}', progCalGo: 'View details', progCalOn: 'Program: {t}',
+      install: 'Install app', installIos: 'To install on iPhone: open this page in Safari, tap Share, then "Add to Home Screen".',
+      installed: 'App installed. It works without internet too.', offline: 'No internet. Showing the saved timings.',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1793,6 +1810,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       posterOpen: 'پورے سائز میں کھولیں', clearF: 'فلٹر ہٹائیں',
       progCalTitle: 'پروگرام کیلنڈر', progCalHint: 'سنہرے نقطے والے دن پروگرام ہے۔ دیکھنے کے لیے دن پر ٹیپ کریں۔', progCalNone: 'اس دن کوئی پروگرام نہیں۔',
       progCalNext: 'اگلا پروگرام: {d}', progCalGo: 'پوری تفصیل دیکھیں', progCalOn: 'پروگرام: {t}',
+      install: 'ایپ انسٹال کریں', installIos: 'آئی فون پر انسٹال کرنے کے لیے: یہ صفحہ Safari میں کھولیں، Share دبائیں، پھر "Add to Home Screen" چنیں۔',
+      installed: 'ایپ انسٹال ہو گئی۔ یہ انٹرنیٹ کے بغیر بھی چلے گی۔', offline: 'انٹرنیٹ نہیں ہے۔ محفوظ اوقات دکھائے جا رہے ہیں۔',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1839,6 +1858,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       posterOpen: 'પૂરી સાઇઝમાં ખોલો', clearF: 'ફિલ્ટર હટાવો',
       progCalTitle: 'કાર્યક્રમ કેલેન્ડર', progCalHint: 'સોનેરી ટપકાંવાળા દિવસે કાર્યક્રમ છે. જોવા માટે દિવસ પર ટેપ કરો.', progCalNone: 'આ દિવસે કોઈ કાર્યક્રમ નથી.',
       progCalNext: 'આગામી કાર્યક્રમ: {d}', progCalGo: 'પૂરી વિગત જુઓ', progCalOn: 'કાર્યક્રમ: {t}',
+      install: 'એપ ઇન્સ્ટોલ કરો', installIos: 'iPhone પર ઇન્સ્ટોલ કરવા: આ પેજ Safari માં ખોલો, Share દબાવો, પછી "Add to Home Screen" પસંદ કરો.',
+      installed: 'એપ ઇન્સ્ટોલ થઈ ગઈ. ઇન્ટરનેટ વગર પણ ચાલશે.', offline: 'ઇન્ટરનેટ નથી. સાચવેલા સમય બતાવી રહ્યા છીએ.',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -3951,6 +3972,34 @@ var syncState = 'local', syncChecked = false;
     domeHlTimer = setTimeout(function () { domeMark(''); }, e.pointerType === 'mouse' ? 0 : 1600);
   });
   setTimeout(function () { document.documentElement.classList.remove('boot'); }, 3200);   /* khulne wala animation sirf ek baar */
+
+  /* ---- App ki tarah install aur bina internet ke (sw.js). Na chal sake (purana browser, file://, preview ka sandbox) to site waise hi chalti hai. ---- */
+  var installEvt = null, installBtn = $('installBtn');
+  function appMode() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  function isIOS() { return /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  installBtn.hidden = appMode() || !isIOS();   /* iPhone par browser khud nahi poochta: button tareeqa batata hai */
+  window.addEventListener('beforeinstallprompt', function (e) { installEvt = e; installBtn.hidden = appMode(); });   /* Android / Chrome / Edge */
+  window.addEventListener('appinstalled', function () { installEvt = null; installBtn.hidden = true; toast(t('installed')); });
+  installBtn.addEventListener('click', function () {
+    if (!installEvt) { if (isIOS()) toast(t('installIos')); return; }
+    var ev = installEvt;
+    installEvt = null; installBtn.hidden = true;   /* browser ek baar hi poochta hai; dobara mauka mile to button wapas aata hai */
+    try { ev.prompt(); } catch (err) { /* browser ne mana kiya */ }
+  });
+  window.addEventListener('offline', function () { toast(t('offline')); });
+  if (navigator.onLine === false) setTimeout(function () { toast(t('offline')); }, 800);   /* bina internet ke khula */
+  window.addEventListener('load', function () {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+        /* abhi ke posters, program ke poore message aur fonts pehle se save: bina internet ke bhi dikhein */
+        var urls = [];
+        CITIES.forEach(function (c) { upcomingPrograms(c.name).forEach(function (x) { if (x.p.image) urls.push(x.p.image); if (x.p.full) urls.push(x.p.full); }); });
+        if (window.performance && performance.getEntriesByType) performance.getEntriesByType('resource').forEach(function (r) { if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.name)) urls.push(r.name); });
+        if (reg.active) reg.active.postMessage({ type: 'save', urls: urls });
+      }).catch(function () { /* service worker nahi: site phir bhi chalti hai */ });
+    } catch (e) { /* sandbox ya purana browser */ }
+  });
 
   view = hashView();   /* address mein #programs ho to Program wala hissa */
   applyView();

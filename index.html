@@ -897,9 +897,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .pcal-item .pc-time { font-size: .96rem; }
 .pcal-title { margin: 6px 0 0; font-weight: 600; font-size: 1.22rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .pcal-item .pc-place { margin-top: 8px; font-size: .96rem; }
-.pcal-item .pc-rep { margin-top: 10px; }
+.pcal-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 6px; }   /* "Har 2 hafte" aur "Poori jaankari" ek line mein (jagah ho to) */
+.pcal-foot .pc-rep { margin: 0; }
 .pcal-thumb { width: 60px; height: 72px; object-fit: cover; border-radius: 30px 30px 10px 10px / 24px 24px 10px 10px; border: 1px solid var(--gold-line); background: #0A0F28; }   /* poster ki chhoti mehraab */
-.pcal-go, .pcal-next { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--gold-2); font: 800 1rem var(--font-body); text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pcal-go, .pcal-next { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--gold-2); font: 800 1rem var(--font-body); text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .pcal-go svg, .pcal-next svg { width: 18px; height: 18px; flex: none; }
 [dir="rtl"] .pcal-go svg, [dir="rtl"] .pcal-next svg { transform: scaleX(-1); }
 .pcal-none { margin: 12px 0 0; color: var(--text-2); font-weight: 700; }
@@ -3237,10 +3238,21 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return '<article class="pcal-item' + (p.image ? ' has-thumb' : '') + '"><div class="pcal-txt">' +
       (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
       '<h3 class="pcal-title" dir="auto">' + esc(p.title) + '</h3>' +
-      '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p>' +
-      (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') + '</div>' +
+      '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p></div>' +
       (p.image ? '<img class="pcal-thumb" src="' + esc(p.image) + '" alt="" decoding="async">' : '') +
-      '<button type="button" class="pcal-go" data-prog="' + x.i + '" aria-label="' + esc(t('progCalGo') + ': ' + p.title) + '">' + esc(t('progCalGo')) + ICO_GO + '</button></article>';
+      '<div class="pcal-foot">' + (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') +
+        '<button type="button" class="pcal-go" data-prog="' + x.i + '" aria-label="' + esc(t('progCalGo') + ': ' + p.title) + '">' + esc(t('progCalGo')) + ICO_GO + '</button></div></article>';
+  }
+  /* Chhoti screen: din chunne par us din ka pehla program (ya "koi program nahi") neeche ke buttons ke peeche na chhupe.
+     Utna hi khisakta hai. Pehle zaroori: program ka naam; phir chuna hua din bhi dikhe; phir "Poori jaankari" bhi. */
+  function pcalReveal() {
+    var day = $('pcalDay'), item = day.querySelector('.pcal-item'), head = item ? item.querySelector('.pcal-title') : day.querySelector('.pcal-none');
+    if (!head) return;
+    var end = day.querySelector('.pcal-foot') || day.querySelector('.pcal-next') || head, bar = pcalBox.querySelector('.btn-row').getBoundingClientRect().top;
+    var top = (item || day).getBoundingClientRect().top - 8, sel = pcalDayBtn().getBoundingClientRect().top - 8;
+    var by = Math.min(end.getBoundingClientRect().bottom - bar + 12, top, sel), must = head.getBoundingClientRect().bottom - bar + 12;
+    if (by < must) by = Math.min(must, top);   /* sab ek saath na aaye to bhi program ka naam zaroor dikhe */
+    if (by > 0) pcalBox.scrollBy({ top: by, behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function renderPcal() {
     var s = pcalSel, today = pcalToday(), map = pcalMap(s), cells = [], rows = '', head = '', i, sep = langObj().rtl ? '، ' : ', ';
@@ -3307,14 +3319,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('pvCalBtn').addEventListener('click', openPcal);
   $('pcalPrev').addEventListener('click', function () { pcalMonth(-1); renderPcal(); if (this.disabled) pcalDayBtn().focus(); });
   $('pcalNext').addEventListener('click', function () { pcalMonth(1); renderPcal(); if (this.disabled) pcalDayBtn().focus(); });
-  $('pcalToday').addEventListener('click', function () { pcalSet(pcalToday()); renderPcal(); });
+  $('pcalToday').addEventListener('click', function () { pcalSet(pcalToday()); renderPcal(); pcalReveal(); });
   $('pcalClose').addEventListener('click', closePcal);
   pcalBox.addEventListener('click', function (e) { if (e.target === pcalBox) closePcal(); });
   $('pcalGrid').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button.cd') : null;
     if (!b) return;
     pcalSet(dayNum(pcalSel.y, pcalSel.m, +b.getAttribute('data-d')));
-    renderPcal(); pcalDayBtn().focus();
+    renderPcal(); pcalDayBtn().focus(); pcalReveal();
   });
   $('pcalGrid').addEventListener('keydown', function (e) {   /* teer (arrow) keys: din badlo; Page Up / Page Down: mahina */
     var k = e.key, rtl = document.documentElement.dir === 'rtl', sd = pcalNum(pcalSel);
@@ -3329,7 +3341,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var b = e.target.closest ? e.target.closest('[data-prog], [data-day]') : null;
     if (!b) return;
     if (b.hasAttribute('data-prog')) { showProg(+b.getAttribute('data-prog')); return; }
-    pcalSet(+b.getAttribute('data-day')); renderPcal(); pcalDayBtn().focus();
+    pcalSet(+b.getAttribute('data-day')); renderPcal(); pcalDayBtn().focus(); pcalReveal();
   });
 
   $('updForm').addEventListener('submit', function (e) {

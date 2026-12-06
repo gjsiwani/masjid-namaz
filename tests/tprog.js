@@ -301,6 +301,17 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
       k.title === title && !k.raw && k.sel === next && k.focus === 'day ' + next && k.fits && !k.sideways && !pg.errs.length, { k: { title: k.title, raw: k.raw, sel: k.sel, focus: k.focus, fits: k.fits }, errs: pg.errs });
     await pg.context().close();
   }
+  // small phone: tapping a day brings its program above the Today / Close buttons, and the tapped day stays in view
+  pg = await run('2026-12-06T13:30:00Z', { w: 375, h: 667, hash: '#programs' });
+  await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 17); await pg.waitForTimeout(150);
+  const rv = await pg.evaluate(() => {
+    const box = document.getElementById('pcalBox'), bar = box.querySelector('.btn-row').getBoundingClientRect().top, r = s => box.querySelector(s).getBoundingClientRect();
+    const t = r('.pcal-title'), f = r('.pcal-foot'), s = r('.cd[aria-pressed="true"]');
+    return { scrolled: box.scrollTop > 0, title: t.top >= 0 && t.bottom <= bar, details: f.bottom <= bar + 1, day: s.top >= 0 && s.bottom <= bar };
+  });
+  chk('small phone (375 x 667): tapping a day brings its program (title to "View details") above the Today / Close buttons, the tapped day stays in view',
+    rv.scrolled && rv.title && rv.details && rv.day && !pg.errs.length, { rv, errs: pg.errs });
+  await pg.context().close();
 
   await b.close(); srv.close(); console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
 })();

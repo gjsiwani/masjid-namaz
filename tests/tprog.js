@@ -226,5 +226,81 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   chk('saving timings from the Programs view opens the Namaz view and lights up the masjid card', v.namaz && !v.progs && v.hash === '' && !!c && c.flash && !pg.errs.length, { v: { namaz: v.namaz, hash: v.hash }, c, errs: pg.errs });
   await pg.context().close();
 
+  // 10. the Program Calendar: gold dots on the days with a program, tap a day to see its programs, "View details" goes to the card
+  const cal = pg => pg.evaluate(() => {
+    const $ = id => document.getElementById(id), box = $('pcalBox'), sel = box.querySelector('.cd[aria-pressed="true"]'), a = document.activeElement;
+    const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '', marked = [...box.querySelectorAll('button.cd.has-prog')];
+    const dlg = box.querySelector('.dialog').getBoundingClientRect(), row = box.querySelector('.btn-row').getBoundingClientRect();
+    return {
+      open: !box.hidden, title: txt($('pcalTitle')), month: txt($('pcalMonth')), prevOff: $('pcalPrev').disabled, nextOff: $('pcalNext').disabled,
+      marked: marked.map(c => +c.dataset.d), dots: Object.fromEntries(marked.map(c => [c.dataset.d, c.querySelectorAll('.cd-dots i').length])),
+      past: [...box.querySelectorAll('.cd.past')].map(c => +txt(c.querySelector('.cd-g'))), sel: sel ? +sel.dataset.d : 0, label: sel ? sel.getAttribute('aria-label') : '',
+      focus: a ? (a.dataset.d ? 'day ' + a.dataset.d : a.id || a.className) : '', day: txt(box.querySelector('.pcal-dh .cal-g')), rel: txt(box.querySelector('.pcal-dh .pv-in')), hijri: txt(box.querySelector('.pcal-day .cal-h')),
+      items: [...box.querySelectorAll('.pcal-item')].map(i => ({ time: txt(i.querySelector('.pc-time')), title: txt(i.querySelector('.pcal-title')), place: [...i.querySelectorAll('.pc-place [dir]')].map(txt).join(' / '),
+        every: txt(i.querySelector('.pc-rep')), thumb: !!i.querySelector('.pcal-thumb'), go: txt(i.querySelector('.pcal-go')) })),
+      none: txt(box.querySelector('.pcal-none')), next: txt(box.querySelector('.pcal-next')), raw: (box.innerText.match(/prog[A-Z]\w+|calBtn|\{[a-z]\}/) || [''])[0],
+      fits: dlg.left >= -1 && dlg.right <= innerWidth + 1 && box.scrollWidth <= box.clientWidth && row.bottom <= innerHeight + 1, sideways: document.documentElement.scrollWidth > innerWidth
+    };
+  });
+  const day = (pg, d) => pg.click(`#pcalGrid button.cd[data-d="${d}"]`);
+  pg = await run('2026-12-03T10:00:00Z', { hash: '#programs' });
+  const btn = await pg.evaluate(() => { const b = document.getElementById('pvCalBtn'); return { shown: !b.hidden && b.offsetWidth > 0, text: b.textContent.trim() }; });
+  await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); let k = await cal(pg);
+  chk('Calendar button opens the Program Calendar on the next program (today, 3 Dec); 3, 6, 17 and 31 Dec have a gold dot; past days and earlier months are closed',
+    btn.shown && btn.text === 'Calendar' && k.open && k.title === 'Program Calendar Nanded' && k.month === 'December 2026' && k.marked.join() === '3,6,17,31' &&
+    k.past.join() === '1,2' && k.sel === 3 && k.focus === 'day 3' && k.prevOff && !k.nextOff && !pg.errs.length, { btn, k, errs: pg.errs });
+  chk('the chosen day shows its program (time, title, masjid and area, repeat, poster) with "View details", and the day is read out with the program name',
+    k.day === 'Thursday, 3 December 2026' && k.rel === 'Today' && k.hijri === '22 Jumada al-Akhirah 1448 AH' && k.items.length === 1 && k.items[0].time === 'After Isha, 7:30 PM' &&
+    k.items[0].title === 'Halqa-e-Zikr-e-Ilahi' && k.items[0].place === 'Masjid-E-Ilahi / Hyder Bagh, Degloor Naka' && k.items[0].every === 'Every 2 weeks' && k.items[0].thumb &&
+    k.items[0].go === 'View details' && /Thursday, 3 December 2026, 22 Jumada al-Akhirah 1448 AH, Program: Halqa-e-Zikr-e-Ilahi$/.test(k.label), { day: k.day, rel: k.rel, hijri: k.hijri, items: k.items, label: k.label });
+  await day(pg, 10); await pg.waitForTimeout(150); const k10 = await cal(pg);
+  await pg.click('#pcalDay .pcal-next'); await pg.waitForTimeout(150); k = await cal(pg);
+  chk('a day without a program says so and offers the next program day; tapping it opens that day',
+    k10.sel === 10 && k10.focus === 'day 10' && k10.none === 'No program on this day.' && k10.next === 'Next program: Thursday, 17 December' && !k10.items.length &&
+    k10.rel === 'in 7 days' && k.sel === 17 && k.focus === 'day 17' && k.items.length === 1 && k.items[0].title === 'Halqa-e-Zikr-e-Ilahi', { k10, k: { sel: k.sel, items: k.items } });
+  await pg.click('#pcalNext'); await pg.waitForTimeout(150); k = await cal(pg);
+  chk('next month (January 2027): the repeating program on 14 and 28 Jan, no closed days, both arrows open',
+    k.month === 'January 2027' && k.marked.join() === '14,28' && !k.past.length && k.sel === 17 && !k.prevOff && !k.nextOff, { k });
+  await pg.click('#pcalToday'); await pg.waitForTimeout(150);
+  await pg.focus('#pcalGrid button.cd[data-d="3"]');
+  const keys = [];
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'PageDown', 'PageUp']) { await pg.keyboard.press(key); await pg.waitForTimeout(60); k = await cal(pg); keys.push(key + ':' + k.month + ' ' + k.sel + ' ' + k.focus); }
+  for (let i = 0; i < 15; i++) { await pg.keyboard.press('PageDown'); await pg.waitForTimeout(25); }
+  k = await cal(pg);
+  chk('keys: arrows move the day (not before today), Page Down / Up the month; it stops 12 months ahead (November 2027)',
+    keys.join('|') === 'ArrowLeft:December 2026 3 day 3|ArrowRight:December 2026 4 day 4|ArrowDown:December 2026 11 day 11|PageDown:January 2027 11 day 11|PageUp:December 2026 11 day 11' &&
+    k.month === 'November 2027' && k.nextOff && !k.prevOff && k.focus === 'day 11', { keys, k: { month: k.month, nextOff: k.nextOff, focus: k.focus } });
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(150); k = await cal(pg);
+  chk('Escape closes the calendar and focus goes back to the Calendar button', !k.open && k.focus === 'pvCalBtn', { k: { open: k.open, focus: k.focus } });
+  await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 6); await pg.waitForTimeout(150);
+  await pg.click('#pcalDay .pcal-go'); await pg.waitForTimeout(700);
+  const went = await pg.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect();
+    return { closed: document.getElementById('pcalBox').hidden, isCard: a.classList.contains('pc'), flash: a.classList.contains('flash'), title: (a.querySelector('.pc-title') || {}).textContent, onScreen: r.top >= 0 && r.top < innerHeight }; });
+  chk('"View details" closes the calendar and lights up that program in the list (with focus, on screen)', went.closed && went.isCard && went.flash && went.title === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && went.onScreen && !pg.errs.length, { went, errs: pg.errs });
+  await pg.context().close();
+  pg = await run('2026-12-03T10:00:00Z', { hash: '#programs', city: 'Mumbra' });
+  const mumbraBtn = await pg.evaluate(() => document.getElementById('pvCalBtn').hidden);
+  chk('no Calendar button for a city with no programs (Mumbra)', mumbraBtn && !pg.errs.length, { mumbraBtn });
+  await pg.context().close();
+  // the calendar keeps the list's rule: a masjid without times, not in the list, or in another city never shows; a weekly one shows every week
+  pg = await run('2026-12-03T10:00:00Z', { edit, hash: '#programs' });
+  await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 4); await pg.waitForTimeout(150); k = await cal(pg);
+  chk('calendar uses the same rule as the list: only the weekly program on 4 Dec (not the masjid without times, not in the list or in another city), and on every week after',
+    k.marked.join() === '3,4,6,11,17,18,25,31' && k.items.map(x => x.title).join() === 'WEEKLY' && k.items[0].every === 'Every week', { marked: k.marked, items: k.items });
+  await pg.context().close();
+  pg = await run('2026-12-03T10:00:00Z', { edit: many, hash: '#programs' });
+  await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 6); await pg.waitForTimeout(150); k = await cal(pg);
+  chk('a busy day: one dot for each program (3 on 6 Dec), and all its programs listed in list order',
+    JSON.stringify(k.dots) === JSON.stringify({ 3: 1, 4: 2, 5: 2, 6: 3, 7: 2, 8: 1, 9: 1, 17: 1, 31: 1 }) && k.items.map(x => x.title).join() === 'EXTRA 2,EXTRA 8,Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', { dots: k.dots, items: k.items.map(x => x.title) });
+  await pg.context().close();
+  for (const [lang, w, h, title, next] of [['ur', 360, 740, 'پروگرام کیلنڈر Nanded', 4], ['gu', 320, 568, 'કાર્યક્રમ કેલેન્ડર Nanded', 4], ['hing', 360, 640, 'Program Calendar Nanded', 4]]) {
+    pg = await run('2026-12-03T10:00:00Z', { lang, w, h, hash: '#programs' });
+    await pg.click('#pvCalBtn'); await pg.waitForTimeout(250);
+    await pg.keyboard.press(lang === 'ur' ? 'ArrowLeft' : 'ArrowRight'); await pg.waitForTimeout(80); k = await cal(pg);   /* Urdu: right to left, so the next day is to the left */
+    chk(`${lang} ${w}x${h}: calendar in the language (no missing text), next day by arrow in the reading direction, fits the screen with Today / Close in view`,
+      k.title === title && !k.raw && k.sel === next && k.focus === 'day ' + next && k.fits && !k.sideways && !pg.errs.length, { k: { title: k.title, raw: k.raw, sel: k.sel, focus: k.focus, fits: k.fits }, errs: pg.errs });
+    await pg.context().close();
+  }
+
   await b.close(); srv.close(); console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
 })();

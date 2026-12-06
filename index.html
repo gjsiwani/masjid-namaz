@@ -108,7 +108,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain), aur tircha (italic) nahi */
-:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title) { letter-spacing: normal; }
+:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title, .pcal-title) { letter-spacing: normal; }
 :is(:lang(ur), :lang(gu)) :is(.hijri, h1 .acc, .count) { font-style: normal; }
 
 /* ---- Aasmaan (sky): poore page ke peeche, apni jagah par ruka hua. Rang script badalta hai. ---- */
@@ -468,6 +468,16 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pv-city option { color: var(--ink); background: #fff; font-family: var(--font-body); font-size: 1rem; }
 .pv-count { margin: 0; color: var(--text-2); font-weight: 700; font-size: .95rem; }
 .pv-count:empty { display: none; }
+.pv-calbtn {   /* program calendar kholne ka button: shehar wale pill jaisa */
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--gold-line);
+  background: linear-gradient(rgba(244, 195, 90, .1), rgba(244, 195, 90, .1)) var(--sky-2); color: var(--gold-2); font: 700 1.02rem var(--font-body); cursor: pointer;
+}
+.pv-calbtn svg { width: 19px; height: 19px; flex: none; }
+.pv-calbtn:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
+@media (max-width: 639.98px) {   /* phone: shehar aur Calendar ek line mein, shehar bachi hui jagah le leta hai */
+  .pv-city { flex: 1 1 150px; }
+  .pv-city select { width: 100%; }
+}
 
 /* din ke hisaab se: har din ek hissa (tareekh, phir us din ke program) */
 .pv-list { display: grid; gap: 46px; }
@@ -578,7 +588,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .card.st-green { border-color: rgba(62, 230, 169, .6); box-shadow: 0 0 0 1px rgba(62, 230, 169, .2), 0 0 56px -12px rgba(62, 230, 169, .55), var(--shadow); }
 .card.st-yellow { border-color: rgba(255, 201, 77, .6); box-shadow: 0 0 0 1px rgba(255, 201, 77, .2), 0 0 56px -12px rgba(255, 201, 77, .45), var(--shadow); }
 .card.st-done { background: linear-gradient(180deg, #10163A 0%, #0A0F28 42%, #080C21 100%); border-color: rgba(255, 255, 255, .09); }
-.card.flash { outline: 3px solid var(--gold); outline-offset: 4px; }
+.card.flash, .pc.flash { outline: 3px solid var(--gold); outline-offset: 4px; }
 
 /* header: number upar (mehraab ka keystone), naam beech mein */
 .c-head { padding: 34px 20px 12px; text-align: center; }
@@ -869,6 +879,32 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .cal-dialog .btn-row { position: sticky; bottom: 0; z-index: 1; margin: 10px -20px 0; padding: 10px 20px env(safe-area-inset-bottom, 0px); background: var(--dlg); box-shadow: 0 -14px 14px -12px rgba(0, 0, 0, .65); }
 @media (min-width: 640px) { .cal-dialog .btn-row { margin-inline: -28px; padding-inline: 28px; } }
 
+/* ---- Program calendar (popup): sunehre din par program hai (har program ka ek bindu); din chunein to neeche us din ke program ---- */
+.pcal .cd { min-height: 52px; }
+.cd-dots { display: flex; justify-content: center; gap: 3px; height: 6px; }
+.cd-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-2); }
+.cd.has-prog:not([aria-pressed="true"]) { background: rgba(244, 195, 90, .15); }
+.cd.has-prog:not([aria-pressed="true"]) .cd-g { color: var(--gold-2); font-weight: 700; }
+.cd[aria-pressed="true"] .cd-dots i { background: var(--ink); }
+.cd.past { opacity: .3; cursor: default; pointer-events: none; }   /* beete din: sirf dikhte hain */
+.mn-btn:disabled { opacity: .35; cursor: not-allowed; }
+.pcal-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pcal .pv-in { background-color: transparent; }   /* popup ki sataah pehle se gehri hai */
+.pcal-list { display: grid; gap: 10px; margin-top: 12px; }
+.pcal-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 12px 14px 2px; border-radius: 14px; border: 1px solid var(--line); border-inline-start: 3px solid var(--gold); background: rgba(255, 255, 255, .045); }
+.pcal-item:not(.has-thumb) { grid-template-columns: minmax(0, 1fr); }
+.pcal-txt { min-width: 0; }
+.pcal-item .pc-time { font-size: .96rem; }
+.pcal-title { margin: 6px 0 0; font-weight: 600; font-size: 1.22rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pcal-item .pc-place { margin-top: 8px; font-size: .96rem; }
+.pcal-item .pc-rep { margin-top: 10px; }
+.pcal-thumb { width: 60px; height: 72px; object-fit: cover; border-radius: 30px 30px 10px 10px / 24px 24px 10px 10px; border: 1px solid var(--gold-line); background: #0A0F28; }   /* poster ki chhoti mehraab */
+.pcal-go, .pcal-next { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--gold-2); font: 800 1rem var(--font-body); text-align: start; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pcal-go svg, .pcal-next svg { width: 18px; height: 18px; flex: none; }
+[dir="rtl"] .pcal-go svg, [dir="rtl"] .pcal-next svg { transform: scaleX(-1); }
+.pcal-none { margin: 12px 0 0; color: var(--text-2); font-weight: 700; }
+.pcal-next { margin-top: 2px; }
+
 /* ---- Hover (sirf mouse) ---- */
 @media (hover: hover) {
   .top-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
@@ -880,12 +916,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .wq:not(.next):hover { border-color: var(--line-2); background-color: rgba(255, 255, 255, .06); }
   .btn.map:hover, .btn.loc:hover, .nb-btns button:hover, .pager button:not(:disabled):not([aria-current]):hover { background: var(--glass-2); border-color: var(--gold-line); }
   .btn.loc.todo:hover { background: rgba(255, 201, 77, .14); }
-  .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover { background: var(--glass-2); border-color: var(--gold-line); }
+  .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover:not(:disabled) { background: var(--glass-2); border-color: var(--gold-line); }
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 18px 38px -14px rgba(244, 180, 70, .95), inset 0 1px 0 rgba(255, 255, 255, .5); }
   .tab:not([aria-current="page"]):hover { color: #fff; background-color: rgba(255, 255, 255, .07); }
   .pv-city select:hover, .pv-other button:hover, .tb-clear:hover { background-color: rgba(244, 195, 90, .18); border-color: var(--gold-2); }
   .pc-media:hover .pc-zoom { background: var(--gold-grad); border-color: transparent; color: var(--ink); }
-  .pc-link:hover { color: var(--gold); }
+  .pc-link:hover, .pcal-go:hover, .pcal-next:hover { color: var(--gold); }
+  .pv-calbtn:hover { background-image: linear-gradient(rgba(244, 195, 90, .2), rgba(244, 195, 90, .2)); border-color: var(--gold-2); }
   .cd:hover:not([aria-pressed="true"]) { border-color: var(--gold-line); }
   .more summary:hover { color: var(--gold); }
   .card:hover::after { opacity: 1; }
@@ -927,12 +964,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .overlay:not([hidden]) { animation: fade .25s ease-out; }
   .overlay:not([hidden]) > .dialog { animation: sheet .55s var(--ease-out); }
   .toast:not([hidden]) > div { animation: toast-in .55s var(--ease-spring); }
-  .card.flash { animation: flash 1.6s ease-out; }
+  .card.flash, .pc.flash { animation: flash 1.6s ease-out; }
   .more::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease-out), content-visibility .35s var(--ease-out); transition-behavior: allow-discrete; }
   .more[open]::details-content { block-size: auto; }
   .more summary::after { transition: transform .3s var(--ease-out); }
   /* buttons aur fields: rang dheere badalta hai, mouse par halka upar, dabane par halka andar */
-  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .tab, .tb-clear, .pv-other button, .pv-city select, .pc-zoom, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .tab, .tb-clear, .pv-other button, .pv-city select, .pv-calbtn, .pc-zoom, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
   .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox select, .sel select, .more summary {
     transition: transform .22s var(--ease-out), background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, filter .25s ease;
   }
@@ -946,7 +983,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     .card::after { transition: opacity .35s ease; }
     .pc-media:hover img { transform: scale(1.04); }
   }
-  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .tab:active, .tb-clear:active, .pv-other button:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
+  .top-btn:active, .near-btn:active, .chip:active, .btn:active, .tab:active, .tb-clear:active, .pv-other button:active, .pv-calbtn:active, .save:active:not(:disabled), .ghost:active, .lang-opt:active, .nb-btns button:active, .empty button:active, .alts a:active,
   .cal-btn:active, .nz-year:active, .mn-btn:active, .cd:active { transform: scale(.97); }
   @media (min-width: 640px) { .overlay:not([hidden]) > .dialog { animation-name: pop; } }
 }
@@ -1141,6 +1178,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <p class="lead" id="pvLead"></p>
         <div class="pv-bar">
           <div class="pv-city"><label class="vh" for="pvCity" data-i="cityLbl">Shehar (City) chunein</label><select id="pvCity"></select></div>
+          <button type="button" class="pv-calbtn" id="pvCalBtn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><span data-i="calBtn">Calendar</span></button>
           <p class="pv-count" id="pvCount"></p>
         </div>
       </div>
@@ -1272,6 +1310,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="btn-row two">
         <a class="ghost" id="posterOpen" target="_blank" rel="noopener" data-i="posterOpen">Poori size mein kholo</a>
         <button class="ghost" type="button" id="posterClose" data-i="close">Band Karo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pcalBox" role="dialog" aria-modal="true" aria-labelledby="pcalTitle" hidden>
+    <div class="dialog cal-dialog pcal">
+      <h2 class="dlg-title" id="pcalTitle"><span data-i="progCalTitle">Program Calendar</span> <span class="dlg-city" id="pcalCity"></span></h2>
+      <p class="hint" data-i="progCalHint">Sunehre dot wale din par program hai. Din dabakar dekhein.</p>
+      <div class="month-nav">
+        <button class="mn-btn" type="button" id="pcalPrev" aria-label="Pichhla mahina" data-al="prevMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div class="mn-title" aria-live="polite"><div class="mn-g" id="pcalMonth"></div><div class="mn-h" id="pcalHijri"></div></div>
+        <button class="mn-btn" type="button" id="pcalNext" aria-label="Agla mahina" data-al="nextMonth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div id="pcalGrid"></div>
+      <div class="cal-day pcal-day" id="pcalDay"></div>
+      <div class="btn-row two">
+        <button class="ghost" type="button" id="pcalToday" data-i="today">Aaj</button>
+        <button class="ghost" type="button" id="pcalClose" data-i="close">Band Karo</button>
       </div>
     </div>
   </div>
@@ -1641,6 +1697,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       progCount: '{n} aane wale program', progEmpty: '{c} mein abhi koi program nahi hai', progEmptySub: 'Jab koi masjid program ka elaan karegi, woh yahan dikhega.',
       progOther: 'Doosre shehar ke program', progInDays: '{n} din mein', progWeekly: 'Har hafte', progWeeks: 'Har {n} hafte mein', progDays: 'Har {n} din mein',
       posterOpen: 'Poori size mein kholo', clearF: 'Filter hatao',
+      progCalTitle: 'Program Calendar', progCalHint: 'Sunehre dot wale din par program hai. Din dabakar dekhein.', progCalNone: 'Is din koi program nahi.',
+      progCalNext: 'Agla program: {d}', progCalGo: 'Poori jaankari dekhein', progCalOn: 'Program: {t}',
       noTime: 'Waqt abhi add nahi hua', noTimeSub: 'Masjid ka waqt milte hi yahan dikhega',
       maps: 'Maps me Dekho', dir: 'Direction', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} din pehle)', today: 'Aaj',
       todayJ: 'Aaj Jumuah', tomN: 'Kal', todayN: 'Aaj', juma: 'Juma', azaan: 'After Azaan', about: 'lagbhag', confirm: 'Confirm Karein', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1685,6 +1743,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       progCount: '{n} upcoming', progEmpty: 'No upcoming programs in {c}', progEmptySub: 'When a masjid announces a program, it will show here.',
       progOther: 'Programs in other cities', progInDays: 'in {n} days', progWeekly: 'Every week', progWeeks: 'Every {n} weeks', progDays: 'Every {n} days',
       posterOpen: 'Open full size', clearF: 'Clear filters',
+      progCalTitle: 'Program Calendar', progCalHint: 'A gold dot marks a day with a program. Tap a day to see it.', progCalNone: 'No program on this day.',
+      progCalNext: 'Next program: {d}', progCalGo: 'View details', progCalOn: 'Program: {t}',
       noTime: 'Time not added yet', noTimeSub: 'It will show here once the masjid time is received',
       maps: 'View on Maps', dir: 'Directions', lastUpd: 'Last Updated: {t}', daysAgo: ' ({n} days ago)', today: 'Today',
       todayJ: 'Jumuah today', tomN: 'Tomorrow', todayN: 'Today', juma: 'Friday', azaan: 'After Azaan', about: 'about', confirm: 'To be confirmed', o1: '1st', o2: '2nd', o3: '3rd',
@@ -1729,6 +1789,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       progCount: '{n} آنے والے پروگرام', progEmpty: '{c} میں ابھی کوئی پروگرام نہیں ہے', progEmptySub: 'جب کوئی مسجد پروگرام کا اعلان کرے گی، وہ یہاں نظر آئے گا۔',
       progOther: 'دوسرے شہروں کے پروگرام', progInDays: '{n} دن میں', progWeekly: 'ہر ہفتے', progWeeks: 'ہر {n} ہفتے میں', progDays: 'ہر {n} دن میں',
       posterOpen: 'پورے سائز میں کھولیں', clearF: 'فلٹر ہٹائیں',
+      progCalTitle: 'پروگرام کیلنڈر', progCalHint: 'سنہرے نقطے والے دن پروگرام ہے۔ دیکھنے کے لیے دن پر ٹیپ کریں۔', progCalNone: 'اس دن کوئی پروگرام نہیں۔',
+      progCalNext: 'اگلا پروگرام: {d}', progCalGo: 'پوری تفصیل دیکھیں', progCalOn: 'پروگرام: {t}',
       noTime: 'وقت ابھی شامل نہیں ہوا', noTimeSub: 'مسجد کا وقت ملتے ہی یہاں نظر آئے گا',
       maps: 'نقشے میں دیکھیں', dir: 'راستہ', lastUpd: 'آخری اپڈیٹ: {t}', daysAgo: ' ({n} دن پہلے)', today: 'آج',
       todayJ: 'آج جمعہ', tomN: 'کل', todayN: 'آج', juma: 'جمعہ', azaan: 'اذان کے بعد', about: 'تقریباً', confirm: 'تصدیق کریں', o1: 'پہلی', o2: 'دوسری', o3: 'تیسری',
@@ -1773,6 +1835,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       progCount: '{n} આગામી કાર્યક્રમ', progEmpty: '{c} માં હજી કોઈ કાર્યક્રમ નથી', progEmptySub: 'જ્યારે કોઈ મસ્જિદ કાર્યક્રમની જાહેરાત કરશે, ત્યારે તે અહીં દેખાશે.',
       progOther: 'બીજાં શહેરોના કાર્યક્રમો', progInDays: '{n} દિવસમાં', progWeekly: 'દર અઠવાડિયે', progWeeks: 'દર {n} અઠવાડિયે', progDays: 'દર {n} દિવસે',
       posterOpen: 'પૂરી સાઇઝમાં ખોલો', clearF: 'ફિલ્ટર હટાવો',
+      progCalTitle: 'કાર્યક્રમ કેલેન્ડર', progCalHint: 'સોનેરી ટપકાંવાળા દિવસે કાર્યક્રમ છે. જોવા માટે દિવસ પર ટેપ કરો.', progCalNone: 'આ દિવસે કોઈ કાર્યક્રમ નથી.',
+      progCalNext: 'આગામી કાર્યક્રમ: {d}', progCalGo: 'પૂરી વિગત જુઓ', progCalOn: 'કાર્યક્રમ: {t}',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
       todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
@@ -2675,7 +2739,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function progCard(x) {
     var p = x.p, m = x.m;
-    return '<article class="pc' + (x.days === 0 ? ' now' : '') + (p.image ? ' has-poster' : '') + '">' +
+    return '<article class="pc' + (x.days === 0 ? ' now' : '') + (p.image ? ' has-poster' : '') + '" data-prog="' + x.i + '">' +
       (p.image ? '<button type="button" class="pc-media" data-poster="' + x.i + '" aria-label="' + esc(t('progPoster') + ': ' + p.title) + '">' +
         '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"><span class="pc-zoom" aria-hidden="true">' + ICO_ZOOM + '<span>' + esc(t('progPoster')) + '</span></span></button>' : '') +
       '<div class="pc-body">' +
@@ -2730,6 +2794,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         return '<button type="button" data-city="' + esc(o.c.name) + '" aria-label="' + esc(o.c.label + sep + t('progCount', { n: o.n })) + '">' + esc(o.c.label) +
           '<span class="n" aria-hidden="true">' + o.n + '</span></button>';
       }).join('') + '</div></div>' : '');
+    document.getElementById('pvCalBtn').hidden = !list.length;   /* calendar tabhi jab koi program ho */
+    if (pcalBox && !pcalBox.hidden) pcalRefresh(list);
     placeTabInd();
   }
   function animateProgs() {   /* naye shehar ke program halke se aate hain */
@@ -3036,8 +3102,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
-  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -3107,7 +3173,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!updBox.hidden) cancel();
+    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) cancel();
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
@@ -3130,6 +3196,141 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   $('posterClose').addEventListener('click', closePoster);
   posterBox.addEventListener('click', function (e) { if (e.target === posterBox) closePoster(); });
+
+  /* ---- Program calendar (popup): sunehre din par program hai; din chunein to neeche us din ke program aur "Poori jaankari".
+     Sirf aaj aur aage ke din (list jaisa). Mahine: is mahine se agle 11 mahine tak, ya sabse door wale program tak. ---- */
+  var pcalSel = null, pcalMin = null, pcalMax = null;   /* chuna hua din { y, m, d }; pehla aur aakhri mahina { y, m } */
+  function pcalNum(s) { return dayNum(s.y, s.m, s.d); }
+  function pcalToday() { var n = istYMD(new Date()); return dayNum(n.y, n.m, n.d); }
+  function pcalLast() { return dayNum(pcalMax.y, pcalMax.m, daysIn(pcalMax.y, pcalMax.m)); }
+  function pcalRange(list) {
+    pcalMin = thisMonth(); pcalMax = addMonth(pcalMin, 11);
+    list.forEach(function (x) { if (x.y * 12 + x.mo > pcalMax.y * 12 + pcalMax.m) pcalMax = { y: x.y, m: x.mo }; });
+  }
+  function pcalSet(day) {   /* din number se chuna hua din; aaj se pehle ya aakhri mahine ke baad nahi jata */
+    var dt = new Date(Math.min(Math.max(day, pcalToday()), pcalLast()) * 864e5);
+    pcalSel = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function pcalMonth(n) {   /* mahina aage / peeche: wahi tareekh, ya chhote mahine ka aakhri din; hadd ke bahar kuch nahi */
+    var ym = addMonth(pcalSel, n), k = ym.y * 12 + ym.m;
+    if (k < pcalMin.y * 12 + pcalMin.m || k > pcalMax.y * 12 + pcalMax.m) return;
+    pcalSet(dayNum(ym.y, ym.m, Math.min(pcalSel.d, daysIn(ym.y, ym.m))));
+  }
+  function pcalMap(ym) {   /* us mahine ke program din ke hisaab se: { 6: [x, ...], 17: [...] } (aaj se aage) */
+    var today = pcalToday(), map = {}, from = Math.max(today, dayNum(ym.y, ym.m, 1)), to = dayNum(ym.y, ym.m, daysIn(ym.y, ym.m));
+    PROGRAMS.forEach(function (p, i) {
+      var m = p.city === cityName ? progMasjid(p) : null;
+      if (m) progRuns(p, from, to, 31).forEach(function (day) { var x = progAt(p, i, m, day, today); (map[x.d] = map[x.d] || []).push(x); });
+    });
+    return map;
+  }
+  function pcalNextDay(after) {   /* is din ke baad pehla program wala din (calendar ki hadd ke andar), ya 0 */
+    var best = 0, hi = pcalLast();
+    PROGRAMS.forEach(function (p) {
+      var d = p.city === cityName && progMasjid(p) ? progRuns(p, after + 1, hi, 1)[0] : undefined;
+      if (d !== undefined && (!best || d < best)) best = d;
+    });
+    return best;
+  }
+  function pcalItem(x) {
+    var p = x.p, m = x.m;
+    return '<article class="pcal-item' + (p.image ? ' has-thumb' : '') + '"><div class="pcal-txt">' +
+      (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
+      '<h3 class="pcal-title" dir="auto">' + esc(p.title) + '</h3>' +
+      '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p>' +
+      (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') + '</div>' +
+      (p.image ? '<img class="pcal-thumb" src="' + esc(p.image) + '" alt="" decoding="async">' : '') +
+      '<button type="button" class="pcal-go" data-prog="' + x.i + '" aria-label="' + esc(t('progCalGo') + ': ' + p.title) + '">' + esc(t('progCalGo')) + ICO_GO + '</button></article>';
+  }
+  function renderPcal() {
+    var s = pcalSel, today = pcalToday(), map = pcalMap(s), cells = [], rows = '', head = '', i, sep = langObj().rtl ? '، ' : ', ';
+    var first = new Date(Date.UTC(s.y, s.m - 1, 1)).getUTCDay();   /* 0 = Itwaar (Sunday) */
+    var wd = dayFmt({ weekday: 'short' }), full = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    for (i = 0; i < 7; i++) head += '<th scope="col">' + esc(wd.format(Date.UTC(1970, 0, 4 + i))) + '</th>';   /* 4 Jan 1970 = Itwaar */
+    for (i = 0; i < first; i++) cells.push('<td></td>');
+    for (var d = 1; d <= daysIn(s.y, s.m); d++) {
+      var h = hijriOf(noonIST(s.y, s.m, d)), on = map[d] || [], dn = dayNum(s.y, s.m, d);
+      var inner = '<span class="cd-g">' + d + '</span>' + (h ? '<span class="cd-h">' + h.d + '</span>' : '') +
+        '<span class="cd-dots" aria-hidden="true">' + on.slice(0, 3).map(function () { return '<i></i>'; }).join('') + '</span>';   /* har program ka ek bindu (3 tak) */
+      cells.push('<td>' + (dn < today ? '<span class="cd past" aria-hidden="true">' + inner + '</span>' :
+        '<button type="button" class="cd' + (on.length ? ' has-prog' : '') + '" data-d="' + d + '" tabindex="' + (d === s.d ? 0 : -1) + '" aria-pressed="' + (d === s.d) + '"' +
+        (dn === today ? ' aria-current="date"' : '') + ' aria-label="' + esc(bothDates(full.format(Date.UTC(s.y, s.m - 1, d)), h) +
+        (on.length ? sep + t('progCalOn', { t: on.map(function (x) { return x.p.title; }).join('; ') }) : '')) + '">' + inner + '</button>') + '</td>');
+    }
+    while (cells.length % 7) cells.push('<td></td>');
+    for (i = 0; i < cells.length; i += 7) rows += '<tr>' + cells.slice(i, i + 7).join('') + '</tr>';
+    monthNav('pcal', s);
+    $('pcalPrev').disabled = s.y * 12 + s.m <= pcalMin.y * 12 + pcalMin.m;
+    $('pcalNext').disabled = s.y * 12 + s.m >= pcalMax.y * 12 + pcalMax.m;
+    $('pcalCity').textContent = cityObj().name;
+    $('pcalGrid').innerHTML = '<table class="cal"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+    /* chune hue din ki tareekh, aur us din ke program (na ho to agla program) */
+    var sel = map[s.d] || [], sd = pcalNum(s), rel = sd - today, nx = sel.length ? 0 : pcalNextDay(sd);
+    $('pcalDay').innerHTML = '<div class="pcal-dh"><p class="cal-g">' + esc(full.format(Date.UTC(s.y, s.m - 1, s.d))) + '</p><span class="pv-in">' +
+        esc(rel === 0 ? t('progToday') : (rel === 1 ? t('progTom') : t('progInDays', { n: rel }))) + '</span></div>' +
+      '<p class="cal-h">' + esc(hijriText(hijriOf(noonIST(s.y, s.m, s.d)))) + '</p>' +
+      (sel.length ? '<div class="pcal-list">' + sel.map(pcalItem).join('') + '</div>' :
+        '<p class="pcal-none">' + esc(t('progCalNone')) + '</p>' + (nx ? '<button type="button" class="pcal-next" data-day="' + nx + '">' +
+          esc(t('progCalNext', { d: dayFmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(nx * 864e5) })) + ICO_GO + '</button>' : ''));
+  }
+  function pcalDayBtn() { return $('pcalGrid').querySelector('[aria-pressed="true"]'); }
+  function openPcal() {   /* khulte hi agla program wala din chuna hua */
+    var list = upcomingPrograms(cityName);
+    if (!list.length) return;
+    pcalRange(list); pcalSet(list[0].day); renderPcal();
+    openOverlay(pcalBox, pcalDayBtn());
+  }
+  function closePcal() {
+    closeOverlays();
+    var b = $('pvCalBtn');
+    (b.hidden ? $('pvCity') : b).focus({ preventScroll: true });
+  }
+  function pcalRefresh(list) {   /* calendar khula ho aur din ya program badlein (jaise raat 12 baje) */
+    if (!list.length) { closePcal(); return; }
+    var inGrid = $('pcalGrid').contains(document.activeElement);
+    pcalRange(list); pcalSet(pcalNum(pcalSel)); renderPcal();
+    if (inGrid) pcalDayBtn().focus();
+  }
+  /* "Poori jaankari": popup band, list mein woh program (pehla ho to us din ki tareekh ke saath) dikhao, chamkao aur focus do */
+  function showProg(i) {
+    closeOverlays();
+    var c = pvListEl.querySelector('.pc[data-prog="' + i + '"]');
+    if (!c) { $('pvCalBtn').focus({ preventScroll: true }); return; }
+    var day = c.closest('.pv-day'), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (day && day.querySelector('.pc') === c ? day : c).scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    c.classList.remove('flash');
+    void c.offsetWidth;   /* dobara chamke */
+    c.classList.add('flash');
+    focusQuiet(c);
+    setTimeout(function () { c.classList.remove('flash'); }, 3500);
+  }
+  $('pvCalBtn').addEventListener('click', openPcal);
+  $('pcalPrev').addEventListener('click', function () { pcalMonth(-1); renderPcal(); if (this.disabled) pcalDayBtn().focus(); });
+  $('pcalNext').addEventListener('click', function () { pcalMonth(1); renderPcal(); if (this.disabled) pcalDayBtn().focus(); });
+  $('pcalToday').addEventListener('click', function () { pcalSet(pcalToday()); renderPcal(); });
+  $('pcalClose').addEventListener('click', closePcal);
+  pcalBox.addEventListener('click', function (e) { if (e.target === pcalBox) closePcal(); });
+  $('pcalGrid').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button.cd') : null;
+    if (!b) return;
+    pcalSet(dayNum(pcalSel.y, pcalSel.m, +b.getAttribute('data-d')));
+    renderPcal(); pcalDayBtn().focus();
+  });
+  $('pcalGrid').addEventListener('keydown', function (e) {   /* teer (arrow) keys: din badlo; Page Up / Page Down: mahina */
+    var k = e.key, rtl = document.documentElement.dir === 'rtl', sd = pcalNum(pcalSel);
+    if (k === 'ArrowRight' || k === 'ArrowLeft') pcalSet(sd + ((k === 'ArrowRight') !== rtl ? 1 : -1));
+    else if (k === 'ArrowDown' || k === 'ArrowUp') pcalSet(sd + (k === 'ArrowDown' ? 7 : -7));
+    else if (k === 'PageDown' || k === 'PageUp') pcalMonth(k === 'PageDown' ? 1 : -1);
+    else return;
+    e.preventDefault();
+    renderPcal(); pcalDayBtn().focus();
+  });
+  $('pcalDay').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-prog], [data-day]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-prog')) { showProg(+b.getAttribute('data-prog')); return; }
+    pcalSet(+b.getAttribute('data-day')); renderPcal(); pcalDayBtn().focus();
+  });
 
   $('updForm').addEventListener('submit', function (e) {
     e.preventDefault();

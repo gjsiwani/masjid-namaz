@@ -83,6 +83,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
   pg = await open();
   await ctx.setOffline(true); await pg.waitForTimeout(300);
   const noteLive = await pg.evaluate(() => !document.getElementById('toast').hidden && document.getElementById('toastMsg').textContent);
+  const notePos = await pg.evaluate(() => { const m = document.querySelector('#toast > div').getBoundingClientRect(), t = document.querySelector('.tabs-bottom').getBoundingClientRect(); return { noteBottom: Math.round(m.bottom), tabsTop: Math.round(t.top) }; });
   await pg.close();
   const pgOff = await ctx.newPage(); pgOff.on('pageerror', e => errs.push(e.message));
   await pgOff.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }); });   /* a phone opened with no network */
@@ -90,8 +91,8 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
   await pgOff.goto(BASE); await pgOff.waitForTimeout(1300);
   const noteStart = await pgOff.evaluate(() => !document.getElementById('toast').hidden && document.getElementById('toastMsg').textContent);
   await pgOff.close();
-  chk('a short note says there is no internet and the saved timings are shown (when the internet goes, and when opened offline)',
-    noteLive === 'No internet. Showing the saved timings.' && noteStart === noteLive, { noteLive, noteStart });
+  chk('a short note says there is no internet and the saved timings are shown (when the internet goes, and when opened offline), above the bottom tabs',
+    noteLive === 'No internet. Showing the saved timings.' && noteStart === noteLive && notePos.noteBottom <= notePos.tabsTop, { noteLive, noteStart, notePos });
   await ctx.setOffline(false);
 
   // 4. online: a changed page shows at once (internet first), not the saved copy

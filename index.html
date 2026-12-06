@@ -201,7 +201,6 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 1023.98px) {
   .page { padding-bottom: calc(56px + 74px + env(safe-area-inset-bottom, 0px)); }   /* aakhri hissa neeche ki patti ke peeche na chhupe */
-  .toast { padding-bottom: calc(16px + 74px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 399.98px) { .tab { gap: 6px; padding-inline: 8px; } }   /* phone: nishaan, naam aur ginti (2 ank tak) teeno poore aayein */
 @media (max-width: 359.98px) { .tab svg { display: none; } }   /* chhoti screen: naam poora dikhe */
@@ -786,6 +785,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 }
 .toast > div { display: flex; align-items: flex-start; gap: 12px; max-width: 540px; padding: 14px 20px 14px 14px; border-radius: 20px; background: rgba(9, 13, 36, .97); border: 1px solid var(--gold-line); color: var(--text); font-weight: 700; font-size: 1rem; box-shadow: 0 22px 48px -16px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
 [dir="rtl"] .toast > div { padding: 14px 14px 14px 20px; }
+@media (max-width: 1023.98px) { .toast { padding-bottom: calc(16px + 74px + env(safe-area-inset-bottom, 0px)); } }   /* phone / tablet: sandesh neeche ki patti (tabs) ke upar */
 .toast > div::before { content: "\2713"; display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--gold-grad); color: var(--ink); font-weight: 800; font-size: .85rem; }
 
 /* ---- Masjid ki location wala popup + map ---- */

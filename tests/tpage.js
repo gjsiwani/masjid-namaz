@@ -30,7 +30,7 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
     const btn = sel => { const x = pager.querySelector(sel); return x && { off: x.disabled, name: x.textContent.trim(), w: Math.round(box(x).width), flip: getComputedStyle(x.querySelector('svg')).transform }; };
     const cur = pager.querySelector('[aria-current="page"]');
     return {
-      count: document.getElementById('count').textContent.trim(), keys: cards.map(c => c.getAttribute('data-key')),
+      count: document.getElementById('count').textContent.replace(/\u00a0/g, ' ').trim(), keys: cards.map(c => c.getAttribute('data-key')),
       nums: cards.map(c => c.querySelector('.num').textContent.trim()),
       pager: !pager.hidden, label: pager.getAttribute('aria-label'), compact: pager.classList.contains('compact'),
       buttons: [...pager.querySelectorAll('.pager-num')].map(x => x.textContent.trim()), cur: cur ? cur.textContent.trim() : '',
@@ -154,7 +154,7 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
   // 6. "Clear filters": shows only while a search, namaz or area filter is on, and clears all three at once
   pg = await at(390, 844);
   const filt = () => pg.evaluate(() => ({ clear: !document.getElementById('clearAll').hidden, q: document.getElementById('q').value, area: document.getElementById('area').value,
-    chip: document.querySelector('.chip[aria-pressed="true"]').getAttribute('data-p'), sort: document.getElementById('sort').value, count: document.getElementById('count').textContent.trim(), focus: document.activeElement.getAttribute('data-p') || document.activeElement.id }));
+    chip: document.querySelector('.chip[aria-pressed="true"]').getAttribute('data-p'), sort: document.getElementById('sort').value, count: document.getElementById('count').textContent.replace(/\u00a0/g, ' ').trim(), focus: document.activeElement.getAttribute('data-p') || document.activeElement.id }));
   const f0 = await filt();
   await pg.fill('#q', 'masjid'); const f1 = await filt(); await pg.fill('#q', '');
   await pg.click('.chip[data-p="isha"]'); const f2 = await filt(); await pg.click('.chip[data-p="all"]');

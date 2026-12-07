@@ -206,7 +206,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     const pg = await at(iso, '', 'Mumbra');
     const r = (await eachPage(pg, p => p.$$eval('#list .card', cs => cs.map(c => {   // every page of the list
       const mg = [...c.querySelectorAll('.cell')].find(x => /Maghrib/.test(x.querySelector('.n').textContent));
-      return { big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent, pill: (c.querySelector('.pill') || {}).textContent || '',
+      return { big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent.replace(/\u00a0/g, ' '), pill: (c.querySelector('.pill') || {}).textContent || '',
         azaan: /After Azaan/.test(mg.textContent), next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
     }).filter(c => c.azaan)))).flat();
     const errs = pg.errs; await pg.context().close();
@@ -227,7 +227,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     if (chip) { await pg.click(`.chip[data-p="${chip}"]`); await pg.waitForTimeout(150); }
     const r = await pg.evaluate(() => ({
       shown: !document.getElementById('allDone').hidden,
-      title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').trim()
+      title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').replace(/\u00a0/g, ' ').trim()
     }));
     const pages = await eachPage(pg, p => p.evaluate(() => ({   // every page of the list, in list order
       boxes: document.querySelectorAll('#list .missed').length,

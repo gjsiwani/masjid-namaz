@@ -92,6 +92,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }   /* file apni site par host ho to bhi popup chhupe rahein */
 html { background: #03050F; scroll-padding-top: calc(var(--topbar-h) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+p, dd { text-wrap: pretty; }   /* aakhri line mein akela shabd na bache */
 body {
   margin: 0;
   min-height: 100vh;
@@ -396,7 +397,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .search:focus-visible, .sel select:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
 .near-msg { margin: 0; padding: 13px 16px; border-radius: 16px; background: rgba(244, 195, 90, .1); color: var(--text); border: 1px solid var(--gold-line); font-weight: 700; font-size: 1rem; }
 .near-bar { padding: 18px; border-radius: 20px; background: linear-gradient(160deg, rgba(244, 195, 90, .15), rgba(255, 255, 255, .03)); border: 1px solid var(--gold-line); }
-.nb-t { color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; }
+.nb-t { color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; text-wrap: balance; }
 .nb-s, .nb-m { margin-top: 6px; color: var(--text-2); font-size: .94rem; }
 .nb-m { color: var(--text); }
 .nb-btns { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }   /* naam ek line mein; jagah kam ho to ek ke neeche ek */
@@ -456,7 +457,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .count:empty { display: none; }
 .all-done { margin: 46px 2px 0; padding: 18px 20px; border-radius: 22px; background: linear-gradient(135deg, rgba(244, 195, 90, .17), rgba(8, 12, 32, .82) 70%); border: 1px solid var(--gold-line); color: var(--text); box-shadow: var(--shadow); }
 .all-done:not([hidden]) + .count { margin-top: 28px; }
-.ad-t { margin: 0; display: flex; align-items: flex-start; gap: 12px; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.35; }
+.ad-t { margin: 0; display: flex; align-items: flex-start; gap: 12px; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.35; text-wrap: balance; }
 .ad-t svg { width: 24px; height: 24px; flex: none; margin-top: 1px; color: var(--gold); }
 .ad-n { margin: 6px 0 0; padding-inline-start: 36px; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; }
 .ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
@@ -742,14 +743,14 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   content: ""; display: block; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%;
   background: rgba(244, 195, 90, .14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 24px no-repeat;
 }
-.empty p { margin: 0 0 16px; font-size: 1.1rem; }
+.empty p { margin: 0 0 16px; font-size: 1.1rem; text-wrap: balance; }
 .empty button { min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--gold-grad); color: var(--ink); font: 800 1rem var(--font-body); cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .5); }
 /* "Hayya 'ala-s-salah" (namaz ki taraf aao): sirf sajawat, screen reader ise nahi padhta */
 .callig { margin: 104px auto 0; text-align: center; font-family: 'Amiri', 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(2.8rem, 12vw, 5.2rem); line-height: 1.75; color: var(--gold); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .callig { background: linear-gradient(100deg, #E39B30 4%, #FFE7A6 30%, #F6C760 50%, #FFF6DC 66%, #E39B30 96%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
-.foot { margin: 4px auto 0; max-width: 62ch; text-align: center; color: var(--text-2); font-size: .95rem; }
+.foot { margin: 4px auto 0; max-width: 62ch; text-align: center; color: var(--text-2); font-size: .95rem; text-wrap: balance; }
 
 /* ---- Popups: phone par neeche se sheet, badi screen par beech mein; upar mehraab jaisa, page jaise raat ke rang ---- */
 .overlay {
@@ -1722,11 +1723,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur Area saaf karein',
       foot: 'Namaz se pehle masjid se waqt confirm karein.',
       total: 'Total Masjids: {n}',
-      count: '{n} masjid dikh rahe hain', countP: ' · {p} jamaat',
+      count: '{n} masjid dikh rahe hain', countP: '\u00a0· {p} jamaat',
       syncLocal: 'Shared database abhi set nahi hui. Time sirf is phone mein save hota hai.', syncChecking: 'Naya time check ho raha hai...',
       syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
       badge: 'Sabse jaldi jamaat', pillSoon: '{p} jamaat {d} mein', pillDone: '{p} ki jamaat ho gayi', stale: 'Purana ho sakta hai',
-      nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · aaj', subTom: ' · kal',
+      nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: '\u00a0· aaj', subTom: '\u00a0· kal',
       progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein',
       tabNav: 'Hisse', tabNamaz: 'Namaz', tabProg: 'Program', tabSoon: 'agle {d} din mein {n}',
       progEyebrow: 'Masjidon mein', progLead: '{c} ki masjidon mein zikr ki mehfil, bayan aur jalsa: tareekh, waqt aur jagah ke saath.',
@@ -1770,11 +1771,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and area',
       foot: 'Please confirm the time with the masjid before prayer.',
       total: 'Total Masjids: {n}',
-      count: 'Showing {n} masjids', countP: ' · {p} jamaat',
+      count: 'Showing {n} masjids', countP: '\u00a0· {p} jamaat',
       syncLocal: 'Shared database is not set up yet. Times are saved only on this phone.', syncChecking: 'Checking for new times...',
       syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
       badge: 'Earliest jamaat', pillSoon: '{p} jamaat in {d}', pillDone: '{p} jamaat is over', stale: 'May be outdated',
-      nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: ' · today', subTom: ' · tomorrow',
+      nextLbl: 'Next Jamaat', inFmt: '{p} in {d}', subToday: '\u00a0· today', subTom: '\u00a0· tomorrow',
       progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message',
       tabNav: 'Sections', tabNamaz: 'Namaz', tabProg: 'Programs', tabSoon: '{n} in the next {d} days',
       progEyebrow: 'At the masajid', progLead: 'Zikr gatherings, bayans and jalsas at the masajid of {c}, with the date, time and place.',
@@ -1818,11 +1819,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       emptyTxt: 'کوئی مسجد نہیں ملی۔ کوئی دوسرا نام یا علاقہ آزمائیں۔', clear: 'تلاش اور علاقہ صاف کریں',
       foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔',
       total: 'کل مساجد: {n}',
-      count: '{n} مساجد نظر آ رہی ہیں', countP: ' · {p} کی جماعت',
+      count: '{n} مساجد نظر آ رہی ہیں', countP: '\u00a0· {p} کی جماعت',
       syncLocal: 'مشترکہ ڈیٹا بیس ابھی سیٹ نہیں ہوا۔ وقت صرف اسی فون میں محفوظ ہوتا ہے۔', syncChecking: 'نیا وقت چیک ہو رہا ہے...',
       syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
-      nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: ' · آج', subTom: ' · کل',
+      nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
       tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
       progEyebrow: 'مساجد میں', progLead: '{c} کی مساجد میں ذکر کی محفلیں، بیان اور جلسے: تاریخ، وقت اور جگہ کے ساتھ۔',
@@ -1866,11 +1867,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       emptyTxt: 'કોઈ મસ્જિદ મળી નથી. બીજું નામ અથવા વિસ્તાર અજમાવો.', clear: 'શોધ અને વિસ્તાર સાફ કરો',
       foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો.',
       total: 'કુલ મસ્જિદ: {n}',
-      count: '{n} મસ્જિદ દેખાય છે', countP: ' · {p} જમાત',
+      count: '{n} મસ્જિદ દેખાય છે', countP: '\u00a0· {p} જમાત',
       syncLocal: 'શેર્ડ ડેટાબેઝ હજી સેટ નથી. સમય ફક્ત આ ફોનમાં સેવ થાય છે.', syncChecking: 'નવો સમય ચેક થઈ રહ્યો છે...',
       syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
-      nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: ' · આજે', subTom: ' · કાલે',
+      nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: '\u00a0· આજે', subTom: '\u00a0· કાલે',
       progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો',
       tabNav: 'વિભાગો', tabNamaz: 'નમાજ', tabProg: 'કાર્યક્રમો', tabSoon: 'આગામી {d} દિવસમાં {n}',
       progEyebrow: 'મસ્જિદોમાં', progLead: '{c} ની મસ્જિદોમાં ઝિક્રની મહેફિલ, બયાન અને જલસા: તારીખ, સમય અને જગ્યા સાથે.',
@@ -2173,9 +2174,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return m.t[p] ? [{ time: m.t[p], label: NAMES[p] }] : [];
   }
   /* Jamaat ka waqt (HTML). "After Azaan" ho to: "After Azaan · lagbhag 6:04 PM" */
+  var DOT = '\u00a0· ';   /* beech ka bindu pichhle shabd ke saath rahe: nayi line kabhi bindu se shuru na ho */
   function whenHTML(s) {
     var tm = '<bdi dir="ltr">' + text12(s.time) + '</bdi>';
-    return s.azaan ? esc(t('azaan')) + ' · ' + esc(t('about')) + ' ' + tm : tm;
+    return s.azaan ? esc(t('azaan')) + DOT + esc(t('about')) + ' ' + tm : tm;
   }
 
   /* Agli jamaat. Jin namaz ka waqt nahi hai (Confirm Karein / After Azaan), unhe chhod diya jata hai. Kuch bhi na ho to null. */
@@ -2284,7 +2286,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     h += '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed1')) + '</span></div><ul class="alts">';
     alts.forEach(function (a) {
       h += '<li><span class="who"><span class="an">' + esc(a.m.label) + '</span><span class="aa">' + esc(a.m.area) + '</span></span>' +
-        '<span class="at">' + whenHTML(a.f) + ' · ' + esc(t('inDur', { d: dur(a.f.d) })) + '</span>' +
+        '<span class="at">' + whenHTML(a.f) + DOT + esc(t('inDur', { d: dur(a.f.d) })) + '</span>' +
         '<a href="' + esc(dirLink(a.m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + a.m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a></li>';
     });
     return h + '</ul></div>';
@@ -2647,7 +2649,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (last && !left) {
       pool.forEach(function (m) { var n = nextFor(m, list, now); if (n && (!next || n.d < next.n.d)) next = { m: m, n: n }; });
       html = '<p class="ad-t">' + ICON.clock + '<span>' + esc(t('allDone', { p: pn(last.p === 'zuhr' && now.dow === 5 ? 'Jumuah' : NAMES[last.p]) })) + '</span></p>' +
-        (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + ' · ' + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + ' · <bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
+        (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + DOT + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + DOT + '<bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
     }
     if (html === allDoneShown) return;   /* har minute wahi sandesh dobara na likho (screen reader dobara na bole) */
     allDoneShown = html;
@@ -2697,7 +2699,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pool = pool || nearPool();
     var missing = MASJIDS.filter(function (m) { return !hasLL(m); }).length;
     $('nearT').textContent = t('nearOn', { n: pool.length });
-    $('nearS').textContent = t('nearAcc', { m: Math.round(userPos.acc || 0) }) + ' · ' + t('nearLine');
+    $('nearS').textContent = t('nearAcc', { m: Math.round(userPos.acc || 0) }) + DOT + t('nearLine');
     var note = !pool.length ? t('nearNone') + (DB ? t('nearHow') : '') : (missing ? t('nearMissing', { n: missing }) : '');
     $('nearM').textContent = note; $('nearM').hidden = !note;
   }
@@ -3237,7 +3239,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
     if (!x || !x.p.image) return;
     $('posterTitle').textContent = x.p.title;
-    $('posterWhere').textContent = x.m.label + ' · ' + dayText(x).full;
+    $('posterWhere').textContent = x.m.label + DOT + dayText(x).full;
     $('posterImg').src = x.p.image;
     $('posterImg').alt = x.p.title;
     $('posterOpen').href = x.p.image;
@@ -3568,7 +3570,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (!okLL(lat, lng)) { locMsg(t('locOut')); return false; }
     draft = { lat: round5(lat), lng: round5(lng) };
     var txt = t('locGot', { c: draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) });
-    if (acc) txt += ' · ' + t('locAcc', { m: Math.round(acc) });
+    if (acc) txt += DOT + t('locAcc', { m: Math.round(acc) });
     $('locRes').textContent = txt; $('locRes').hidden = false;
     locMsg(acc && acc > 100 ? t('locWeak') : '');
     $('locSave').disabled = false;

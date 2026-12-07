@@ -78,7 +78,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
     !!jalsa.full && jalsa.full.href === FULL && !jalsa.full.target && jalsa.full.text === 'Read the full message' && jalsa.go === GHOUSIYA, jalsa);
   // the poster popup
   await pg.click('.pc-media'); await pg.waitForTimeout(150);
-  const pop = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, title: document.getElementById('posterTitle').textContent, where: document.getElementById('posterWhere').textContent,
+  const pop = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, title: document.getElementById('posterTitle').textContent, where: document.getElementById('posterWhere').textContent.replace(/\u00a0/g, ' '),
     img: document.getElementById('posterImg').getAttribute('src'), loaded: document.getElementById('posterImg').naturalWidth > 0, full: document.getElementById('posterOpen').getAttribute('href'),
     focus: document.activeElement.id, inert: document.querySelector('main').inert && document.querySelector('.tabs-bottom').inert }));
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);

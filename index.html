@@ -861,6 +861,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .cd { width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 0; border-radius: 12px; border: 1.5px solid transparent; background: rgba(255, 255, 255, .055); color: var(--text); font-family: var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
 .cd-g { font-family: var(--font-num); font-weight: 600; font-size: 1.08rem; line-height: 1.1; }
 .cd-h { min-width: 20px; padding: 0 4px; border-radius: 999px; color: var(--gold-2); font-family: var(--font-num); font-size: .74rem; font-weight: 600; line-height: 1.35; }   /* Islami tareekh */
+.cd-h::before { content: attr(data-h); }   /* ank CSS se: button ka naam (aria-label) poori Islami tareekh bolta hai, dikhne wala text sirf angrezi tareekh ka ank rehta hai */
 .cd.fri { background: rgba(244, 195, 90, .07); }
 .cd.fri:not([aria-pressed="true"]) .cd-g { color: var(--gold-2); }   /* Juma: sunehri tareekh */
 .cd.h1 .cd-h { background: var(--gold-grad); color: var(--ink); }   /* Islami mahine ki pehli tareekh */
@@ -3293,7 +3294,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     for (i = 0; i < first; i++) cells.push('<td></td>');
     for (var d = 1; d <= daysIn(s.y, s.m); d++) {
       var h = hijriOf(noonIST(s.y, s.m, d)), on = map[d] || [], dn = dayNum(s.y, s.m, d);
-      var inner = '<span class="cd-g">' + dg(d) + '</span>' + (h ? '<span class="cd-h">' + dg(h.d) + '</span>' : '') +
+      var inner = '<span class="cd-g">' + dg(d) + '</span>' + (h ? '<span class="cd-h" aria-hidden="true" data-h="' + dg(h.d) + '"></span>' : '') +
         '<span class="cd-dots" aria-hidden="true">' + on.slice(0, 3).map(function () { return '<i></i>'; }).join('') + '</span>';   /* har program ka ek bindu (3 tak) */
       cells.push('<td>' + (dn < today ? '<span class="cd past" aria-hidden="true">' + inner + '</span>' :
         '<button type="button" class="cd' + (on.length ? ' has-prog' : '') + '" data-d="' + d + '" tabindex="' + (d === s.d ? 0 : -1) + '" aria-pressed="' + (d === s.d) + '"' +
@@ -3775,6 +3776,7 @@ var syncState = 'local', syncChecked = false;
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $('langCur').textContent = L.name;
+    $('langBtn').setAttribute('aria-label', 'Language / ભાષા / زبان: ' + L.name);   /* button par dikhne wala naam bhi bola jaaye */
     try { dateFmt = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
@@ -3889,7 +3891,7 @@ var syncState = 'local', syncChecked = false;
       cells.push('<td><button type="button" class="cd' + ((first + d - 1) % 7 === 5 ? ' fri' : '') + (h && h.d === 1 ? ' h1' : '') + '" data-d="' + d + '"' +
         ' tabindex="' + (d === s.d ? 0 : -1) + '" aria-pressed="' + (d === s.d) + '"' + (s.y === now.y && s.m === now.m && d === now.d ? ' aria-current="date"' : '') +
         ' aria-label="' + esc(bothDates(full.format(Date.UTC(s.y, s.m - 1, d)), h)) + '"><span class="cd-g">' + dg(d) + '</span>' +
-        (h ? '<span class="cd-h">' + dg(h.d) + '</span>' : '') + '</button></td>');
+        (h ? '<span class="cd-h" aria-hidden="true" data-h="' + dg(h.d) + '"></span>' : '') + '</button></td>');
     }
     while (cells.length % 7) cells.push('<td></td>');
     for (i = 0; i < cells.length; i += 7) rows += '<tr>' + cells.slice(i, i + 7).join('') + '</tr>';

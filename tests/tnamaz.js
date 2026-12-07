@@ -165,7 +165,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     const $ = id => document.getElementById(id), txt = el => el.textContent.replace(/\s+/g, ' ').trim(), wait = ms => new Promise(r => setTimeout(r, ms));
     const out = { header: txt($('date')) + ' | ' + txt($('hijri')) };
     $('calBtn').click(); await wait(80);
-    out.cal = [txt($('calMonth')), txt($('calHijri')), [...document.querySelector('#calGrid .cd').children].map(txt).join(' '), txt($('calDayG')), txt($('calDayH'))].join(' | '); $('calClose').click(); await wait(50);
+    out.cal = [txt($('calMonth')), txt($('calHijri')), [...document.querySelector('#calGrid .cd').children].map(e => txt(e) || e.dataset.h || '').join(' '), txt($('calDayG')), txt($('calDayH'))].join(' | '); $('calClose').click(); await wait(50);
     $('yearBtn').click(); await wait(80);
     const row = document.querySelector('#yearTable tbody tr:not(.tt-hm)');
     out.year = [txt($('yearMonth')), [...row.querySelectorAll('.tt-dd > *')].map(txt).join(' ')].join(' | '); out.times = [...row.querySelectorAll('td')].map(txt).join(' '); $('yearClose').click(); await wait(50);

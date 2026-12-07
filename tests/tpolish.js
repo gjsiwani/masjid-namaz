@@ -95,6 +95,13 @@ const wrapped = sels => {
     await pg.done();
   }
   chk('near me: accuracy "±25 m" when known, left out (no "±0 m") when the phone gives none', acc[25].startsWith('Location accuracy: ±25 m') && !acc[0].includes('±'), acc);
+  {
+    const pg = await page({ w: 360 });
+    await pg.click('#nearBtn'); await pg.waitForTimeout(600);
+    const title = await pg.$eval('#nearT', e => e.textContent);
+    chk('near me title keeps the count with its words ("you (1)")', title.includes('you\u00a0(1)'), title);
+    await pg.done();
+  }
 
   // 6. Jumuah cell: Urdu does not repeat the word, Gujarati names the day
   const jum = {};
@@ -109,7 +116,7 @@ const wrapped = sels => {
   {
     const pg = await page({ w: 320 });
     const r = await pg.evaluate(() => { const n = document.querySelector('#allDone .ad-n'); return n ? { text: n.textContent, starts: (() => { const rg = document.createRange(); rg.selectNodeContents(n); const lines = {}; const wk = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); for (let t; (t = wk.nextNode());) for (let i = 0; i < t.length; i++) { rg.setStart(t, i); rg.setEnd(t, i + 1); const b = rg.getBoundingClientRect(); if (!b.width) continue; const k = Math.round(b.top); if (!(k in lines)) lines[k] = t.nodeValue[i]; } return Object.values(lines); })() } : null; });
-    chk('"Next Jamaat: Asr · 4:30 PM · masjid": no line starts with "·" (320 px phone)', r && r.text.includes(' ·') && !/ ·/.test(r.text) && r.starts.every(c => c !== '·'), r);
+    chk('"Next Jamaat: Asr · 4:30 PM · masjid": no line starts with "·" or "PM" (320 px phone)', r && r.text.includes('\u00a0·') && !/ ·/.test(r.text) && r.text.includes('4:30\u00a0PM') && r.starts.every(c => c !== '·' && c !== 'P'), r);
     await pg.done();
   }
 

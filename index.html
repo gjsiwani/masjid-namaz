@@ -1884,7 +1884,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       installed: 'એપ ઇન્સ્ટોલ થઈ ગઈ. ઇન્ટરનેટ વગર પણ ચાલશે.', offline: 'ઇન્ટરનેટ નથી. સાચવેલા સમય બતાવી રહ્યા છીએ.',
       noTime: 'સમય હજી ઉમેરાયો નથી', noTimeSub: 'મસ્જિદનો સમય મળતાં જ અહીં દેખાશે',
       maps: 'નકશામાં જુઓ', dir: 'રસ્તો', lastUpd: 'છેલ્લું અપડેટ: {t}', daysAgo: ' ({n} દિવસ પહેલાં)', today: 'આજે',
-      todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'જુમ્આ', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
+      todayJ: 'આજે જુમ્આ', tomN: 'કાલે', todayN: 'આજે', juma: 'શુક્રવાર', azaan: 'અઝાન પછી', about: 'લગભગ', confirm: 'ખાતરી કરો', o1: 'પહેલી', o2: 'બીજી', o3: 'ત્રીજી',
       jumuah: 'જુમ્આ', jumuah2: 'જુમ્આ (બીજી)',
       allDone: '{p}ની જમાત બધી મસ્જિદોમાં થઈ ગઈ',
       missed1: 'આ મસ્જિદની જમાત થઈ ગઈ. અહીં હજી સમય છે:', inDur: '{d} માં',
@@ -2282,6 +2282,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       out.push(cell(label, time, cls, note, p === 'maghrib' && m.maghribAzaan));
       if (p === 'zuhr') {
         var jcls = '', jnote = jl.length ? (friday ? t('todayN') : t('juma')) : '';
+        if (jnote === pn('Jumuah')) jnote = '';   /* Urdu mein namaz aur din dono "جمعہ": ek hi baar likho */
         if (jl.length && nl.indexOf('Jumuah') === 0) { jcls = 'next'; jnote = n.tomorrow ? t('tomN') : t('todayN'); }
         else if (friday && jl.length && toMin(jl[jl.length - 1]) * 60 <= nowSec) jcls = 'done';
         out.push(cell('Jumuah', jl.length ? jl : null, jcls, jnote));

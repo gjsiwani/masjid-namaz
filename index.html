@@ -201,6 +201,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 1023.98px) {
   .page { padding-bottom: calc(56px + 74px + env(safe-area-inset-bottom, 0px)); }   /* aakhri hissa neeche ki patti ke peeche na chhupe */
+  html { scroll-padding-bottom: calc(74px + 16px + env(safe-area-inset-bottom, 0px)); }   /* Tab se aaya focus bhi patti ke upar rahe */
 }
 @media (max-width: 399.98px) { .tab { gap: 6px; padding-inline: 8px; } }   /* phone: nishaan, naam aur ginti (2 ank tak) teeno poore aayein */
 @media (max-width: 359.98px) { .tab svg { display: none; } }   /* chhoti screen: naam poora dikhe */

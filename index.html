@@ -2293,7 +2293,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (f.st === 'green' || f.st === 'yellow') tags += '<span class="pill ' + f.st + '"><i></i>' + esc(t('pillSoon', { p: pn(f.label), d: dur(f.d) })) + '</span>';
     if (f.st === 'done') tags += '<span class="pill done"><i></i>' + esc(t('pillDone', { p: pn(f.label) })) + '</span>';
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
-    var name = esc(m.label);
     var nextBox = n
       ? '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
           '<div class="big">' + esc(t('inFmt', { p: pn(n.label), d: dur(n.d) })) + '</div>' +
@@ -2318,18 +2317,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Saved updates: browser ke localStorage mein, refresh par bhi rehte hain ---- */
   var STORE_KEY = 'mjt-nanded-updates-v2';
-  var storageOK = true;
   function loadUpdates() {
     try { localStorage.removeItem('mjt-nanded-updates-v1'); } catch (e0) { /* purani 11 wali list ka data hata do */ }
     try {
       var raw = localStorage.getItem(STORE_KEY);
       var o = raw ? JSON.parse(raw) : {};
       return o && typeof o === 'object' ? o : {};
-    } catch (e) { storageOK = false; return {}; }
+    } catch (e) { return {}; }
   }
   var UPDATES = loadUpdates();
   function saveUpdates() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(UPDATES)); storageOK = true; } catch (e) { storageOK = false; }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(UPDATES)); } catch (e) { /* storage band ho to bhi database se waqt aate rehte hain */ }
   }
   /* ---- Masjid ki exact location (namazi / foot soldier map se bhar sakte hain) ---- */
   var LOC_KEY = 'mjt-locations-v1';

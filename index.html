@@ -398,7 +398,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .search:focus-visible, .sel select:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
 .near-msg { margin: 0; padding: 13px 16px; border-radius: 16px; background: rgba(244, 195, 90, .1); color: var(--text); border: 1px solid var(--gold-line); font-weight: 700; font-size: 1rem; }
 .near-bar { padding: 18px; border-radius: 20px; background: linear-gradient(160deg, rgba(244, 195, 90, .15), rgba(255, 255, 255, .03)); border: 1px solid var(--gold-line); }
-.nb-t { color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; text-wrap: balance; }
+.nb-t { color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
 .nb-s, .nb-m { margin-top: 6px; color: var(--text-2); font-size: .94rem; }
 .nb-m { color: var(--text); }
 .nb-btns { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }   /* naam ek line mein; jagah kam ho to ek ke neeche ek */
@@ -1914,7 +1914,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearBtn: 'Mere Paas Ki Masjid Dikhao', nearFinding: 'Aapki location dhoondh rahe hain...',
       nearDenied: 'Location ki ijazat nahi mili. Phone ya browser ki settings mein Location allow karein (website https par khuli honi chahiye).',
       nearFail: 'Location nahi mil paayi. GPS aur internet check karke dobara try karein.', nearNoSupport: 'Is phone ya browser mein location available nahi hai.',
-      nearOn: 'Aapke paas ki masjid ({n}), sabse nazdeek pehle', nearAcc: 'Location ka andaza: ±{m} m', nearLine: 'Doori seedhi line mein hai, road ki doori alag ho sakti hai.',
+      nearOn: 'Aapke paas ki masjid\u00a0({n}), sabse nazdeek pehle', nearAcc: 'Location ka andaza: ±{m} m', nearLine: 'Doori seedhi line mein hai, road ki doori alag ho sakti hai.',
       nearOff: 'Saari masjid dikhao', nearRefresh: 'Location dobara lo',
       nearMissing: '{n} masjid ki location abhi add nahi hui, isliye woh yahan nahi hain.', nearMissing1: '{n} masjid ki location abhi add nahi hui, isliye woh yahan nahi hai.',
       nearNone: 'Abhi kisi masjid ki location add nahi hui, isliye doori nahi dikha sakte.', nearHow: ' Masjid card par "Masjid ki location update karo" dabakar add karein.',
@@ -1932,7 +1932,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearBtn: 'Show Mosques Near Me', nearFinding: 'Finding your location...',
       nearDenied: 'Location permission was not given. Allow Location in your phone or browser settings (the website must be opened on https).',
       nearFail: 'Could not get your location. Check GPS and internet and try again.', nearNoSupport: 'Location is not available on this phone or browser.',
-      nearOn: 'Mosques near you ({n}), nearest first', nearAcc: 'Location accuracy: ±{m} m', nearLine: 'Distance is in a straight line; road distance may differ.',
+      nearOn: 'Mosques near you\u00a0({n}), nearest first', nearAcc: 'Location accuracy: ±{m} m', nearLine: 'Distance is in a straight line; road distance may differ.',
       nearOff: 'Show all masjids', nearRefresh: 'Refresh location',
       nearMissing: '{n} masjids have no location added yet, so they are not shown here.', nearMissing1: '{n} masjid has no location added yet, so it is not shown here.',
       nearNone: 'No masjid has a location yet, so distance cannot be shown.', nearHow: ' Tap "Update masjid location" on a masjid card to add it.',
@@ -1950,7 +1950,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearBtn: 'میرے قریب کی مساجد دکھائیں', nearFinding: 'آپ کی لوکیشن تلاش کی جا رہی ہے...',
       nearDenied: 'لوکیشن کی اجازت نہیں ملی۔ فون یا براؤزر کی سیٹنگز میں لوکیشن کی اجازت دیں (ویب سائٹ https پر کھلی ہونی چاہیے)۔',
       nearFail: 'لوکیشن نہیں مل سکی۔ GPS اور انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', nearNoSupport: 'اس فون یا براؤزر میں لوکیشن دستیاب نہیں۔',
-      nearOn: 'آپ کے قریب کی مساجد ({n})، قریب ترین پہلے', nearAcc: 'لوکیشن کا اندازہ: ±{m} میٹر', nearLine: 'فاصلہ سیدھی لکیر میں ہے، سڑک کا فاصلہ مختلف ہو سکتا ہے۔',
+      nearOn: 'آپ کے قریب کی مساجد\u00a0({n})، قریب ترین پہلے', nearAcc: 'لوکیشن کا اندازہ: ±{m} میٹر', nearLine: 'فاصلہ سیدھی لکیر میں ہے، سڑک کا فاصلہ مختلف ہو سکتا ہے۔',
       nearOff: 'تمام مساجد دکھائیں', nearRefresh: 'لوکیشن دوبارہ لیں',
       nearMissing: '{n} مساجد کی لوکیشن ابھی شامل نہیں ہوئی، اس لیے وہ یہاں نہیں ہیں۔', nearMissing1: '{n} مسجد کی لوکیشن ابھی شامل نہیں ہوئی، اس لیے وہ یہاں نہیں ہے۔',
       nearNone: 'ابھی کسی مسجد کی لوکیشن شامل نہیں ہوئی، اس لیے فاصلہ نہیں دکھا سکتے۔', nearHow: ' مسجد کارڈ پر "مسجد کی لوکیشن اپڈیٹ کریں" دبا کر شامل کریں۔',
@@ -1968,7 +1968,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearBtn: 'મારી નજીકની મસ્જિદ બતાવો', nearFinding: 'તમારું લોકેશન શોધી રહ્યા છીએ...',
       nearDenied: 'લોકેશનની પરવાનગી મળી નથી. ફોન અથવા બ્રાઉઝરની સેટિંગ્સમાં લોકેશન allow કરો (વેબસાઇટ https પર ખુલ્લી હોવી જોઈએ).',
       nearFail: 'લોકેશન મળ્યું નથી. GPS અને ઇન્ટરનેટ ચેક કરી ફરી પ્રયત્ન કરો.', nearNoSupport: 'આ ફોન કે બ્રાઉઝરમાં લોકેશન ઉપલબ્ધ નથી.',
-      nearOn: 'તમારી નજીકની મસ્જિદ ({n}), સૌથી નજીકની પહેલાં', nearAcc: 'લોકેશનનો અંદાજ: ±{m} મી', nearLine: 'અંતર સીધી લીટીમાં છે, રસ્તાનું અંતર અલગ હોઈ શકે.',
+      nearOn: 'તમારી નજીકની મસ્જિદ\u00a0({n}), સૌથી નજીકની પહેલાં', nearAcc: 'લોકેશનનો અંદાજ: ±{m} મી', nearLine: 'અંતર સીધી લીટીમાં છે, રસ્તાનું અંતર અલગ હોઈ શકે.',
       nearOff: 'બધી મસ્જિદ બતાવો', nearRefresh: 'લોકેશન ફરી લો',
       nearMissing: '{n} મસ્જિદનું લોકેશન હજી ઉમેરાયું નથી, તેથી તે અહીં નથી.', nearMissing1: '{n} મસ્જિદનું લોકેશન હજી ઉમેરાયું નથી, તેથી તે અહીં નથી.',
       nearNone: 'હજી કોઈ મસ્જિદનું લોકેશન ઉમેરાયું નથી, તેથી અંતર બતાવી શકતા નથી.', nearHow: ' મસ્જિદ કાર્ડ પર "મસ્જિદનું લોકેશન અપડેટ કરો" દબાવી ઉમેરો.',
@@ -2186,7 +2186,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Jamaat ka waqt (HTML). "After Azaan" ho to: "After Azaan · lagbhag 6:04 PM" */
   var DOT = '\u00a0· ';   /* beech ka bindu pichhle shabd ke saath rahe: nayi line kabhi bindu se shuru na ho */
   function whenHTML(s) {
-    var tm = '<bdi dir="ltr">' + text12(s.time) + '</bdi>';
+    var tm = '<bdi dir="ltr">' + text12(s.time).replace(' ', '\u00a0') + '</bdi>';   /* "4:30 PM" kabhi do line mein na toote */
     return s.azaan ? esc(t('azaan')) + DOT + esc(t('about')) + ' ' + tm : tm;
   }
 

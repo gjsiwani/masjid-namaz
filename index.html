@@ -370,7 +370,9 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 /* upar: search (sabse zaroori) aur "mere paas"; badi screen par ek hi qatar mein */
 .tb-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 768px) { .tb-top { grid-template-columns: minmax(0, 1fr) auto; } }
-.near-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 6px 24px; border: 0; border-radius: 999px; background: var(--gold-grad); color: var(--ink); font: 800 1.02rem/1.2 var(--font-body); cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(140, 90, 10, .2); }
+.near-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 6px 24px; border: 0; border-radius: 999px; background: var(--gold-grad); color: var(--ink); font: 800 1.02rem/1.2 var(--font-body); text-wrap: balance; cursor: pointer; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(140, 90, 10, .2); }
+@media (max-width: 399.98px) { .near-btn { gap: 8px; padding-inline: 16px; } }   /* chhota phone: naam ek line mein */
+@media (max-width: 359.98px) { .near-btn { font-size: .96rem; } }
 .near-btn svg { width: 22px; height: 22px; flex: none; overflow: visible; }
 .nb-ico { position: relative; display: inline-flex; flex: none; }
 .nb-ico::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; pointer-events: none; }   /* radar jaisa chhalla */
@@ -391,8 +393,8 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .nb-t { color: var(--gold); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; }
 .nb-s, .nb-m { margin-top: 6px; color: var(--text-2); font-size: .94rem; }
 .nb-m { color: var(--text); }
-.nb-btns { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.nb-btns button { min-height: 48px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--text); font: 700 1rem/1.2 var(--font-body); cursor: pointer; }
+.nb-btns { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }   /* naam ek line mein; jagah kam ho to ek ke neeche ek */
+.nb-btns button { flex: 1 1 0; min-width: max-content; white-space: nowrap; min-height: 48px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--text); font: 700 1rem/1.2 var(--font-body); cursor: pointer; }
 .nb-btns button:disabled { opacity: .6; }
 /* beech mein: namaz ka filter, phir sort aur area (bahut chaudi screen par ek hi qatar mein) */
 .tb-mid { display: grid; gap: 12px; }

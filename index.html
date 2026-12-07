@@ -940,7 +940,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
 /* ---- Motion: sirf jab phone / computer ijazat de (reduce motion = koi animation nahi) ---- */
 @media (prefers-reduced-motion: no-preference) {
-  :root { interpolate-size: allow-keywords; transition: --sky-1 2.6s var(--ease), --sky-2 2.6s var(--ease), --sky-3 2.6s var(--ease), --sky-glow 2.6s var(--ease), --night 2.6s var(--ease); }
+  :root { interpolate-size: allow-keywords; }   /* aasmaan ke rang par transition nahi: :root par chalti animation poore page ki styling har frame dobara karwati thi (page der se dikhta tha); rang har minute thoda hi badalta hai */
   .dot, .pill.green i, .pill.yellow i { animation: pulse 1.6s ease-in-out infinite; }
   .is-night .sky-stars i:nth-child(3) { animation: twinkle 5s ease-in-out infinite alternate; }   /* sirf bade taare timtimaate hain (halka kaam) */
   .is-night .sky::before { animation: meteor 13s linear 5s infinite; }

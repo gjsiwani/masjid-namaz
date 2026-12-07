@@ -2487,15 +2487,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      AASMAAN (sirf sajawat, screen reader ise nahi padhta). Rang chune hue shehar ke aaj ke namaz ke waqt se
      chalta hai: raat (taare), Fajr, suraj nikalna, din, Asr, Maghrib, Isha. Har minute badalta hai.
      ===================================================================== */
-  var SKY = [   /* [waqt, us waqt se minute (- pehle, + baad), upar, beech, neeche, roshni [r, g, b, a], raat 0-1] */
+  var SKY = [   /* [waqt, us waqt se minute (- pehle, + baad), upar, beech, neeche, roshni [r, g, b, a], raat 0-1]
+                   din ke rang itne hi gehre rakhein ki aasmaan par likha halka text saaf padha jaaye (WCAG AA) */
     ['fajr', -50, '#03050F', '#070B22', '#120F33', [110, 100, 255, .2], 1],
     ['fajr', 0, '#050A22', '#0F1440', '#2A1F55', [150, 110, 240, .3], .85],
-    ['sunrise', -12, '#0B1940', '#2A2A60', '#4D2D5E', [255, 135, 110, .55], .3],
-    ['sunrise', 30, '#0A2A52', '#14406E', '#23426A', [255, 200, 140, .42], 0],
-    ['zuhr', 0, '#072A4C', '#0E4370', '#145A7E', [150, 220, 255, .3], 0],
-    ['asr', 0, '#08284A', '#123E66', '#2A4A62', [255, 205, 130, .4], 0],
-    ['maghrib', -40, '#0F1F4A', '#2A2D5C', '#5A3550', [255, 160, 80, .55], 0],
-    ['maghrib', 0, '#0E1240', '#2E1C55', '#5E2346', [255, 100, 80, .6], .15],
+    ['sunrise', -12, '#0B1940', '#202048', '#3A2247', [255, 135, 110, .30], .3],
+    ['sunrise', 30, '#0A2A52', '#0F3053', '#1A3250', [255, 200, 140, .23], 0],
+    ['zuhr', 0, '#072A4C', '#0B3254', '#0F445F', [150, 220, 255, .17], 0],
+    ['asr', 0, '#08284A', '#0E2F4D', '#20384A', [255, 205, 130, .22], 0],
+    ['maghrib', -40, '#0F1F4A', '#202245', '#44283C', [255, 160, 80, .30], 0],
+    ['maghrib', 0, '#0E1240', '#231540', '#471A35', [255, 100, 80, .33], .15],
     ['maghrib', 25, '#070B2C', '#181A4C', '#2E1D52', [200, 100, 180, .38], .6],
     ['isha', 0, '#04071C', '#0B0F33', '#1A1544', [140, 110, 230, .24], .9],
     ['isha', 70, '#03050F', '#070B22', '#120F33', [110, 100, 255, .2], 1]

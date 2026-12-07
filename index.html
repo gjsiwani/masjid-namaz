@@ -771,7 +771,9 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
 .dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); color: var(--text); font: 400 1.1rem var(--font-body); }
 .dialog select { font-weight: 700; }
-.dialog input::placeholder { color: #AEB3CC; }
+.dialog input::placeholder { color: #9096B2; opacity: 1; }   /* bhare hue waqt (safed) se alag dikhe */
+.dialog input[type="text"] { text-overflow: ellipsis; }
+@media (max-width: 359.98px) { .dialog input[type="text"] { padding-inline: 12px; } }
 .dialog input:focus-visible, .dialog select:focus-visible { outline: 0; border-color: var(--gold-2); box-shadow: 0 0 0 4px rgba(244, 195, 90, .22); }
 .dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgba(255, 201, 77, .1); border: 1px solid rgba(255, 201, 77, .42); color: #FFE5A8; font-weight: 700; font-size: 1rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
@@ -804,7 +806,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .loc-name { margin: 0; font-weight: 800; font-size: 1.05rem; overflow-wrap: anywhere; }
 .loc-cur { margin: 2px 0 0; color: var(--text-3); font-size: .95rem; }
 #locGpsBtn { width: 100%; margin-top: 16px; padding: 8px 14px; line-height: 1.25; }
-.map-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 18px; }
+.map-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .map-search .ghost { padding: 0 18px; }
 .map-res { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .map-res button { width: 100%; min-height: 48px; padding: 8px 12px; text-align: start; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .05); color: var(--text); font: 400 1rem/1.3 var(--font-body); cursor: pointer; }
@@ -1265,8 +1267,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <button class="save" type="button" id="locGpsBtn" data-i="locGps">Main masjid mein hoon: meri location lo</button>
       <p class="hint" data-i="locGpsHint"></p>
       <div id="mapTools" hidden>
+        <label for="mapQ" data-i="mapSearchPh">Map par jagah dhoondho</label>
         <div class="map-search">
-          <input id="mapQ" type="text" placeholder="" data-ph="mapSearchPh" data-al="mapSearchPh" autocomplete="off" enterkeyhint="search">
+          <input id="mapQ" type="text" placeholder="" data-ph="mapSearchEg" autocomplete="off" enterkeyhint="search">
           <button class="ghost" type="button" id="mapGo" data-i="mapSearchBtn">Dhoondho</button>
         </div>
         <ul class="map-res" id="mapRes"></ul>
@@ -1977,7 +1980,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- Map picker: text ---- */
   var STR_MAP = {
     "hing": {
-      "mapSearchPh": "Map par jagah dhoondho (jaise: Vazirabad Nanded)",
+      "mapSearchPh": "Map par jagah dhoondho",
+      "mapSearchEg": "Jaise: Vazirabad",
       "mapSearchBtn": "Dhoondho",
       "mapFind": "Is area ki masjid dikhao",
       "mapLoading": "Map load ho raha hai...",
@@ -1993,7 +1997,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       "mapFound": "Map par {n} masjid mili. Kisi par tap karke chunein."
     },
     "en": {
-      "mapSearchPh": "Search a place on the map (e.g. Vazirabad Nanded)",
+      "mapSearchPh": "Search a place on the map",
+      "mapSearchEg": "e.g. Vazirabad",
       "mapSearchBtn": "Search",
       "mapFind": "Show masjids in this area",
       "mapLoading": "Loading map...",
@@ -2009,7 +2014,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       "mapFound": "Found {n} masjids on the map. Tap one to select it."
     },
     "ur": {
-      "mapSearchPh": "نقشے پر جگہ تلاش کریں (جیسے: وزیرآباد ناندیڑ)",
+      "mapSearchPh": "نقشے پر جگہ تلاش کریں",
+      "mapSearchEg": "جیسے: وزیرآباد",
       "mapSearchBtn": "تلاش",
       "mapFind": "اس علاقے کی مساجد دکھائیں",
       "mapLoading": "نقشہ لوڈ ہو رہا ہے...",
@@ -2025,7 +2031,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       "mapFound": "نقشے پر {n} مساجد ملیں۔ کسی پر ٹیپ کر کے منتخب کریں۔"
     },
     "gu": {
-      "mapSearchPh": "નકશા પર જગ્યા શોધો (જેમ કે: વઝીરાબાદ નાંદેડ)",
+      "mapSearchPh": "નકશા પર જગ્યા શોધો",
+      "mapSearchEg": "જેમ કે: વઝીરાબાદ",
       "mapSearchBtn": "શોધો",
       "mapFind": "આ વિસ્તારની મસ્જિદ બતાવો",
       "mapLoading": "નકશો લોડ થઈ રહ્યો છે...",

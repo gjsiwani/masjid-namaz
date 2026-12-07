@@ -443,9 +443,14 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .sw.x { background: #8C91AE; }
 
 /* ---- Kitni masjid dikh rahi hain + "jamaat sab masjidon mein ho gayi" ---- */
-.count { display: flex; align-items: center; gap: 14px; margin: 46px 2px 28px; color: var(--text); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; }
+.count { display: flex; align-items: center; gap: 14px; margin: 46px 2px 28px; color: var(--text); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
 .count::before { content: ""; width: 38px; height: 1px; flex: none; background: linear-gradient(90deg, var(--gold), transparent); }
 .count::after { content: ""; flex: 1 1 0; min-width: 20px; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+@media (max-width: 479.98px) {   /* phone: "27 mein se 1–6 masjid..." ek line mein */
+  .count { gap: 10px; font-size: 1.15rem; }
+  .count::before { width: 24px; }
+  .count::after { min-width: 0; }
+}
 [dir="rtl"] .count::before { background: linear-gradient(270deg, var(--gold), transparent); }
 [dir="rtl"] .count::after { background: linear-gradient(270deg, var(--line-2), transparent); }
 .count:empty { display: none; }

@@ -2708,7 +2708,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pool = pool || nearPool();
     var missing = MASJIDS.filter(function (m) { return !hasLL(m); }).length;
     $('nearT').textContent = t('nearOn', { n: pool.length });
-    $('nearS').textContent = t('nearAcc', { m: Math.round(userPos.acc || 0) }) + DOT + t('nearLine');
+    $('nearS').textContent = (userPos.acc >= 1 ? t('nearAcc', { m: Math.round(userPos.acc) }) + DOT : '') + t('nearLine');   /* andaza na mile to "±0 m" nahi */
     var note = !pool.length ? t('nearNone') + (DB ? t('nearHow') : '') : (missing ? tn('nearMissing', missing, { n: missing }) : '');
     $('nearM').textContent = note; $('nearM').hidden = !note;
   }
@@ -3579,7 +3579,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (!okLL(lat, lng)) { locMsg(t('locOut')); return false; }
     draft = { lat: round5(lat), lng: round5(lng) };
     var txt = t('locGot', { c: draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) });
-    if (acc) txt += DOT + t('locAcc', { m: Math.round(acc) });
+    if (acc >= 1) txt += DOT + t('locAcc', { m: Math.round(acc) });
     $('locRes').textContent = txt; $('locRes').hidden = false;
     locMsg(acc && acc > 100 ? t('locWeak') : '');
     $('locSave').disabled = false;

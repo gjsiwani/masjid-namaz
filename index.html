@@ -684,12 +684,15 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .info a { color: var(--gold-2); font-weight: 700; }
 
 /* buttons */
-.actions { padding: 12px 18px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.actions { padding: 12px 18px 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+/* dono button barabar; naam hamesha ek line mein. Card itna patla ho ki dono ek qatar mein na samayein to ek ke neeche ek (poori chaudai) */
+.actions .btn { flex: 1 1 0; min-width: max-content; padding-inline: 8px; white-space: nowrap; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 10px; border-radius: 999px; border: 1px solid transparent; text-align: center; text-decoration: none; font: 700 .98rem/1.2 var(--font-body); cursor: pointer; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.map { background: rgba(255, 255, 255, .06); color: var(--text); border-color: var(--line-2); }
 .btn.dir { background: var(--gold-grad); color: var(--ink); font-weight: 800; box-shadow: var(--glow-gold), inset 0 1px 0 rgba(255, 255, 255, .5); }
-.btn.loc { grid-column: 1 / -1; background: transparent; color: var(--text-2); border: 1.5px dashed var(--line-2); }
+.btn.loc { background: transparent; color: var(--text-2); border: 1.5px dashed var(--line-2); }
+.actions .btn.loc { flex-basis: 100%; min-width: 0; padding-inline: 10px; white-space: normal; }   /* apni poori qatar; lamba naam do line mein aa sakta hai */
 .btn.loc.todo { background: rgba(255, 201, 77, .08); border: 1px solid rgba(255, 201, 77, .45); color: #FFE5A8; }
 
 /* card ke neeche: kab update hua */

@@ -131,7 +131,7 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 | `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
 | `posters/` | Programme posters (see Add a programme) |
 | `programs/` | Full programme messages, one page each (see Add a programme) |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js`, `tests/tpolish.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages, the app, finishing details) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -145,7 +145,7 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js` and `tapp.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js`, `tapp.js` and `tpolish.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 

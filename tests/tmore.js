@@ -197,7 +197,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const ico = fs.readFileSync(file('favicon.ico'));
   chk('favicon.ico holds 16, 32 and 48 px images', ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).join() === '16,32,48');
   const site = meta('property', 'og:url'), img = meta('property', 'og:image'), imgFile = img.slice(site.length);
-  chk('link preview: title, description and a small 1200 x 630 image', site === 'https://praynamazwithjamat.netlify.app/' && img.startsWith(site) && fs.existsSync(file(imgFile)) &&
+  chk('link preview: title, description and a small 1200 x 630 image', site === 'https://jamatfinder.com/' && img.startsWith(site) && fs.existsSync(file(imgFile)) &&
     jpgSize(imgFile) === meta('property', 'og:image:width') + 'x' + meta('property', 'og:image:height') && jpgSize(imgFile) === '1200x630' && fs.statSync(file(imgFile)).size < 300000 &&
     !!meta('property', 'og:title') && !!meta('property', 'og:description') && meta('name', 'twitter:card') === 'summary_large_image', { site, img, size: jpgSize(imgFile) });
   const man = JSON.parse(fs.readFileSync(file('manifest.webmanifest'), 'utf8'));

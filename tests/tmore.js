@@ -159,7 +159,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('Isha at 5:00 AM is refused', f2.open && /^Isha time looks wrong\. It should be between 6:\d\d PM and 11:59 PM\.$/.test(f2.msg) && f2.focus === 'u-isha', f2);
   await upg.fill('#u-isha', '7:45 PM'); await upg.fill('#u-jumuah', '2:30 PM');
   const f3 = await trySave('jumuah2', '1:00 PM');
-  chk('a 2nd Jumuah before the 1st is refused', f3.open && f3.msg === 'The 2nd Jumuah jamaat should be after the 1st.' && f3.focus === 'u-jumuah2', f3);
+  chk('a 2nd Jumuah before the 1st is refused', f3.open && f3.msg === 'The 2nd Jumuah jamat should be after the 1st.' && f3.focus === 'u-jumuah2', f3);
   await upg.fill('#u-area', 'x'.repeat(200));
   const areaLen = (await upg.inputValue('#u-area')).length;
   await upg.fill('#u-area', 'Hyder Bagh');

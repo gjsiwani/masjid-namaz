@@ -2,7 +2,7 @@
 
 *Pray namaz with jama’at.* Live at [jamatfinder.com](https://jamatfinder.com/).
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
+A simple website that shows **jamat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -17,8 +17,8 @@ There is no build step and no dependency to install.
 
 ## Features
 
-- **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
-- **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested. When a namaz's jamaat is over at every masjid, one message above the list says so and shows the next jamaat.
+- **Masjid cards** per city: next jamat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
+- **Colour status**: green when the jamat is within 15 minutes, yellow within 30, grey when it is over. If a jamat is missed, nearby alternatives are suggested. When a namaz's jamat is over at every masjid, one message above the list says so and shows the next jamat.
 - **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
@@ -30,7 +30,7 @@ There is no build step and no dependency to install.
 - **Program Calendar**: the Calendar button in the Programs section opens a month calendar (English and Islamic dates) where a gold dot marks each day with a programme, repeating ones included. Tap a day to see its programmes (time, title, masjid) and "View details" to go to the programme in the list. It covers today and the next 12 months.
 - **Search, prayer filter, sort and area filter**, with a "Clear filters" button that appears while a search, prayer or area filter is on.
 - **Pages**: the list shows a few masajid at a time, 6 on a phone, 8 on a tablet and 9 on a laptop, with page buttons below it ("Page 2 of 5" on a phone). A new search, filter, sort or city starts again from page 1. On a tablet or laptop every card is the same size, so the buttons of the cards line up.
-- **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
+- **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamat. The location stays in memory only and is never saved.
 - **Update masjid location** (shown once the shared database is set up): a namazi can set the exact location of a masjid by
   - GPS ("I am at the masjid"),
   - tapping or dragging a pin on the map, or searching a place,
@@ -73,7 +73,7 @@ M('Masjid E Younus', 'Opp Railway Station', {
 ```
 
 - Fill in only what you know. Nothing is filled with placeholder values: a masjid without `times` shows "Time not added yet", and imam, contact and facilities appear only when given.
-- Maghrib can be `'After Azaan'`: its jamaat is then taken as 5 minutes after the city's Maghrib time (`MAGHRIB_GAP` in `index.html`). Jumuah can be a list for two jamaats, for example `['13:10', '14:30']`.
+- Maghrib can be `'After Azaan'`: its jamat is then taken as 5 minutes after the city's Maghrib time (`MAGHRIB_GAP` in `index.html`). Jumuah can be a list for two jamats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
 ### Add a programme

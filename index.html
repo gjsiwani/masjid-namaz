@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jamat Finder - Nanded</title>
-<meta name="description" content="Pray namaz with jama’at. Jamat timings of masajid in Nanded and Mumbra: the next jamat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
+<meta name="description" content="Pray namaz with jamat. Jamat timings of masajid in Nanded and Mumbra: the next jamat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
 <meta name="theme-color" content="#0D1238">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 <!-- Link preview (WhatsApp, Facebook, X). These two links must be full addresses: change them if the site moves. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jamat Finder">
-<meta property="og:title" content="Jamat Finder – Pray namaz with jama’at">
+<meta property="og:title" content="Jamat Finder – Pray namaz with jamat">
 <meta property="og:description" content="Jamat timings of masajid: the next jamat at every masjid, today's prayer times and the Islamic date.">
 <meta property="og:url" content="https://jamatfinder.com/">
 <meta property="og:image" content="https://jamatfinder.com/icons/og-image.jpg">
@@ -116,7 +116,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain), aur tircha (italic) nahi */
 :is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title, .pcal-title) { letter-spacing: normal; }
-:is(:lang(ur), :lang(gu)) :is(.hijri, h1 .acc, .count, .tagline) { font-style: normal; }
+:is(:lang(ur), :lang(gu)) :is(.hijri, h1 .acc, .count, .tagline, .hero-tag) { font-style: normal; }
 
 /* ---- Aasmaan (sky): poore page ke peeche, apni jagah par ruka hua. Rang script badalta hai. ---- */
 .sky {
@@ -221,7 +221,8 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .top-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; padding-top: 28px; } }
 .hero { width: min(100%, 640px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .clock { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.clock-label { display: inline-flex; align-items: center; gap: 10px; padding: 3px 17px 5px; border-radius: 999px; background: rgba(4, 7, 20, .5); border: 1px solid var(--line); color: var(--gold-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: 1.08rem; line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
+.hero-tag { margin: 0 0 12px; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.2rem, 4.4vw, 1.5rem); line-height: 1.3; color: var(--gold-2); text-wrap: balance; text-shadow: 0 2px 16px rgba(0, 0, 0, .35); }   /* tagline, ghadi ke upar */
+.clock-label { display: inline-flex; align-items: center; gap: 12px; padding: 4px 22px 7px; border-radius: 999px; background: rgba(4, 7, 20, .5); border: 1px solid var(--line); color: var(--gold-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.45rem, 5.6vw, 1.8rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--jade); box-shadow: 0 0 0 4px rgba(62, 230, 169, .16), 0 0 12px rgba(62, 230, 169, .8); }
 /* Gumbad (dome): uski lakeer suraj ka raasta hai. Din mein suraj, raat mein chand; har waqt ka nishaan;
    minar ke diye = Fajr (baayen) aur Isha (daayen). Ghadi gumbad ke andar. */
@@ -1085,6 +1086,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <section class="view" id="viewNamaz" aria-label="Namaz" data-al="tabNamaz">
   <div class="top-grid">
   <div class="hero">
+    <p class="hero-tag" data-i="tagline">Namaz jamat ke saath padhein</p>   <!-- site ki tagline, page ke sabse upar -->
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
       <div class="clock-label" lang="ar" dir="rtl"><span class="dot" aria-hidden="true"></span><span>أَوْقَاتُ الصَّلَاة</span></div>   <!-- Awqat-us-Salah: namaz ke waqt -->
       <!-- Masjid: gumbad ki lakeer suraj ka raasta hai (script suraj / chand aur waqt ke nishaan rakhta hai). Sirf sajawat. -->
@@ -1230,7 +1232,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   </section>
 
   <div class="callig" lang="ar" dir="rtl" aria-hidden="true" data-reveal="up">حَيَّ عَلَى الصَّلَاةِ</div>
-  <p class="tagline" data-i="tagline">Namaz jama’at ke saath padhein</p>
+  <p class="tagline" data-i="tagline">Namaz jamat ke saath padhein</p>
   <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
 </main>
 
@@ -1729,7 +1731,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'Namaz ke hisaab se filter', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Rang ka matlab', legG: 'Hara: 15 min ke andar jamat', legY: 'Peela: 30 min ke andar jamat', legX: 'Grey: jamat ho gayi',
       emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur Area saaf karein',
-      foot: 'Namaz se pehle masjid se waqt confirm karein.', tagline: 'Namaz jama’at ke saath padhein',
+      foot: 'Namaz se pehle masjid se waqt confirm karein.', tagline: 'Namaz jamat ke saath padhein',
       total: 'Total Masjids: {n}',
       count: '{n} masjid dikh rahe hain', count1: '{n} masjid dikh rahi hai', countP: '\u00a0· {p} jamat',
       syncLocal: 'Shared database abhi set nahi hui. Time sirf is phone mein save hota hai.', syncChecking: 'Naya time check ho raha hai...',
@@ -1777,7 +1779,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       fAria: 'Filter by prayer', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Colour meaning', legG: 'Green: jamat within 15 min', legY: 'Yellow: jamat within 30 min', legX: 'Grey: jamat is over',
       emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and area',
-      foot: 'Please confirm the time with the masjid before prayer.', tagline: 'Pray namaz with jama’at',
+      foot: 'Please confirm the time with the masjid before prayer.', tagline: 'Pray namaz with jamat',
       total: 'Total Masjids: {n}',
       count: 'Showing {n} masjids', count1: 'Showing {n} masjid', countP: '\u00a0· {p} jamat',
       syncLocal: 'Shared database is not set up yet. Times are saved only on this phone.', syncChecking: 'Checking for new times...',

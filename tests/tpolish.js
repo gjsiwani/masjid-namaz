@@ -172,7 +172,7 @@ const wrapped = sels => {
 
   // 11. name, tagline and the clock's headings
   {
-    const want = { hing: ['Jamat Finder', 'Namaz jama’at ke saath padhein', 'India Standard Time (IST)'], en: ['Jamat Finder', 'Pray namaz with jama’at', 'India Standard Time (IST)'],
+    const want = { hing: ['Jamat Finder', 'Namaz jamat ke saath padhein', 'India Standard Time (IST)'], en: ['Jamat Finder', 'Pray namaz with jamat', 'India Standard Time (IST)'],
       ur: ['جماعت فائنڈر', 'نماز باجماعت ادا کریں', 'انڈین اسٹینڈرڈ ٹائم (IST)'], gu: ['જમાત ફાઇન્ડર', 'નમાજ જમાત સાથે પઢો', 'ઇન્ડિયન સ્ટાન્ડર્ડ ટાઈમ (IST)'] };
     const seen = {}, bad = [];
     for (const lang of LANGS) for (const w of [320, 390, 768, 1440]) {
@@ -181,20 +181,20 @@ const wrapped = sels => {
         const tz = document.querySelector('.stage .tz'), t = document.querySelector('.stage .time'), st = document.querySelector('.stage'), a = tz.getBoundingClientRect(), b = t.getBoundingClientRect(), s = st.getBoundingClientRect();
         const rg = document.createRange(); rg.selectNodeContents(tz); const lines = new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size;
         const k = s.width / 400, half = Math.sqrt(Math.max(0, 150 * 150 - (198 - (a.top - s.top) / k) ** 2)) * k;   /* the dome: centre (200, 198), radius 150 in its 400 x 210 box */
-        const label = document.querySelector('.clock-label');
-        return { brand: document.querySelector('.brand-name').textContent, tagline: document.querySelector('.tagline').textContent, tz: tz.textContent, title: document.title,
+        const label = document.querySelector('.clock-label'), top = document.querySelector('.hero-tag');
+        return { brand: document.querySelector('.brand-name').textContent, tagline: document.querySelector('.tagline').textContent, heroTag: top.textContent, tagAbove: top.getBoundingClientRect().bottom <= label.getBoundingClientRect().top, tz: tz.textContent, title: document.title,
           arabic: label.textContent.trim(), arLang: label.getAttribute('lang'), under: a.top >= b.bottom - 2, lines, inDome: rg.getBoundingClientRect().width / 2 <= half - 4 && a.bottom <= s.top + 197.8 * k };
       });
       seen[lang] = r;
-      if (r.brand !== want[lang][0] || r.tagline !== want[lang][1] || r.tz !== want[lang][2] || r.title !== 'Jamat Finder - Nanded' || r.arabic !== 'أَوْقَاتُ الصَّلَاة' || r.arLang !== 'ar' || !r.under || r.lines !== 1 || !r.inDome) bad.push({ lang, w, ...r });
+      if (r.brand !== want[lang][0] || r.tagline !== want[lang][1] || r.heroTag !== want[lang][1] || !r.tagAbove || r.tz !== want[lang][2] || r.title !== 'Jamat Finder - Nanded' || r.arabic !== 'أَوْقَاتُ الصَّلَاة' || r.arLang !== 'ar' || !r.under || r.lines !== 1 || !r.inDome) bad.push({ lang, w, ...r });
       await pg.done();
     }
-    chk('"Jamat Finder" in the header and tab title, the tagline in the footer, "أَوْقَاتُ الصَّلَاة" above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
+    chk('"Jamat Finder" in the header and tab title, the tagline at the top (above the Arabic heading) and in the footer, "أَوْقَاتُ الصَّلَاة" above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
     const fs = require('fs'), html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), man = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
     const meta = n => (html.match(new RegExp('<meta (?:name|property)="' + n + '" content="([^"]*)">')) || [])[1];
     chk('link preview, search description and app description carry the name and tagline; previews point to jamatfinder.com',
-      meta('og:title') === 'Jamat Finder – Pray namaz with jama’at' && meta('og:site_name') === 'Jamat Finder' && meta('description').startsWith('Pray namaz with jama’at. ') &&
-      meta('og:url') === 'https://jamatfinder.com/' && meta('og:image') === 'https://jamatfinder.com/icons/og-image.jpg' && man.description.startsWith('Pray namaz with jama’at') && !/Masjid Jamaa?t Times/i.test(html),
+      meta('og:title') === 'Jamat Finder – Pray namaz with jamat' && meta('og:site_name') === 'Jamat Finder' && meta('description').startsWith('Pray namaz with jamat. ') &&
+      meta('og:url') === 'https://jamatfinder.com/' && meta('og:image') === 'https://jamatfinder.com/icons/og-image.jpg' && man.description.startsWith('Pray namaz with jamat. ') && !/Masjid Jamaa?t Times/i.test(html),
       { title: meta('og:title'), url: meta('og:url'), image: meta('og:image'), desc: man.description });
   }
 
@@ -205,19 +205,19 @@ const wrapped = sels => {
       const pg = await page({ lang, db: true });
       const r = await pg.evaluate(() => {
         const out = [], wk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        for (let n; (n = wk.nextNode());) if (!n.parentElement.closest('script, style') && /jamaat/i.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 60));
-        document.querySelectorAll('[placeholder], [aria-label], [title], [alt]').forEach(e => ['placeholder', 'aria-label', 'title', 'alt'].forEach(a => { const v = e.getAttribute(a); if (v && /jamaat/i.test(v)) out.push(a + ': ' + v); }));
-        if (/jamaat/i.test(document.title)) out.push('title: ' + document.title);
+        for (let n; (n = wk.nextNode());) if (!n.parentElement.closest('script, style') && /jamaat|jama[’']at/i.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 60));
+        document.querySelectorAll('[placeholder], [aria-label], [title], [alt]').forEach(e => ['placeholder', 'aria-label', 'title', 'alt'].forEach(a => { const v = e.getAttribute(a); if (v && /jamaat|jama[’']at/i.test(v)) out.push(a + ': ' + v); }));
+        if (/jamaat|jama[’']at/i.test(document.title)) out.push('title: ' + document.title);
         return { out, acc: (document.querySelector('.intro h1 .acc') || {}).textContent };
       });
       if (r.out.length || r.acc !== 'Jamat') left.push({ lang, ...r });
       await pg.done();
     }
     const fs = require('fs'), path = require('path'), html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-    const metas = [...html.matchAll(/<meta (?:name|property)="[^"]+" content="([^"]*)">/g)].map(m => m[1]).filter(v => /jamaat/i.test(v));
+    const metas = [...html.matchAll(/<meta (?:name|property)="[^"]+" content="([^"]*)">/g)].map(m => m[1]).filter(v => /jamaat|jama[’']at/i.test(v));
     const man = fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8');
-    chk('"Jamat" with one a in all text, spoken labels, page descriptions and the app manifest (English and Hinglish); the heading\'s gold word is "Jamat"',
-      !left.length && !metas.length && !/jamaat/i.test(man), { left, metas });
+    chk('"Jamat" with one a (no "jamaat", no "jama’at") in all text, spoken labels, page descriptions and the app manifest (English and Hinglish); the heading\'s gold word is "Jamat"',
+      !left.length && !metas.length && !/jamaat|jama[’']at/i.test(man), { left, metas });
   }
 
   chk('no page errors', !errs.length, errs);

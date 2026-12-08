@@ -73,7 +73,7 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
     h1[0] > h0[0] && h1[1] === h1[0] && h1[2] === h1[0] && h1.slice(3).every(h => h <= h0[3] && h < h1[0]) && same(h2) && h2[0] === h0[0], { h0, h1, h2 });
   // anything that changes the list goes back to page 1
   await pg.click('.chip[data-p="isha"]'); s = await state(pg);
-  chk('a namaz filter goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids · Isha jamaat', s);
+  chk('a namaz filter goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids · Isha jamat', s);
   await pg.click('.chip[data-p="all"]'); await pg.click('#pager .pager-next');
   await pg.selectOption('#sort', 'name'); s = await state(pg);
   chk('a new sort goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);

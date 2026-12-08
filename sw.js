@@ -1,11 +1,11 @@
-/* Masjid Jamaat Times: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
+/* Jamat Finder: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
    - Page (index.html, program ke pages): pehle internet se, taaki naye waqt turant dikhein. Internet na ho
      (ya 4 second mein jawab na aaye) to pichhli saved copy.
    - Icons, posters, fonts: saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).
    - Database (Firebase), map aur jagah ki search: hamesha internet se, kabhi save nahi hoti.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
    index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
-var VERSION = 'v1';
+var VERSION = 'v2';   /* v2: app ka naam Jamat Finder; install ki hui app ko manifest ki nayi copy turant mile */
 var CACHE = 'mjt-' + VERSION;
 var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

@@ -63,7 +63,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
     v.namaz && !v.progs && v.hash === '' && v.current.join() === 'namaz,namaz' && v.badge === '2' && v.badgeSr === ', 2 in the next 7 days' && !v.oldStrip && !/Program (today|tomorrow)/.test(tagText), { v, tagText });
   await pg.click(await tab(pg, 'programs')); await pg.waitForTimeout(200); v = await view(pg);
   chk('Programs tab: address #programs, only the Programs view shown, both tab bars mark it, title and focus move to it',
-    v.hash === '#programs' && v.progs && !v.namaz && v.current.join() === 'programs,programs' && /^Programs & Gatherings - Masjid Jamaat Times - Nanded$/.test(v.title) && v.focus === 'viewProgs', v);
+    v.hash === '#programs' && v.progs && !v.namaz && v.current.join() === 'programs,programs' && /^Programs & Gatherings - Jamat Finder - Nanded$/.test(v.title) && v.focus === 'viewProgs', v);
   chk('Programs view: lead names the city, "2 upcoming", grouped by day: Today (Thu 3 Dec) and Sunday 6 Dec "in 3 days", each with its Islamic date',
     /masajid of Nanded/.test(v.lead) && v.count === '2 upcoming' && v.days.length === 2 &&
     v.days[0].today && /^Today, Thursday, 3 December 2026$/.test(v.days[0].h2) && v.days[0].tile === 'Dec 3' && /1448 AH$/.test(v.days[0].hijri) &&
@@ -91,7 +91,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   // browser Back / Forward between the two views
   await pg.goBack(); await pg.waitForTimeout(150); const back = await view(pg);
   await pg.goForward(); await pg.waitForTimeout(150); const fwd = await view(pg);
-  chk('Back returns to Namaz, Forward to Programs', back.namaz && !back.progs && back.hash === '' && back.current[0] === 'namaz' && /^Masjid Jamaat Times - Nanded$/.test(back.title) &&
+  chk('Back returns to Namaz, Forward to Programs', back.namaz && !back.progs && back.hash === '' && back.current[0] === 'namaz' && /^Jamat Finder - Nanded$/.test(back.title) &&
     fwd.progs && fwd.hash === '#programs' && fwd.current[0] === 'programs', { back, fwd });
   // tapping the open tab again goes to the top, without a new history entry
   await pg.evaluate(() => window.scrollTo(0, 700)); const hl = await pg.evaluate(() => history.length);

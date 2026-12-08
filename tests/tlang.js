@@ -9,7 +9,7 @@ const { PAGE_URL, out } = require('./helpers');
   await pg.goto(PAGE_URL); await pg.waitForTimeout(400);
   console.log('DEFAULT', await pg.textContent('h1'), '| dir', await pg.evaluate(() => document.documentElement.dir));
   const ids = ['hing','en','ur','gu'];
-  const hinglishWords = /Karein|Dekho|Galat|Jamaat|Waqt|Abhi|Masjid ya|Peela|Hara|dikh|mein\b/;
+  const hinglishWords = /Karein|Dekho|Galat|Jamaa?t|Waqt|Abhi|Masjid ya|Peela|Hara|dikh|mein\b/;
   for (const id of ids) {
     await pg.click('#langBtn'); await pg.waitForTimeout(80);
     await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);

@@ -45,6 +45,10 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
     man.name && man.short_name && man.start_url === './' && man.scope === './' && man.display === 'standalone' && /^#[0-9A-F]{6}$/i.test(man.theme_color) &&
     icons.every(i => i.sizes === i.real) && icons.some(i => i.sizes === '192x192') && icons.some(i => i.sizes === '512x512' && i.purpose === 'any') &&
     icons.some(i => i.purpose === 'maskable') && man.shortcuts[0].url === './#programs' && pngSize(man.shortcuts[0].icons[0].src) === man.shortcuts[0].icons[0].sizes, { man, icons });
+  const appleTitle = (ORIGINAL.match(/<meta name="apple-mobile-web-app-title" content="([^"]*)">/) || [])[1];
+  chk('the installed app is called "Jamat Finder" (Android and computer: manifest name and short name; iPhone: home screen title)',
+    man.name === 'Jamat Finder' && man.short_name === 'Jamat Finder' && appleTitle === 'Jamat Finder', { name: man.name, short: man.short_name, appleTitle });
+  const CACHE = 'mjt-' + /var VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'))[1];   /* the service worker's current saved-files store */
 
   // 2. first visit: service worker in charge, the browser finds nothing missing for installing, and the files needed offline are saved
   let pg = await open();
@@ -56,12 +60,12 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
   let saved = null;
   for (let i = 0; i < 40 && !(saved && saved.missing.length === 0); i++) {
     await pg.waitForTimeout(250);
-    saved = await pg.evaluate(async () => {
-      const c = await caches.open('mjt-v1'), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
+    saved = await pg.evaluate(async CACHE => {
+      const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
       const want = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
         'posters/halqa-zikr-e-ilahi.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
-    });
+    }, CACHE);
   }
   chk('first visit saves what is needed offline: the page, icons, the current posters and program messages, and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
   await pg.close();
@@ -75,7 +79,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
   await pg.click('#pvList .pc-link'); await pg.waitForTimeout(700);
   const offMsg = await pg.evaluate(() => ({ path: location.pathname, h1: (document.querySelector('h1') || {}).textContent }));
   chk('no internet: the page opens from the saved copy (masjid list, date), Programs shows its poster, and the full message opens',
-    off.title === 'Masjid Jamaat Times - Nanded' && off.cards > 0 && /2026/.test(off.hero) && offProg.cards === 2 && offProg.poster.length === 1 && offProg.poster[0] &&
+    off.title === 'Jamat Finder - Nanded' && off.cards > 0 && /2026/.test(off.hero) && offProg.cards === 2 && offProg.poster.length === 1 && offProg.poster[0] &&
     offMsg.path === '/programs/jalsa-siddiq-e-akbar-2026-12-06.html' && offMsg.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', { off, offProg, offMsg });
   await pg.close();
   // the short note: when the internet goes while the page is open, and when the page is opened without internet

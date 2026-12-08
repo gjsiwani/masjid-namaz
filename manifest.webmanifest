@@ -1,7 +1,7 @@
 {
-  "name": "Masjid Jamaat Times",
-  "short_name": "Jamaat Times",
-  "description": "Jamaat timings of masajid, with today's prayer times and the Islamic date.",
+  "name": "Jamat Finder",
+  "short_name": "Jamat Finder",
+  "description": "Pray namaz with jama’at: jamat timings of masajid, with today's prayer times and the Islamic date.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

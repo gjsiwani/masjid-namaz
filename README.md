@@ -1,4 +1,6 @@
-# Masjid Jamaat Times
+# Jamat Finder
+
+*Pray namaz with jama’at.* Live at [jamatfinder.com](https://jamatfinder.com/).
 
 A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 

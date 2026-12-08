@@ -45,6 +45,9 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
     man.name && man.short_name && man.start_url === './' && man.scope === './' && man.display === 'standalone' && /^#[0-9A-F]{6}$/i.test(man.theme_color) &&
     icons.every(i => i.sizes === i.real) && icons.some(i => i.sizes === '192x192') && icons.some(i => i.sizes === '512x512' && i.purpose === 'any') &&
     icons.some(i => i.purpose === 'maskable') && man.shortcuts[0].url === './#programs' && pngSize(man.shortcuts[0].icons[0].src) === man.shortcuts[0].icons[0].sizes, { man, icons });
+  const appleTitle = (ORIGINAL.match(/<meta name="apple-mobile-web-app-title" content="([^"]*)">/) || [])[1];
+  chk('the installed app is called "Jamat Finder" (Android and computer: manifest name and short name; iPhone: home screen title)',
+    man.name === 'Jamat Finder' && man.short_name === 'Jamat Finder' && appleTitle === 'Jamat Finder', { name: man.name, short: man.short_name, appleTitle });
   const CACHE = 'mjt-' + /var VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'))[1];   /* the service worker's current saved-files store */
 
   // 2. first visit: service worker in charge, the browser finds nothing missing for installing, and the files needed offline are saved

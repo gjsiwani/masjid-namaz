@@ -221,7 +221,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .top-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; padding-top: 28px; } }
 .hero { width: min(100%, 640px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .clock { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.clock-label { display: inline-flex; align-items: center; gap: 9px; padding: 7px 15px; border-radius: 999px; background: rgba(4, 7, 20, .5); border: 1px solid var(--line); color: var(--gold-2); font-weight: 700; font-size: .74rem; line-height: 1.25; letter-spacing: .14em; text-transform: uppercase; }
+.clock-label { display: inline-flex; align-items: center; gap: 10px; padding: 3px 17px 5px; border-radius: 999px; background: rgba(4, 7, 20, .5); border: 1px solid var(--line); color: var(--gold-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: 1.08rem; line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--jade); box-shadow: 0 0 0 4px rgba(62, 230, 169, .16), 0 0 12px rgba(62, 230, 169, .8); }
 /* Gumbad (dome): uski lakeer suraj ka raasta hai. Din mein suraj, raat mein chand; har waqt ka nishaan;
    minar ke diye = Fajr (baayen) aur Isha (daayen). Ghadi gumbad ke andar. */
@@ -266,6 +266,10 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 #hms { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 13.4vw, 5.3rem); font-size: 14.6cqi; line-height: 1; letter-spacing: -.025em; }
 .time .sec { font-family: var(--font-num); font-weight: 300; font-size: clamp(1rem, 4.6vw, 1.8rem); font-size: 5cqi; line-height: 1; color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* ghadi ke neeche, chhota: kis waqt ke hisaab se (India Standard Time) */
+.tz { position: absolute; left: 0; right: 0; top: 85.5%; transform: translateY(-50%); z-index: 1; text-align: center; white-space: nowrap; pointer-events: none;
+  color: var(--text-2); font-weight: 700; font-size: clamp(.64rem, 2.6cqi, .8rem); line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+:is(:lang(ur), :lang(gu)) .tz { font-size: clamp(.76rem, 3cqi, .92rem); letter-spacing: normal; }
 .time .ap { margin-left: .5em; font-family: var(--font-num); font-weight: 600; font-size: clamp(.8rem, 3.4vw, 1.25rem); font-size: 3.5cqi; line-height: 1; color: var(--gold); letter-spacing: .08em; }
 /* Masjid ki deewar: aaj ki tareekh, Islami tareekh, calendar (jaise deewar par likhi patti) */
 .facade {
@@ -1081,7 +1085,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="top-grid">
   <div class="hero">
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
-      <div class="clock-label"><span class="dot" aria-hidden="true"></span><span data-i="ist">India Standard Time (IST)</span></div>
+      <div class="clock-label" lang="ar" dir="rtl"><span class="dot" aria-hidden="true"></span><span>أَوْقَاتُ الصَّلَاة</span></div>   <!-- Awqat-us-Salah: namaz ke waqt -->
       <!-- Masjid: gumbad ki lakeer suraj ka raasta hai (script suraj / chand aur waqt ke nishaan rakhta hai). Sirf sajawat. -->
       <div class="stage">
         <svg class="dome" viewBox="0 0 400 210" aria-hidden="true" focusable="false">
@@ -1111,6 +1115,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         </svg>
         <span class="beacon" aria-hidden="true"></span>
         <div class="time"><span id="hms">--:--</span><span class="sec" id="sec"></span><span class="ap" id="ampm"></span></div>
+        <div class="tz" data-i="ist">India Standard Time (IST)</div>   <!-- ghadi kis waqt ke hisaab se: ghadi ke theek neeche -->
       </div>
       <div class="facade">
         <div class="date" id="date">&nbsp;</div>

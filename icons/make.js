@@ -6,8 +6,8 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const NAME = 'Masjid Jamaat Times';   // the site name on the link preview image
-const TAGLINE = 'Jamaat timings of masajid';
+const NAME = 'Jamat Finder';   // the site name on the link preview image
+const TAGLINE = 'Pray namaz with jama’at';
 const FEATURES = 'Next jamaat · Prayer times · Islamic date';
 const DIR = __dirname;
 const ROOT = path.join(__dirname, '..');

@@ -49,7 +49,9 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   // GPS
   await pg.ctx.setGeolocation({ latitude: 19.1500, longitude: 77.3300, accuracy: 15 });
   await addLoc(pg, 1, 'gps');
-  chk('gps parsed w/ accuracy', /19\.15000, 77\.33000/.test(await pg.textContent('#locRes')) && /15/.test(await pg.textContent('#locRes')), await pg.textContent('#locRes'));
+  await pg.waitForFunction(() => /19\.15000/.test(document.getElementById('locRes').textContent), null, { timeout: 5000 }).catch(() => {});   // the GPS answer can take a moment
+  const gpsRes = await pg.textContent('#locRes');
+  chk('gps parsed w/ accuracy', /19\.15000, 77\.33000/.test(gpsRes) && /±15 m/.test(gpsRes), gpsRes);
   await pg.click('#locSave'); await pg.waitForTimeout(300);
   // weak GPS accuracy
   await pg.ctx.setGeolocation({ latitude: 19.2, longitude: 77.4, accuracy: 400 });

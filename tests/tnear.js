@@ -40,7 +40,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('map tools visible + stub map made', await pg.isVisible('#mapTools') && await pg.evaluate(() => !!window.__lmap));
   chk('marker placed', await pg.evaluate(() => !!window.__marker));
   chk('save enabled', !(await pg.isDisabled('#locSave')));
-  await pg.click('#locSave'); await pg.waitForTimeout(300);
+  await pg.click('#locSave'); await pg.waitForSelector('#locBox', { state: 'hidden', timeout: 5000 }).catch(() => {});   // saving can take a moment
   chk('dialog closed + toast', !(await pg.isVisible('#locBox')) && await pg.isVisible('#toast'), await pg.textContent('#toastMsg'));
   chk('card maps link uses coords', (await pg.getAttribute(`#list [data-key="${k0}"] .btn.map`, 'href')).includes('query=19.13900,77.32150'));
   chk('dir link uses coords', (await pg.getAttribute(`#list [data-key="${k0}"] .btn.dir`, 'href')).includes('destination=19.13900,77.32150'));
@@ -52,7 +52,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await pg.waitForFunction(() => /19\.15000/.test(document.getElementById('locRes').textContent), null, { timeout: 5000 }).catch(() => {});   // the GPS answer can take a moment
   const gpsRes = await pg.textContent('#locRes');
   chk('gps parsed w/ accuracy', /19\.15000, 77\.33000/.test(gpsRes) && /±15 m/.test(gpsRes), gpsRes);
-  await pg.click('#locSave'); await pg.waitForTimeout(300);
+  await pg.click('#locSave'); await pg.waitForSelector('#locBox', { state: 'hidden', timeout: 5000 }).catch(() => {});   // saving can take a moment
   // weak GPS accuracy
   await pg.ctx.setGeolocation({ latitude: 19.2, longitude: 77.4, accuracy: 400 });
   await addLoc(pg, 2, 'gps');
@@ -64,7 +64,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   // drag marker
   await pg.evaluate(() => { window.__marker._ll = { lat: 19.1111, lng: 77.2911 }; window.__marker.h.dragend(); });
   chk('drag updates draft', /19\.11110, 77\.29110/.test(await pg.textContent('#locRes')), await pg.textContent('#locRes'));
-  await pg.click('#locSave'); await pg.waitForTimeout(300);
+  await pg.click('#locSave'); await pg.waitForSelector('#locBox', { state: 'hidden', timeout: 5000 }).catch(() => {});   // saving can take a moment
   // 3. bad inputs
   const bk = await addLoc(pg, 3, 'paste', 'hello this is not a link');
   chk('garbage -> locBad', (await pg.textContent('#locMsg')).length > 5 && await pg.isDisabled('#locSave'), await pg.textContent('#locMsg'));
@@ -82,7 +82,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   // Mumbra
   await pg.selectOption('#city', 'Mumbra'); await pg.waitForTimeout(200);
   const mk0 = await addLoc(pg, 0, 'paste', 'https://www.google.com/maps/@19.1859,73.0205,17z');
-  await pg.click('#locSave'); await pg.waitForTimeout(300);
+  await pg.click('#locSave'); await pg.waitForSelector('#locBox', { state: 'hidden', timeout: 5000 }).catch(() => {});   // saving can take a moment
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
   // 4. near with user at Nanded
   await pg.ctx.setGeolocation({ latitude: 19.1383, longitude: 77.3210, accuracy: 20 });

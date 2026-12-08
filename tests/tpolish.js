@@ -170,6 +170,34 @@ const wrapped = sels => {
     await pg.done();
   }
 
+  // 11. name, tagline and the clock's headings
+  {
+    const want = { hing: ['Jamat Finder', 'Namaz jama’at ke saath padhein', 'India Standard Time (IST)'], en: ['Jamat Finder', 'Pray namaz with jama’at', 'India Standard Time (IST)'],
+      ur: ['جماعت فائنڈر', 'نماز باجماعت ادا کریں', 'انڈین اسٹینڈرڈ ٹائم (IST)'], gu: ['જમાત ફાઇન્ડર', 'નમાજ જમાત સાથે પઢો', 'ઇન્ડિયન સ્ટાન્ડર્ડ ટાઈમ (IST)'] };
+    const seen = {}, bad = [];
+    for (const lang of LANGS) for (const w of [320, 390, 768, 1440]) {
+      const pg = await page({ lang, w });
+      const r = await pg.evaluate(() => {
+        const tz = document.querySelector('.stage .tz'), t = document.querySelector('.stage .time'), st = document.querySelector('.stage'), a = tz.getBoundingClientRect(), b = t.getBoundingClientRect(), s = st.getBoundingClientRect();
+        const rg = document.createRange(); rg.selectNodeContents(tz); const lines = new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size;
+        const k = s.width / 400, half = Math.sqrt(Math.max(0, 150 * 150 - (198 - (a.top - s.top) / k) ** 2)) * k;   /* the dome: centre (200, 198), radius 150 in its 400 x 210 box */
+        const label = document.querySelector('.clock-label');
+        return { brand: document.querySelector('.brand-name').textContent, tagline: document.querySelector('.tagline').textContent, tz: tz.textContent, title: document.title,
+          arabic: label.textContent.trim(), arLang: label.getAttribute('lang'), under: a.top >= b.bottom - 2, lines, inDome: rg.getBoundingClientRect().width / 2 <= half - 4 && a.bottom <= s.top + 197.8 * k };
+      });
+      seen[lang] = r;
+      if (r.brand !== want[lang][0] || r.tagline !== want[lang][1] || r.tz !== want[lang][2] || r.title !== 'Jamat Finder - Nanded' || r.arabic !== 'أَوْقَاتُ الصَّلَاة' || r.arLang !== 'ar' || !r.under || r.lines !== 1 || !r.inDome) bad.push({ lang, w, ...r });
+      await pg.done();
+    }
+    chk('"Jamat Finder" in the header and tab title, the tagline in the footer, "أَوْقَاتُ الصَّلَاة" above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
+    const fs = require('fs'), html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), man = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
+    const meta = n => (html.match(new RegExp('<meta (?:name|property)="' + n + '" content="([^"]*)">')) || [])[1];
+    chk('link preview, search description and app description carry the name and tagline; previews point to jamatfinder.com',
+      meta('og:title') === 'Jamat Finder – Pray namaz with jama’at' && meta('og:site_name') === 'Jamat Finder' && meta('description').startsWith('Pray namaz with jama’at. ') &&
+      meta('og:url') === 'https://jamatfinder.com/' && meta('og:image') === 'https://jamatfinder.com/icons/og-image.jpg' && man.description.startsWith('Pray namaz with jama’at') && !/Masjid Jamaat Times/.test(html),
+      { title: meta('og:title'), url: meta('og:url'), image: meta('og:image'), desc: man.description });
+  }
+
   chk('no page errors', !errs.length, errs);
   await b.close(); srv.close();
   console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

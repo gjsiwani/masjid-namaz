@@ -1,4 +1,4 @@
-/* Masjid Jamaat Times: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
+/* Jamat Finder: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
    - Page (index.html, program ke pages): pehle internet se, taaki naye waqt turant dikhein. Internet na ho
      (ya 4 second mein jawab na aaye) to pichhli saved copy.
    - Icons, posters, fonts: saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).

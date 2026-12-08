@@ -1,0 +1,8 @@
+.assetsignore
+.gitignore
+CLAUDE.md
+README.md
+tests
+node_modules
+wrangler.jsonc
+wrangler.toml

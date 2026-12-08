@@ -8,7 +8,7 @@ const path = require('path');
 
 const NAME = 'Jamat Finder';   // the site name on the link preview image
 const TAGLINE = 'Pray namaz with jama’at';
-const FEATURES = 'Next jamaat · Prayer times · Islamic date';
+const FEATURES = 'Next jamat · Prayer times · Islamic date';
 const DIR = __dirname;
 const ROOT = path.join(__dirname, '..');
 const SVG = fs.readFileSync(path.join(DIR, 'icon.svg'), 'utf8');

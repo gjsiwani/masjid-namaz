@@ -2,24 +2,118 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jalsa - Masjid-E-Gousiya, Waghi Road, Nanded</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar - Masjid Jamaat Times</title>
+<meta name="description" content="The full message for the jalsa at Masjid-E-Ghousiya, Waghi Road, Nanded, on Sunday 6 December 2026 after Isha.">
+<meta name="theme-color" content="#0D1238">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fraunces:opsz,wght@72,600&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@700&display=swap">
+<!--
+  Ek program ka poora message, bilkul waise jaise bheja gaya (site jaisi raat ke aasmaan wali design mein).
+  Naya page banane ke liye is file ko copy karein, phir sirf <title>, <h1>, uske neeche ki line aur <article> ka message badlein.
+  WhatsApp ka *bold* = <strong>, khaali line = <p class="gap"></p>.
+-->
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA;
+    --gold: #F4C35A; --gold-2: #FFDF96; --gold-line: rgba(244, 195, 90, .42);
+    --gold-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%);
+    --ink: #111735; --line: rgba(255, 255, 255, .1); --line-2: rgba(255, 255, 255, .18); --glass: rgba(255, 255, 255, .055);
+    --font-body: 'Atkinson Hyperlegible Next', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+    --font-display: 'Fraunces', 'Noto Naskh Arabic', Georgia, 'Times New Roman', serif;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #0B2B1F, #06150F); color: #F5F1E4; font: 18px/1.6 system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Nastaliq Urdu", sans-serif; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
-  main { max-width: 640px; margin: 0 auto; }
-  .back { display: inline-block; margin-bottom: 16px; color: #F2D27A; font-weight: 700; text-decoration: none; padding: 10px 0; }
-  .back:hover, .back:focus-visible { text-decoration: underline; }
-  .msg { padding: 20px 18px; border-radius: 20px; border: 1px solid rgba(232, 185, 74, .4); background: rgba(255, 255, 255, .05); overflow-wrap: anywhere; }
+  html { background: #03050F; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); font: 400 1.0625rem/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+  body::before {   /* raat ka aasmaan (site jaisa), taaron ke saath */
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(1.2px 1.2px at 24px 38px, rgba(255, 255, 255, .7), transparent),
+      radial-gradient(1px 1px at 140px 92px, rgba(255, 255, 255, .5), transparent),
+      radial-gradient(1.4px 1.4px at 210px 22px, rgba(255, 238, 200, .75), transparent),
+      radial-gradient(1px 1px at 70px 170px, rgba(255, 255, 255, .45), transparent),
+      radial-gradient(1.2px 1.2px at 186px 196px, rgba(255, 255, 255, .55), transparent),
+      radial-gradient(120% 70% at 50% -12%, rgba(110, 100, 255, .26), transparent 62%),
+      linear-gradient(180deg, #120F33 0%, #070B22 42%, #03050F 100%);
+    background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 100% 100%, 100% 100%;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
+  svg { display: block; flex: none; }
+
+  /* top bar: logo (site par wapas) aur Program wapas */
+  .top { position: sticky; top: 0; z-index: 10; padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .top-in {
+    max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 62px; padding: 7px 7px 7px 8px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(5, 8, 24, .86); box-shadow: 0 16px 40px -18px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .07);
+  }
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .top-in { background: rgba(5, 8, 24, .52); -webkit-backdrop-filter: saturate(170%) blur(20px); backdrop-filter: saturate(170%) blur(20px); }
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 48px; border-radius: 999px; text-decoration: none; }
+  .brand img { width: 46px; height: 46px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgba(244, 195, 90, .5), 0 8px 20px -8px rgba(244, 195, 90, .6); }
+  .brand span { font: 600 1.1rem/1.12 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+  .back {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 48px; padding: 0 18px 0 14px;
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--gold-2);
+    font: 700 .95rem/1.2 var(--font-body); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  }
+  .back svg { width: 20px; height: 20px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 34px max(16px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .head { margin: 0 4px 30px; }
+  h1 { margin: 0; font: 600 clamp(1.9rem, 7vw, 2.7rem)/1.12 var(--font-display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  .meta { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--text-2); font-weight: 700; font-size: 1rem; line-height: 1.4; }
+  .meta li { display: flex; align-items: flex-start; gap: 9px; }
+  .meta svg { width: 19px; height: 19px; margin-top: 1px; color: var(--gold-2); }
+
+  /* message: masjid ki mehraab jaisa card */
+  .msg {
+    position: relative; padding: 70px clamp(20px, 6vw, 44px) clamp(28px, 6vw, 44px);
+    border-radius: 50% 50% 28px 28px / 76px 76px 28px 28px; border: 1px solid var(--gold-line);
+    background: linear-gradient(180deg, rgba(25, 31, 72, .94), rgba(9, 14, 38, .96) 55%);
+    box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+    font-size: 1.125rem; line-height: 1.7; overflow-wrap: anywhere;
+  }
+  .msg::before {   /* mehraab ke upar chand */
+    content: ""; position: absolute; top: 22px; left: 50%; width: 26px; height: 26px; transform: translateX(-50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3Cpath d='M17 3.5v3M15.5 5h3'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
   .msg p { margin: 0; white-space: pre-wrap; }
   .msg .gap { height: .9em; }
-  .msg strong { color: #F2D27A; }
+  .msg strong { color: var(--gold-2); font-weight: 800; }
+
+  .foot { margin-top: 30px; display: flex; justify-content: center; }
+  .foot .back { border-color: transparent; background: var(--gold-grad); color: var(--ink); box-shadow: 0 14px 34px -14px rgba(244, 180, 70, .8), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  @media (hover: hover) and (pointer: fine) {
+    .back { transition: background-color .2s, border-color .2s, transform .2s; }
+    .top .back:hover { background: rgba(255, 255, 255, .09); border-color: var(--gold-line); }
+    .foot .back:hover { transform: translateY(-1px); }
+  }
+  @media (max-width: 379.98px) { .brand span { font-size: 1rem; } .back { padding-inline: 12px 14px; } }
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../"><img src="../icons/icon.svg" alt="" width="46" height="46"><span>Masjid Jamaat Times</span></a>
+    <a class="back" href="../#programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span data-back>Programs</span></a>
+  </div>
+</header>
 <main>
-  <a class="back" href="../">&larr; Masjid Jamaat Times</a>
+  <header class="head">
+    <h1>Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar</h1>
+    <ul class="meta">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Sunday, 6 December 2026, after Isha</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><path d="M5.5 20.5V14a6.5 6.5 0 0 1 13 0v6.5"/><path d="M12 3.5v4"/><path d="M10 20.5v-3a2 2 0 0 1 4 0v3"/></svg><span>Masjid-E-Ghousiya, Waghi Road, Nanded</span></li>
+    </ul>
+  </header>
   <article class="msg">
     <p dir="auto"><strong>👇JALSA👇</strong></p>
     <p class="gap"></p>
@@ -56,6 +150,16 @@
     <p class="gap"></p>
     <p dir="auto"><strong>🌹منجانب__ انتظامی کمیٹی مسجد غوثیہ واگھی روڈ ناندیڑ</strong></p>
   </article>
+  <div class="foot"><a class="back" href="../#programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span data-back>Programs</span></a></div>
 </main>
+<script>
+  /* "Programs" usi bhasha mein jo site par chuni hai */
+  (function () {
+    var L = { hing: ['Program', 'hi-Latn'], en: ['Programs', 'en'], ur: ['پروگرام', 'ur'], gu: ['કાર્યક્રમો', 'gu'] }, id = 'en';
+    try { id = localStorage.getItem('mjt-lang') || 'en'; } catch (e) { /* chalega */ }
+    var l = L[id] || L.en;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-back]'), function (el) { el.textContent = l[0]; el.lang = l[1]; });
+  })();
+</script>
 </body>
 </html>

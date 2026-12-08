@@ -1,6 +1,6 @@
 # Masjid Jamaat Times
 
-A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) with a modern green and gold design for phones and laptops, large, easy-to-read text so that elders can use it comfortably, and gentle animations that turn off when the device is set to reduce motion.
+A simple website that shows **jamaat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -17,13 +17,17 @@ There is no build step and no dependency to install.
 
 - **Masjid cards** per city: next jamaat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamaat is within 15 minutes, yellow within 30, grey when it is over. If a jamaat is missed, nearby alternatives are suggested. When a namaz's jamaat is over at every masjid, one message above the list says so and shows the next jamaat.
+- **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
 - **Calendar**: the English and Islamic date of every day. Choosing a day shows its full dates and its prayer times.
-- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati.
-- **Programs & Gatherings**: a special programme at a masjid (a zikr gathering, a bayan, an ijtima) shows in a strip above the filters when it is within 7 days, and the masjid's card gets a "Program today" or "Program tomorrow" tag. A programme can repeat (for example every other Thursday) and disappears by itself once it is over.
-- **Search, prayer filter, sort and area filter.**
+- **4 languages** with a language button (default English): English, Hinglish, Urdu (right-to-left), Gujarati. In Urdu and Gujarati the dates use their own digits (۶ / ૬); clock times stay in 0-9.
+- **Two sections, Namaz and Programs**: tabs at the bottom of a phone or tablet screen and in the top bar of a laptop. The Programs section has its own address (`#programs`), so it can be shared, and the browser's Back button moves between the two.
+- **Programs & Gatherings**: special programmes at the masajid (a zikr gathering, a bayan, a jalsa), day by day: Today, Tomorrow, then the weekday and date with the Islamic date. Each shows the time, the masjid and area, a note, the poster (tap to see it in full), a link to the full message, Directions, and "Show this masjid", which opens the masjid's card in the Namaz section. The Programs tab shows how many programmes are in the next 7 days. A programme can repeat (for example every other Thursday) and disappears by itself once it is over. Only masajid in the list whose namaz times are added can have programmes.
+- **Program Calendar**: the Calendar button in the Programs section opens a month calendar (English and Islamic dates) where a gold dot marks each day with a programme, repeating ones included. Tap a day to see its programmes (time, title, masjid) and "View details" to go to the programme in the list. It covers today and the next 12 months.
+- **Search, prayer filter, sort and area filter**, with a "Clear filters" button that appears while a search, prayer or area filter is on.
+- **Pages**: the list shows a few masajid at a time, 6 on a phone, 8 on a tablet and 9 on a laptop, with page buttons below it ("Page 2 of 5" on a phone). A new search, filter, sort or city starts again from page 1. On a tablet or laptop every card is the same size, so the buttons of the cards line up.
 - **Show Mosques Near Me**: uses the phone's GPS and lists masajid nearest first, with the distance and the next jamaat. The location stays in memory only and is never saved.
 - **Update masjid location** (shown once the shared database is set up): a namazi can set the exact location of a masjid by
   - GPS ("I am at the masjid"),
@@ -31,6 +35,7 @@ There is no build step and no dependency to install.
   - picking a masjid already mapped on OpenStreetMap, or
   - pasting a Google Maps link or plain `lat, lng`.
 - **Update Timings**: a form where anyone can edit a masjid's timings (no password). The button shows only once the shared database is set up, because until then an edit would stay on that one phone. Each time is checked against that prayer's time in the city, for example Fajr must be before sunrise.
+- **Installable app that works without internet**: an Install button in the top bar (shown when the browser can install the site; on iPhone it explains Share → Add to Home Screen) adds it to the phone like an app, with its own icon and window. Once opened, it also works offline: timings, prayer times, calendars and programmes (with posters and full messages) open from the copy saved on the phone, with a short note that there is no internet. See Install and offline below.
 - **App icon and link preview**: the site can be added to a phone's home screen with its own icon, and a shared link shows the logo, name and a short description.
 - Only real data is shown, and old timings show a "may be outdated" warning (after 30 days).
 - Optional shared database so that updates are visible to everyone (see below).
@@ -78,11 +83,12 @@ Programmes are listed in `PROGRAMS`, just below the city blocks in `index.html`.
   note: 'A gathering of remembrance of Allah. Held every other Thursday.' }
 ```
 
-- `masjid` and `city` must match the masjid's name and the city exactly as written in its `M(...)` and `C(...)`.
+- `masjid` and `city` must match the masjid's name and the city exactly as written in its `M(...)` and `C(...)`, and the masjid must have its namaz times added. Otherwise the programme is not shown, and the browser console says which one and why.
 - `date` is the first date. `every` (optional) repeats it every that many days (`14` is every other week). `until` (optional) is the last date.
-- `time` and `note` are shown as written (they are not translated). A programme shows for the 7 days before it (`PROGRAM_DAYS_AHEAD`).
-- `image` (optional) is the poster, for example `'posters/halqa-zikr-e-ilahi.jpg'`. Save the file in the `posters` folder (crop out any phone screenshot borders, about 900 px wide keeps it light). Visitors see a small preview and tap it to open the full poster.
-- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder (copy an existing page and replace the text; `*bold*` from WhatsApp becomes `<strong>`). The card shows a "Read the full message" link that opens it in a new tab.
+- `time` and `note` are shown as written (they are not translated). Every upcoming programme is listed in the Programs section and marked in its calendar; the Programs tab counts the ones in the next 7 days (`PROGRAM_DAYS_AHEAD`).
+- `image` (optional) is the poster, for example `'posters/halqa-zikr-e-ilahi.jpg'`. Save the file in the `posters` folder (crop out any phone screenshot borders, about 900 px wide keeps it light). Visitors see a preview and tap it to open the full poster.
+- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder: copy an existing page and replace the `<title>`, the heading, the date and place under it, and the message (`*bold*` from WhatsApp becomes `<strong>`, an empty line is `<p class="gap"></p>`). The card shows a "Read the full message" link, and the page has links back to the Programs section.
+- There is no form for programmes yet. Like the timings form, it needs the shared database first.
 
 ### Add a city
 Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times.
@@ -99,6 +105,16 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the site name, rebuild the app icons, `favicon.ico` and the link preview image with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
 
+## Install and offline
+
+`sw.js` (the service worker) makes the site installable and lets it open without internet. It must sit next to `index.html`; hosting it as it is (Netlify, Cloudflare Pages, GitHub Pages) is enough, over HTTPS.
+
+- **The page** (`index.html`, the programme pages) comes from the internet first, so changed timings show at once. Without internet, or when the internet takes more than 4 seconds, the copy saved on the phone opens.
+- **Icons, posters and fonts** open from the saved copy and are refreshed in the background.
+- **Not saved, always from the internet**: the shared database, the map and the place search.
+- On each visit the page asks for the current programmes' posters and full messages to be saved, so they also open offline.
+- When you change `sw.js` itself (for example its `CORE` list), raise `VERSION` at its top so phones replace the old saved files. Changing `index.html`, posters or programme pages does not need this.
+
 ## Deploying
 
 - **Netlify**: link this repository (Site configuration → Build & deploy → Link repository) so every push to `main` is published, or drag and drop the project folder into the Deploys tab.
@@ -111,8 +127,11 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
+| `sw.js` | Service worker: installable app and offline use (see Install and offline) |
 | `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar) |
+| `posters/` | Programme posters (see Add a programme) |
+| `programs/` | Full programme messages, one page each (see Add a programme) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js`, `tests/tpolish.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages, the app, finishing details) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -126,14 +145,14 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js`, `tmore.js` and `tnamaz.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js`, `tapp.js` and `tpolish.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts: Outfit (clock, headings and times), Atkinson Hyperlegible Next and Noto (Google Fonts).
+- Fonts (Google Fonts): Fraunces (headings and the clock), Sora (times and numbers), Atkinson Hyperlegible Next (reading text), Noto Naskh Arabic and Noto Sans Gujarati (Urdu and Gujarati), and Amiri (the Arabic line at the bottom of the page, downloaded for just those letters).
 
 ## Known limits
 
@@ -141,4 +160,5 @@ node tests/tnear.js
 - Short Google links such as `maps.app.goo.gl/...` cannot be read; open them in Maps and paste the full link.
 - Distances are straight-line, not road distance.
 - Prayer times are calculated for the city centre and can differ by a minute or so across the city. The Islamic date can differ by a day from the local moon sighting announcement.
+- Offline, the site shows the timings saved on the phone at the last visit; changes made since then appear once it is back online. The map for setting a masjid's location needs internet.
 - Always confirm the timing with the masjid before the prayer.

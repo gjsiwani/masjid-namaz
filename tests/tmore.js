@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED, eachPage } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -36,7 +36,9 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   });
   await pg.waitForTimeout(500);
   chk('remote location applied to card (maps link)', (await pg.getAttribute(`#list [data-key="${KEY}"] .btn.map`, 'href')).includes('19.14000,77.33000'));
-  chk('invalid/out-of-India remote location ignored', (await pg.locator('#list .btn.loc.todo').count()) === (await pg.locator('#list .card').count()) - 1 - BUNDLED);
+  const locs = await eachPage(pg, p => p.evaluate(() => ({ todo: document.querySelectorAll('#list .btn.loc.todo').length, cards: document.querySelectorAll('#list .card').length })));
+  const total = k => locs.reduce((n, x) => n + x[k], 0);
+  chk('invalid/out-of-India remote location ignored', locs.length > 1 && total('todo') === total('cards') - 1 - BUNDLED, locs);
   const ks = await pg.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#list [data-loc]'), x => x.getAttribute('data-loc')));
   const other = ks.find(k => k !== KEY);
   await pg.click(`#list [data-loc="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.2, 77.4'); await pg.click('#locSave'); await pg.waitForTimeout(400);
@@ -100,9 +102,12 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const leaks = [], waCities = [];
   for (const city of await dpg.$$eval('#city option', os => os.map(o => o.value))) {
     await dpg.selectOption('#city', city); await dpg.waitForTimeout(150);
-    const txt = await dpg.evaluate(() => { document.querySelectorAll('#list details').forEach(d => { d.open = true; }); return document.body.innerText; });
-    if (/dummy|placeholder|00000 00000/i.test(txt)) leaks.push(city);
-    if (/whatsapp/i.test(txt) || await dpg.$('a[href*="wa.me"]')) waCities.push(city);
+    const seen = await eachPage(dpg, p => p.evaluate(() => {   // every page of the list
+      document.querySelectorAll('#list details').forEach(d => { d.open = true; });
+      return { txt: document.body.innerText, wa: !!document.querySelector('a[href*="wa.me"]') };
+    }));
+    if (seen.some(x => /dummy|placeholder|00000 00000/i.test(x.txt))) leaks.push(city);
+    if (seen.some(x => /whatsapp/i.test(x.txt) || x.wa)) waCities.push(city);
   }
   chk('no dummy or placeholder data shown', !leaks.length, leaks);
   chk('no WhatsApp links or text on the page', !waCities.length, waCities);
@@ -188,7 +193,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const links = rel => [...html.matchAll(new RegExp('<link rel="' + rel + '" href="([^"]+)"', 'g'))].map(x => x[1]);
   const icons = links('icon'), apple = links('apple-touch-icon')[0], manifest = links('manifest')[0];
   chk('tab icon, home screen icon and app manifest are linked and exist', JSON.stringify(icons) === '["favicon.ico","icons/icon.svg"]' && icons.every(f => fs.existsSync(file(f))) &&
-    pngSize(apple) === '180x180' && manifest === 'manifest.webmanifest' && meta('name', 'theme-color') === '#062219' && meta('name', 'description').length > 40, { icons, apple, manifest });
+    pngSize(apple) === '180x180' && manifest === 'manifest.webmanifest' && meta('name', 'theme-color') === '#0D1238' && meta('name', 'description').length > 40, { icons, apple, manifest });
   const ico = fs.readFileSync(file('favicon.ico'));
   chk('favicon.ico holds 16, 32 and 48 px images', ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).join() === '16,32,48');
   const site = meta('property', 'og:url'), img = meta('property', 'og:image'), imgFile = img.slice(site.length);

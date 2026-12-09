@@ -264,7 +264,7 @@
   --accent-edge: rgba(0, 40, 25, .25);
   --on-accent: #FFFFFF;
   --on-accent-rgb: 255 255 255;
-  --on-accent-2: #D6F5E6;
+  --on-accent-2: #FFFFFF;
   --inv: #FFFFFF;
   --inv-fg: #0A6646;
   --next-bg: radial-gradient(120% 85% at 50% 16%, #1E9E6E 0%, #0C7A51 46%, #075C3D 100%);
@@ -588,9 +588,27 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .lang-btn { padding: 0; }
   .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+.theme-btn { padding: 0; }   /* theme: hamesha sirf nishaan */
 @media (max-width: 767.98px) {
   .admin-btn { padding: 0; }
   .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 359.98px) {   /* bahut chhota phone (install, theme aur bhasha teeno button): naam aur shehar ke liye thodi aur jagah */
+  .topbar-in { gap: 8px; padding-inline: 6px 5px; }
+  .brand { gap: 9px; }
+  .logo { width: 40px; height: 40px; }
+  .top-actions { gap: 4px; }
+  .brand-city { letter-spacing: .08em; }
+  .brand-city::before { display: none; }
+}
+/* "Timings Update Karo" bhi dikhe (sirf jab database juda ho) to chaar button: chhoti screen par bhasha bhi sirf nishaan,
+   aur bahut chhoti par naam sirf screen reader ke liye (logo dikhta hai), taaki koi button bahar na jaye */
+@media (max-width: 767.98px) {
+  .top-actions:has(.admin-btn:not([hidden])) .lang-btn { padding: 0; }
+  .top-actions:has(.admin-btn:not([hidden])) .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 399.98px) {
+  .topbar-in:has(.admin-btn:not([hidden])) .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 1279.98px) {   /* install: badi screen se chhoti par sirf nishaan, taaki upar ki patti mein naam do line mein na tootein */
   .install-btn { padding: 0; }
@@ -1236,6 +1254,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .langs { display: grid; gap: 10px; margin-top: 14px; }
 .lang-opt { min-height: 58px; padding: 0 20px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); color: var(--text); font: 700 1.14rem var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; }
 .lang-opt[aria-pressed="true"] { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); box-shadow: var(--accent-glow); }
+/* Theme chunne ke button: rang ka chhota namoona, naam, aur ek line mein kaisa dikhta hai */
+.theme-opt { min-height: 72px; padding: 10px 18px; justify-content: flex-start; gap: 14px; }
+.theme-opt > :last-child { margin-inline-start: auto; }
+.th-sw { width: 38px; height: 38px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px rgb(var(--fg-rgb) / .22), inset 0 0 0 2px rgba(255, 255, 255, .14); }
+.th-sw.green { background: linear-gradient(135deg, #0C1A15 0 50%, #5FD3A3 50% 100%); }   /* namoona: theme ke apne rang, har theme mein yahi */
+.th-sw.classic { background: linear-gradient(135deg, #0D1331 0 50%, #F4C35A 50% 100%); }
+.th-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.th-sub { color: var(--text-2); font-weight: 400; font-size: .92rem; line-height: 1.3; }
+.theme-opt[aria-pressed="true"] .th-sub { color: var(--on-accent-2); }
 
 /* ---- Toast (neeche chhota "save ho gaya" sandesh) ---- */
 .toast {
@@ -1504,6 +1531,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M5 20.5h14"/></svg>
         <span class="lbl" data-i="install">App install karein</span>
       </button>
+      <button class="top-btn theme-btn" type="button" id="themeBtn" aria-haspopup="dialog" aria-label="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a3.5 3.5 0 0 0 3.5-3.5c0-4.1-3.8-7.5-8.5-7.5z"/><circle cx="7.7" cy="11.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.9" cy="7.9" r="1.2" fill="currentColor" stroke="none"/></svg>
+      </button>
       <button class="top-btn lang-btn" type="button" id="langBtn" aria-haspopup="dialog" aria-label="Language / ભાષા / زبان">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="cur" id="langCur"></span>
@@ -1707,6 +1737,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <h2 id="langTitle" data-i="langTitle">Language / ભાષા / زبان</h2>
       <div class="langs" id="langMain"></div>
       <div class="btn-row"><button class="ghost" type="button" id="langClose" aria-label="Close">✕</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="themeBox" role="dialog" aria-modal="true" aria-labelledby="themeTitle" hidden>
+    <div class="dialog">
+      <h2 id="themeTitle" data-i="themeTitle">Theme chunein</h2>
+      <div class="langs" id="themeMain"></div>
+      <p class="hint" data-i="themeHint">Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.</p>
+      <div class="btn-row"><button class="ghost" type="button" id="themeClose" data-i="close">Band Karo</button></div>
     </div>
   </div>
 
@@ -2193,6 +2232,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'Google Maps mein kholo',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
+      themeBtn: 'Theme', themeTitle: 'Theme chunein', themeGreen: 'Green', themeGreenSub: 'Gehra hara aur sunehra', themeClassic: 'Classic', themeClassicSub: 'Raat jaisa neela aur sunehra',
+      themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
       updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
@@ -2241,6 +2282,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'Open in Google Maps',
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
+      themeBtn: 'Theme', themeTitle: 'Choose a theme', themeGreen: 'Green', themeGreenSub: 'Deep green with gold', themeClassic: 'Classic', themeClassicSub: 'Night blue with gold',
+      themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
       updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
@@ -2289,6 +2332,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'گوگل میپس میں کھولیں',
       min: 'منٹ', hr: 'گھنٹے', p_fajr: 'فجر', p_zuhr: 'ظہر', p_asr: 'عصر', p_maghrib: 'مغرب', p_isha: 'عشاء', p_jumuah: 'جمعہ',
       langTitle: 'Language / ભાષા / زبان',
+      themeBtn: 'تھیم', themeTitle: 'تھیم منتخب کریں', themeGreen: 'سبز', themeGreenSub: 'گہرا سبز اور سنہری', themeClassic: 'کلاسک', themeClassicSub: 'رات جیسا نیلا اور سنہری',
+      themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
       updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کے لیے "After Azaan" بھی لکھ سکتے ہیں۔',
@@ -2337,6 +2382,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       openMaps: 'ગૂગલ મેપ્સમાં ખોલો',
       min: 'મિનિટ', hr: 'કલાક', p_fajr: 'ફજર', p_zuhr: 'ઝુહર', p_asr: 'અસર', p_maghrib: 'મગરિબ', p_isha: 'ઇશા', p_jumuah: 'જુમ્આ',
       langTitle: 'Language / ભાષા / زبان',
+      themeBtn: 'થીમ', themeTitle: 'થીમ પસંદ કરો', themeGreen: 'લીલો', themeGreenSub: 'ઘેરો લીલો અને સોનેરી', themeClassic: 'ક્લાસિક', themeClassicSub: 'રાત જેવો વાદળી અને સોનેરી',
+      themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
       updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબ માટે "After Azaan" પણ લખી શકો છો.',
@@ -3639,8 +3686,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
-  var langBox = $('langBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  var langBox = $('langBox'), themeBox = $('themeBox'), locBox = $('locBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; themeBox.hidden = true; locBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   function fillForm() {
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
@@ -3710,7 +3757,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) cancel();
+    if (!langBox.hidden) closeLang(); else if (!themeBox.hidden) closeTheme(); else if (!locBox.hidden) closeLoc(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) cancel();
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
@@ -4281,6 +4328,7 @@ var syncState = 'local', syncChecked = false;
     Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $('langCur').textContent = L.name;
     $('langBtn').setAttribute('aria-label', 'Language / ભાષા / زبان: ' + L.name);   /* button par dikhne wala naam bhi bola jaaye */
+    labelThemeBtn();
     try { dateFmt = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
@@ -4323,6 +4371,43 @@ var syncState = 'local', syncChecked = false;
     var b = e.target.closest ? e.target.closest('.lang-opt') : null;
     if (b) { setLang(b.getAttribute('data-l')); closeLang(); }
     else if (e.target === langBox) closeLang();
+  });
+
+  /* ---- Theme (rang): Green (sabke liye pehle se) ya Classic. Chuna hua isi phone / browser mein yaad rehta hai.
+     Theme <html data-theme> par lagta hai (page ke upar ki chhoti script pehli baar dikhne se pehle hi laga deti hai);
+     din / raat (data-mode) aasmaan ke saath apne aap. ---- */
+  var THEME_KEY = 'mjt-theme';
+  var THEMES = [{ id: 'green', name: 'themeGreen', sub: 'themeGreenSub' }, { id: 'classic', name: 'themeClassic', sub: 'themeClassicSub' }];
+  function curTheme() { return document.documentElement.getAttribute('data-theme') === 'classic' ? 'classic' : 'green'; }
+  function labelThemeBtn() {   /* "Theme: Green": abhi kaunsa theme hai, yeh bhi bola jaaye */
+    var label = t('themeBtn') + ': ' + t(curTheme() === 'classic' ? 'themeClassic' : 'themeGreen'), b = $('themeBtn');
+    b.setAttribute('aria-label', label); b.title = label;
+  }
+  function setTheme(id) {
+    id = id === 'classic' ? 'classic' : 'green';
+    try { localStorage.setItem(THEME_KEY, id); } catch (e) { /* chalega: is baar ke liye theme phir bhi badlega */ }
+    document.documentElement.setAttribute('data-theme', id);
+    labelThemeBtn();
+    renderToday();   /* aasmaan aur browser ki patti naye theme ke rang mein */
+  }
+  function fillThemeList() {
+    var cur = curTheme();
+    $('themeMain').innerHTML = THEMES.map(function (th) {
+      var on = th.id === cur;
+      return '<button type="button" class="lang-opt theme-opt" data-th="' + th.id + '" aria-pressed="' + on + '"><span class="th-sw ' + th.id + '" aria-hidden="true"></span>' +
+        '<span class="th-txt"><span>' + esc(t(th.name)) + '</span><span class="th-sub">' + esc(t(th.sub)) + '</span></span><span aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+    }).join('');
+  }
+  function closeTheme() { themeBox.hidden = true; setInert(null); document.body.style.overflow = ''; $('themeBtn').focus({ preventScroll: true }); }
+  $('themeBtn').addEventListener('click', function () {
+    fillThemeList();
+    openOverlay(themeBox, $('themeMain').querySelector('[aria-pressed="true"]'));
+  });
+  $('themeClose').addEventListener('click', closeTheme);
+  themeBox.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.theme-opt') : null;
+    if (b) { setTheme(b.getAttribute('data-th')); closeTheme(); }
+    else if (e.target === themeBox) closeTheme();
   });
   /* =====================================================================
      POORE SAAL KE WAQT (popup): chune hue shehar ka ek mahine ka table.

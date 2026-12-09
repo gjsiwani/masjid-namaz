@@ -186,7 +186,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('Tab stays inside every popup; the page works again after closing', !trapBad.length && !fpg.errs.length, { trapBad, errs: fpg.errs });
   await fpg.ctx.close();
   // logo, icons, link preview and app manifest
-  const file = f => path.join(ROOT, f);
+  const file = f => path.join(ROOT, f.split('?')[0]);   // icon address may carry ?v=
   const pngSize = f => { const d = fs.readFileSync(file(f)); return d.toString('ascii', 1, 4) === 'PNG' ? d.readUInt32BE(16) + 'x' + d.readUInt32BE(20) : ''; };
   const jpgSize = f => { const d = fs.readFileSync(file(f)); for (let i = 2; i + 8 < d.length; i += 2 + d.readUInt16BE(i + 2)) { const m = d[i + 1]; if (m >= 0xC0 && m <= 0xC3) return d.readUInt16BE(i + 7) + 'x' + d.readUInt16BE(i + 5); } return ''; };
   const meta = (attr, name) => (html.match(new RegExp('<meta ' + attr + '="' + name + '" content="([^"]*)"')) || [])[1] || '';

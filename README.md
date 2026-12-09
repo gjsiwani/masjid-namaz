@@ -106,7 +106,7 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 ## Logo and icons
 
-The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page, its tab icon and the programme pages show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
+The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page, its tab icon and the programme pages show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). Then raise the `?v=` number on the app icon addresses (in `manifest.webmanifest`, the `apple-touch-icon` link of `index.html` and the programme pages, and the `CORE` list and `VERSION` in `sw.js`), so phones fetch the new icon instead of a saved one; installed Android apps then update their icon on their own, while on an iPhone the home screen icon only changes after removing it and adding it again. The site name on the preview image is set at the top of `icons/make.js`.
 
 ## Install and offline
 

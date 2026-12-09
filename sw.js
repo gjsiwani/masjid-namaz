@@ -1,13 +1,15 @@
 /* Jamat Finder: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
-   - Page (index.html, program ke pages): pehle internet se, taaki naye waqt turant dikhein. Internet na ho
-     (ya 4 second mein jawab na aaye) to pichhli saved copy.
+   - Page (index.html, program ke pages) aur app ka manifest: pehle internet se, taaki naye waqt (aur app ka naya naam /
+     icon) turant milein. Internet na ho (ya 4 second mein jawab na aaye) to pichhli saved copy.
+   - App ke icon ka address "?v=2" jaisa: icon badlein to yeh number badha dein (manifest, index.html, program pages aur
+     neeche CORE mein), taaki har phone nayi tasveer le, purani saved copy nahi.
    - Icons, posters, fonts: saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).
    - Database (Firebase), map aur jagah ki search: hamesha internet se, kabhi save nahi hoti.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
    index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
-var VERSION = 'v3';   /* v3: Green theme (manifest ke naye rang turant milein) aur naya font (purane fonts saved copy se hat jayein). v2: app ka naam Jamat Finder */
+var VERSION = 'v4';   /* v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
-var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 var PAGE_WAIT = 4000;   /* itni der internet ka intezar, phir saved copy */
 
@@ -71,7 +73,7 @@ function savedFirst(e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;   /* save karna (database) seedha internet par */
-  if (url.origin === self.location.origin) e.respondWith(req.mode === 'navigate' ? pageFirst(e) : savedFirst(e));
+  if (url.origin === self.location.origin) e.respondWith(req.mode === 'navigate' || /\/manifest\.webmanifest$/.test(url.pathname) ? pageFirst(e) : savedFirst(e));   /* manifest: install ki hui app ko naya icon / naam turant mile */
   else if (FONT_HOSTS.indexOf(url.hostname) > -1) e.respondWith(savedFirst(e));
   /* baaki sab (database, map, jagah ki search): browser khud internet se */
 });

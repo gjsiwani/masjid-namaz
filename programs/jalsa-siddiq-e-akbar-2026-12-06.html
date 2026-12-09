@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar - Jamat Finder</title>
 <meta name="description" content="The full message for the jalsa at Masjid-E-Ghousiya, Waghi Road, Nanded, on Sunday 6 December 2026 after Isha.">
-<meta name="theme-color" content="#0E2C21">
+<meta name="theme-color" content="#1A372C">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -16,7 +16,7 @@
   /* Site jaisa: chuna hua theme (Green pehle se, ya Classic) aur din / raat. Din = suraj nikalne se Maghrib tak, app mein chune
      hue shehar ke hisaab se (site wala hi hisaab). Har minute dobara dekhta hai. Naye program page mein yeh hissa waisa hi rakhein. */
   (function (r) {
-    var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] }, BAR = { green: ['#0E2C21', '#C5DECF'], classic: ['#0D1238', '#BCD0EB'] }, D = Math.PI / 180;
+    var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] }, BAR = { green: ['#1A372C', '#B8D1C2'], classic: ['#161D44', '#AFC3DE'] }, D = Math.PI / 180;
     function sun(j) {   /* declination aur equation of time (US Naval Observatory) */
       var x = j - 2451545, g = (357.529 + .98560028 * x) * D, q = 280.459 + .98564736 * x, L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D, e = (23.439 - .00000036 * x) * D;
       var eq = q / 15 - Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / D / 15;
@@ -56,9 +56,9 @@
     --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .18); --glass: rgb(var(--fg-rgb) / .055); --glass-2: rgb(var(--fg-rgb) / .09);
     /* Green theme (pehle se), raat: gehra hara aasmaan, sunehra */
     color-scheme: dark; --stars: 1;
-    --page: #04120D; --sky: linear-gradient(180deg, #0E2C21 0%, #081D16 42%, #04120D 100%); --sky-glow: rgba(70, 200, 150, .22);
+    --page: #0D1C17; --sky: linear-gradient(180deg, #1A372C 0%, #132820 42%, #0D1C17 100%); --sky-glow: rgba(70, 200, 150, .22);
     --text: #EEF5F0; --text-2: #C2D5CB; --text-3: #9BB3A7; --fg-rgb: 255 255 255;
-    --bar: rgba(4, 14, 10, .86); --bar-blur: rgba(4, 14, 10, .52); --card: linear-gradient(180deg, rgba(20, 48, 37, .94), rgba(8, 22, 17, .96) 55%);
+    --bar: rgba(12, 24, 20, .86); --bar-blur: rgba(12, 24, 20, .52); --card: linear-gradient(180deg, rgba(32, 60, 48, .94), rgba(18, 32, 27, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
     --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #0B2016;
     --shadow: 0 30px 60px -34px rgba(0, 0, 0, .95); --sh-bar: 0 16px 40px -18px rgba(0, 0, 0, .9);
@@ -66,24 +66,24 @@
   :root[data-mode="day"] {   /* din (dono theme): halki parchhaai, taare nahi; Green: halka hara */
     color-scheme: light; --stars: 0;
     --shadow: 0 24px 48px -30px rgba(15, 23, 42, .38); --sh-bar: 0 12px 30px -16px rgba(15, 23, 42, .3);
-    --page: #D7E9DE; --sky: linear-gradient(180deg, #C5DECF 0%, #D7E9DE 42%, #E3EEE6 100%); --sky-glow: rgba(255, 236, 190, .35);
-    --text: #0D1F18; --text-2: #33483F; --text-3: #45594F; --fg-rgb: 13 31 24;
-    --bar: rgba(233, 244, 237, .86); --bar-blur: rgba(233, 244, 237, .6); --card: linear-gradient(180deg, #EBF5EF, #E0EDE5 55%);
-    --accent-2: #714900; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --page: #CADCD1; --sky: linear-gradient(180deg, #B8D1C2 0%, #CADCD1 42%, #D6E1D9 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --text: #0D1F18; --text-2: #33483F; --text-3: #3B4E45; --fg-rgb: 13 31 24;
+    --bar: rgba(220, 231, 224, .86); --bar-blur: rgba(220, 231, 224, .6); --card: linear-gradient(180deg, #DEE8E2, #D3E0D8 55%);
+    --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
     --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #0B2016;
   }
   :root[data-theme="classic"] {   /* Classic, raat: pehle wale rang */
-    --page: #03050F; --sky: linear-gradient(180deg, #120F33 0%, #070B22 42%, #03050F 100%); --sky-glow: rgba(110, 100, 255, .26);
+    --page: #090D19; --sky: linear-gradient(180deg, #1C1A3F 0%, #10152D 42%, #090D19 100%); --sky-glow: rgba(110, 100, 255, .26);
     --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA; --fg-rgb: 255 255 255;
-    --bar: rgba(5, 8, 24, .86); --bar-blur: rgba(5, 8, 24, .52); --card: linear-gradient(180deg, rgba(25, 31, 72, .94), rgba(9, 14, 38, .96) 55%);
+    --bar: rgba(13, 18, 35, .86); --bar-blur: rgba(13, 18, 35, .52); --card: linear-gradient(180deg, rgba(35, 43, 85, .94), rgba(18, 25, 50, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
     --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #111735;
   }
   :root[data-theme="classic"][data-mode="day"] {   /* Classic, din: halka neela */
-    --page: #D1DFF1; --sky: linear-gradient(180deg, #BCD0EB 0%, #D1DFF1 42%, #E1E8F3 100%); --sky-glow: rgba(255, 236, 190, .35);
-    --text: #111735; --text-2: #3A4166; --text-3: #4A5072; --fg-rgb: 17 23 53;
-    --bar: rgba(233, 239, 250, .86); --bar-blur: rgba(233, 239, 250, .6); --card: linear-gradient(180deg, #EBF0FA, #DFE6F3 55%);
-    --accent-2: #714900; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --page: #C4D2E4; --sky: linear-gradient(180deg, #AFC3DE 0%, #C4D2E4 42%, #D4DBE6 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --text: #111735; --text-2: #3A4166; --text-3: #3F4566; --fg-rgb: 17 23 53;
+    --bar: rgba(220, 226, 237, .86); --bar-blur: rgba(220, 226, 237, .6); --card: linear-gradient(180deg, #DEE3ED, #D2D9E6 55%);
+    --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
     --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #111735;
   }
   * { box-sizing: border-box; }

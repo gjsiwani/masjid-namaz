@@ -32,6 +32,10 @@
 <!-- Footer ki sajawat "حَيَّ عَلَى الصَّلَاةِ": font ke sirf yahi akshar (bahut chhoti file). Footer pehli screen par nahi,
      isliye yeh page ko dikhne se nahi rokta (pehle "print" ke liye, load hote hi sab ke liye) -->
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AD%D9%8E%D9%8A%D9%8E%D9%91%20%D8%B9%D9%8E%D9%84%D9%8E%D9%89%20%D8%A7%D9%84%D8%B5%D9%8E%D9%91%D9%84%D9%8E%D8%A7%D8%A9%D9%90&display=swap" media="print" onload="this.media='all'">
+<script>
+  /* Pehli baar dikhne se pehle din ya raat ka andaaz (IST mein lagbhag 6:40 AM se 6:30 PM din). Neeche ki script shehar ke asli suraj se sahi karti hai. */
+  (function () { var n = new Date(Date.now() + 330 * 6e4), m = n.getUTCHours() * 60 + n.getUTCMinutes(); document.documentElement.setAttribute('data-mode', m >= 400 && m < 1110 ? 'day' : 'night'); })();
+</script>
 <style>
 /* ==========================================================================
    Design: "living sky". The page is the sky above a masjid. Its colours follow
@@ -107,6 +111,7 @@
   --scrim: rgba(3, 5, 15, .78);
   --scrim-blur: rgba(3, 5, 15, .6);
   --track: rgba(0, 0, 0, .3);  /* filter aur tab ki patti ka andar */
+  --status-bg: transparent;   /* iPhone app: ghadi / battery ki patti ke peeche (din mein gehra) */
   --accent: #F4C35A;          /* khaas text aur nishaan */
   --accent-2: #FFDF96;        /* label, link, icon */
   --accent-rgb: 244 195 90;
@@ -177,9 +182,125 @@
   --tsh-tag: 0 2px 16px rgba(0, 0, 0, .35);
   --tsh-time: 0 6px 34px rgba(0, 0, 0, .5);
   --tsh-tz: 0 2px 12px rgba(0, 0, 0, .6);
+  --wq-bg: linear-gradient(180deg, rgb(var(--fg-rgb) / .1), rgb(var(--fg-rgb) / .035) 75%), rgb(var(--surf-rgb) / .55);   /* aaj ke namaz ke tile */
+  --wq-past-bg: rgb(var(--surf-rgb) / .5);
   /* form ke andar ke nishaan (select ka teer, search): yahan rang data URI ke andar hi likhna padta hai */
   --i-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --i-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+}
+:root[data-mode="day"] {
+  /* ---- Classic theme, din: halka neela aasmaan, safed sataah, gehra neela text, sunehra ---- */
+  color-scheme: light;
+  --sky-1: #CCDDF2;
+  --sky-2: #E1EAF6;
+  --sky-3: #F1F5FA;
+  --sky-glow: rgba(255, 240, 205, .26);
+  --night: 0;
+  --page: #E1EAF6;
+  --text: #111735;
+  --text-2: #3A4166;
+  --text-3: #4A5072;
+  --placeholder: #626887;
+  --placeholder-2: #626887;
+  --fg-rgb: 17 23 53;
+  --surf-rgb: 255 255 255;
+  --surf2-rgb: 255 255 255;
+  --surf3-rgb: 255 255 255;
+  --facade: #FFFFFF;
+  --facade-2: #F2F5FB;
+  --card-1: #FFFFFF;
+  --card-2: #FCFDFF;
+  --card-3: #F5F8FD;
+  --card-done-1: #F6F7FA;
+  --card-done-2: #F1F3F7;
+  --card-done-3: #ECEFF4;
+  --cell: #F7F9FD;
+  --cell-done: #ECEFF5;
+  --tile-1: #FFFFFF;
+  --tile-2: #EEF2F9;
+  --num-bg: #FFFFFF;
+  --well: #EEF2F8;
+  --thead: #E7ECF5;
+  --dlg: #FFFFFF;
+  --toast-bg: rgba(255, 255, 255, .97);
+  --scrim: rgba(17, 23, 53, .5);
+  --scrim-blur: rgba(17, 23, 53, .32);
+  --track: rgba(17, 23, 53, .06);
+  --status-bg: rgba(17, 23, 53, .94);
+  --accent: #946000;
+  --accent-2: #7A4F00;
+  --accent-rgb: 222 166 48;
+  --accent2-rgb: 214 160 40;
+  --accent-fill: #F2BE4F;
+  --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%);
+  --accent-line: rgba(176, 122, 20, .45);
+  --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6);
+  --accent-glow-2: 0 16px 32px -14px rgba(200, 130, 20, .75);
+  --accent-edge: rgba(140, 90, 10, .22);
+  --on-accent: #111735;
+  --on-accent-rgb: 17 23 53;
+  --on-accent-2: #3A3F6B;
+  --inv: #111735;
+  --inv-fg: #FFDF96;
+  --next-bg: radial-gradient(120% 85% at 50% 16%, #FFF0C4 0%, #F6C85C 42%, #E1982C 100%);
+  --next-ring: rgba(200, 140, 30, .5);
+  --next-glow: rgba(220, 150, 40, .45);
+  --orn: #C8962E;
+  --orn-rgb: 200 150 46;
+  --orn-grad: linear-gradient(100deg, #A86A0C 4%, #D99E2E 30%, #B97C14 50%, #E0AE4C 66%, #A86A0C 96%);
+  --good: #13A574;
+  --good-rgb: 19 165 116;
+  --good-fg: #0B6E4D;
+  --good-fg-2: #0B6E4D;
+  --warn: #E2A10A;
+  --warn-rgb: 226 161 10;
+  --warn-fg: #8A5A00;
+  --bad-rgb: 220 90 40;
+  --bad-fg: #A63A12;
+  --err: #C2321F;
+  --idle: #8D93AD;
+  --hm-bg: rgba(110, 90, 230, .1);
+  --hm-fg: #4B3BB0;
+  --map-btn: #111735;
+  --map-btn-fg: #FFDF96;
+  --dome-1: rgba(255, 255, 255, .3);
+  --dome-2: rgba(255, 255, 255, .5);
+  --dome-3: rgba(255, 255, 255, .78);
+  --mk: #B4BFD8;
+  --mk-line: #FFFFFF;
+  --mk-next: #F2BE4F;
+  --lamp: rgba(205, 145, 40, .45);
+  --lamp-past: rgba(205, 145, 40, .9);
+  --sun: #F5A524;
+  --moon: #E8ECFF;
+  --sun-glow-1: rgba(255, 210, 110, .9);
+  --sun-glow-2: rgba(255, 180, 70, .45);
+  --sun-glow-3: rgba(255, 150, 60, 0);
+  --moon-glow-1: rgba(228, 233, 255, .7);
+  --moon-glow-2: rgba(174, 185, 255, .25);
+  --moon-glow-3: rgba(143, 160, 255, 0);
+  --trail-1: #F39A45;
+  --trail-2: #F0BB3E;
+  --trail-3: #EE8259;
+  --win-1: #3A4A78;
+  --win-2: #1F2A55;
+  --shadow: 0 24px 48px -30px rgba(15, 23, 42, .38);
+  --sh-bar: 0 12px 30px -16px rgba(15, 23, 42, .3);
+  --sh-dock: 0 14px 34px -12px rgba(15, 23, 42, .34);
+  --sh-facade: 0 30px 50px -34px rgba(15, 23, 42, .3);
+  --sh-sm: 0 10px 22px -14px rgba(15, 23, 42, .35);
+  --sh-xs: 0 6px 14px -8px rgba(15, 23, 42, .28);
+  --sh-sheet: 0 -12px 40px rgba(15, 23, 42, .18);
+  --sh-dlg: 0 30px 70px -24px rgba(15, 23, 42, .45);
+  --sh-toast: 0 18px 40px -16px rgba(15, 23, 42, .38);
+  --sh-up: 0 -12px 14px -12px rgba(15, 23, 42, .22);
+  --tsh-tag: none;
+  --tsh-time: none;
+  --tsh-tz: none;
+  --wq-bg: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .72) 75%);
+  --wq-past-bg: rgba(255, 255, 255, .4);
+  --i-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%237A4F00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --i-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237A4F00' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }   /* file apni site par host ho to bhi popup chhupe rahein */
@@ -236,6 +357,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 /* ---- Top bar: tairti hui patti, scroll karne par upar rehti hai ---- */
 .topbar { position: sticky; top: 0; z-index: 40; padding-top: calc(10px + env(safe-area-inset-top, 0px)); pointer-events: none; }
 .topbar::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(100% + 18px); pointer-events: none; background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-1) 40%, transparent); }   /* page ka text patti ke upar se na jhaanke */
+.topbar::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); pointer-events: none; background: var(--status-bg); }   /* iPhone app: din mein bhi ghadi / battery (safed) padhi jaye */
 .topbar-in {
   pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 62px; padding-block: 7px; padding-inline: 8px 7px;
   border-radius: 999px; border: 1px solid var(--line); background: rgb(var(--surf-rgb) / .86);
@@ -426,7 +548,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .wq {
   position: relative; min-width: 0; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
   padding: 30px 4px 16px; text-align: center; border-radius: 50% 50% 16px 16px / 44px 44px 16px 16px;
-  background: linear-gradient(180deg, rgb(var(--fg-rgb) / .1), rgb(var(--fg-rgb) / .035) 75%), rgb(var(--surf-rgb) / .55);
+  background: var(--wq-bg);
   border: 1px solid rgb(var(--fg-rgb) / .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .wq-n { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-2); font-weight: 700; font-size: .86rem; line-height: 1.2; }
@@ -434,7 +556,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .wq-t { font-family: var(--font-num); font-weight: 600; font-size: clamp(1.04rem, 4.5vw, 1.26rem); font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--text); letter-spacing: -.01em; }
 .wq-t .ap { font-size: .62em; font-weight: 600; letter-spacing: .04em; }
 .wq-note { color: var(--on-accent); font-size: .8rem; font-weight: 800; }
-.wq.past { background: rgb(var(--surf-rgb) / .5); border-color: rgb(var(--fg-rgb) / .07); }
+.wq.past { background: var(--wq-past-bg); border-color: rgb(var(--fg-rgb) / .07); }
 .wq.past .wq-n, .wq.past .wq-t { opacity: .66; }   /* is waqt ka shuru ho chuka (halka, par padhne layak) */
 .wq.next { border-color: transparent; background: var(--next-bg); box-shadow: 0 0 0 1px var(--next-ring), 0 0 50px -8px var(--next-glow), inset 0 1px 0 rgba(255, 255, 255, .6); }
 .wq.next .wq-n, .wq.next .wq-n svg, .wq.next .wq-t { color: var(--on-accent); }
@@ -2639,14 +2761,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      chalta hai: raat (taare), Fajr, suraj nikalna, din, Asr, Maghrib, Isha. Har minute badalta hai.
      ===================================================================== */
   var SKY = [   /* [waqt, us waqt se minute (- pehle, + baad), upar, beech, neeche, roshni [r, g, b, a], raat 0-1]
-                   din ke rang itne hi gehre rakhein ki aasmaan par likha halka text saaf padha jaaye (WCAG AA) */
+                   Suraj nikalne se Maghrib tak din: halka aasmaan, gehra text. Baaki raat: gehra aasmaan, halka text.
+                   In do waqt par ek hi minute ki do qatarein hain (raat ka aakhri rang, din ka pehla): rang wahin badalta hai,
+                   saath mein page ke rang bhi (data-mode). Har rang itna rakhein ki us par likha text saaf padha jaaye (WCAG AA). */
     ['fajr', -50, '#03050F', '#070B22', '#120F33', [110, 100, 255, .2], 1],
     ['fajr', 0, '#050A22', '#0F1440', '#2A1F55', [150, 110, 240, .3], .85],
     ['sunrise', -12, '#0B1940', '#202048', '#3A2247', [255, 135, 110, .30], .3],
-    ['sunrise', 30, '#0A2A52', '#0F3053', '#1A3250', [255, 200, 140, .23], 0],
-    ['zuhr', 0, '#072A4C', '#0B3254', '#0F445F', [150, 220, 255, .17], 0],
-    ['asr', 0, '#08284A', '#0E2F4D', '#20384A', [255, 205, 130, .22], 0],
-    ['maghrib', -40, '#0F1F4A', '#202245', '#44283C', [255, 160, 80, .30], 0],
+    ['sunrise', 0, '#0B1E45', '#1B254B', '#31274A', [255, 154, 119, .28], .21],
+    ['sunrise', 0, '#C6D7EE', '#DEE6F2', '#F6E2D3', [255, 180, 120, .36], 0],
+    ['sunrise', 30, '#CCDDF2', '#E1EAF6', '#F4ECE3', [255, 208, 150, .28], 0],
+    ['zuhr', 0, '#CFE0F4', '#E3EDF8', '#F1F5FA', [255, 240, 205, .26], 0],
+    ['asr', 0, '#D0DFF2', '#E5ECF6', '#F5EEE3', [255, 214, 150, .28], 0],
+    ['maghrib', -40, '#D3DBEF', '#EAE5EE', '#F8E3D2', [255, 180, 120, .34], 0],
+    ['maghrib', 0, '#D2D5EC', '#E9DEE7', '#F7D9C6', [255, 150, 110, .38], 0],
     ['maghrib', 0, '#0E1240', '#231540', '#471A35', [255, 100, 80, .33], .15],
     ['maghrib', 25, '#070B2C', '#181A4C', '#2E1D52', [200, 100, 180, .38], .6],
     ['isha', 0, '#04071C', '#0B0F33', '#1A1544', [140, 110, 230, .24], .9],
@@ -2670,6 +2797,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     root.style.setProperty('--sky-glow', cssC(c[3]));
     root.style.setProperty('--night', night.toFixed(3));
     root.classList.toggle('is-night', night > .4);
+    var mode = nowMin >= w.sunrise && nowMin < w.maghrib ? 'day' : 'night';   /* din (suraj nikalne se Maghrib tak): page ke halke rang */
+    if (root.getAttribute('data-mode') !== mode) root.setAttribute('data-mode', mode);
     if (themeMeta) themeMeta.setAttribute('content', hexC(c[0]));   /* phone ke browser ki upar wali patti bhi aasmaan ke rang ki */
   }
   /* Gumbad: suraj nikalne (baayen) se Maghrib (daayen) tak suraj; raat mein chand. Minar ke diye = Fajr aur Isha. */

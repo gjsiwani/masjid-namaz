@@ -83,7 +83,7 @@ const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4
   await pg.fill('#q', ''); s = await state(pg);
   chk('clearing the search shows page 1 of all 27 again', s.pager && s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);
   await pg.click('#pager .pager-next'); await pg.selectOption('#city', 'Mumbra'); await pg.waitForTimeout(150); s = await state(pg);
-  chk('another city starts on page 1 (Mumbra: 16 masjids, pages 1 and 2)', s.cur === '1' && s.buttons.join() === '1,2' && s.count === 'Showing 1–9 of 16 masjids', s);
+  chk('another city starts on page 1 (Mumbra: 17 masjids, pages 1 and 2)', s.cur === '1' && s.buttons.join() === '1,2' && s.count === 'Showing 1–9 of 17 masjids', s);
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(150);
   // keyboard: Enter on Next turns the page and puts focus on the count
   await pg.focus('#pager .pager-next'); await pg.keyboard.press('Enter'); s = await state(pg);

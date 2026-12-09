@@ -1726,7 +1726,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div><label for="u-fajr" data-i="p_fajr">Fajr</label><input id="u-fajr" type="text" placeholder="5:10 AM" autocomplete="off"></div>
         <div><label for="u-zuhr" data-i="p_zuhr">Zuhr</label><input id="u-zuhr" type="text" placeholder="1:15 PM" autocomplete="off"></div>
         <div><label for="u-asr" data-i="p_asr">Asr</label><input id="u-asr" type="text" placeholder="4:45 PM" autocomplete="off"></div>
-        <div><label for="u-maghrib" data-i="p_maghrib">Maghrib</label><input id="u-maghrib" type="text" placeholder="5:50 PM" autocomplete="off"></div>
         <div><label for="u-isha" data-i="p_isha">Isha</label><input id="u-isha" type="text" placeholder="7:45 PM" autocomplete="off"></div>
         <div><label for="u-jumuah" data-i="j1">Jumuah (1st Jamat)</label><input id="u-jumuah" type="text" placeholder="1:30 PM" autocomplete="off"></div>
         <div><label for="u-jumuah2" data-i="j2">Jumuah (2nd Jamat)</label><input id="u-jumuah2" type="text" placeholder="2:40 PM ya -" data-ph="j2ph" autocomplete="off"></div>
@@ -1925,7 +1924,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     h = (h % 12) + (/[Pp]/.test(m[3]) ? 12 : 0);
     return pad(h) + ':' + pad(mi);
   }
-  function isAzaan(x) { return typeof x === 'string' && /^\s*(after\s*)?a[zd]a+n\s*$/i.test(x); }   /* "After Azaan" */
 
   /* Ek masjid. times = [Fajr, Zuhr, Asr, Isha, Jumuah]; Jumuah ek waqt ya do waqt ki list. Maghrib apne aap (slotsOf). */
   /* Masjid ki location: sirf India ke andar ki lat/lng maani jaati hai */
@@ -2250,7 +2248,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
       updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
-      j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ke liye "After Azaan" bhi likh sakte hain.',
+      j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ki jamat apne aap: shehar ke Maghrib ke {g} minute baad.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
       badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', badRange: '{f} ka time sahi nahi lagta. {a} aur {b} ke beech hona chahiye.',
       badOrder: 'Jumuah ki 2nd jamat 1st jamat ke baad honi chahiye.', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
@@ -2300,7 +2298,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
       updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
-      j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. For Maghrib you can also write "After Azaan".',
+      j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. Maghrib jamat is automatic: {g} minutes after the Maghrib time of the city.',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
       badTime: '{f} time is not valid. Write it like: 5:10 PM', badRange: '{f} time looks wrong. It should be between {a} and {b}.',
       badOrder: 'The 2nd Jumuah jamat should be after the 1st.', saveFail: 'Could not save to the server. Check the internet and Save again.',
@@ -2350,7 +2348,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
       updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
-      j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کے لیے "After Azaan" بھی لکھ سکتے ہیں۔',
+      j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کی جماعت خود بخود: شہر میں مغرب کے وقت کے {g} منٹ بعد۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
       badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', badRange: '{f} کا وقت درست نہیں لگتا۔ یہ {a} اور {b} کے درمیان ہونا چاہیے۔',
       badOrder: 'جمعہ کی دوسری جماعت پہلی جماعت کے بعد ہونی چاہیے۔', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
@@ -2400,7 +2398,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
       updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
-      j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબ માટે "After Azaan" પણ લખી શકો છો.',
+      j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબની જમાત આપોઆપ: શહેરમાં મગરિબના સમયના {g} મિનિટ પછી.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
       badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', badRange: '{f} નો સમય ખોટો લાગે છે. તે {a} અને {b} ની વચ્ચે હોવો જોઈએ.',
       badOrder: 'જુમ્આની બીજી જમાત પહેલી જમાત પછી હોવી જોઈએ.', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
@@ -3607,14 +3605,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Timings Update Karo: form (koi bhi bhar sakta hai) ---- */
   var $ = function (id) { return document.getElementById(id); };
-  var FIELDS = [['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha'], ['jumuah', 'Jumuah']];
-  var DEFAULT_AP = { fajr: 'AM', zuhr: 'PM', asr: 'PM', maghrib: 'PM', isha: 'PM', jumuah: 'PM' };
+  var FIELDS = [['fajr', 'Fajr'], ['zuhr', 'Zuhr'], ['asr', 'Asr'], ['isha', 'Isha'], ['jumuah', 'Jumuah']];   /* Maghrib nahi: apne aap */
+  var DEFAULT_AP = { fajr: 'AM', zuhr: 'PM', asr: 'PM', isha: 'PM', jumuah: 'PM' };
   var updBox = $('updBox'), toastTimer = 0;
 
   /* "5:10 PM", "5.10pm", "5:10" (AM/PM na ho to Fajr = AM, baaki = PM) -> "17:10". Galat ho to null. */
   function parse12(str, key) {
     if (/^\s*-?\s*$/.test(String(str))) return '-';   /* khali ya '-' = waqt nahi hai */
-    if (key === 'maghrib' && isAzaan(String(str))) return 'AZAAN';   /* "After Azaan" */
     var s = String(str).toUpperCase().replace(/([AP])\.?\s*M\.?/g, '$1M').replace(/\./g, ':').replace(/\s+/g, ' ').trim();
     var mt = /^(\d{1,2})(?::?(\d{2}))?\s?(AM|PM)?$/.exec(s);
     if (!mt) return null;
@@ -3632,7 +3629,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (key === 'fajr') return [w.fajr - 5, w.sunrise];
     if (key === 'zuhr' || key === 'jumuah' || key === 'jumuah2') return [w.zuhr - 5, w.asr];
     if (key === 'asr') return [w.asr - 90, w.maghrib];
-    if (key === 'maghrib') return [w.maghrib - 5, w.isha];
     return [w.isha - 30, 24 * 60 - 1];   /* isha: aadhi raat se pehle */
   }
   /* Urdu (right to left) ke text mein "5:16 AM" ulta na dikhe: waqt ko left-to-right mein band kar do */
@@ -3656,7 +3652,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var m = findMasjid($('uMasjid').value);
     if (!m) return;
     FIELDS.forEach(function (f) {
-      $('u-' + f[0]).value = f[0] === 'jumuah' ? text12(m.jumuahList[0]) : (f[0] === 'maghrib' && m.maghribAzaan ? 'After Azaan' : text12(m.t[f[0]]));
+      $('u-' + f[0]).value = f[0] === 'jumuah' ? text12(m.jumuahList[0]) : text12(m.t[f[0]]);
     });
     $('u-jumuah2').value = text12(m.jumuahList[1]);
     $('u-area').value = m.area;
@@ -3913,8 +3909,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     /* Har waqt us namaz ke waqt ke andar ho (masjid ka shehar, aaj), aur Jumuah ki 2nd jamaat 1st ke baad */
     var day = istYMD(new Date()), w = cityTimes(day.y, day.m, day.d, base.city), vals = { jumuah: jum, jumuah2: j2 }, wrong = null;
     Object.keys(tt).forEach(function (k) { vals[k] = tt[k]; });
-    if (w) ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah', 'jumuah2'].some(function (k) {
-      if (vals[k] === '-' || vals[k] === 'AZAAN') return false;
+    if (w) ['fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'jumuah2'].some(function (k) {
+      if (vals[k] === '-') return false;
       var r = jamaatWindow(k, w), mins = toMin(vals[k]);
       if (mins < r[0] || mins > r[1]) wrong = { k: k, msg: t('badRange', { f: fieldName(k), a: ltrText(text12(hm(r[0]))), b: ltrText(text12(hm(r[1]))) }) };
       return !!wrong;
@@ -4284,7 +4280,7 @@ var syncState = 'local', syncChecked = false;
     var root = document.documentElement;
     root.setAttribute('lang', L.id === 'hing' ? 'hi-Latn' : L.id);
     root.setAttribute('dir', L.rtl ? 'rtl' : 'ltr');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.textContent = t(el.getAttribute('data-i')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.textContent = t(el.getAttribute('data-i'), { g: MAGHRIB_GAP }); });   /* {g}: form ka hint */
     dressH1();
     dressPvTitle();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });

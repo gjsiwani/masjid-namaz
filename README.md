@@ -106,7 +106,7 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 ## Logo and icons
 
-The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the site name, rebuild the app icons, `favicon.ico` and the link preview image with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
+The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page, its tab icon and the programme pages show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
 
 ## Install and offline
 
@@ -131,7 +131,7 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
 | `sw.js` | Service worker: installable app and offline use (see Install and offline) |
-| `icons/` | The logo (`icon.svg`, and `icon-green.svg` shown with the Green theme), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
+| `icons/` | The logo in two colours (`icon-green.svg` for the Green theme, `icon.svg` for Classic), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the green logo |
 | `posters/` | Programme posters (see Add a programme) |
 | `programs/` | Full programme messages, one page each (see Add a programme) |
 | `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js`, `tests/tpolish.js`, `tests/ttheme.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages, the app, finishing details, themes) |

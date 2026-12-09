@@ -116,13 +116,16 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   const mixed = [];
   for (const th of ['green', 'classic']) for (const x of days2[th]) for (const k of ['card', 'dlg', 'text', 'text2', 'text3', 'acc']) if (!same(x[k], PAL[th][sideOf(x)][k])) mixed.push(`${th} ${x.t} ${k} ${x[k]}`);
   chk('cards, popups and text are always exactly the night colours, or from sunrise to Maghrib exactly the day colours (never a muddy mix)', !mixed.length, mixed.slice(0, 8));
-  chk('Isha to Fajr: exactly today\'s night sky; around Zuhr: exactly today\'s day sky (not white)', ['green', 'classic'].every(th => ['19:30', '05:10'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].night[k])) && at(th, t).night === 1) &&
-    ['10:00', '13:00'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].day[k])) && at(th, t).night === 0)), ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + x.sky3).join(', ')));
+  chk('Isha to Fajr: exactly today\'s night sky; from mid-morning until an hour before Maghrib: exactly today\'s day sky (not white, no orange)', ['green', 'classic'].every(th => ['19:30', '05:10'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].night[k])) && at(th, t).night === 1) &&
+    ['08:30', '10:00', '13:00', '16:30'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].day[k])) && at(th, t).night === 0)), ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + x.sky3).join(', ')));
   const warm = s => { const c = rgbOf(s); return c[0] > c[2] && c[0] > c[1]; }, dark = s => Y(s) < .06, light = s => Y(s) > .48;
-  chk('the sky tells the time: a rose horizon before sunrise, a warm morning after it, golden afternoon, sunset colours before Maghrib, dusk after it (light text on a dark sky, dark text on a light one)',
-    ['green', 'classic'].every(th => warm(at(th, '06:30').sky3) && dark(at(th, '06:30').sky3) && warm(at(th, '06:39').sky3) && light(at(th, '06:39').sky3) && warm(at(th, '16:30').sky3) && light(at(th, '16:30').sky3) &&
+  chk('the sky tells the time: a rose horizon just before sunrise, a warm morning just after it, sunset colours in the last minutes before Maghrib, a rose dusk after it (light text on a dark sky, dark text on a light one)',
+    ['green', 'classic'].every(th => warm(at(th, '06:30').sky3) && dark(at(th, '06:30').sky3) && warm(at(th, '06:39').sky3) && light(at(th, '06:39').sky3) && warm(at(th, '17:20').sky3) && light(at(th, '17:20').sky3) &&
       warm(at(th, '17:41').sky3) && light(at(th, '17:41').sky1) && warm(at(th, '17:43').sky3) && dark(at(th, '17:43').sky3) && days2[th].every(x => /^#[0-9a-f]{6}$/.test(x.meta) && same(x.meta, x.sky1))) &&
-    new Set(days2.green.map(x => x.sky3)).size >= 14, ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + x.sky1 + ' ' + x.sky3).join(', ')));
+    new Set(days2.green.map(x => x.sky3)).size >= 12, ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + x.sky1 + ' ' + x.sky3).join(', ')));
+  const green = s => { const c = rgbOf(s); return c[1] > c[0] && c[1] >= c[2] - 4; };
+  chk('Green theme at sunrise and sunset: the upper sky stays green, the warm colour only at the horizon',
+    ['06:10', '06:30', '06:37', '06:39', '07:10', '17:20', '17:41', '17:43', '18:00', '18:20'].every(t => green(at('green', t).sky1) && green(at('green', t).sky2)), ['06:30', '06:39', '17:41', '17:43'].map(t => t + ' ' + at('green', t).sky1 + ' ' + at('green', t).sky2 + ' ' + at('green', t).sky3));
   const weak = [];
   for (const th of ['green', 'classic']) for (const x of days2[th]) for (const ink of ['text', 'text2', 'text3', 'acc']) for (const bg of ['card', 'dlg', 'sky1', 'sky2', 'sky3']) { const r = ratio(x[ink], x[bg]); if (r < 4.5) weak.push(`${th} ${x.t} ${ink} on ${bg}: ${r.toFixed(2)}`); }
   chk('text stays readable on cards, popups and every colour of the sky at every time of day (WCAG AA, 4.5:1)', !weak.length, weak.slice(0, 8));

@@ -7,7 +7,7 @@
    index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
 var VERSION = 'v3';   /* v3: Green theme (manifest ke naye rang turant milein) aur naya font (purane fonts saved copy se hat jayein). v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
-var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 var PAGE_WAIT = 4000;   /* itni der internet ka intezar, phir saved copy */
 

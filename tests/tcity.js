@@ -24,7 +24,7 @@ const { PAGE_URL, out, eachPage } = require('./helpers');
   await pg.waitForTimeout(300);
   console.log('MUMBRA', JSON.stringify(await st()));
   const txt = await listText();
-  console.log('AfterAzaan x', (txt.match(/After Azaan/g) || []).length, '| To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
+  console.log('To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
   await pg.screenshot({ path: out('c_mumbra.png'), fullPage: false });
   await pg.reload(); await pg.waitForTimeout(300);
   console.log('RELOAD remembers', (await pg.inputValue('#city')));

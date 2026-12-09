@@ -7,7 +7,7 @@
 <meta name="description" content="The full message for the jalsa at Masjid-E-Ghousiya, Waghi Road, Nanded, on Sunday 6 December 2026 after Isha.">
 <meta name="theme-color" content="#1A372C">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
-<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/icon-green.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +39,7 @@
       r.setAttribute('data-theme', t);
       r.setAttribute('data-mode', day ? 'day' : 'night');
       var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', BAR[t][day ? 1 : 0]);
+      var icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]'); if (icon) icon.setAttribute('href', t === 'classic' ? '../icons/icon.svg' : '../icons/icon-green.svg');
     }
     apply();
     setInterval(apply, 60000);

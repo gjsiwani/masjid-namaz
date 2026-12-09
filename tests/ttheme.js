@@ -24,14 +24,15 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
     const r = document.documentElement, v = n => getComputedStyle(r).getPropertyValue(n).trim();
     return { theme: r.dataset.theme, mode: r.dataset.mode, meta: document.querySelector('meta[name="theme-color"]').content.toLowerCase(), sky: v('--sky-1'),
       logo: [...document.querySelectorAll('.brand .logo')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.getAttribute('src')).join(),
+      tab: document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'),
       fill: v('--accent-fill').toUpperCase(), card: v('--card-1').toUpperCase(), dlg: v('--dlg').toUpperCase(), facade: v('--facade').toUpperCase(),
       saved: localStorage.getItem('mjt-theme'), sideways: document.documentElement.scrollWidth > innerWidth };
   });
 
   // 1. Green is the default; night at 11 PM; the green logo; the browser bar follows the sky
   let pg = await page(); let l = await look(pg);
-  chk('Green is the default theme for everyone (nothing saved), dark at night, green logo, browser bar the colour of the sky',
-    l.theme === 'green' && l.mode === 'night' && l.saved === null && l.logo === 'icons/icon-green.svg' && /^#[0-9a-f]{6}$/.test(l.meta) && l.meta !== '#0d1238' && !l.sideways, l);
+  chk('Green is the default theme for everyone (nothing saved), dark at night, green logo and tab icon, browser bar the colour of the sky',
+    l.theme === 'green' && l.mode === 'night' && l.saved === null && l.logo === 'icons/icon-green.svg' && l.tab === 'icons/icon-green.svg' && /^#[0-9a-f]{6}$/.test(l.meta) && l.meta !== '#0d1238' && !l.sideways, l);
   const greenNight = l; await pg.done();
 
   // 2. day and night follow the sun for the city: just before / after sunrise and Maghrib
@@ -67,12 +68,12 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="classic"]'); await pg.waitForTimeout(150);
   l = await look(pg);
   const after2 = await pg.evaluate(() => ({ closed: document.getElementById('themeBox').hidden, focus: document.activeElement.id, label: document.getElementById('themeBtn').getAttribute('aria-label') }));
-  chk('choosing Classic switches at once (colours, sky, browser bar, logo), saves it and closes the popup',
-    l.theme === 'classic' && l.saved === 'classic' && l.logo === 'icons/icon.svg' && l.meta !== greenNight.meta && l.sky !== greenNight.sky && after2.closed && after2.focus === 'themeBtn' && after2.label === 'Theme: Classic', { l, after2 });
+  chk('choosing Classic switches at once (colours, sky, browser bar, logo, tab icon), saves it and closes the popup',
+    l.theme === 'classic' && l.saved === 'classic' && l.logo === 'icons/icon.svg' && l.tab === 'icons/icon.svg' && l.meta !== greenNight.meta && l.sky !== greenNight.sky && after2.closed && after2.focus === 'themeBtn' && after2.label === 'Theme: Classic', { l, after2 });
   await pg.reload(); await pg.waitForTimeout(300); l = await look(pg);
-  chk('the choice is remembered after a reload (set before the page shows, no flash of the other theme)', l.theme === 'classic' && l.mode === 'night', l);
+  chk('the choice is remembered after a reload (set before the page shows, no flash of the other theme)', l.theme === 'classic' && l.mode === 'night' && l.tab === 'icons/icon.svg', l);
   await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="green"]'); await pg.waitForTimeout(150); l = await look(pg);
-  chk('back to Green', l.theme === 'green' && l.saved === 'green' && l.logo === 'icons/icon-green.svg', l);
+  chk('back to Green', l.theme === 'green' && l.saved === 'green' && l.logo === 'icons/icon-green.svg' && l.tab === 'icons/icon-green.svg', l);
   await pg.done();
 
   // 5. the popup in Urdu, and nothing pushes the page sideways on a small phone in any of the four looks

@@ -192,7 +192,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const meta = (attr, name) => (html.match(new RegExp('<meta ' + attr + '="' + name + '" content="([^"]*)"')) || [])[1] || '';
   const links = rel => [...html.matchAll(new RegExp('<link rel="' + rel + '" href="([^"]+)"', 'g'))].map(x => x[1]);
   const icons = links('icon'), apple = links('apple-touch-icon')[0], manifest = links('manifest')[0];
-  chk('tab icon, home screen icon and app manifest are linked and exist', JSON.stringify(icons) === '["favicon.ico","icons/icon.svg"]' && icons.every(f => fs.existsSync(file(f))) &&
+  chk('tab icon, home screen icon and app manifest are linked and exist', JSON.stringify(icons) === '["favicon.ico","icons/icon-green.svg"]' && icons.every(f => fs.existsSync(file(f))) &&
     pngSize(apple) === '180x180' && manifest === 'manifest.webmanifest' && meta('name', 'theme-color') === '#0D1C17' && meta('name', 'description').length > 40, { icons, apple, manifest });
   const ico = fs.readFileSync(file('favicon.ico'));
   chk('favicon.ico holds 16, 32 and 48 px images', ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 3 && [0, 1, 2].map(i => ico[6 + 16 * i]).join() === '16,32,48');

@@ -7,7 +7,7 @@
 <meta name="description" content="Pray namaz with jamat. Jamat timings of masajid in Nanded and Mumbra: the next jamat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
 <meta name="theme-color" content="#0D1C17">
 <link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-green.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Phone par app ki tarah (home screen se, bina browser ki patti ke). iPhone ke liye alag naam aur upar ki patti -->
@@ -40,6 +40,7 @@
     try { if (localStorage.getItem('mjt-theme') === 'classic') t = 'classic'; } catch (e) { /* green */ }
     r.setAttribute('data-theme', t);
     r.setAttribute('data-mode', m >= 400 && m < 1110 ? 'day' : 'night');
+    if (t === 'classic') document.querySelector('link[rel="icon"][type="image/svg+xml"]').setAttribute('href', 'icons/icon.svg');   /* tab ka nishaan bhi theme jaisa */
   })(document.documentElement);
 </script>
 <style>
@@ -4393,6 +4394,8 @@ var syncState = 'local', syncChecked = false;
     id = id === 'classic' ? 'classic' : 'green';
     try { localStorage.setItem(THEME_KEY, id); } catch (e) { /* chalega: is baar ke liye theme phir bhi badlega */ }
     document.documentElement.setAttribute('data-theme', id);
+    var tabIcon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');   /* browser tab ka nishaan bhi */
+    if (tabIcon) tabIcon.setAttribute('href', id === 'classic' ? 'icons/icon.svg' : 'icons/icon-green.svg');
     labelThemeBtn();
     renderToday();   /* aasmaan aur browser ki patti naye theme ke rang mein */
   }

@@ -126,15 +126,30 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   const fp = await pp.evaluate(() => ({ h1: document.querySelector('h1').textContent, theme: document.querySelector('meta[name="theme-color"]').content, look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, icon: !!document.querySelector('link[rel="icon"][href="../icons/icon-green.svg"]'),
     logo: document.querySelector('.brand img').naturalWidth > 0, home: document.querySelector('.brand').getAttribute('href'),
     backs: [...document.querySelectorAll('a.back')].map(a => a.getAttribute('href') + ' ' + a.textContent.trim()), font: getComputedStyle(document.querySelector('.msg')).fontFamily, sideways: document.documentElement.scrollWidth > innerWidth }));
-  chk('full message page: heading, site colours (Green theme by day, 3:30 PM) and icons, logo links home, two "Programs" links back (in the chosen language), no sideways scroll at 320 px',
-    fp.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && fp.look === 'green/day' && fp.theme === '#B8D1C2' && fp.icon && fp.logo && fp.home === '../' && fp.backs.length === 2 && fp.backs.every(x => x === '../#programs پروگرام') &&
+  chk('full message page: heading, site colours (Green theme by day, 3:30 PM: the day sky, no sunset colours yet) and icons, logo links home, two "Programs" links back (in the chosen language), no sideways scroll at 320 px',
+    fp.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && fp.look === 'green/day' && fp.theme === '#abc4b5' && fp.icon && fp.logo && fp.home === '../' && fp.backs.length === 2 && fp.backs.every(x => x === '../#programs پروگرام') &&
     /Source Sans 3/.test(fp.font) && !fp.sideways && !errs2.length, { fp, errs2 });
   await pp.evaluate(() => localStorage.setItem('mjt-theme', 'classic')); await pp.reload(); await pp.waitForTimeout(200);
   const fc = await pp.evaluate(() => ({ look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, theme: document.querySelector('meta[name="theme-color"]').content,
     logo: [...document.querySelectorAll('.brand img')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.getAttribute('src')).join(), tab: document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href') }));
-  chk('full message page follows the theme chosen on the site (Classic: navy logo, tab icon and colours)', fc.look === 'classic/day' && fc.theme === '#AFC3DE' && fc.logo === '../icons/icon.svg' && fc.tab === '../icons/icon.svg', fc);
+  chk('full message page follows the theme chosen on the site (Classic: navy logo, tab icon and colours)', fc.look === 'classic/day' && fc.theme === '#a3b6d1' && fc.logo === '../icons/icon.svg' && fc.tab === '../icons/icon.svg', fc);
   await pp.click('.top a.back'); await pp.waitForTimeout(400);
   chk('"Programs" on the message page opens the site on the Programs view', /\/#programs$/.test(pp.url()) && await pp.evaluate(() => !document.getElementById('viewProgs').hidden && document.getElementById('viewNamaz').hidden), pp.url());
+  await pg.context().close();
+
+  // 3b. the message page has the site's sky (sky.js): Sat 5 Dec, 6:20 AM (sunrise 6:39 AM): night colours under a dawn sky; 30 minutes later, by itself: day colours
+  pg = await run('2026-12-05T00:50:00Z');
+  const pd = await pg.context().newPage(), errs3 = []; pd.on('pageerror', e => errs3.push(e.message));
+  await pd.goto(BASE + FULL); await pd.waitForTimeout(200);
+  const sun = () => pd.evaluate(() => { const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    return { mode: document.documentElement.dataset.mode, night: +v('--night'), text: v('--text'), sky: v('--sky'), meta: document.querySelector('meta[name="theme-color"]').content }; });
+  const dawn = await sun(); await pd.clock.runFor(30 * 60000); const morning = await sun();
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+  const lum = h => rgb(h).reduce((a, v, i) => a + [.2126, .7152, .0722][i] * ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0);
+  const top = x => (/#[0-9a-f]{6}/i.exec(x.sky) || [''])[0].toLowerCase();
+  chk('message page: the site\'s sky by itself (6:20 AM: night colours, a rose dawn at the top, stars fading; 6:50 AM: day colours, a light morning sky), browser bar the colour of its top',
+    dawn.mode === 'night' && dawn.text === '#EEF5F0' && dawn.night > 0 && dawn.night < 1 && rgb(dawn.meta)[0] > rgb(dawn.meta)[1] && lum(dawn.meta) < .06 && dawn.meta === top(dawn) &&
+    morning.mode === 'day' && morning.text === '#0D1F18' && morning.night === 0 && lum(morning.meta) > .45 && morning.meta === top(morning) && !errs3.length, { dawn, morning, errs3 });
   await pg.context().close();
 
   // 4. dates: tomorrow, the next time a repeating programme comes, and the day it is on again

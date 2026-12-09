@@ -13,36 +13,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@700&display=swap">
 <script>
-  /* Site jaisa: chuna hua theme (Green pehle se, ya Classic) aur din / raat. Din = suraj nikalne se Maghrib tak, app mein chune
-     hue shehar ke hisaab se (site wala hi hisaab). Har minute dobara dekhta hai. Naye program page mein yeh hissa waisa hi rakhein. */
+  /* Site jaisa: chuna hua theme (Green pehle se, ya Classic) aur uska tab ka nishaan. Rang din bhar suraj ke saath badalte hain
+     (../sky.js, style ke neeche; chune hue shehar ke hisaab se, har minute). Doosre tab mein theme badle to yahan bhi turant.
+     Naye program page mein yeh hissa aur sky.js wali line waise hi rakhein. */
   (function (r) {
-    var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] }, BAR = { green: ['#1A372C', '#B8D1C2'], classic: ['#161D44', '#AFC3DE'] }, D = Math.PI / 180;
-    function sun(j) {   /* declination aur equation of time (US Naval Observatory) */
-      var x = j - 2451545, g = (357.529 + .98560028 * x) * D, q = 280.459 + .98564736 * x, L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D, e = (23.439 - .00000036 * x) * D;
-      var eq = q / 15 - Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / D / 15;
-      return { decl: Math.asin(Math.sin(e) * Math.sin(L)) / D, eqt: eq - 24 * Math.round(eq / 24) };
-    }
-    function apply() {
-      var t = 'green', city = 'Nanded';
-      try { if (localStorage.getItem('mjt-theme') === 'classic') t = 'classic'; city = localStorage.getItem('mjt-city') || city; } catch (e) { /* pehle jaisa */ }
-      var c = CITY[city] || CITY.Nanded, n = new Date(Date.now() + 330 * 6e4), y = n.getUTCFullYear(), m = n.getUTCMonth() + 1, d = n.getUTCDate();
-      if (m <= 2) { y -= 1; m += 12; }
-      var A = Math.floor(y / 100), j0 = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + 2 - A + Math.floor(A / 4) - 1524.5 - c[1] / 360;
-      function at(h, before) {   /* suraj ufuq par (-0.833 degree): subah ya shaam */
-        var s = sun(j0 + h / 24), k = (Math.sin(-.833 * D) - Math.sin(s.decl * D) * Math.sin(c[0] * D)) / (Math.cos(s.decl * D) * Math.cos(c[0] * D));
-        var w = Math.acos(Math.max(-1, Math.min(1, k))) / D / 15;
-        return 12 - s.eqt + (before ? -w : w);
-      }
-      var up = 6, down = 18;
-      for (var i = 0; i < 2; i++) { up = at(up, true); down = at(down, false); }
-      var shift = 5.5 - c[1] / 15, now = n.getUTCHours() * 60 + n.getUTCMinutes(), day = now >= Math.floor((up + shift) * 60) && now < Math.ceil((down + shift) * 60);
+    function theme() {
+      var t = 'green';
+      try { if (localStorage.getItem('mjt-theme') === 'classic') t = 'classic'; } catch (e) { /* Green */ }
       r.setAttribute('data-theme', t);
-      r.setAttribute('data-mode', day ? 'day' : 'night');
-      var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', BAR[t][day ? 1 : 0]);
       var icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]'); if (icon) icon.setAttribute('href', t === 'classic' ? '../icons/icon.svg' : '../icons/icon-green.svg');
     }
-    apply();
-    setInterval(apply, 60000);
+    theme();
+    window.addEventListener('storage', function (e) { if (e.key === 'mjt-theme' || e.key === 'mjt-city') { theme(); if (window.JF_SKY) window.JF_SKY.now(); } });
   })(document.documentElement);
 </script>
 <!--
@@ -56,8 +38,9 @@
     --font-display: var(--font-body);
     --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .18); --glass: rgb(var(--fg-rgb) / .055); --glass-2: rgb(var(--fg-rgb) / .09);
     /* Green theme (pehle se), raat: gehra hara aasmaan, sunehra */
-    color-scheme: dark; --stars: 1;
-    --page: #0D1C17; --sky: linear-gradient(180deg, #1A372C 0%, #132820 42%, #0D1C17 100%); --sky-glow: rgba(70, 200, 150, .22);
+    color-scheme: dark; --night: 1;
+    --page: #0D1C17; --sky-1: #0D1C17; --sky-2: #132820; --sky-3: #1A372C; --sky-glow: rgba(70, 200, 150, .14);   /* aasmaan: site jaise rang (sky.js Fajr ke baad / Maghrib ke baad badalta hai) */
+    --sky: linear-gradient(180deg, var(--sky-3) 0%, var(--sky-2) 42%, var(--sky-1) 100%);   /* raat: upar halka */
     --text: #EEF5F0; --text-2: #C2D5CB; --text-3: #9BB3A7; --fg-rgb: 255 255 255;
     --bar: rgba(12, 24, 20, .86); --bar-blur: rgba(12, 24, 20, .52); --card: linear-gradient(180deg, rgba(32, 60, 48, .94), rgba(18, 32, 27, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
@@ -65,26 +48,27 @@
     --shadow: 0 30px 60px -34px rgba(0, 0, 0, .95); --sh-bar: 0 16px 40px -18px rgba(0, 0, 0, .9);
   }
   :root[data-mode="day"] {   /* din (dono theme): halki parchhaai, taare nahi; Green: halka hara */
-    color-scheme: light; --stars: 0;
+    color-scheme: light; --night: 0;
     --shadow: 0 24px 48px -30px rgba(15, 23, 42, .38); --sh-bar: 0 12px 30px -16px rgba(15, 23, 42, .3);
-    --page: #CADCD1; --sky: linear-gradient(180deg, #B8D1C2 0%, #CADCD1 42%, #D6E1D9 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --page: #BDCFC4; --sky-1: #ABC4B5; --sky-2: #BDCFC4; --sky-3: #C9D4CC; --sky-glow: rgba(255, 242, 210, .24);
+    --sky: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 42%, var(--sky-3) 100%);   /* din: neeche halka (subah / shaam neeche narangi) */
     --text: #0D1F18; --text-2: #33483F; --text-3: #3B4E45; --fg-rgb: 13 31 24;
-    --bar: rgba(220, 231, 224, .86); --bar-blur: rgba(220, 231, 224, .6); --card: linear-gradient(180deg, #DEE8E2, #D3E0D8 55%);
-    --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --bar: rgba(207, 218, 211, .86); --bar-blur: rgba(207, 218, 211, .6); --card: linear-gradient(180deg, #D1DBD5, #C6D3CB 55%);
+    --accent-2: #603E00; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
     --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #0B2016;
   }
   :root[data-theme="classic"] {   /* Classic, raat: pehle wale rang */
-    --page: #090D19; --sky: linear-gradient(180deg, #1C1A3F 0%, #10152D 42%, #090D19 100%); --sky-glow: rgba(110, 100, 255, .26);
+    --page: #090D19; --sky-1: #090D19; --sky-2: #10152D; --sky-3: #1C1A3F; --sky-glow: rgba(110, 100, 255, .2);
     --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA; --fg-rgb: 255 255 255;
     --bar: rgba(13, 18, 35, .86); --bar-blur: rgba(13, 18, 35, .52); --card: linear-gradient(180deg, rgba(35, 43, 85, .94), rgba(18, 25, 50, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
     --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #111735;
   }
   :root[data-theme="classic"][data-mode="day"] {   /* Classic, din: halka neela */
-    --page: #C4D2E4; --sky: linear-gradient(180deg, #AFC3DE 0%, #C4D2E4 42%, #D4DBE6 100%); --sky-glow: rgba(255, 236, 190, .35);
-    --text: #111735; --text-2: #3A4166; --text-3: #3F4566; --fg-rgb: 17 23 53;
-    --bar: rgba(220, 226, 237, .86); --bar-blur: rgba(220, 226, 237, .6); --card: linear-gradient(180deg, #DEE3ED, #D2D9E6 55%);
-    --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --page: #B7C5D7; --sky-1: #A3B6D1; --sky-2: #B7C5D7; --sky-3: #C7CED9; --sky-glow: rgba(255, 240, 205, .26);
+    --text: #111735; --text-2: #3A4166; --text-3: #3D4364; --fg-rgb: 17 23 53;
+    --bar: rgba(207, 213, 224, .86); --bar-blur: rgba(207, 213, 224, .6); --card: linear-gradient(180deg, #D1D6E0, #C5CCD9 55%);
+    --accent-2: #603E00; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
     --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #111735;
   }
   * { box-sizing: border-box; }
@@ -93,7 +77,7 @@
   body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   body::before { background: radial-gradient(120% 70% at 50% -12%, var(--sky-glow), transparent 62%), var(--sky); }   /* aasmaan (site jaisa) */
   body::after {   /* taare: sirf raat mein */
-    opacity: var(--stars);
+    opacity: var(--night);
     background:
       radial-gradient(1.2px 1.2px at 24px 38px, rgba(255, 255, 255, .7), transparent),
       radial-gradient(1px 1px at 140px 92px, rgba(255, 255, 255, .5), transparent),
@@ -159,7 +143,9 @@
     .foot .back:hover { transform: translateY(-1px); }
   }
   @media (max-width: 379.98px) { .brand span { font-size: 1rem; } .back { padding-inline: 12px 14px; } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .8s; }   /* suraj nikalte / Maghrib par halke se (sky.js) */
 </style>
+<script src="../sky.js" data-auto></script>
 </head>
 <body>
 <header class="top">

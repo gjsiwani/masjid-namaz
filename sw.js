@@ -3,13 +3,13 @@
      icon) turant milein. Internet na ho (ya 4 second mein jawab na aaye) to pichhli saved copy.
    - App ke icon ka address "?v=2" jaisa: icon badlein to yeh number badha dein (manifest, index.html, program pages aur
      neeche CORE mein), taaki har phone nayi tasveer le, purani saved copy nahi.
-   - Icons, posters, fonts: saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).
+   - Icons, posters, fonts aur sky.js (page ke rang): saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).
    - Database (Firebase), map aur jagah ki search: hamesha internet se, kabhi save nahi hoti.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
    index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
-var VERSION = 'v4';   /* v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
+var VERSION = 'v5';   /* v5: sky.js (rang suraj ke saath). v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
-var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2'];
+var CORE = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 var PAGE_WAIT = 4000;   /* itni der internet ka intezar, phir saved copy */
 

@@ -2,7 +2,7 @@
 
 *Pray namaz with jamat.* Live at [jamatfinder.com](https://jamatfinder.com/).
 
-A simple website that shows **jamat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
+A simple website that shows **jamat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons and `sky.js`, which colours it with the sun) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 
 Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
 
@@ -20,7 +20,7 @@ There is no build step and no dependency to install.
 - **Masjid cards** per city: next jamat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamat is within 15 minutes, yellow within 30, grey when it is over. If a jamat is missed, nearby alternatives are suggested. When a namaz's jamat is over at every masjid, one message above the list says so and shows the next jamat.
 - **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
-- **Two colour themes, bright by day**: Green (the default) and Classic (night blue), both with gold buttons and highlights. The palette button in the top bar switches between them, and the choice is saved on the phone. Each theme is bright from sunrise to Maghrib (light tints of the theme, not white) and dark at night, following the sun for the chosen city; the programme pages follow the same choice. One clear font, Source Sans 3, is used for all text (capital I and small l look different, so names like "Ilahi" read right).
+- **Two colour themes, with a sky that follows the sun**: Green (the default) and Classic (night blue), both with gold buttons and highlights. The palette button in the top bar switches between them, and the choice is saved on the phone. From sunrise to Maghrib the page is light (light tints of the theme, not white), the rest of the time dark, so text is always clear. The sky behind it tells the time of day for the chosen city: after Fajr it slowly brightens with a rose horizon before sunrise, a soft peach morning fades into the plain day sky within the first hour, the warm colours come back only in the last hour before Maghrib (golden, then coral and rose), and after Maghrib a rose dusk fades into the night sky with its stars. In the Green theme the sky stays mostly green, with the warm colour at the horizon. At sunrise and Maghrib an open page fades softly from one look to the other. The programme pages follow the same choice and colours. One clear font, Source Sans 3, is used for all text (capital I and small l look different, so names like "Ilahi" read right).
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
@@ -90,11 +90,11 @@ Programmes are listed in `PROGRAMS`, just below the city blocks in `index.html`.
 - `date` is the first date. `every` (optional) repeats it every that many days (`14` is every other week). `until` (optional) is the last date.
 - `time` and `note` are shown as written (they are not translated). Every upcoming programme is listed in the Programs section and marked in its calendar; the Programs tab counts the ones in the next 7 days (`PROGRAM_DAYS_AHEAD`).
 - `image` (optional) is the poster, for example `'posters/halqa-zikr-e-ilahi.jpg'`. Save the file in the `posters` folder (crop out any phone screenshot borders, about 900 px wide keeps it light). Visitors see a preview and tap it to open the full poster.
-- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder: copy an existing page (keep the small script at its top, which gives the page the visitor's theme and day or night colours) and replace the `<title>`, the heading, the date and place under it, and the message (`*bold*` from WhatsApp becomes `<strong>`, an empty line is `<p class="gap"></p>`). The card shows a "Read the full message" link, and the page has links back to the Programs section.
+- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder: copy an existing page (keep the small script at its top, which gives the page the visitor's theme, and the `sky.js` line under its style, which gives it the colours of the moment) and replace the `<title>`, the heading, the date and place under it, and the message (`*bold*` from WhatsApp becomes `<strong>`, an empty line is `<p class="gap"></p>`). The card shows a "Read the full message" link, and the page has links back to the Programs section.
 - There is no form for programmes yet. Like the timings form, it needs the shared database first.
 
 ### Add a city
-Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times.
+Add another `C('City', 'Label', [ ... ])` block and set the city's centre (`[lat, lng]`) in `CITY_CENTER`. The centre is the map's start point and is also used to calculate the city's prayer times; a city without it shows no prayer times. Add the same centre to `CITY` at the top of `sky.js`, so the page opens straight away in the colours of that city's time of day.
 
 ## Shared database (optional)
 
@@ -108,12 +108,16 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page, its tab icon and the programme pages show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). Then raise the `?v=` number on the app icon addresses (in `manifest.webmanifest`, the `apple-touch-icon` link of `index.html` and the programme pages, and the `CORE` list and `VERSION` in `sw.js`), so phones fetch the new icon instead of a saved one; installed Android apps then update their icon on their own, while on an iPhone the home screen icon only changes after removing it and adding it again. The site name on the preview image is set at the top of `icons/make.js`.
 
+## Colours through the day
+
+Each page defines its colours only in its CSS: the night colours in `:root`, the day colours in `:root[data-mode="day"]`, and the same two for Classic under `[data-theme="classic"]`. Cards, popups and text always use exactly one of these (the day ones from sunrise to Maghrib), never a mix of the two. `sky.js` (loaded right after the page's style, so the page never shows the wrong colours first) switches between them and paints the sky for the time of day: `--sky-1` (top), `--sky-2`, `--sky-3` (the horizon), `--sky-glow` and `--night` (the stars). It blends a few designed moments for each theme, in `SKY` at the top of `sky.js`: dawn, the first minutes of the morning, the last hour before Maghrib, and dusk. The night and day skies there must be the ones in the CSS. The dawn and dusk skies stay dark enough for light text and the morning and evening skies light enough for dark text (WCAG AA); `tests/ttheme.js` checks both.
+
 ## Install and offline
 
 `sw.js` (the service worker) makes the site installable and lets it open without internet. It must sit next to `index.html`; hosting it as it is (Netlify, Cloudflare Pages, GitHub Pages) is enough, over HTTPS.
 
 - **The page** (`index.html`, the programme pages) comes from the internet first, so changed timings show at once. Without internet, or when the internet takes more than 4 seconds, the copy saved on the phone opens.
-- **Icons, posters and fonts** open from the saved copy and are refreshed in the background.
+- **Icons, posters, fonts and `sky.js`** open from the saved copy and are refreshed in the background (after `sky.js` changes, phones use the new copy from their next visit).
 - **Not saved, always from the internet**: the shared database, the map and the place search.
 - On each visit the page asks for the current programmes' posters and full messages to be saved, so they also open offline.
 - When you change `sw.js` itself (for example its `CORE` list), raise `VERSION` at its top so phones replace the old saved files. Changing `index.html`, posters or programme pages does not need this.
@@ -130,6 +134,7 @@ The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Gr
 |---|---|
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
+| `sky.js` | Day or night colours and the sky through the day (dawn, sunrise, sunset, dusk), for `index.html` and the programme pages (see Colours through the day) |
 | `sw.js` | Service worker: installable app and offline use (see Install and offline) |
 | `icons/` | The logo in two colours (`icon-green.svg` for the Green theme, `icon.svg` for Classic), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the green logo |
 | `posters/` | Programme posters (see Add a programme) |

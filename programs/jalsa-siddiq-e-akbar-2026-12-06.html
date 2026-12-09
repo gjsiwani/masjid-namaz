@@ -39,7 +39,8 @@
     --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .18); --glass: rgb(var(--fg-rgb) / .055); --glass-2: rgb(var(--fg-rgb) / .09);
     /* Green theme (pehle se), raat: gehra hara aasmaan, sunehra */
     color-scheme: dark; --night: 1;
-    --page: #0D1C17; --sky: linear-gradient(180deg, #1A372C 0%, #132820 42%, #0D1C17 100%); --sky-glow: rgba(70, 200, 150, .22);
+    --page: #0D1C17; --sky-1: #0D1C17; --sky-2: #132820; --sky-3: #1A372C; --sky-glow: rgba(70, 200, 150, .14);   /* aasmaan: site jaise rang (sky.js Fajr ke baad / Maghrib ke baad badalta hai) */
+    --sky: linear-gradient(180deg, var(--sky-3) 0%, var(--sky-2) 42%, var(--sky-1) 100%);   /* raat: upar halka */
     --text: #EEF5F0; --text-2: #C2D5CB; --text-3: #9BB3A7; --fg-rgb: 255 255 255;
     --bar: rgba(12, 24, 20, .86); --bar-blur: rgba(12, 24, 20, .52); --card: linear-gradient(180deg, rgba(32, 60, 48, .94), rgba(18, 32, 27, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
@@ -49,21 +50,22 @@
   :root[data-mode="day"] {   /* din (dono theme): halki parchhaai, taare nahi; Green: halka hara */
     color-scheme: light; --night: 0;
     --shadow: 0 24px 48px -30px rgba(15, 23, 42, .38); --sh-bar: 0 12px 30px -16px rgba(15, 23, 42, .3);
-    --page: #CADCD1; --sky: linear-gradient(180deg, #B8D1C2 0%, #CADCD1 42%, #D6E1D9 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --page: #CADCD1; --sky-1: #B8D1C2; --sky-2: #CADCD1; --sky-3: #D6E1D9; --sky-glow: rgba(255, 242, 210, .24);
+    --sky: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 42%, var(--sky-3) 100%);   /* din: neeche halka (subah / shaam neeche narangi) */
     --text: #0D1F18; --text-2: #33483F; --text-3: #3B4E45; --fg-rgb: 13 31 24;
     --bar: rgba(220, 231, 224, .86); --bar-blur: rgba(220, 231, 224, .6); --card: linear-gradient(180deg, #DEE8E2, #D3E0D8 55%);
     --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
     --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #0B2016;
   }
   :root[data-theme="classic"] {   /* Classic, raat: pehle wale rang */
-    --page: #090D19; --sky: linear-gradient(180deg, #1C1A3F 0%, #10152D 42%, #090D19 100%); --sky-glow: rgba(110, 100, 255, .26);
+    --page: #090D19; --sky-1: #090D19; --sky-2: #10152D; --sky-3: #1C1A3F; --sky-glow: rgba(110, 100, 255, .2);
     --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA; --fg-rgb: 255 255 255;
     --bar: rgba(13, 18, 35, .86); --bar-blur: rgba(13, 18, 35, .52); --card: linear-gradient(180deg, rgba(35, 43, 85, .94), rgba(18, 25, 50, .96) 55%);
     --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
     --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #111735;
   }
   :root[data-theme="classic"][data-mode="day"] {   /* Classic, din: halka neela */
-    --page: #C4D2E4; --sky: linear-gradient(180deg, #AFC3DE 0%, #C4D2E4 42%, #D4DBE6 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --page: #C4D2E4; --sky-1: #AFC3DE; --sky-2: #C4D2E4; --sky-3: #D4DBE6; --sky-glow: rgba(255, 240, 205, .26);
     --text: #111735; --text-2: #3A4166; --text-3: #3F4566; --fg-rgb: 17 23 53;
     --bar: rgba(220, 226, 237, .86); --bar-blur: rgba(220, 226, 237, .6); --card: linear-gradient(180deg, #DEE3ED, #D2D9E6 55%);
     --accent-2: #634000; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
@@ -141,6 +143,7 @@
     .foot .back:hover { transform: translateY(-1px); }
   }
   @media (max-width: 379.98px) { .brand span { font-size: 1rem; } .back { padding-inline: 12px 14px; } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .8s; }   /* suraj nikalte / Maghrib par halke se (sky.js) */
 </style>
 <script src="../sky.js" data-auto></script>
 </head>

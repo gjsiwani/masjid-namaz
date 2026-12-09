@@ -1513,6 +1513,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(28px) scale(.97); } }
 @keyframes flash { from { box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / .9), var(--shadow); } to { box-shadow: 0 0 0 22px rgb(var(--accent-rgb) / 0), var(--shadow); } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .8s; }   /* suraj nikalte / Maghrib par page halke se din / raat ke rang mein (sky.js) */
 </style>
 <!-- Page ke rang suraj ke saath (sky.js): style ke baad, taaki page pehli baar dikhne se pehle hi abhi ke rang mein ho -->
 <script src="sky.js"></script>
@@ -3020,8 +3021,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }).join('');
   }
   /* =====================================================================
-     AASMAAN AUR PAGE KE RANG: sky.js (head mein) chune hue shehar ke aaj ke namaz ke waqt se har minute badalta hai:
-     raat (taare), Fajr ke baad halki hoti raat, suraj nikalna, din (Zuhr ke aas paas sabse khula), Maghrib, Isha.
+     AASMAAN AUR PAGE KE RANG: sky.js (head mein) chune hue shehar ke aaj ke namaz ke waqt se har minute rangta hai:
+     raat (taare), Fajr ke baad subah ka aasmaan, suraj nikalne par din ke rang, Asr ke baad sunehra, Maghrib par raat ke rang, Isha.
      ===================================================================== */
   function paintSky(w, nowMin) {
     var root = document.documentElement, night = null;

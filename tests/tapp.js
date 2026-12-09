@@ -52,7 +52,11 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
 
   // 2. first visit: service worker in charge, the browser finds nothing missing for installing, and the files needed offline are saved
   let pg = await open();
-  const sw = await pg.evaluate(async () => { const reg = await navigator.serviceWorker.ready; return { scope: reg.scope, active: !!reg.active, controlled: !!navigator.serviceWorker.controller }; });
+  const sw = await pg.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 3000); });   /* the worker takes charge a moment after it is active */
+    return { scope: reg.scope, active: !!reg.active, controlled: !!navigator.serviceWorker.controller };
+  });
   const cdp = await ctx.newCDPSession(pg);
   const inst = await cdp.send('Page.getInstallabilityErrors');
   chk('installable: service worker active and in charge of the page, the browser reports no installability problems',

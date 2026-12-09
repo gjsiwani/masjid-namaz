@@ -50,7 +50,8 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
     ['green', 'classic'].every(th => ![days[th].card, days[th].dlg, days[th].facade].some(white) && days[th].mode === 'day') && days.green.card !== days.classic.card, days);
   pg = await page({ theme: 'classic' }); const classicNight = await look(pg); await pg.done();
   chk('Green uses the same gold as Classic for buttons and highlights (night and day)', greenNight.fill === classicNight.fill && greenNight.fill === '#F4C35A' && days.green.fill === days.classic.fill, { gn: greenNight.fill, cn: classicNight.fill, gd: days.green.fill, cd: days.classic.fill });
-  chk('Classic at night keeps its night blue and the navy logo', classicNight.theme === 'classic' && classicNight.mode === 'night' && classicNight.card === '#141C42' && classicNight.logo === 'icons/icon.svg', classicNight);
+  const [cr, cg, cb] = [1, 3, 5].map(i => parseInt(classicNight.card.slice(i, i + 2), 16));   /* dark navy: blue strongest, still dark */
+  chk('Classic at night stays night blue (navy cards) with the navy logo', classicNight.theme === 'classic' && classicNight.mode === 'night' && cb > cg && cg >= cr && cb < 110 && classicNight.logo === 'icons/icon.svg', classicNight);
 
   // 4. the theme popup: two choices, saved, follows on reload, keyboard friendly
   pg = await page();

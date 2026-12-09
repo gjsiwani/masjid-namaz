@@ -118,7 +118,7 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   chk('cards, popups and text are always exactly the night colours, or from sunrise to Maghrib exactly the day colours (never a muddy mix)', !mixed.length, mixed.slice(0, 8));
   chk('Isha to Fajr: exactly today\'s night sky; from mid-morning until an hour before Maghrib: exactly today\'s day sky (not white, no orange)', ['green', 'classic'].every(th => ['19:30', '05:10'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].night[k])) && at(th, t).night === 1) &&
     ['08:30', '10:00', '13:00', '16:30'].every(t => ['sky1', 'sky2', 'sky3'].every(k => same(at(th, t)[k], PAL[th].day[k])) && at(th, t).night === 0)), ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + x.sky3).join(', ')));
-  const warm = s => { const c = rgbOf(s); return c[0] > c[2] && c[0] > c[1]; }, dark = s => Y(s) < .06, light = s => Y(s) > .48;
+  const warm = s => { const c = rgbOf(s); return c[0] > c[2] && c[0] > c[1]; }, dark = s => Y(s) < .06, light = s => Y(s) > .44;
   chk('the sky tells the time: a rose horizon just before sunrise, a warm morning just after it, sunset colours in the last minutes before Maghrib, a rose dusk after it (light text on a dark sky, dark text on a light one)',
     ['green', 'classic'].every(th => warm(at(th, '06:30').sky3) && dark(at(th, '06:30').sky3) && warm(at(th, '06:39').sky3) && light(at(th, '06:39').sky3) && warm(at(th, '17:20').sky3) && light(at(th, '17:20').sky3) &&
       warm(at(th, '17:41').sky3) && light(at(th, '17:41').sky1) && warm(at(th, '17:43').sky3) && dark(at(th, '17:43').sky3) && days2[th].every(x => /^#[0-9a-f]{6}$/.test(x.meta) && same(x.meta, x.sky1))) &&

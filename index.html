@@ -536,7 +536,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
 /* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain) */
-:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title, .pcal-title) { letter-spacing: normal; }
+:is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title, .pcal-title) { letter-spacing: normal; }
 
 /* ---- Aasmaan (sky): poore page ke peeche, apni jagah par ruka hua. Rang script badalta hai. ---- */
 .sky {
@@ -578,8 +578,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .logo { display: block; width: 46px; height: 46px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgb(var(--orn-rgb) / .5), 0 8px 20px -8px rgb(var(--orn-rgb) / .6); }   /* icons/icon.svg ke kone jaisa */
 .brand-text { min-width: 0; }
 .brand-name { font-weight: 700; font-size: 1.12rem; line-height: 1.12; letter-spacing: 0; color: var(--text); text-wrap: balance; }
-.brand-city { margin-top: 3px; display: flex; align-items: center; gap: 7px; color: var(--accent-2); font-weight: 700; font-size: .76rem; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; }
-.brand-city::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.brand-tag { margin-top: 2px; color: var(--accent-2); font-weight: 600; font-size: .84rem; line-height: 1.25; text-wrap: balance; }   /* tagline, naam ke neeche */
 .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 16px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--accent-2); font: 700 .95rem var(--font-body); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 .top-btn svg { width: 20px; height: 20px; flex: none; }
@@ -594,13 +593,15 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .admin-btn { padding: 0; }
   .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-@media (max-width: 359.98px) {   /* bahut chhota phone (install, theme aur bhasha teeno button): naam aur shehar ke liye thodi aur jagah */
+@media (max-width: 379.98px) {   /* chhota phone (install, theme aur bhasha teeno button): naam aur tagline ke liye thodi aur jagah */
   .topbar-in { gap: 8px; padding-inline: 6px 5px; }
   .brand { gap: 9px; }
   .logo { width: 40px; height: 40px; }
   .top-actions { gap: 4px; }
-  .brand-city { letter-spacing: .08em; }
-  .brand-city::before { display: none; }
+  .brand-tag { font-size: .78rem; }
+}
+@media (max-width: 339.98px) {   /* bahut chhota phone par teeno button hon to tagline sirf neeche (footer) mein, taaki patti oonchi na ho */
+  .topbar-in:has(.install-btn:not([hidden])) .brand-tag { display: none; }
 }
 /* "Timings Update Karo" bhi dikhe (sirf jab database juda ho) to chaar button: chhoti screen par bhasha bhi sirf nishaan,
    aur bahut chhoti par naam sirf screen reader ke liye (logo dikhta hai), taaki koi button bahar na jaye */
@@ -608,7 +609,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .top-actions:has(.admin-btn:not([hidden])) .lang-btn { padding: 0; }
   .top-actions:has(.admin-btn:not([hidden])) .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-@media (max-width: 399.98px) {
+@media (max-width: 439.98px) {
   .topbar-in:has(.admin-btn:not([hidden])) .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 1279.98px) {   /* install: badi screen se chhoti par sirf nishaan, taaki upar ki patti mein naam do line mein na tootein */
@@ -660,8 +661,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .top-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; padding-top: 28px; } }
 .hero { width: min(100%, 640px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .clock { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero-tag { margin: 0 0 12px; max-width: 30ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.15rem, 4.4vw, 1.4rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; text-shadow: var(--tsh-tag); }   /* tagline, ghadi ke upar */
-.clock-label { display: inline-flex; align-items: center; gap: 12px; padding: 4px 22px 7px; border-radius: 999px; background: rgb(var(--surf-rgb) / .5); border: 1px solid var(--line); color: var(--accent-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.45rem, 5.6vw, 1.8rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
+.clock-label { display: inline-flex; align-items: center; gap: 12px; padding: 4px 24px 8px; border-radius: 999px; background: rgb(var(--surf-rgb) / .5); border: 1px solid var(--line); color: var(--accent-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.65rem, 6.4vw, 2.05rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--good); box-shadow: 0 0 0 4px rgb(var(--good-rgb) / .16), 0 0 12px rgb(var(--good-rgb) / .8); }
 /* Gumbad (dome): uski lakeer suraj ka raasta hai. Din mein suraj, raat mein chand; har waqt ka nishaan;
    minar ke diye = Fajr (baayen) aur Isha (daayen). Ghadi gumbad ke andar. */
@@ -1520,7 +1520,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <img class="logo" src="icons/icon.svg" width="46" height="46" alt="">
       <div class="brand-text">
         <div class="brand-name" data-i="brand">Jamat Finder</div>
-        <div class="brand-city" id="cityName">Nanded</div>
+        <div class="brand-tag" data-i="tagline">Namaz jamat ke saath padhein</div>
       </div>
     </div>
     <nav class="tabs tabs-top" aria-label="Hisse" data-al="tabNav">
@@ -1552,7 +1552,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <section class="view" id="viewNamaz" aria-label="Namaz" data-al="tabNamaz">
   <div class="top-grid">
   <div class="hero">
-    <p class="hero-tag" data-i="tagline">Namaz jamat ke saath padhein</p>   <!-- site ki tagline, page ke sabse upar -->
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
       <div class="clock-label" lang="ar" dir="rtl"><span class="dot" aria-hidden="true"></span><span>أَوْقَاتُ الصَّلَاة</span></div>   <!-- Awqat-us-Salah: namaz ke waqt -->
       <!-- Masjid: gumbad ki lakeer suraj ka raasta hai (script suraj / chand aur waqt ke nishaan rakhta hai). Sirf sajawat. -->
@@ -3735,7 +3734,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     try { localStorage.setItem(CITY_KEY, name); } catch (e) { /* chalega */ }
     var sel = $('city'); if (sel) sel.value = name;
     var pv = $('pvCity'); if (pv) pv.value = name;
-    $('cityName').textContent = cityObj().name;
     setTitle();
     areaEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area na rahe */
     fillAreas();

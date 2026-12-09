@@ -161,7 +161,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   chk('the Nanded button shows Nanded\'s programmes, the Namaz city picker follows, focus goes to the city picker',
     v.days.length === 2 && !v.empty && await pg.inputValue('#pvCity') === 'Nanded' && await pg.inputValue('#city') === 'Nanded' && v.focus === 'pvCity' && /Nanded$/.test(v.title) && v.badge === '2', v);
   await pg.selectOption('#pvCity', 'Mumbra'); await pg.waitForTimeout(100);
-  chk('the city picker on the Programs view changes the city everywhere', await pg.inputValue('#city') === 'Mumbra' && (await pg.textContent('#cityName')) === 'Mumbra' && !!(await view(pg)).empty && !pg.errs.length, pg.errs);
+  chk('the city picker on the Programs view changes the city everywhere', await pg.inputValue('#city') === 'Mumbra' && (await pg.title()).endsWith(' - Mumbra') && !!(await view(pg)).empty && !pg.errs.length, pg.errs);
   await pg.context().close();
 
   // 6. the rule: a programme shows only for a masjid in the list that has namaz times (same name and city)

@@ -14,7 +14,7 @@ const { PAGE_URL } = require('./helpers');
   await pg.fill('#u-fajr','6:15 AM'); await pg.fill('#u-jumuah2','2:30 PM');
   await pg.click('#uSave'); await pg.waitForTimeout(300);
   console.log('msg:', await pg.textContent('#uMsg'));
-  console.log('city now:', await pg.textContent('#cityName'));
+  console.log('city now:', await pg.inputValue('#city'));
   const t = await pg.locator('#list > *', {hasText:'Taiba Masjid'}).first().textContent();
   console.log('Taiba has 6:15:', t.includes('6:15'), '2nd 2:30:', t.includes('2:30'), 'After Azaan:', t.includes('After Azaan'));
   console.log('ERR', JSON.stringify(errs));

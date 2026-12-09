@@ -181,15 +181,16 @@ const wrapped = sels => {
         const tz = document.querySelector('.stage .tz'), t = document.querySelector('.stage .time'), st = document.querySelector('.stage'), a = tz.getBoundingClientRect(), b = t.getBoundingClientRect(), s = st.getBoundingClientRect();
         const rg = document.createRange(); rg.selectNodeContents(tz); const lines = new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size;
         const k = s.width / 400, half = Math.sqrt(Math.max(0, 150 * 150 - (198 - (a.top - s.top) / k) ** 2)) * k;   /* the dome: centre (200, 198), radius 150 in its 400 x 210 box */
-        const label = document.querySelector('.clock-label'), top = document.querySelector('.hero-tag');
-        return { brand: document.querySelector('.brand-name').textContent, tagline: document.querySelector('.tagline').textContent, heroTag: top.textContent, tagAbove: top.getBoundingClientRect().bottom <= label.getBoundingClientRect().top, tz: tz.textContent, title: document.title,
+        const label = document.querySelector('.clock-label'), name = document.querySelector('.topbar .brand-name'), tag = document.querySelector('.topbar .brand-tag');
+        return { brand: name.textContent, tagline: document.querySelector('.tagline').textContent, barTag: tag.textContent, tagUnderName: tag.getBoundingClientRect().top >= name.getBoundingClientRect().bottom - 1 && tag.getBoundingClientRect().height > 0,
+          noCityInBar: !/Nanded/.test(document.querySelector('.topbar').textContent), noTopTag: !document.querySelector('.hero .hero-tag, .hero [data-i="tagline"]'), arSize: parseFloat(getComputedStyle(label).fontSize), tz: tz.textContent, title: document.title,
           arabic: label.textContent.trim(), arLang: label.getAttribute('lang'), under: a.top >= b.bottom - 2, lines, inDome: rg.getBoundingClientRect().width / 2 <= half - 4 && a.bottom <= s.top + 197.8 * k };
       });
       seen[lang] = r;
-      if (r.brand !== want[lang][0] || r.tagline !== want[lang][1] || r.heroTag !== want[lang][1] || !r.tagAbove || r.tz !== want[lang][2] || r.title !== 'Jamat Finder - Nanded' || r.arabic !== 'أَوْقَاتُ الصَّلَاة' || r.arLang !== 'ar' || !r.under || r.lines !== 1 || !r.inDome) bad.push({ lang, w, ...r });
+      if (r.brand !== want[lang][0] || r.tagline !== want[lang][1] || r.barTag !== want[lang][1] || !r.tagUnderName || !r.noCityInBar || !r.noTopTag || r.arSize < 26 || r.tz !== want[lang][2] || r.title !== 'Jamat Finder - Nanded' || r.arabic !== 'أَوْقَاتُ الصَّلَاة' || r.arLang !== 'ar' || !r.under || r.lines !== 1 || !r.inDome) bad.push({ lang, w, ...r });
       await pg.done();
     }
-    chk('"Jamat Finder" in the header and tab title, the tagline at the top (above the Arabic heading) and in the footer, "أَوْقَاتُ الصَّلَاة" above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
+    chk('"Jamat Finder" in the header with the tagline under it (no city there), the tab title, the tagline also in the footer, "أَوْقَاتُ الصَّلَاة" (at least 26 px) above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
     const fs = require('fs'), html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), man = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
     const meta = n => (html.match(new RegExp('<meta (?:name|property)="' + n + '" content="([^"]*)">')) || [])[1];
     chk('link preview, search description and app description carry the name and tagline; previews point to jamatfinder.com',

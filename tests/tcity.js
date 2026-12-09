@@ -11,7 +11,7 @@ const { PAGE_URL, out, eachPage } = require('./helpers');
   await pg.waitForTimeout(500);
   const listText = async () => (await eachPage(pg, p => p.textContent('#list'))).join('\n');   // every page of the list
   const st = async () => ({
-    brand: await pg.textContent('.brand-name'), city: await pg.textContent('#cityName'), title: await pg.title(),
+    brand: await pg.textContent('.brand-name'), city: await pg.inputValue('#city'), title: await pg.title(),
     total: await pg.textContent('#total'),
     cards: (await eachPage(pg, p => p.locator('#list > *').count())).reduce((n, c) => n + c, 0),
     overflow: await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -27,7 +27,7 @@ const { PAGE_URL, out, eachPage } = require('./helpers');
   console.log('AfterAzaan x', (txt.match(/After Azaan/g) || []).length, '| To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
   await pg.screenshot({ path: out('c_mumbra.png'), fullPage: false });
   await pg.reload(); await pg.waitForTimeout(300);
-  console.log('RELOAD remembers', (await pg.textContent('#cityName')));
+  console.log('RELOAD remembers', (await pg.inputValue('#city')));
   await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
   await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(200);   // the button is hidden until the shared database is set up
   console.log('ERRORS', JSON.stringify(errs));

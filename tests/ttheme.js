@@ -1,6 +1,7 @@
-// Themes: Green (the default) and Classic, each bright from sunrise to Maghrib and dark at night; the theme popup,
-// the saved choice, the logo, gold accents in both themes, tinted (not white) day colours, and every colour token defined
-// in every theme. Nanded on Thursday 3 December 2026: sunrise 6:38 AM, Maghrib 5:42 PM.
+// Themes: Green (the default) and Classic, each dark at night and bright around midday, changing little by little with the
+// sun in between (sky.js); the theme popup, the saved choice, the logo, gold accents in both themes, tinted (not white) day
+// colours, readable text at every time of day, and every colour token defined in every theme.
+// Nanded on Thursday 3 December 2026: Fajr 5:22 AM, sunrise 6:38 AM, Zuhr 12:11 PM, Maghrib 5:42 PM, Isha 7:00 PM.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { serve } = require('./helpers');
@@ -94,6 +95,45 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   chk('Green (night, day) and Classic (night, day) each define all ' + cl.length + ' colour tokens; every token used is defined',
     cl.length > 80 && theme(root) === theme(cl) && theme(day) === theme(cl) && cld.slice().sort().join() === cl.slice().sort().join() && [...mode].every(n => root.includes(n)) && [...used].every(n => defined.has(n)),
     { missingGreenNight: cl.filter(n => !root.includes(n)), missingGreenDay: cl.filter(n => !day.includes(n)), missingClassicDay: cl.filter(n => !cld.includes(n)), undefinedUsed: [...used].filter(n => !defined.has(n)) });
+
+  // 7. colours follow the sun little by little (sky.js): today's night colours from Isha to Fajr, today's day colours around
+  //    Zuhr, in between a little every minute; text stays readable all the time; only a small step at sunrise and Maghrib
+  const rgbOf = s => { s = s.trim(); const h = /^#([0-9a-f]{6})$/i.exec(s); if (h) { const n = parseInt(h[1], 16); return [n >> 16, n >> 8 & 255, n & 255]; } return /rgba?\(([^)]+)\)/.exec(s)[1].split(/[\s,/]+/).slice(0, 3).map(Number); };
+  const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const Y = s => { const c = rgbOf(s); return .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]); };
+  const L = s => Math.cbrt(Y(s)), ratio = (a, b) => { const x = Y(a), y = Y(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const tok = (sel, n) => { const i = css.indexOf(sel + ' {\n'), blk = css.slice(i, css.indexOf('\n}\n', i)); return (blk.match(new RegExp('\\n\\s+' + n + ': ([^;]+);')) || [])[1]; };
+  const PAL = { green: { night: tok(':root', '--card-1'), day: tok(':root[data-mode="day"]', '--card-1') }, classic: { night: tok(':root[data-theme="classic"]', '--card-1'), day: tok(':root[data-theme="classic"][data-mode="day"]', '--card-1') } };
+  const look2 = p => p.evaluate(() => { const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+    return { mode: document.documentElement.dataset.mode, night: +v('--night'), card: v('--card-1'), dlg: v('--dlg'), sky1: v('--sky-1'), sky3: v('--sky-3'), text: v('--text'), text2: v('--text-2'), text3: v('--text-3'), acc: v('--accent-2'), meta: document.querySelector('meta[name="theme-color"]').content }; });
+  const DAY = ['19:30', '05:10', '05:45', '06:10', '06:30', '06:37', '06:39', '07:10', '08:30', '10:00', '13:00', '15:30', '17:00', '17:41', '17:43', '18:10', '18:40', '19:30'];
+  const days2 = {};
+  for (const th of ['green', 'classic']) { days2[th] = []; for (const t of DAY) { pg = await page({ theme: th, at: IST(t) }); days2[th].push(Object.assign({ t }, await look2(pg))); await pg.done(); } }
+  const at = (th, t) => days2[th].find(x => x.t === t);
+  chk('Isha to Fajr: exactly today\'s night colours; around Zuhr: exactly today\'s day colours (not white)', ['green', 'classic'].every(th =>
+    ['19:30', '05:10'].every(t => at(th, t).card.toUpperCase() === PAL[th].night && at(th, t).night === 1) && at(th, '13:00').card.toUpperCase() === PAL[th].day && at(th, '13:00').night === 0), { PAL, g: days2.green.map(x => x.t + ' ' + x.card), c: days2.classic.map(x => x.t + ' ' + x.card) });
+  const ups = th => { const l = days2[th].map(x => L(x.card)), noon = DAY.indexOf('13:00'); return l.slice(1, noon + 1).every((v, i) => v >= l[i] - 2e-3) && l.slice(noon).every((v, i, a) => !i || v <= a[i - 1] + 2e-3) && new Set(l.map(v => v.toFixed(3))).size >= 12; };   /* 2e-3: same lightness, hue a touch different */
+  chk('in between the colours change a little at a time: lighter from Fajr to Zuhr, darker from Zuhr to Isha (cards, sky, browser bar)',
+    ['green', 'classic'].every(th => ups(th) && days2[th].every(x => /^#[0-9a-f]{6}$/.test(x.meta))) && L(at('green', '06:10').card) > L(at('green', '05:10').card) && L(at('green', '17:00').card) < L(at('green', '15:30').card),
+    ['green', 'classic'].map(th => days2[th].map(x => x.t + ' ' + L(x.card).toFixed(3)).join(', ')));
+  const step = th => [['06:37', '06:39'], ['17:43', '17:41']].map(([n, d]) => L(at(th, d).card) - L(at(th, n).card)), range = th => L(at(th, '13:00').card) - L(at(th, '05:10').card);
+  chk('at sunrise and Maghrib (text turns dark / light) the page only takes a small step, not night to day at once',
+    ['green', 'classic'].every(th => step(th).every(s => s > 0 && s < .2 && s < range(th) / 3) && at(th, '06:37').mode === 'night' && at(th, '06:39').mode === 'day' && at(th, '17:41').mode === 'day' && at(th, '17:43').mode === 'night'),
+    { green: step('green').map(s => s.toFixed(3)), classic: step('classic').map(s => s.toFixed(3)), range: range('green').toFixed(3) });
+  const weak = [];
+  for (const th of ['green', 'classic']) for (const x of days2[th]) for (const ink of ['text', 'text2', 'text3', 'acc']) for (const bg of ['card', 'dlg', 'sky1', 'sky3']) { const r = ratio(x[ink], x[bg]); if (r < 4.5) weak.push(`${th} ${x.t} ${ink} on ${bg}: ${r.toFixed(2)}`); }
+  chk('text colours stay readable on cards, popups and the sky at every time of day (WCAG AA, 4.5:1)', !weak.length, weak.slice(0, 8));
+  chk('stars fade out before sunrise and come back after Maghrib', ['green', 'classic'].every(th => at(th, '06:10').night > 0 && at(th, '06:10').night < 1 && at(th, '18:10').night > 0 && at(th, '18:10').night < 1 && at(th, '06:39').night === 0 && at(th, '17:41').night === 0),
+    days2.green.map(x => x.t + ' ' + x.night));
+  pg = await page({ at: IST('06:10') }); const c1 = (await look2(pg)).card; await pg.clock.runFor(300000); const c2 = await look2(pg);
+  await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="classic"]'); await pg.waitForTimeout(150); const c3 = await look2(pg); await pg.done();
+  pg = await page({ theme: 'classic', at: IST('06:15') }); const c4 = await look2(pg); await pg.done();
+  const near = (a, b) => rgbOf(a).every((v, i) => Math.abs(v - rgbOf(b)[i]) <= 2);   /* same moment, give or take a few seconds */
+  chk('an open page keeps changing by itself (no reload), and switching theme in between shows that theme\'s colours for the moment',
+    L(c2.card) > L(c1) && near(c3.card, c4.card) && near(c3.sky1, c4.sky1) && near(c3.text, c4.text) && c3.card.toUpperCase() !== PAL.classic.night, { c1, c2: c2.card, c3: c3.card, c4: c4.card });
+  const sky = fs.readFileSync(path.join(__dirname, '..', 'sky.js'), 'utf8'), cityOf = (src, re) => JSON.parse(re.exec(src)[1].replace(/(\w+):/g, '"$1":'));
+  chk('sky.js knows every city of index.html (for the colours before the page has loaded)',
+    JSON.stringify(cityOf(sky, /var CITY = (\{[^}]+\})/)) === JSON.stringify(cityOf(html, /var CITY_CENTER = (\{[^}]+\})/)), { sky: cityOf(sky, /var CITY = (\{[^}]+\})/), page: cityOf(html, /var CITY_CENTER = (\{[^}]+\})/) });
 
   chk('no script errors', !errs.length, errs);
   console.log(`\n${ok} passed, ${bad} failed`);

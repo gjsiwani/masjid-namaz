@@ -7,7 +7,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
 const ROOT = path.join(__dirname, '..'), PORT = 8798, BASE = `http://localhost:${PORT}/`, AT = '2026-12-03T10:00:00Z';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const SITE = fs.mkdtempSync(path.join(os.tmpdir(), 'mjt-app-'));
-for (const f of ['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.ico']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
+for (const f of ['index.html', 'sw.js', 'sky.js', 'manifest.webmanifest', 'favicon.ico']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
 for (const d of ['icons', 'posters', 'programs']) fs.cpSync(path.join(ROOT, d), path.join(SITE, d), { recursive: true });
 const INDEX = path.join(SITE, 'index.html'), ORIGINAL = fs.readFileSync(INDEX, 'utf8');
 const version = v => fs.writeFileSync(INDEX, ORIGINAL.replace('<head>\n', `<head>\n<meta name="test-version" content="${v}">\n`));   // a "new deploy"
@@ -66,12 +66,12 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
     await pg.waitForTimeout(250);
     saved = await pg.evaluate(async CACHE => {
       const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
-      const want = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
+      const want = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
         'posters/halqa-zikr-e-ilahi.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
     }, CACHE);
   }
-  chk('first visit saves what is needed offline: the page, icons, the current posters and program messages, and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
+  chk('first visit saves what is needed offline: the page, its colours (sky.js), icons, the current posters and program messages, and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
   await pg.close();
 
   // 3. no internet: the page opens from the saved copy and keeps working

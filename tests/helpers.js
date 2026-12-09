@@ -25,10 +25,11 @@ function pageHtml(firebase) {
   return html;
 }
 
-// Files the page links to, served as they are: icons and the app manifest
+// Files the page links to, served as they are: icons, the app manifest and sky.js (the page colours)
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8' };
 
-// Serves / and /index.html (the page), /fb.html (the page with Firebase on) and the icon files.
+// Serves / and /index.html (the page), /fb.html (the page with Firebase on), sky.js and the icon files.
+// No other script (so no service worker: these tests always see the page fresh).
 function serve(port) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
@@ -38,7 +39,7 @@ function serve(port) {
     }
     let file;
     try { file = path.join(ROOT, decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
-    const type = TYPES[path.extname(file)];
+    const type = p === '/sky.js' ? 'text/javascript; charset=utf-8' : TYPES[path.extname(file)];
     if (!type || !file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': type });
     res.end(fs.readFileSync(file));

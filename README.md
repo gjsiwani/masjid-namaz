@@ -17,7 +17,7 @@ There is no build step and no dependency to install.
 
 ## Features
 
-- **Masjid cards** per city: next jamat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
+- **Masjid cards** per city: next jamat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known. Maghrib is the same at every masjid: 2 minutes after the city's Maghrib time (the azaan), worked out for each day.
 - **Colour status**: green when the jamat is within 15 minutes, yellow within 30, grey when it is over. If a jamat is missed, nearby alternatives are suggested. When a namaz's jamat is over at every masjid, one message above the list says so and shows the next jamat.
 - **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
 - **Two colour themes, with a sky that follows the sun**: Green (the default) and Classic (night blue), both with gold buttons and highlights. The palette button in the top bar switches between them, and the choice is saved on the phone. From sunrise to Maghrib the page is light (light tints of the theme, not white), the rest of the time dark, so text is always clear. The sky behind it tells the time of day for the chosen city: after Fajr it slowly brightens with a rose horizon before sunrise, a soft peach morning fades into the plain day sky within the first hour, the warm colours come back only in the last hour before Maghrib (golden, then coral and rose), and after Maghrib a rose dusk fades into the night sky with its stars. In the Green theme the sky stays mostly green, with the warm colour at the horizon. At sunrise and Maghrib an open page fades softly from one look to the other. The programme pages follow the same choice and colours. One clear font, Source Sans 3, is used for all text (capital I and small l look different, so names like "Ilahi" read right).
@@ -65,7 +65,7 @@ Each city is a block `C('Nanded', 'Nanded', [ ... ])` and each masjid is one `M(
 
 ```js
 M('Masjid E Younus', 'Opp Railway Station', {
-  times: ['06:10', '13:45', '16:30', '17:51', '19:30', '13:10'],   // Fajr, Zuhr, Asr, Maghrib, Isha, Jumuah
+  times: ['06:10', '13:45', '16:30', '19:30', '13:10'],            // Fajr, Zuhr, Asr, Isha, Jumuah (no Maghrib)
   updated: '2026-11-30',
   imam: 'Imam Sahab', contact: '98765 43210',
   facilities: ['Wudu Khana', 'Parking'],
@@ -73,8 +73,9 @@ M('Masjid E Younus', 'Opp Railway Station', {
 }),
 ```
 
-- Fill in only what you know. Nothing is filled with placeholder values: a masjid without `times` shows "Time not added yet", and imam, contact and facilities appear only when given.
-- Maghrib can be `'After Azaan'`: its jamat is then taken as 5 minutes after the city's Maghrib time (`MAGHRIB_GAP` in `index.html`). Jumuah can be a list for two jamats, for example `['13:10', '14:30']`.
+- Fill in only what you know. Nothing is filled with placeholder values: a namaz without a time shows "To be confirmed", and imam, contact and facilities appear only when given.
+- Maghrib is never written or saved for a masjid: at every masjid its jamat is 2 minutes after the city's Maghrib time (the azaan), worked out for each day (`MAGHRIB_GAP` in `index.html`). The Update Timings form has no Maghrib field either.
+- Jumuah can be a list for two jamats, for example `['13:10', '14:30']`.
 - Keep each masjid's name and area unchanged, because the saved data key is built from them.
 
 ### Add a programme

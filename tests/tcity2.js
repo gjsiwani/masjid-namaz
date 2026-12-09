@@ -15,7 +15,7 @@ const { PAGE_URL, out } = require('./helpers');
   await card.screenshot({ path: out('c_card1.png') });
   const pb = pg.locator('#list > *').nth(2); await pb.screenshot({ path: out('c_card3.png') });
   console.log('overflow', await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth));
-  // update form: save Mumbra masjid with After Azaan + 2 Juma
+  // update form: it opens without errors
   await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(100);   // the button is hidden until the shared database is set up
   console.log('ERR', JSON.stringify(errs));
   process.exitCode = errs.length ? 1 : 0;

@@ -144,6 +144,8 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   await upg.fill('#u-fajr', '5:55 AM'); await upg.click('#uSave'); await upg.waitForTimeout(300);
   const us = await upg.evaluate(k => ({ closed: document.getElementById('updBox').hidden, card: (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '' }), ukey);
   chk('Update Timings opens the form straight away (no password) and saves', uf.open && uf.focus === 'uMasjid' && uf.pw === 0 && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
+  const um = await upg.evaluate(k => ({ fields: [...document.querySelectorAll('#updForm input[id^="u-"]')].map(e => e.id), saved: Object.keys(((JSON.parse(localStorage.getItem('mjt-nanded-updates-v2')) || {})[k] || {}).t || {}) }), ukey);
+  chk('the form has no Maghrib field, and no Maghrib time is saved (it comes from the city)', !um.fields.includes('u-maghrib') && um.fields.includes('u-fajr') && um.saved.join() === 'fajr,zuhr,asr,isha', um);
   await upg.click('#adminBtn'); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
   chk('Escape closes the form and focus goes back to the button', await upg.evaluate(() => document.getElementById('updBox').hidden && document.activeElement.id === 'adminBtn'));
   // the form refuses a time outside its prayer's own time (Nanded, 2 Dec 2026) and a 2nd Jumuah before the 1st

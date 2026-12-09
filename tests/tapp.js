@@ -22,7 +22,7 @@ function start() {
   return new Promise(r => srv.listen(PORT, r));
 }
 function stop() { return new Promise(r => { srv.close(r); srv.closeAllConnections(); }); }
-const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
+const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0])); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };   // icon address may carry ?v=
 
 (async () => {
   version(1); await start();
@@ -66,7 +66,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
     await pg.waitForTimeout(250);
     saved = await pg.evaluate(async CACHE => {
       const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
-      const want = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+      const want = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
         'posters/halqa-zikr-e-ilahi.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
     }, CACHE);
@@ -109,6 +109,13 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); return b.r
   const v2 = await marker(pg);
   await pg.close();
   chk('online, a new version of the page shows at once instead of the saved copy', v2 === '2', { v2 });
+  // ... and so does a changed app manifest (a new icon or name), so installed apps pick it up
+  const MAN = path.join(SITE, 'manifest.webmanifest'), MAN0 = fs.readFileSync(MAN, 'utf8');
+  fs.writeFileSync(MAN, MAN0.replace('"name": "Jamat Finder",', '"name": "Jamat Finder", "x_test": 2,'));
+  pg = await open();
+  const manNow = await pg.evaluate(async () => (await (await fetch('manifest.webmanifest')).json()).x_test);
+  await pg.close(); fs.writeFileSync(MAN, MAN0);
+  chk('online, a changed app manifest (new icon or name) is read at once instead of the saved copy', manNow === 2, { manNow });
 
   // 5. slow internet: after about 4 seconds the saved copy opens; the newer page is saved in the background for next time
   version(3); delay = 7000;

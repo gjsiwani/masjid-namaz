@@ -123,12 +123,16 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   const resp = await pp.goto(BASE + FULL); await pp.waitForTimeout(200);
   const txt = await pp.textContent('.msg');
   chk('full message page opens and keeps the original text (Roman Urdu, Urdu, emoji)', resp.ok() && /JALSA/.test(txt) && /MASJIDE GAUSIYA WAGHI ROAD NANDED/.test(txt) && /انتظامی کمیٹی/.test(txt) && /6️⃣/.test(txt) && (await pp.locator('.msg strong').count()) >= 8, txt.slice(0, 80));
-  const fp = await pp.evaluate(() => ({ h1: document.querySelector('h1').textContent, theme: document.querySelector('meta[name="theme-color"]').content, icon: !!document.querySelector('link[rel="icon"][href="../icons/icon.svg"]'),
+  const fp = await pp.evaluate(() => ({ h1: document.querySelector('h1').textContent, theme: document.querySelector('meta[name="theme-color"]').content, look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, icon: !!document.querySelector('link[rel="icon"][href="../icons/icon.svg"]'),
     logo: document.querySelector('.brand img').naturalWidth > 0, home: document.querySelector('.brand').getAttribute('href'),
     backs: [...document.querySelectorAll('a.back')].map(a => a.getAttribute('href') + ' ' + a.textContent.trim()), font: getComputedStyle(document.querySelector('.msg')).fontFamily, sideways: document.documentElement.scrollWidth > innerWidth }));
-  chk('full message page: heading, site colours and icons, logo links home, two "Programs" links back (in the chosen language), no sideways scroll at 320 px',
-    fp.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && fp.theme === '#0D1238' && fp.icon && fp.logo && fp.home === '../' && fp.backs.length === 2 && fp.backs.every(x => x === '../#programs پروگرام') &&
-    /Atkinson Hyperlegible Next/.test(fp.font) && !fp.sideways && !errs2.length, { fp, errs2 });
+  chk('full message page: heading, site colours (Green theme by day, 3:30 PM) and icons, logo links home, two "Programs" links back (in the chosen language), no sideways scroll at 320 px',
+    fp.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && fp.look === 'green/day' && fp.theme === '#C5DECF' && fp.icon && fp.logo && fp.home === '../' && fp.backs.length === 2 && fp.backs.every(x => x === '../#programs پروگرام') &&
+    /Source Sans 3/.test(fp.font) && !fp.sideways && !errs2.length, { fp, errs2 });
+  await pp.evaluate(() => localStorage.setItem('mjt-theme', 'classic')); await pp.reload(); await pp.waitForTimeout(200);
+  const fc = await pp.evaluate(() => ({ look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, theme: document.querySelector('meta[name="theme-color"]').content,
+    logo: [...document.querySelectorAll('.brand img')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.getAttribute('src')).join() }));
+  chk('full message page follows the theme chosen on the site (Classic: navy logo and colours)', fc.look === 'classic/day' && fc.theme === '#BCD0EB' && fc.logo === '../icons/icon.svg', fc);
   await pp.click('.top a.back'); await pp.waitForTimeout(400);
   chk('"Programs" on the message page opens the site on the Programs view', /\/#programs$/.test(pp.url()) && await pp.evaluate(() => !document.getElementById('viewProgs').hidden && document.getElementById('viewNamaz').hidden), pp.url());
   await pg.context().close();

@@ -5,45 +5,104 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar - Jamat Finder</title>
 <meta name="description" content="The full message for the jalsa at Masjid-E-Ghousiya, Waghi Road, Nanded, on Sunday 6 December 2026 after Isha.">
-<meta name="theme-color" content="#0D1238">
+<meta name="theme-color" content="#0E2C21">
 <link rel="icon" href="../favicon.ico" sizes="32x32">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fraunces:opsz,wght@72,600&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@700&display=swap">
+<script>
+  /* Site jaisa: chuna hua theme (Green pehle se, ya Classic) aur din / raat. Din = suraj nikalne se Maghrib tak, app mein chune
+     hue shehar ke hisaab se (site wala hi hisaab). Har minute dobara dekhta hai. Naye program page mein yeh hissa waisa hi rakhein. */
+  (function (r) {
+    var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] }, BAR = { green: ['#0E2C21', '#C5DECF'], classic: ['#0D1238', '#BCD0EB'] }, D = Math.PI / 180;
+    function sun(j) {   /* declination aur equation of time (US Naval Observatory) */
+      var x = j - 2451545, g = (357.529 + .98560028 * x) * D, q = 280.459 + .98564736 * x, L = (q + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * D, e = (23.439 - .00000036 * x) * D;
+      var eq = q / 15 - Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / D / 15;
+      return { decl: Math.asin(Math.sin(e) * Math.sin(L)) / D, eqt: eq - 24 * Math.round(eq / 24) };
+    }
+    function apply() {
+      var t = 'green', city = 'Nanded';
+      try { if (localStorage.getItem('mjt-theme') === 'classic') t = 'classic'; city = localStorage.getItem('mjt-city') || city; } catch (e) { /* pehle jaisa */ }
+      var c = CITY[city] || CITY.Nanded, n = new Date(Date.now() + 330 * 6e4), y = n.getUTCFullYear(), m = n.getUTCMonth() + 1, d = n.getUTCDate();
+      if (m <= 2) { y -= 1; m += 12; }
+      var A = Math.floor(y / 100), j0 = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + 2 - A + Math.floor(A / 4) - 1524.5 - c[1] / 360;
+      function at(h, before) {   /* suraj ufuq par (-0.833 degree): subah ya shaam */
+        var s = sun(j0 + h / 24), k = (Math.sin(-.833 * D) - Math.sin(s.decl * D) * Math.sin(c[0] * D)) / (Math.cos(s.decl * D) * Math.cos(c[0] * D));
+        var w = Math.acos(Math.max(-1, Math.min(1, k))) / D / 15;
+        return 12 - s.eqt + (before ? -w : w);
+      }
+      var up = 6, down = 18;
+      for (var i = 0; i < 2; i++) { up = at(up, true); down = at(down, false); }
+      var shift = 5.5 - c[1] / 15, now = n.getUTCHours() * 60 + n.getUTCMinutes(), day = now >= Math.floor((up + shift) * 60) && now < Math.ceil((down + shift) * 60);
+      r.setAttribute('data-theme', t);
+      r.setAttribute('data-mode', day ? 'day' : 'night');
+      var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', BAR[t][day ? 1 : 0]);
+    }
+    apply();
+    setInterval(apply, 60000);
+  })(document.documentElement);
+</script>
 <!--
-  Ek program ka poora message, bilkul waise jaise bheja gaya (site jaisi raat ke aasmaan wali design mein).
+  Ek program ka poora message, bilkul waise jaise bheja gaya (site jaisi design: chuna hua theme, din mein halke rang, raat mein aasmaan).
   Naya page banane ke liye is file ko copy karein, phir sirf <title>, <h1>, uske neeche ki line aur <article> ka message badlein.
   WhatsApp ka *bold* = <strong>, khaali line = <p class="gap"></p>.
 -->
 <style>
   :root {
-    color-scheme: dark;
-    --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA;
-    --gold: #F4C35A; --gold-2: #FFDF96; --gold-line: rgba(244, 195, 90, .42);
-    --gold-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%);
-    --ink: #111735; --line: rgba(255, 255, 255, .1); --line-2: rgba(255, 255, 255, .18); --glass: rgba(255, 255, 255, .055);
-    --font-body: 'Atkinson Hyperlegible Next', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
-    --font-display: 'Fraunces', 'Noto Naskh Arabic', Georgia, 'Times New Roman', serif;
+    --font-body: 'Source Sans 3', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+    --font-display: var(--font-body);
+    --line: rgb(var(--fg-rgb) / .1); --line-2: rgb(var(--fg-rgb) / .18); --glass: rgb(var(--fg-rgb) / .055); --glass-2: rgb(var(--fg-rgb) / .09);
+    /* Green theme (pehle se), raat: gehra hara aasmaan, sunehra */
+    color-scheme: dark; --stars: 1;
+    --page: #04120D; --sky: linear-gradient(180deg, #0E2C21 0%, #081D16 42%, #04120D 100%); --sky-glow: rgba(70, 200, 150, .22);
+    --text: #EEF5F0; --text-2: #C2D5CB; --text-3: #9BB3A7; --fg-rgb: 255 255 255;
+    --bar: rgba(4, 14, 10, .86); --bar-blur: rgba(4, 14, 10, .52); --card: linear-gradient(180deg, rgba(20, 48, 37, .94), rgba(8, 22, 17, .96) 55%);
+    --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
+    --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #0B2016;
+    --shadow: 0 30px 60px -34px rgba(0, 0, 0, .95); --sh-bar: 0 16px 40px -18px rgba(0, 0, 0, .9);
+  }
+  :root[data-mode="day"] {   /* din (dono theme): halki parchhaai, taare nahi; Green: halka hara */
+    color-scheme: light; --stars: 0;
+    --shadow: 0 24px 48px -30px rgba(15, 23, 42, .38); --sh-bar: 0 12px 30px -16px rgba(15, 23, 42, .3);
+    --page: #D7E9DE; --sky: linear-gradient(180deg, #C5DECF 0%, #D7E9DE 42%, #E3EEE6 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --text: #0D1F18; --text-2: #33483F; --text-3: #45594F; --fg-rgb: 13 31 24;
+    --bar: rgba(233, 244, 237, .86); --bar-blur: rgba(233, 244, 237, .6); --card: linear-gradient(180deg, #EBF5EF, #E0EDE5 55%);
+    --accent-2: #714900; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #0B2016;
+  }
+  :root[data-theme="classic"] {   /* Classic, raat: pehle wale rang */
+    --page: #03050F; --sky: linear-gradient(180deg, #120F33 0%, #070B22 42%, #03050F 100%); --sky-glow: rgba(110, 100, 255, .26);
+    --text: #F8F4EA; --text-2: #D2D2E3; --text-3: #A9AECA; --fg-rgb: 255 255 255;
+    --bar: rgba(5, 8, 24, .86); --bar-blur: rgba(5, 8, 24, .52); --card: linear-gradient(180deg, rgba(25, 31, 72, .94), rgba(9, 14, 38, .96) 55%);
+    --accent-2: #FFDF96; --accent-rgb: 244 195 90; --accent-line: rgba(244, 195, 90, .42);
+    --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --accent-glow: 0 14px 34px -14px rgba(244, 180, 70, .8); --on-accent: #111735;
+  }
+  :root[data-theme="classic"][data-mode="day"] {   /* Classic, din: halka neela */
+    --page: #D1DFF1; --sky: linear-gradient(180deg, #BCD0EB 0%, #D1DFF1 42%, #E1E8F3 100%); --sky-glow: rgba(255, 236, 190, .35);
+    --text: #111735; --text-2: #3A4166; --text-3: #4A5072; --fg-rgb: 17 23 53;
+    --bar: rgba(233, 239, 250, .86); --bar-blur: rgba(233, 239, 250, .6); --card: linear-gradient(180deg, #EBF0FA, #DFE6F3 55%);
+    --accent-2: #714900; --accent-rgb: 222 166 48; --accent-line: rgba(176, 122, 20, .45);
+    --accent-grad: linear-gradient(135deg, #FFDF8E 0%, #F4BE4C 46%, #DF962A 100%); --accent-glow: 0 12px 26px -14px rgba(200, 130, 20, .6); --on-accent: #111735;
   }
   * { box-sizing: border-box; }
-  html { background: #03050F; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); font: 400 1.0625rem/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
-  body::before {   /* raat ka aasmaan (site jaisa), taaron ke saath */
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  body::before { background: radial-gradient(120% 70% at 50% -12%, var(--sky-glow), transparent 62%), var(--sky); }   /* aasmaan (site jaisa) */
+  body::after {   /* taare: sirf raat mein */
+    opacity: var(--stars);
     background:
       radial-gradient(1.2px 1.2px at 24px 38px, rgba(255, 255, 255, .7), transparent),
       radial-gradient(1px 1px at 140px 92px, rgba(255, 255, 255, .5), transparent),
       radial-gradient(1.4px 1.4px at 210px 22px, rgba(255, 238, 200, .75), transparent),
       radial-gradient(1px 1px at 70px 170px, rgba(255, 255, 255, .45), transparent),
-      radial-gradient(1.2px 1.2px at 186px 196px, rgba(255, 255, 255, .55), transparent),
-      radial-gradient(120% 70% at 50% -12%, rgba(110, 100, 255, .26), transparent 62%),
-      linear-gradient(180deg, #120F33 0%, #070B22 42%, #03050F 100%);
-    background-size: 240px 240px, 240px 240px, 240px 240px, 240px 240px, 240px 240px, 100% 100%, 100% 100%;
+      radial-gradient(1.2px 1.2px at 186px 196px, rgba(255, 255, 255, .55), transparent);
+    background-size: 240px 240px;
   }
   a { color: inherit; }
-  :focus-visible { outline: 3px solid var(--gold-2); outline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
   svg { display: block; flex: none; }
 
   /* top bar: logo (site par wapas) aur Program wapas */
@@ -51,49 +110,51 @@
   .top-in {
     max-width: 760px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     min-height: 62px; padding: 7px 7px 7px 8px; border-radius: 999px; border: 1px solid var(--line);
-    background: rgba(5, 8, 24, .86); box-shadow: 0 16px 40px -18px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .07);
+    background: var(--bar); box-shadow: var(--sh-bar), inset 0 1px 0 rgba(255, 255, 255, .07);
   }
   @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-    .top-in { background: rgba(5, 8, 24, .52); -webkit-backdrop-filter: saturate(170%) blur(20px); backdrop-filter: saturate(170%) blur(20px); }
+    .top-in { background: var(--bar-blur); -webkit-backdrop-filter: saturate(170%) blur(20px); backdrop-filter: saturate(170%) blur(20px); }
   }
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; min-height: 48px; border-radius: 999px; text-decoration: none; }
-  .brand img { width: 46px; height: 46px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgba(244, 195, 90, .5), 0 8px 20px -8px rgba(244, 195, 90, .6); }
-  .brand span { font: 600 1.1rem/1.12 var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+  .brand img { width: 46px; height: 46px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .5), 0 8px 20px -8px rgb(var(--accent-rgb) / .6); }
+  .logo-classic, [data-theme="classic"] .logo-green { display: none; }   /* har theme ka apna logo (hara / neela) */
+  [data-theme="classic"] .logo-classic { display: block; }
+  .brand span { font: 700 1.12rem/1.12 var(--font-display); text-wrap: balance; }
   .back {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-height: 48px; padding: 0 18px 0 14px;
-    border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--gold-2);
+    border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--accent-2);
     font: 700 .95rem/1.2 var(--font-body); text-decoration: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
   }
   .back svg { width: 20px; height: 20px; }
 
   main { max-width: 760px; margin: 0 auto; padding: 34px max(16px, env(safe-area-inset-right, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   .head { margin: 0 4px 30px; }
-  h1 { margin: 0; font: 600 clamp(1.9rem, 7vw, 2.7rem)/1.12 var(--font-display); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+  h1 { margin: 0; font: 700 clamp(1.9rem, 7vw, 2.7rem)/1.12 var(--font-display); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
   .meta { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--text-2); font-weight: 700; font-size: 1rem; line-height: 1.4; }
   .meta li { display: flex; align-items: flex-start; gap: 9px; }
-  .meta svg { width: 19px; height: 19px; margin-top: 1px; color: var(--gold-2); }
+  .meta svg { width: 19px; height: 19px; margin-top: 1px; color: var(--accent-2); }
 
   /* message: masjid ki mehraab jaisa card */
   .msg {
     position: relative; padding: 70px clamp(20px, 6vw, 44px) clamp(28px, 6vw, 44px);
-    border-radius: 50% 50% 28px 28px / 76px 76px 28px 28px; border: 1px solid var(--gold-line);
-    background: linear-gradient(180deg, rgba(25, 31, 72, .94), rgba(9, 14, 38, .96) 55%);
-    box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+    border-radius: 50% 50% 28px 28px / 76px 76px 28px 28px; border: 1px solid var(--accent-line);
+    background: var(--card);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .08);
     font-size: 1.125rem; line-height: 1.7; overflow-wrap: anywhere;
   }
   .msg::before {   /* mehraab ke upar chand */
     content: ""; position: absolute; top: 22px; left: 50%; width: 26px; height: 26px; transform: translateX(-50%);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFDF96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3Cpath d='M17 3.5v3M15.5 5h3'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: var(--accent-2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3Cpath d='M17 3.5v3M15.5 5h3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a6.8 6.8 0 0 0 10.9 10.9z'/%3E%3Cpath d='M17 3.5v3M15.5 5h3'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   .msg p { margin: 0; white-space: pre-wrap; }
   .msg .gap { height: .9em; }
-  .msg strong { color: var(--gold-2); font-weight: 800; }
+  .msg strong { color: var(--accent-2); font-weight: 800; }
 
   .foot { margin-top: 30px; display: flex; justify-content: center; }
-  .foot .back { border-color: transparent; background: var(--gold-grad); color: var(--ink); box-shadow: 0 14px 34px -14px rgba(244, 180, 70, .8), inset 0 1px 0 rgba(255, 255, 255, .55); }
+  .foot .back { border-color: transparent; background: var(--accent-grad); color: var(--on-accent); box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .55); }
   @media (hover: hover) and (pointer: fine) {
     .back { transition: background-color .2s, border-color .2s, transform .2s; }
-    .top .back:hover { background: rgba(255, 255, 255, .09); border-color: var(--gold-line); }
+    .top .back:hover { background: var(--glass-2); border-color: var(--accent-line); }
     .foot .back:hover { transform: translateY(-1px); }
   }
   @media (max-width: 379.98px) { .brand span { font-size: 1rem; } .back { padding-inline: 12px 14px; } }
@@ -102,7 +163,7 @@
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../"><img src="../icons/icon.svg" alt="" width="46" height="46"><span>Jamat Finder</span></a>
+    <a class="brand" href="../"><img class="logo-green" src="../icons/icon-green.svg" alt="" width="46" height="46"><img class="logo-classic" src="../icons/icon.svg" alt="" width="46" height="46"><span>Jamat Finder</span></a>
     <a class="back" href="../#programs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span data-back>Programs</span></a>
   </div>
 </header>

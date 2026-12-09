@@ -19,18 +19,19 @@
   /* Har theme ka aasmaan. Qatar: [kab, upar, beech, neeche, roshni [r, g, b, alpha], taare 0-1]. Sirf [kab] = yahan se din ka aasmaan.
      dawn / dusk (raat ki taraf): kab = 0 Fajr / Isha (poori raat) se 1 suraj nikalna / Maghrib.
      morning: suraj nikalne ke kitne minute baad; evening: Maghrib se kitne minute pehle. Narangi sirf suraj nikalne aur doobne
-     ke paas (subah ~45 minute tak, shaam aakhri ~60 minute mein). */
+     ke paas (subah ~45 minute tak, shaam aakhri ~60 minute mein). Green theme mein upar aur beech hara hi rehta hai, garam rang
+     sirf ufuq par (hara thoda zyada). */
   var SKY = {
     green: {
       night: ['#0D1C17', '#132820', '#1A372C', [70, 200, 150, .14], 1],
       day: ['#B8D1C2', '#CADCD1', '#D6E1D9', [255, 242, 210, .24], 0],
-      dawn: [[.35, '#081E1B', '#0C2929', '#0D373B', [90, 190, 200, .14], .8], [.7, '#052020', '#102C36', '#4B2137', [230, 130, 160, .12], .35],
-        [1, '#032428', '#172E40', '#5A1D29', [255, 150, 120, .12], 0]],
-      morning: [[0, '#A7CDCA', '#D5D2BC', '#F3C9AE', [255, 200, 150, .32], 0], [20, '#B0CFC6', '#CED8C5', '#E7D6C0', [255, 228, 190, .28], 0], [45]],
-      evening: [[0, '#A8C8CA', '#E7C0B9', '#F7BDA4', [255, 165, 115, .36], 0], [20, '#ACCCC7', '#E4CAB6', '#F3CAA3', [255, 195, 130, .34], 0],
-        [40, '#B3CFC2', '#D8D3BD', '#E7D3B1', [255, 220, 150, .3], 0], [60]],
-      dusk: [[.35, '#071C1A', '#092725', '#0A3535', [90, 190, 180, .15], .75], [.7, '#021F22', '#1C2338', '#481C33', [220, 110, 150, .12], .3],
-        [1, '#01232A', '#2E243F', '#601620', [255, 125, 95, .13], 0]]
+      dawn: [[.35, '#0B1D19', '#102A24', '#143933', [90, 200, 170, .11], .8], [.7, '#0C1F1A', '#132D24', '#432534', [220, 130, 160, .11], .35],
+        [1, '#0D211B', '#162F24', '#4F2530', [255, 155, 125, .12], 0]],
+      morning: [[0, '#AFD0C4', '#C7DACA', '#EDCEB3', [255, 205, 160, .3], 0], [20, '#B4D1C3', '#C9DBCE', '#E5D9C5', [255, 230, 190, .27], 0], [45]],
+      evening: [[0, '#B1D0C3', '#C6D9C6', '#F5C1A6', [255, 180, 130, .32], 0], [20, '#B5D1C2', '#CAD9C7', '#EECBAE', [255, 200, 140, .3], 0],
+        [40, '#B7D1C2', '#CEDAC8', '#E4D8C0', [255, 225, 165, .26], 0], [60]],
+      dusk: [[.35, '#0B1D18', '#0F2923', '#133732', [90, 200, 170, .11], .75], [.7, '#0C1F19', '#122B23', '#402334', [215, 120, 155, .11], .3],
+        [1, '#0C221B', '#152E24', '#53212B', [255, 140, 110, .12], 0]]
     },
     classic: {
       night: ['#090D19', '#10152D', '#1C1A3F', [110, 100, 255, .2], 1],

@@ -5,7 +5,7 @@
    - Database (Firebase), map aur jagah ki search: hamesha internet se, kabhi save nahi hoti.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
    index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
-var VERSION = 'v3';   /* v3: Green theme, install ki hui app ko manifest ke naye rang turant milein. v2: app ka naam Jamat Finder */
+var VERSION = 'v3';   /* v3: Green theme (manifest ke naye rang turant milein) aur naya font (purane fonts saved copy se hat jayein). v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
 var CORE = ['./', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

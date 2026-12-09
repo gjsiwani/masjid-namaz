@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Fraunces:ital,opsz,wght@0,72,400..700;1,72,400..700&family=Sora:wght@200..700&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap">
 <!-- Footer ki sajawat "حَيَّ عَلَى الصَّلَاةِ": font ke sirf yahi akshar (bahut chhoti file). Footer pehli screen par nahi,
      isliye yeh page ko dikhne se nahi rokta (pehle "print" ke liye, load hote hi sab ke liye) -->
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&text=%D8%AD%D9%8E%D9%8A%D9%8E%D9%91%20%D8%B9%D9%8E%D9%84%D9%8E%D9%89%20%D8%A7%D9%84%D8%B5%D9%8E%D9%91%D9%84%D9%8E%D8%A7%D8%A9%D9%90&display=swap" media="print" onload="this.media='all'">
@@ -49,7 +49,9 @@
    Maghrib, Isha). The top of the page is a masjid whose dome is the sun's path,
    with the clock inside it; today's prayer times are its windows (the next one
    is lit); the masjid cards stand side by side like an arcade of arches.
-   Fraunces for headings, Sora for numbers, Atkinson Hyperlegible for reading.
+   One clear font, Source Sans 3, for headings, numbers and reading (capital I and small l look different,
+   so names like "Ilahi" read right); Noto for Urdu and Gujarati. No italics.
+   Two colour themes (Green, the default, and Classic), each bright by day and dark at night (see :root below).
    Large readable text, tap targets >= 48px, motion only when the device allows it.
    Page order: top bar > masjid clock + city | today's times > heading > search / filters > masjid cards.
    ========================================================================== */
@@ -67,9 +69,9 @@
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
   --topbar-h: 82px;
-  --font-body: 'Atkinson Hyperlegible Next', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Fraunces', 'Noto Naskh Arabic', 'Noto Sans Gujarati', Georgia, 'Times New Roman', serif;
-  --font-num: 'Sora', 'Atkinson Hyperlegible Next', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, sans-serif;
+  --font-body: 'Source Sans 3', 'Noto Naskh Arabic', 'Noto Sans Gujarati', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-body);   /* headings: wahi font, mota (bold) */
+  --font-num: var(--font-body);       /* waqt aur ank: wahi font, barabar chaudai wale ank (tabular-nums) */
   --ink: #111735;             /* phone ki apni list (option) ka text, safed par */
   --line: rgb(var(--fg-rgb) / .1);
   --line-2: rgb(var(--fg-rgb) / .18);
@@ -533,9 +535,8 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* sirf screen reader ke liye */
-/* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain), aur tircha (italic) nahi */
+/* Urdu / Gujarati: akshar ke beech extra jagah nahi (Urdu ke jude hue huroof toot jaate hain) */
 :is(:lang(ur), :lang(gu)) :is(.clock-label, .citybox label, .sel label, .next .lbl, h1, h2, .brand-name, .brand-city, .salaam, .count, .nz-title, #hms, .pv-tile .mo, .pv-other h3, .pc-title, .pcal-title) { letter-spacing: normal; }
-:is(:lang(ur), :lang(gu)) :is(.hijri, h1 .acc, .count, .tagline, .hero-tag) { font-style: normal; }
 
 /* ---- Aasmaan (sky): poore page ke peeche, apni jagah par ruka hua. Rang script badalta hai. ---- */
 .sky {
@@ -576,7 +577,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; }
 .logo { display: block; width: 46px; height: 46px; flex: none; border-radius: 22%; box-shadow: 0 0 0 1px rgb(var(--orn-rgb) / .5), 0 8px 20px -8px rgb(var(--orn-rgb) / .6); }   /* icons/icon.svg ke kone jaisa */
 .brand-text { min-width: 0; }
-.brand-name { font-weight: 600; font-size: 1.1rem; line-height: 1.12; letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
+.brand-name { font-weight: 700; font-size: 1.12rem; line-height: 1.12; letter-spacing: 0; color: var(--text); text-wrap: balance; }
 .brand-city { margin-top: 3px; display: flex; align-items: center; gap: 7px; color: var(--accent-2); font-weight: 700; font-size: .76rem; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; }
 .brand-city::before { content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -659,7 +660,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .top-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; padding-top: 28px; } }
 .hero { width: min(100%, 640px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .clock { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.hero-tag { margin: 0 0 12px; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.2rem, 4.4vw, 1.5rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; text-shadow: var(--tsh-tag); }   /* tagline, ghadi ke upar */
+.hero-tag { margin: 0 0 12px; max-width: 30ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.15rem, 4.4vw, 1.4rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; text-shadow: var(--tsh-tag); }   /* tagline, ghadi ke upar */
 .clock-label { display: inline-flex; align-items: center; gap: 12px; padding: 4px 22px 7px; border-radius: 999px; background: rgb(var(--surf-rgb) / .5); border: 1px solid var(--line); color: var(--accent-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.45rem, 5.6vw, 1.8rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--good); box-shadow: 0 0 0 4px rgb(var(--good-rgb) / .16), 0 0 12px rgb(var(--good-rgb) / .8); }
 /* Gumbad (dome): uski lakeer suraj ka raasta hai. Din mein suraj, raat mein chand; har waqt ka nishaan;
@@ -716,8 +717,8 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   display: flex; justify-content: center; align-items: baseline; white-space: nowrap; pointer-events: none;
   direction: ltr; unicode-bidi: isolate; color: var(--text); text-shadow: var(--tsh-time);
 }
-#hms { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 13.4vw, 5.3rem); font-size: 14.6cqi; line-height: 1; letter-spacing: -.025em; }
-.time .sec { font-family: var(--font-num); font-weight: 300; font-size: clamp(1rem, 4.6vw, 1.8rem); font-size: 5cqi; line-height: 1; color: var(--text-2); font-variant-numeric: tabular-nums; }
+#hms { font-family: var(--font-display); font-weight: 600; font-size: clamp(2.6rem, 13.4vw, 5.3rem); font-size: 14.6cqi; line-height: 1; letter-spacing: -.025em; }
+.time .sec { font-family: var(--font-num); font-weight: 400; font-size: clamp(1rem, 4.6vw, 1.8rem); font-size: 5cqi; line-height: 1; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* ghadi ke neeche, chhota: kis waqt ke hisaab se (India Standard Time) */
 .tz { position: absolute; left: 0; right: 0; top: 85.5%; transform: translateY(-50%); z-index: 1; text-align: center; white-space: nowrap; pointer-events: none;
   color: var(--text-2); font-weight: 700; font-size: clamp(.64rem, 2.6cqi, .8rem); line-height: 1.2; letter-spacing: .12em; text-transform: uppercase; text-shadow: var(--tsh-tz); }
@@ -736,8 +737,8 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Cpath d='M5 9V4.6a3 3 0 0 1 6 0V9z'/%3E%3C/svg%3E") repeat-x center / 16px 9px;
   opacity: calc(.16 + var(--night) * .72);
 }
-.date { font-family: var(--font-display); font-size: 1.28rem; font-weight: 500; line-height: 1.3; color: var(--text); text-wrap: balance; }
-.hijri { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-2); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.1rem; line-height: 1.35; }
+.date { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; color: var(--text); text-wrap: balance; }
+.hijri { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-2); font-family: var(--font-display); font-weight: 600; font-size: 1.06rem; line-height: 1.35; }
 .hijri:empty { display: none; }
 .hijri::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--accent-2); -webkit-mask: var(--m-moon) center / contain no-repeat; mask: var(--m-moon) center / contain no-repeat; }   /* chand */
 .cal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin-top: 10px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .08); color: var(--accent-2); font: 700 .95rem var(--font-body); cursor: pointer; }
@@ -749,7 +750,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .citybox select {
   display: block; width: 100%; min-height: 60px; padding: 2px 46px; border: 0; border-bottom: 1.5px solid var(--accent-line); border-radius: 0;
   background: transparent var(--i-chev) no-repeat right 10px center / 18px;
-  color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.2;
+  color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.2;
   text-align: center; text-align-last: center; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer;
 }
 [dir="rtl"] .citybox select { background-position: left 10px center; }
@@ -765,7 +766,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 /* ---- Aaj ke namaz ke waqt (start times): masjid ki khidkiyan, agla waqt roshan ---- */
 .namaz { min-width: 0; display: flex; flex-direction: column; }
 .nz-head { margin: 0 2px 18px; }
-.nz-title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; font-size: clamp(1.55rem, 5.6vw, 2rem); line-height: 1.15; letter-spacing: -.02em; }
+.nz-title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 700; font-size: clamp(1.55rem, 5.6vw, 2rem); line-height: 1.15; letter-spacing: -.01em; }
 .nz-city { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 12px; border-radius: 999px; background: rgb(var(--accent-rgb) / .12); border: 1px solid var(--accent-line); color: var(--accent-2); font: 700 .84rem/1.2 var(--font-body); letter-spacing: 0; }
 .nz-sub { margin: 8px 0 0; max-width: 54ch; color: var(--text-2); font-size: .95rem; }
 .nz-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
@@ -778,7 +779,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 .wq-n { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-2); font-weight: 700; font-size: .86rem; line-height: 1.2; }
 .wq-n svg { width: 20px; height: 20px; color: var(--accent-2); }
-.wq-t { font-family: var(--font-num); font-weight: 600; font-size: clamp(1.04rem, 4.5vw, 1.26rem); font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--text); letter-spacing: -.01em; }
+.wq-t { font-family: var(--font-num); font-weight: 600; font-size: clamp(1.12rem, 4.8vw, 1.36rem); font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--text); letter-spacing: -.01em; }
 .wq-t .ap { font-size: .62em; font-weight: 600; letter-spacing: .04em; }
 .wq-note { color: var(--on-accent); font-size: .8rem; font-weight: 800; }
 .wq.past { background: var(--wq-past-bg); border-color: rgb(var(--fg-rgb) / .07); }
@@ -800,11 +801,11 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
   .intro .salaam { grid-column: 1 / -1; }
   .intro .lead { margin-bottom: .6em; }
 }
-.salaam { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--accent-2); font-weight: 700; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; }
+.salaam { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--accent-2); font-weight: 700; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
 .salaam::before { content: ""; width: 36px; height: 1px; flex: none; background: linear-gradient(90deg, var(--orn), transparent); }
 [dir="rtl"] .salaam::before { background: linear-gradient(270deg, var(--orn), transparent); }
-h1 { margin: 0; font-weight: 500; font-size: clamp(2.7rem, 11.2vw, 6rem); line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
-h1 .acc { position: relative; display: inline-block; color: var(--accent); font-style: italic; padding-inline-end: .05em; }
+h1 { margin: 0; font-weight: 600; font-size: clamp(2.7rem, 11.2vw, 6rem); line-height: 1.04; letter-spacing: -.025em; text-wrap: balance; }
+h1 .acc { position: relative; display: inline-block; color: var(--accent); }
 h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   content: ""; position: absolute; left: 3%; right: 4%; bottom: -.04em; height: .16em; pointer-events: none; transform-origin: left center;
   background: var(--orn); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.6C30 3.6 66 2.6 117 6.4' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.6C30 3.6 66 2.6 117 6.4' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
@@ -854,7 +855,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .search:focus-visible, .sel select:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 .near-msg { margin: 0; padding: 13px 16px; border-radius: 16px; background: rgb(var(--accent-rgb) / .1); color: var(--text); border: 1px solid var(--accent-line); font-weight: 700; font-size: 1rem; }
 .near-bar { padding: 18px; border-radius: 20px; background: linear-gradient(160deg, rgb(var(--accent-rgb) / .15), rgb(var(--fg-rgb) / .03)); border: 1px solid var(--accent-line); }
-.nb-t { color: var(--accent); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
+.nb-t { color: var(--accent); font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
 .nb-s, .nb-m { margin-top: 6px; color: var(--text-2); font-size: .94rem; }
 .nb-m { color: var(--text); }
 .nb-btns { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }   /* naam ek line mein; jagah kam ho to ek ke neeche ek */
@@ -901,7 +902,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .sw.x { background: var(--idle); }
 
 /* ---- Kitni masjid dikh rahi hain + "jamaat sab masjidon mein ho gayi" ---- */
-.count { display: flex; align-items: center; gap: 14px; margin: 46px 2px 28px; color: var(--text); font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 1.35rem; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
+.count { display: flex; align-items: center; gap: 14px; margin: 46px 2px 28px; color: var(--text); font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
 .count::before { content: ""; width: 38px; height: 1px; flex: none; background: linear-gradient(90deg, var(--orn), transparent); }
 .count::after { content: ""; flex: 1 1 0; min-width: 20px; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
 @media (max-width: 479.98px) {   /* phone: "27 mein se 1–6 masjid..." ek line mein */
@@ -914,7 +915,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .count:empty { display: none; }
 .all-done { margin: 46px 2px 0; padding: 18px 20px; border-radius: 22px; background: linear-gradient(135deg, rgb(var(--accent-rgb) / .17), rgb(var(--surf2-rgb) / .82) 70%); border: 1px solid var(--accent-line); color: var(--text); box-shadow: var(--shadow); }
 .all-done:not([hidden]) + .count { margin-top: 28px; }
-.ad-t { margin: 0; display: flex; align-items: flex-start; gap: 12px; font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; line-height: 1.35; text-wrap: balance; }
+.ad-t { margin: 0; display: flex; align-items: flex-start; gap: 12px; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.35; text-wrap: balance; }
 .ad-t svg { width: 24px; height: 24px; flex: none; margin-top: 1px; color: var(--accent); }
 .ad-n { margin: 6px 0 0; padding-inline-start: 36px; color: var(--text-2); font-weight: 700; font-size: .96rem; line-height: 1.45; }
 .ad-m { display: inline-block; }   /* masjid ka naam ek saath (Urdu mein bhi) */
@@ -969,11 +970,11 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   background: linear-gradient(180deg, var(--tile-1) 0%, var(--tile-2) 100%); box-shadow: var(--sh-sm), inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .pv-tile .mo { color: var(--accent-2); font-weight: 800; font-size: .66rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
-.pv-tile .dd { font-family: var(--font-num); font-weight: 600; font-size: 1.62rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pv-tile .dd { font-family: var(--font-num); font-weight: 700; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .pv-day.today .pv-tile { border-color: transparent; background: var(--accent-grad); color: var(--on-accent); box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .pv-day.today .pv-tile .mo { color: var(--on-accent); }
 .pv-dtext { min-width: 0; }
-.pv-dh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-weight: 600; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; }
+.pv-dh { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-weight: 700; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.015em; }
 .pv-dh .full { flex-basis: 100%; color: var(--text-2); font-family: var(--font-body); font-weight: 700; font-size: .95rem; line-height: 1.35; letter-spacing: 0; }
 .pv-in { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 999px; background: linear-gradient(rgb(var(--accent-rgb) / .12), rgb(var(--accent-rgb) / .12)) var(--sky-2); border: 1px solid var(--accent-line); color: var(--accent-2); font: 700 .8rem/1.2 var(--font-body); letter-spacing: 0; }
 .pv-hijri { margin: 3px 0 0; display: flex; align-items: center; gap: 6px; color: var(--accent-2); font-weight: 700; font-size: .9rem; line-height: 1.35; }
@@ -1008,7 +1009,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pc-body { min-width: 0; display: flex; flex-direction: column; padding: 16px 10px 8px; }
 .pc-time { margin: 0; display: flex; align-items: flex-start; gap: 8px; color: var(--accent-2); font-weight: 800; font-size: 1.02rem; line-height: 1.35; }
 .pc-time svg, .pc-place svg, .pc-rep svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
-.pc-title { margin: 8px 0 0; font-weight: 600; font-size: 1.55rem; line-height: 1.18; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.pc-title { margin: 8px 0 0; font-weight: 700; font-size: 1.55rem; line-height: 1.18; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
 .pc-place { margin: 10px 0 0; display: flex; align-items: flex-start; gap: 8px; color: var(--text); font-weight: 700; font-size: 1rem; line-height: 1.4; }
 .pc-place svg { color: var(--accent-2); }
 .pc-place .ar { display: block; color: var(--text-3); font-weight: 400; font-size: .95rem; }
@@ -1035,7 +1036,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   background: var(--accent-2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3Cpath d='M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z' fill='%23000' stroke-width='1'/%3E%3C/svg%3E") center / 26px no-repeat, linear-gradient(rgba(0, 0, 0, .14), rgba(0, 0, 0, .14));
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3Cpath d='M12 12.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z' fill='%23000' stroke-width='1'/%3E%3C/svg%3E") center / 26px no-repeat, linear-gradient(rgba(0, 0, 0, .14), rgba(0, 0, 0, .14));
 }
-.pv-empty h2 { margin: 0; font-weight: 600; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; }
+.pv-empty h2 { margin: 0; font-weight: 700; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; }
 .pv-empty p { margin: 8px auto 0; max-width: 44ch; color: var(--text-2); font-size: 1.02rem; }
 .pv-other { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 .pv-other h3 { margin: 0 0 12px; color: var(--text-3); font-family: var(--font-body); font-weight: 700; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
@@ -1088,7 +1089,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pill.yellow i { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
 .pill.done { background: rgb(var(--fg-rgb) / .08); border: 1px solid var(--line-2); color: var(--text-2); }
 .stale { background: rgb(var(--bad-rgb) / .14); color: var(--bad-fg); border: 1px solid rgb(var(--bad-rgb) / .5); }
-.card h2 { margin: 0; font-weight: 600; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.card h2 { margin: 0; font-weight: 700; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.015em; overflow-wrap: anywhere; text-wrap: balance; }
 .card.st-done h2 { color: var(--text-2); }
 .area { margin-top: 8px; display: flex; justify-content: center; align-items: flex-start; gap: 6px; color: var(--text-3); font-size: .98rem; }
 .area svg { width: 17px; height: 17px; flex: none; margin-top: 3px; color: var(--accent-2); }
@@ -1098,7 +1099,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .c-body > .next { padding: 14px 16px; border-radius: 20px; text-align: center; background: radial-gradient(120% 140% at 50% 0%, rgb(var(--accent-rgb) / .18), transparent 62%), rgb(var(--fg-rgb) / .03); border: 1px solid rgb(var(--accent-rgb) / .24); }
 .next .lbl { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--accent-2); font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 .next .lbl svg { width: 15px; height: 15px; flex: none; }
-.next .big { margin-top: 4px; color: var(--accent-2); font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 6.6vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; }
+.next .big { margin-top: 4px; color: var(--accent-2); font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 6.6vw, 1.8rem); line-height: 1.15; letter-spacing: -.02em; }
 .next .sub { margin-top: 3px; color: var(--text-2); font-size: .95rem; }
 /* line ke andar ke waqt ("1:30 PM · aaj") bhi number wale font mein */
 .next .sub bdi, .ad-n bdi, .at bdi { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -1111,7 +1112,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .cell .ico { display: inline-flex; height: 18px; color: var(--text-3); }
 .cell .ico svg { width: 18px; height: 18px; }
 .cell .ico.ck { color: var(--good); font-size: 1rem; line-height: 18px; font-weight: 800; }
-.cell .t { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(1.08rem, 4.7vw, 1.26rem); letter-spacing: -.01em; color: var(--text); }
+.cell .t { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(1.16rem, 5vw, 1.36rem); letter-spacing: -.01em; color: var(--text); }
 .cell .t .ap { font-size: .64em; font-weight: 600; letter-spacing: .04em; }
 .cell .note { color: var(--text-3); font-size: .78rem; font-weight: 700; }
 .cell.next { background: var(--accent-grad); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
@@ -1120,9 +1121,9 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .cell.done .t { color: var(--text-3); }
 .cell.blank .t { color: var(--text-3); font-family: var(--font-body); font-weight: 400; }
 .cell.skip .t { color: var(--text-3); text-decoration: line-through; }
-.times.n1 .cell .t, .times.n2 .cell .t { font-size: clamp(1.45rem, 7vw, 1.85rem); }
+.times.n1 .cell .t, .times.n2 .cell .t { font-size: clamp(1.55rem, 7.4vw, 1.95rem); }
 .cell .t.txt, .times.n1 .cell .t.txt, .times.n2 .cell .t.txt { white-space: normal; font-family: var(--font-body); font-size: .95rem; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
-.cell .t2 { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(.9rem, 3.9vw, 1.02rem); line-height: 1.4; }
+.cell .t2 { font-family: var(--font-num); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: clamp(.96rem, 4.1vw, 1.08rem); line-height: 1.4; }
 .cell .t2 .o { color: var(--text-3); font-family: var(--font-body); font-size: .76rem; font-weight: 700; }
 .cell .t2 .ap { font-size: .72em; }
 .cell.next .t2 .o { color: var(--on-accent); }
@@ -1209,7 +1210,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .callig { background: var(--orn-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
-.tagline { margin: -6px auto 0; max-width: 30ch; text-align: center; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.3rem, 4.6vw, 1.65rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; }   /* site ki tagline */
+.tagline { margin: -6px auto 0; max-width: 30ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.2rem, 4.6vw, 1.5rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; }   /* site ki tagline */
 .foot { margin: 14px auto 0; max-width: 62ch; text-align: center; color: var(--text-2); font-size: .95rem; text-wrap: balance; }
 
 /* ---- Popups: phone par neeche se sheet, badi screen par beech mein; upar mehraab jaisa, page jaise raat ke rang ---- */
@@ -1233,7 +1234,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   .overlay { padding: 24px; }
   .dialog { margin-block: auto; padding: 30px 28px 28px; border-radius: 50% 50% var(--r-xl) var(--r-xl) / 36px 36px var(--r-xl) var(--r-xl); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(var(--accent2-rgb) / .4), var(--sh-dlg); }
 }
-.dialog h2 { margin: 0 0 10px; font-weight: 600; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.02em; }
+.dialog h2 { margin: 0 0 10px; font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.01em; }
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
 .dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
 .dialog select { font-weight: 700; }
@@ -1308,7 +1309,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .mn-btn svg { width: 22px; height: 22px; }
 [dir="rtl"] .mn-btn svg { transform: scaleX(-1); }
 .mn-title { min-width: 0; text-align: center; }
-.mn-g { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.015em; }
+.mn-g { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.25; letter-spacing: -.015em; }
 .mn-h { margin-top: 2px; color: var(--accent-2); font-weight: 700; font-size: .88rem; line-height: 1.3; }
 .mn-h:empty { display: none; }
 .mn-h span { display: inline-block; }   /* poora mahina ek saath agli line par jaye */
@@ -1322,10 +1323,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .tt th, .tt td { padding: 9px 2px; text-align: center; border-bottom: 1px solid rgb(var(--fg-rgb) / .07); }
 .tt thead th { position: sticky; top: 0; z-index: 1; padding: 8px 2px 7px; background: var(--thead); color: var(--text-3); font-size: .74rem; font-weight: 800; line-height: 1.15; vertical-align: bottom; }
 .tt thead svg { display: block; width: 18px; height: 18px; margin: 0 auto 3px; color: var(--accent-2); }
-.tt td { color: var(--text); font-family: var(--font-num); font-size: .96rem; font-weight: 600; white-space: nowrap; }
+.tt td { color: var(--text); font-family: var(--font-num); font-size: 1.02rem; font-weight: 600; white-space: nowrap; }
 .tt .tt-d { padding-inline: 8px 4px; text-align: start; white-space: nowrap; }
 .tt-dd { display: block; line-height: 1.2; }
-.tt-dd b { font-family: var(--font-num); font-size: 1.02rem; font-weight: 600; }
+.tt-dd b { font-family: var(--font-num); font-size: 1.08rem; font-weight: 700; }
 .tt-w { color: var(--text-3); font-size: .78rem; font-weight: 700; }
 .tt-h { display: block; margin-top: 1px; color: var(--accent-2); font-family: var(--font-num); font-size: .76rem; font-weight: 600; }
 .tt-h::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 3px; vertical-align: -1px; background: var(--accent-2); -webkit-mask: var(--m-moon-b) center / contain no-repeat; mask: var(--m-moon-b) center / contain no-repeat; }   /* chand = Islami tareekh */
@@ -1348,7 +1349,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .cal th { padding: 2px 0; color: var(--text-3); font-size: .76rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cal td { padding: 0; }
 .cd { width: 100%; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 3px 0; border-radius: 12px; border: 1.5px solid transparent; background: rgb(var(--fg-rgb) / .055); color: var(--text); font-family: var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
-.cd-g { font-family: var(--font-num); font-weight: 600; font-size: 1.08rem; line-height: 1.1; }
+.cd-g { font-family: var(--font-num); font-weight: 600; font-size: 1.14rem; line-height: 1.1; }
 .cd-h { min-width: 20px; padding: 0 4px; border-radius: 999px; color: var(--accent-2); font-family: var(--font-num); font-size: .74rem; font-weight: 600; line-height: 1.35; }   /* Islami tareekh */
 .cd-h::before { content: attr(data-h); }   /* ank CSS se: button ka naam (aria-label) poori Islami tareekh bolta hai, dikhne wala text sirf angrezi tareekh ka ank rehta hai */
 .cd.fri { background: rgb(var(--accent-rgb) / .07); }
@@ -1360,7 +1361,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .cd[aria-pressed="true"]:not(.h1) .cd-h { color: var(--on-accent-2); }
 .cd[aria-pressed="true"].h1 .cd-h { background: var(--inv); color: var(--inv-fg); }
 .cal-day { margin-top: 8px; padding: 12px; border-radius: var(--r-md); background: rgb(var(--fg-rgb) / .04); border: 1px solid var(--line); }
-.cal-g { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.06rem; line-height: 1.3; }
+.cal-g { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.06rem; line-height: 1.3; }
 .cal-h { margin: 4px 0 0; display: flex; align-items: center; gap: 6px; color: var(--accent-2); font-weight: 800; line-height: 1.3; }
 .cal-h::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--accent-2); -webkit-mask: var(--m-moon-b) center / contain no-repeat; mask: var(--m-moon-b) center / contain no-repeat; }
 .cal-h:empty { display: none; }
@@ -1394,7 +1395,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .pcal-item:not(.has-thumb) { grid-template-columns: minmax(0, 1fr); }
 .pcal-txt { min-width: 0; }
 .pcal-item .pc-time { font-size: .96rem; }
-.pcal-title { margin: 6px 0 0; font-weight: 600; font-size: 1.22rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pcal-title { margin: 6px 0 0; font-weight: 700; font-size: 1.22rem; line-height: 1.22; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .pcal-item .pc-place { margin-top: 8px; font-size: .96rem; }
 .pcal-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 6px; }   /* "Har 2 hafte" aur "Poori jaankari" ek line mein (jagah ho to) */
 .pcal-foot .pc-rep { margin: 0; }

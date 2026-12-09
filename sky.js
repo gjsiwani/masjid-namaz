@@ -4,8 +4,8 @@
    - Card, pattiyan, popup aur text hamesha apne saaf rang mein rehte hain: suraj nikalne se Maghrib tak din wale (halke),
      baaki waqt raat wale (gehre), jaise CSS ke :root aur [data-mode="day"] blocks mein hain. Beech ka dhundhla rang kabhi nahi.
    - Waqt ka rang aasmaan dikhata hai (--sky-1 upar, --sky-2 beech, --sky-3 neeche / ufuq, --sky-glow roshni, --night taare):
-     Fajr ke baad gehra neela aur baingani, suraj nikalne se pehle gulaabi ufuq; subah halka neela aur aadu (peach); din mein
-     din ka aasmaan; Asr ke baad sunehra; Maghrib se pehle gulaabi-narangi; Maghrib ke baad baingani, phir Isha tak raat.
+     Fajr ke baad gehra aasmaan, suraj nikalne se pehle gulaabi ufuq; suraj nikalne ke baad thodi der halka aadu (peach), phir
+     din ka aasmaan; Maghrib se pehle aakhri ghante mein sunehra, phir narangi-gulaabi; Maghrib ke baad gulaabi ufuq, Isha tak raat.
      Rang neeche SKY mein hain; har theme ke raat aur din wale rang CSS jaise hi rakhein (test milata hai).
    - Raat ki taraf aasmaan itna gehra rehta hai ki halka text saaf padha jaaye, din ki taraf itna halka ki gehra text (WCAG AA).
    - Suraj nikalte aur Maghrib par page din / raat ke rang mein badalta hai; khule page par halke se fade hota hai.
@@ -18,16 +18,17 @@
   var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] };
   /* Har theme ka aasmaan. Qatar: [kab, upar, beech, neeche, roshni [r, g, b, alpha], taare 0-1]. Sirf [kab] = yahan se din ka aasmaan.
      dawn / dusk (raat ki taraf): kab = 0 Fajr / Isha (poori raat) se 1 suraj nikalna / Maghrib.
-     morning / evening (din ki taraf): kab = 0 suraj nikalna / Maghrib se 1 Zuhr. */
+     morning: suraj nikalne ke kitne minute baad; evening: Maghrib se kitne minute pehle. Narangi sirf suraj nikalne aur doobne
+     ke paas (subah ~45 minute tak, shaam aakhri ~60 minute mein). */
   var SKY = {
     green: {
       night: ['#0D1C17', '#132820', '#1A372C', [70, 200, 150, .14], 1],
       day: ['#B8D1C2', '#CADCD1', '#D6E1D9', [255, 242, 210, .24], 0],
       dawn: [[.35, '#081E1B', '#0C2929', '#0D373B', [90, 190, 200, .14], .8], [.7, '#052020', '#102C36', '#4B2137', [230, 130, 160, .12], .35],
         [1, '#032428', '#172E40', '#5A1D29', [255, 150, 120, .12], 0]],
-      morning: [[0, '#A7CDCA', '#D5D2BC', '#F3C9AE', [255, 200, 150, .32], 0], [.2, '#B0CFC6', '#CED8C5', '#E7D6C0', [255, 228, 190, .28], 0], [.45]],
-      evening: [[0, '#A8C8CA', '#E7C0B9', '#F7BDA4', [255, 165, 115, .36], 0], [.12, '#ACCCC7', '#E4CAB6', '#F3CAA3', [255, 195, 130, .34], 0],
-        [.28, '#B3CFC2', '#D8D3BD', '#E7D3B1', [255, 220, 150, .3], 0], [.5]],
+      morning: [[0, '#A7CDCA', '#D5D2BC', '#F3C9AE', [255, 200, 150, .32], 0], [20, '#B0CFC6', '#CED8C5', '#E7D6C0', [255, 228, 190, .28], 0], [45]],
+      evening: [[0, '#A8C8CA', '#E7C0B9', '#F7BDA4', [255, 165, 115, .36], 0], [20, '#ACCCC7', '#E4CAB6', '#F3CAA3', [255, 195, 130, .34], 0],
+        [40, '#B3CFC2', '#D8D3BD', '#E7D3B1', [255, 220, 150, .3], 0], [60]],
       dusk: [[.35, '#071C1A', '#092725', '#0A3535', [90, 190, 180, .15], .75], [.7, '#021F22', '#1C2338', '#481C33', [220, 110, 150, .12], .3],
         [1, '#01232A', '#2E243F', '#601620', [255, 125, 95, .13], 0]]
     },
@@ -36,9 +37,9 @@
       day: ['#AFC3DE', '#C4D2E4', '#D4DBE6', [255, 240, 205, .26], 0],
       dawn: [[.35, '#0A1121', '#161835', '#281F45', [140, 120, 255, .14], .8], [.7, '#0B172C', '#281D43', '#4C1C43', [230, 120, 190, .12], .35],
         [1, '#091D36', '#391E45', '#5D192B', [255, 140, 120, .12], 0]],
-      morning: [[0, '#A9C0DE', '#D7C3DB', '#F4C5B1', [255, 196, 150, .34], 0], [.2, '#AEC3DF', '#CECCE2', '#EAD3C1', [255, 225, 190, .28], 0], [.45]],
-      evening: [[0, '#BABADD', '#E2BBCC', '#F9B9A3', [255, 160, 120, .36], 0], [.12, '#B2BDDC', '#E6C6BA', '#F6C6A6', [255, 190, 130, .34], 0],
-        [.28, '#AFC2DF', '#DECEBC', '#E8D0B0', [255, 215, 150, .3], 0], [.5]],
+      morning: [[0, '#A9C0DE', '#D7C3DB', '#F4C5B1', [255, 196, 150, .34], 0], [20, '#AEC3DF', '#CECCE2', '#EAD3C1', [255, 225, 190, .28], 0], [45]],
+      evening: [[0, '#BABADD', '#E2BBCC', '#F9B9A3', [255, 160, 120, .36], 0], [20, '#B2BDDC', '#E6C6BA', '#F6C6A6', [255, 190, 130, .34], 0],
+        [40, '#AFC2DF', '#DECEBC', '#E8D0B0', [255, 215, 150, .3], 0], [60]],
       dusk: [[.35, '#0B1023', '#181535', '#271A44', [140, 110, 240, .16], .75], [.7, '#0F132E', '#2C1641', '#4A183C', [220, 100, 170, .13], .3],
         [1, '#111736', '#41153F', '#611322', [255, 120, 90, .13], 0]]
     }
@@ -87,7 +88,7 @@
   }
   function paint(w, now) {
     var T = SKY[root.getAttribute('data-theme') === 'classic' ? 'classic' : 'green'], day = now >= w.sunrise && now < w.maghrib, sky;
-    if (day) sky = now < w.zuhr ? skyAt(T, 'morning', part(now, w.sunrise, w.zuhr)) : skyAt(T, 'evening', 1 - part(now, w.zuhr, w.maghrib));
+    if (day) sky = now < w.zuhr ? skyAt(T, 'morning', now - w.sunrise) : skyAt(T, 'evening', w.maghrib - now);
     else sky = now < w.sunrise ? skyAt(T, 'dawn', part(now, w.fajr, w.sunrise)) : skyAt(T, 'dusk', 1 - part(now, w.maghrib, w.isha));
     var night = sky ? sky[4] : day ? 0 : 1;
     want = { day: day, sky: sky, night: night, bar: (sky ? sky[0] : (day ? T.day : T.night)[0]).toLowerCase() };

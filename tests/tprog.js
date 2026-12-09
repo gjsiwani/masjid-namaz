@@ -138,16 +138,19 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   chk('"Programs" on the message page opens the site on the Programs view', /\/#programs$/.test(pp.url()) && await pp.evaluate(() => !document.getElementById('viewProgs').hidden && document.getElementById('viewNamaz').hidden), pp.url());
   await pg.context().close();
 
-  // 3b. the message page changes colour with the sun like the site (sky.js): Sat 5 Dec, 6:20 AM (sunrise 6:39 AM), then 30 minutes later
+  // 3b. the message page has the site's sky (sky.js): Sat 5 Dec, 6:20 AM (sunrise 6:39 AM): night colours under a dawn sky; 30 minutes later, by itself: day colours
   pg = await run('2026-12-05T00:50:00Z');
   const pd = await pg.context().newPage(), errs3 = []; pd.on('pageerror', e => errs3.push(e.message));
   await pd.goto(BASE + FULL); await pd.waitForTimeout(200);
   const sun = () => pd.evaluate(() => { const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    return { mode: document.documentElement.dataset.mode, night: +v('--night'), meta: document.querySelector('meta[name="theme-color"]').content }; });
+    return { mode: document.documentElement.dataset.mode, night: +v('--night'), text: v('--text'), sky: v('--sky'), meta: document.querySelector('meta[name="theme-color"]').content }; });
   const dawn = await sun(); await pd.clock.runFor(30 * 60000); const morning = await sun();
-  const lum = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].reduce((a, v, i) => a + [.2126, .7152, .0722][i] * ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0); };
-  chk('message page: colours follow the sun little by little, by itself (6:20 AM: night colours turning lighter, stars fading; 6:50 AM: day colours)',
-    dawn.mode === 'night' && dawn.night > 0 && dawn.night < 1 && lum(dawn.meta) > lum('#1a372c') && morning.mode === 'day' && morning.night === 0 && lum(morning.meta) > lum(dawn.meta) && !errs3.length, { dawn, morning, errs3 });
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+  const lum = h => rgb(h).reduce((a, v, i) => a + [.2126, .7152, .0722][i] * ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0);
+  const top = x => (/#[0-9a-f]{6}/i.exec(x.sky) || [''])[0].toLowerCase();
+  chk('message page: the site\'s sky by itself (6:20 AM: night colours, a rose dawn at the top, stars fading; 6:50 AM: day colours, a light morning sky), browser bar the colour of its top',
+    dawn.mode === 'night' && dawn.text === '#EEF5F0' && dawn.night > 0 && dawn.night < 1 && rgb(dawn.meta)[0] > rgb(dawn.meta)[1] && lum(dawn.meta) < .06 && dawn.meta === top(dawn) &&
+    morning.mode === 'day' && morning.text === '#0D1F18' && morning.night === 0 && lum(morning.meta) > .45 && morning.meta === top(morning) && !errs3.length, { dawn, morning, errs3 });
   await pg.context().close();
 
   // 4. dates: tomorrow, the next time a repeating programme comes, and the day it is on again

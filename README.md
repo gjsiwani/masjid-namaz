@@ -20,6 +20,7 @@ There is no build step and no dependency to install.
 - **Masjid cards** per city: next jamat with a live countdown, Fajr / Zuhr / Asr / Maghrib / Isha / Jumuah, area, and imam, contact and facilities when known.
 - **Colour status**: green when the jamat is within 15 minutes, yellow within 30, grey when it is over. If a jamat is missed, nearby alternatives are suggested. When a namaz's jamat is over at every masjid, one message above the list says so and shows the next jamat.
 - **Masjid clock**: the top of the page is a masjid with the clock inside its dome. The dome is the sun's path for the chosen city: the sun (the moon at night) moves along it, every waqt has a mark on it, and the lamps on the two minarets stand for Fajr and Isha. The sky behind the page changes colour with the time of day (night with stars, Fajr, sunrise, day, Asr, Maghrib, Isha).
+- **Two colour themes, bright by day**: Green (the default) and Classic (night blue), both with gold buttons and highlights. The palette button in the top bar switches between them, and the choice is saved on the phone. Each theme is bright from sunrise to Maghrib (light tints of the theme, not white) and dark at night, following the sun for the chosen city; the programme pages follow the same choice. One clear font, Source Sans 3, is used for all text (capital I and small l look different, so names like "Ilahi" read right).
 - **Islamic (Hijri) date** under the English date, following the usual Indian moon sighting (see `HIJRI_ADJUST`).
 - **Today's prayer times** for the chosen city: start times of Fajr, Sunrise, Zuhr, Asr, Maghrib and Isha, with the next one highlighted and a countdown. They are calculated in the page (Karachi method: Fajr and Isha at 18°, Hanafi Asr), so no internet is needed.
 - **Full year timetable**: the prayer start times of the chosen city month by month, with Islamic dates, Fridays and today marked.
@@ -89,7 +90,7 @@ Programmes are listed in `PROGRAMS`, just below the city blocks in `index.html`.
 - `date` is the first date. `every` (optional) repeats it every that many days (`14` is every other week). `until` (optional) is the last date.
 - `time` and `note` are shown as written (they are not translated). Every upcoming programme is listed in the Programs section and marked in its calendar; the Programs tab counts the ones in the next 7 days (`PROGRAM_DAYS_AHEAD`).
 - `image` (optional) is the poster, for example `'posters/halqa-zikr-e-ilahi.jpg'`. Save the file in the `posters` folder (crop out any phone screenshot borders, about 900 px wide keeps it light). Visitors see a preview and tap it to open the full poster.
-- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder: copy an existing page and replace the `<title>`, the heading, the date and place under it, and the message (`*bold*` from WhatsApp becomes `<strong>`, an empty line is `<p class="gap"></p>`). The card shows a "Read the full message" link, and the page has links back to the Programs section.
+- `full` (optional) is a long message shown exactly as it was sent, as its own page, for example `'programs/jalsa-siddiq-e-akbar-2026-12-06.html'`. Save the page in the `programs` folder: copy an existing page (keep the small script at its top, which gives the page the visitor's theme and day or night colours) and replace the `<title>`, the heading, the date and place under it, and the message (`*bold*` from WhatsApp becomes `<strong>`, an empty line is `<p class="gap"></p>`). The card shows a "Read the full message" link, and the page has links back to the Programs section.
 - There is no form for programmes yet. Like the timings form, it needs the shared database first.
 
 ### Add a city
@@ -105,7 +106,7 @@ Without a database, the Update Timings and Update masjid location buttons are hi
 
 ## Logo and icons
 
-The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the site name, rebuild the app icons, `favicon.ico` and the link preview image with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
+The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page, its tab icon and the programme pages show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). The site name on the preview image is set at the top of `icons/make.js`.
 
 ## Install and offline
 
@@ -130,10 +131,10 @@ The logo is `icons/icon.svg` (a masjid with a clock). After changing it or the s
 | `index.html` | The whole website: HTML, CSS, JavaScript, data and translations |
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
 | `sw.js` | Service worker: installable app and offline use (see Install and offline) |
-| `icons/` | The logo (`icon.svg`), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the logo |
+| `icons/` | The logo in two colours (`icon-green.svg` for the Green theme, `icon.svg` for Classic), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the green logo |
 | `posters/` | Programme posters (see Add a programme) |
 | `programs/` | Full programme messages, one page each (see Add a programme) |
-| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js`, `tests/tpolish.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages, the app, finishing details) |
+| `tests/tlang.js`, `tests/tcity*.js`, `tests/tui.js`, `tests/tnear.js`, `tests/tmore.js`, `tests/tnamaz.js`, `tests/tprog.js`, `tests/tpage.js`, `tests/tapp.js`, `tests/tpolish.js`, `tests/ttheme.js` | Playwright test scripts (languages, cities, UI, nearby and map, database sync, Islamic date, prayer times, timetable and calendar, programmes, list pages, the app, finishing details, themes) |
 | `tests/leaflet-stub.js` | Tiny fake Leaflet used by the offline tests |
 | `tests/helpers.js` | Shared paths and the small local server used by the tests |
 
@@ -147,14 +148,14 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js`, `tapp.js` and `tpolish.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
+`tnear.js`, `tmore.js`, `tnamaz.js`, `tprog.js`, `tpage.js`, `tapp.js`, `tpolish.js` and `ttheme.js` print PASS / FAIL for each check. The other scripts print values and save screenshots to `tests/output/` (ignored by git). Every script exits with an error code if something fails.
 
 ## Data sources and credits
 
 - Map tiles and data: **OpenStreetMap contributors** (© OpenStreetMap), shown on the map as required.
 - Map library: **Leaflet** 1.9.4. Place search: **Nominatim**. Nearby masajid: **Overpass API**. None of them needs a key or an email.
 - Please follow the usage policies of [OSM tiles](https://operations.osmfoundation.org/policies/tiles/) and [Nominatim](https://operations.osmfoundation.org/policies/nominatim/). If traffic grows a lot, move to a hosted tile provider.
-- Fonts (Google Fonts): Fraunces (headings and the clock), Sora (times and numbers), Atkinson Hyperlegible Next (reading text), Noto Naskh Arabic and Noto Sans Gujarati (Urdu and Gujarati), and Amiri (the Arabic line at the bottom of the page, downloaded for just those letters).
+- Fonts (Google Fonts): Source Sans 3 (all text: headings, times and reading), Noto Naskh Arabic and Noto Sans Gujarati (Urdu and Gujarati), and Amiri (the Arabic line at the bottom of the page, downloaded for just those letters).
 
 ## Known limits
 

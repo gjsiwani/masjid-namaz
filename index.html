@@ -668,8 +668,7 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 @media (min-width: 1024px) { .top-grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 56px; padding-top: 28px; } }
 .hero { width: min(100%, 640px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .clock { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.clock-label { display: inline-flex; align-items: center; gap: 12px; padding: 4px 24px 8px; border-radius: 999px; background: rgb(var(--surf-rgb) / .5); border: 1px solid var(--line); color: var(--accent-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.65rem, 6.4vw, 2.05rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--good); box-shadow: 0 0 0 4px rgb(var(--good-rgb) / .16), 0 0 12px rgb(var(--good-rgb) / .8); }
+.clock-label { display: inline-flex; align-items: center; padding: 4px 24px 8px; border-radius: 999px; background: rgb(var(--surf-rgb) / .5); border: 1px solid var(--line); color: var(--accent-2); font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: clamp(1.65rem, 6.4vw, 2.05rem); line-height: 1.5; }   /* Arabi: harf jude rahein (letter-spacing nahi) */
 /* Gumbad (dome): uski lakeer suraj ka raasta hai. Din mein suraj, raat mein chand; har waqt ka nishaan;
    minar ke diye = Fajr (baayen) aur Isha (daayen). Ghadi gumbad ke andar. */
 .stage { position: relative; width: 100%; margin-top: 4px; aspect-ratio: 400 / 210; container-type: inline-size; }
@@ -1439,7 +1438,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 /* ---- Motion: sirf jab phone / computer ijazat de (reduce motion = koi animation nahi) ---- */
 @media (prefers-reduced-motion: no-preference) {
   :root { interpolate-size: allow-keywords; }   /* aasmaan ke rang par transition nahi: :root par chalti animation poore page ki styling har frame dobara karwati thi (page der se dikhta tha); rang har minute thoda hi badalta hai */
-  .dot, .pill.green i, .pill.yellow i { animation: pulse 1.6s ease-in-out infinite; }
+  .pill.green i, .pill.yellow i { animation: pulse 1.6s ease-in-out infinite; }
   .is-night .sky-stars i:nth-child(3) { animation: twinkle 5s ease-in-out infinite alternate; }   /* sirf bade taare timtimaate hain (halka kaam) */
   .is-night .sky::before { animation: meteor 13s linear 5s infinite; }
   /* page khulte hi: gumbad ki lakeer banti hai, minar uthte hain, nishaan chamakte hain (script suraj ko chalata hai) */
@@ -1561,7 +1560,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="top-grid">
   <div class="hero">
     <section class="clock" aria-label="Abhi ka samay" data-al="nowAria">
-      <div class="clock-label" lang="ar" dir="rtl"><span class="dot" aria-hidden="true"></span><span>أَوْقَاتُ الصَّلَاة</span></div>   <!-- Awqat-us-Salah: namaz ke waqt -->
+      <div class="clock-label" lang="ar" dir="rtl"><span>أَوْقَاتُ الصَّلَاة</span></div>   <!-- Awqat-us-Salah: namaz ke waqt -->
       <!-- Masjid: gumbad ki lakeer suraj ka raasta hai (script suraj / chand aur waqt ke nishaan rakhta hai). Sirf sajawat. -->
       <div class="stage">
         <svg class="dome" viewBox="0 0 400 210" aria-hidden="true" focusable="false">

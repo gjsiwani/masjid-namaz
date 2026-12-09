@@ -1514,6 +1514,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 @keyframes toast-in { from { opacity: 0; transform: translateY(28px) scale(.97); } }
 @keyframes flash { from { box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / .9), var(--shadow); } to { box-shadow: 0 0 0 22px rgb(var(--accent-rgb) / 0), var(--shadow); } }
 </style>
+<!-- Page ke rang suraj ke saath (sky.js): style ke baad, taaki page pehli baar dikhne se pehle hi abhi ke rang mein ho -->
+<script src="sky.js"></script>
 </head>
 <body>
 
@@ -3018,67 +3020,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }).join('');
   }
   /* =====================================================================
-     AASMAAN (sirf sajawat, screen reader ise nahi padhta). Rang chune hue shehar ke aaj ke namaz ke waqt se
-     chalta hai: raat (taare), Fajr, suraj nikalna, din, Asr, Maghrib, Isha. Har minute badalta hai.
+     AASMAAN AUR PAGE KE RANG: sky.js (head mein) chune hue shehar ke aaj ke namaz ke waqt se har minute badalta hai:
+     raat (taare), Fajr ke baad halki hoti raat, suraj nikalna, din (Zuhr ke aas paas sabse khula), Maghrib, Isha.
      ===================================================================== */
-  var SKY = {   /* har theme ka apna aasmaan. Har qatar: [waqt, us waqt se minute (- pehle, + baad), upar, beech, neeche, roshni [r, g, b, a], raat 0-1]
-                   Suraj nikalne se Maghrib tak din: halka aasmaan, gehra text. Baaki raat: gehra aasmaan, halka text.
-                   In do waqt par ek hi minute ki do qatarein hain (raat ka aakhri rang, din ka pehla): rang wahin badalta hai,
-                   saath mein page ke rang bhi (data-mode). Har rang itna rakhein ki us par likha text saaf padha jaaye (WCAG AA). */
-    green: [
-      ['fajr', -50, '#0D1C17', '#132820', '#1A372C', [70, 200, 150, .14], 1],
-      ['fajr', 0, '#0C1A17', '#152924', '#234037', [120, 210, 180, .22], .85],
-      ['sunrise', -12, '#152727', '#223B36', '#3F4437', [255, 168, 112, .26], .3],
-      ['sunrise', 0, '#162B2A', '#253E39', '#46483B', [255, 182, 122, .25], .21],
-      ['sunrise', 0, '#B4CDBE', '#C8DACF', '#E1D3C5', [255, 190, 130, .34], 0],
-      ['sunrise', 30, '#B8D1C2', '#CADCD1', '#DADBD1', [255, 214, 160, .26], 0],
-      ['zuhr', 0, '#BBD4C6', '#CCDED4', '#D6E1D9', [255, 242, 210, .24], 0],
-      ['asr', 0, '#BBD2C4', '#CDDCD3', '#DDD9CE', [255, 216, 150, .26], 0],
-      ['maghrib', -40, '#BFCEC3', '#D3D5CC', '#E2CFBE', [255, 182, 120, .32], 0],
-      ['maghrib', 0, '#BEC9C0', '#D4CDC7', '#E0C5B3', [255, 155, 110, .36], 0],
-      ['maghrib', 0, '#152620', '#27352C', '#4C372F', [255, 122, 84, .3], .15],
-      ['maghrib', 25, '#11221B', '#1B3128', '#2A4034', [110, 200, 160, .24], .6],
-      ['isha', 0, '#0D1D18', '#152B23', '#1E3D2F', [80, 200, 150, .18], .9],
-      ['isha', 70, '#0D1C17', '#132820', '#1A372C', [70, 200, 150, .14], 1]
-    ],
-    classic: [
-      ['fajr', -50, '#090D19', '#10152D', '#1C1A3F', [110, 100, 255, .2], 1],
-      ['fajr', 0, '#0D142D', '#18204D', '#352B62', [150, 110, 240, .3], .85],
-      ['sunrise', -12, '#15244D', '#2B2B55', '#462D53', [255, 135, 110, .30], .3],
-      ['sunrise', 0, '#162A52', '#263158', '#3C3357', [255, 154, 119, .28], .21],
-      ['sunrise', 0, '#ABBEDB', '#C2CEE1', '#E1CEBF', [255, 180, 120, .36], 0],
-      ['sunrise', 30, '#AFC3DE', '#C4D2E4', '#DBD6CF', [255, 208, 150, .28], 0],
-      ['zuhr', 0, '#B2C6E1', '#C7D5E6', '#D4DBE6', [255, 240, 205, .26], 0],
-      ['asr', 0, '#B3C5DF', '#C9D3E3', '#DDD7CF', [255, 214, 150, .28], 0],
-      ['maghrib', -40, '#B7C1DC', '#D0CBDA', '#E2CDBE', [255, 180, 120, .34], 0],
-      ['maghrib', 0, '#B6BCD8', '#CFC5D3', '#E1C3B2', [255, 150, 110, .38], 0],
-      ['maghrib', 0, '#171E4D', '#2E204C', '#542641', [255, 100, 80, .33], .15],
-      ['maghrib', 25, '#101638', '#222659', '#39295F', [200, 100, 180, .38], .6],
-      ['isha', 0, '#0B1127', '#141A3F', '#242151', [140, 110, 230, .24], .9],
-      ['isha', 70, '#090D19', '#10152D', '#1C1A3F', [110, 100, 255, .2], 1]
-    ]
-  };
-  function rgbOf(hex) { var n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
-  function mixC(a, b, f) { return a.map(function (v, i) { return v + (b[i] - v) * f; }); }
-  function cssC(c) { var r = c.slice(0, 3).map(Math.round).join(', '); return c.length > 3 ? 'rgba(' + r + ', ' + c[3].toFixed(3) + ')' : 'rgb(' + r + ')'; }
-  function hexC(c) { return '#' + c.slice(0, 3).map(function (v) { var x = Math.round(v).toString(16); return x.length < 2 ? '0' + x : x; }).join(''); }
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
   function paintSky(w, nowMin) {
-    var keys = (SKY[document.documentElement.getAttribute('data-theme')] || SKY.green).map(function (k) { return { t: w[k[0]] + k[1], c: [rgbOf(k[2]), rgbOf(k[3]), rgbOf(k[4]), k[5]], n: k[6] }; });
-    var a = keys[0], b = keys[0], f = 0;   /* pehle aur aakhri ke beech (aadhi raat ke aas paas) = raat */
-    for (var i = 0; i < keys.length - 1; i++) {
-      if (nowMin >= keys[i].t && nowMin < keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; f = (nowMin - a.t) / (b.t - a.t); break; }
+    var root = document.documentElement, night = null;
+    try { if (window.JF_SKY) night = window.JF_SKY.paint(w, nowMin); } catch (e) { night = null; }
+    if (night === null) {   /* sky.js na mila (ya purana browser): CSS ke din / raat wale rang hi */
+      night = nowMin >= w.sunrise && nowMin < w.maghrib ? 0 : 1;
+      root.setAttribute('data-mode', night ? 'night' : 'day');
     }
-    var c = [0, 1, 2, 3].map(function (j) { return mixC(a.c[j], b.c[j], f); }), night = a.n + (b.n - a.n) * f, root = document.documentElement;
-    root.style.setProperty('--sky-1', cssC(c[0]));
-    root.style.setProperty('--sky-2', cssC(c[1]));
-    root.style.setProperty('--sky-3', cssC(c[2]));
-    root.style.setProperty('--sky-glow', cssC(c[3]));
-    root.style.setProperty('--night', night.toFixed(3));
     root.classList.toggle('is-night', night > .4);
-    var mode = nowMin >= w.sunrise && nowMin < w.maghrib ? 'day' : 'night';   /* din (suraj nikalne se Maghrib tak): page ke halke rang */
-    if (root.getAttribute('data-mode') !== mode) root.setAttribute('data-mode', mode);
-    if (themeMeta) themeMeta.setAttribute('content', hexC(c[0]));   /* phone ke browser ki upar wali patti bhi aasmaan ke rang ki */
   }
   /* Gumbad: suraj nikalne (baayen) se Maghrib (daayen) tak suraj; raat mein chand. Minar ke diye = Fajr aur Isha. */
   var domeEl = document.querySelector('.dome'), domeHl = '', domeHlTimer = 0, beaconEl = document.querySelector('.beacon'), beaconFor = null;

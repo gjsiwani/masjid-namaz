@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs');
-const { STUB, serve, fbMock, BUNDLED, eachPage } = require('./helpers');
+const { STUB, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8791); const URL = 'http://localhost:8791/fb.html';   // with a (fake) shared database: the location buttons show only then
@@ -27,7 +27,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const allCards = await pg.locator('#list .card').count();
   const locs = await eachPage(pg, p => p.evaluate(() => ({ todo: document.querySelectorAll('#list .btn.loc.todo').length, cards: document.querySelectorAll('#list .card').length })));
   const total = k => locs.reduce((n, x) => n + x[k], 0);
-  chk('every card has location button (todo)', allCards > 0 && locs.length > 1 && total('todo') === total('cards') - BUNDLED, locs);
+  chk('every card has location button (todo)', allCards > 0 && locs.length > 1 && total('todo') === total('cards') - BUNDLED_NANDED, locs);
   await pg.click('#nearBtn'); await pg.waitForTimeout(400);
   chk('near bar shown with none-note', await pg.isVisible('#nearBar') && /location/i.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
   chk('no cards, no empty box in near w/o coords', (await pg.locator('#list .card').count()) <= BUNDLED && !(await pg.isVisible('#empty')));
@@ -94,7 +94,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('first is nearest (<1 km, in m)', /^\d+ m/.test(dists[0]) || /door|away/.test(dists[0]), dists[0]);
   chk('Mumbra shown last with km', /\d{3} km/.test(dists[dists.length - 1]), dists[dists.length - 1]);
   chk('near note mentions missing', /\d+/.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
-  chk('near bar text ok', (await pg.textContent('#nearT')).includes(String(names.length)) && /±20/.test(await pg.textContent('#nearS')), await pg.textContent('#nearS'));
+  chk('near bar text ok', +((/\((\d+)\)/.exec(await pg.textContent('#nearT')) || [0, 0])[1]) >= names.length && /±20/.test(await pg.textContent('#nearS')), await pg.textContent('#nearT'));   // the count is the whole list; a page shows at most 6
   chk('card tags show city instead of #', (await pg.locator('#list .card').first().locator('.num').textContent()) === 'Nanded');
   // prayer filter + search in near
   await pg.click('.chip[data-p="isha"]'); await pg.waitForTimeout(100);

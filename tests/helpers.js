@@ -57,7 +57,10 @@ function fbMock(route) {
 }
 
 // Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
-const BUNDLED = (fs.readFileSync(INDEX, 'utf8').match(/^\s+lat: \d/gm) || []).length;
+const SRC = fs.readFileSync(INDEX, 'utf8');
+const located = s => (s.match(/^\s+lat: \d/gm) || []).length;
+const BUNDLED = located(SRC);   // masjids with a location in the code, all cities
+const BUNDLED_NANDED = located(SRC.slice(SRC.indexOf("C('Nanded'"), SRC.indexOf("C('Mumbra'")));   // the same, Nanded only (these tests run in Nanded)
 
 // The list shows a few masjids at a time. Runs fn(pg) on each page, first to last, returns what each
 // call gave, and leaves the list on its first page again.
@@ -72,4 +75,4 @@ async function eachPage(pg, fn) {
   return out;
 }
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, eachPage };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage };

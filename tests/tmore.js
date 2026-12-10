@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED, eachPage } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED_NANDED, eachPage } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -38,7 +38,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   chk('remote location applied to card (maps link)', (await pg.getAttribute(`#list [data-key="${KEY}"] .btn.map`, 'href')).includes('19.14000,77.33000'));
   const locs = await eachPage(pg, p => p.evaluate(() => ({ todo: document.querySelectorAll('#list .btn.loc.todo').length, cards: document.querySelectorAll('#list .card').length })));
   const total = k => locs.reduce((n, x) => n + x[k], 0);
-  chk('invalid/out-of-India remote location ignored', locs.length > 1 && total('todo') === total('cards') - 1 - BUNDLED, locs);
+  chk('invalid/out-of-India remote location ignored', locs.length > 1 && total('todo') === total('cards') - 1 - BUNDLED_NANDED, locs);
   const ks = await pg.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#list [data-loc]'), x => x.getAttribute('data-loc')));
   const other = ks.find(k => k !== KEY);
   await pg.click(`#list [data-loc="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.2, 77.4'); await pg.click('#locSave'); await pg.waitForTimeout(400);

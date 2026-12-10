@@ -83,7 +83,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   await pg.click('#pvList .pc-link'); await pg.waitForTimeout(700);
   const offMsg = await pg.evaluate(() => ({ path: location.pathname, h1: (document.querySelector('h1') || {}).textContent }));
   chk('no internet: the page opens from the saved copy (masjid list, date), Programs shows its poster, and the full message opens',
-    off.title === 'Jamat Finder - Nanded' && off.cards > 0 && /2026/.test(off.hero) && offProg.cards === 2 && offProg.poster.length === 1 && offProg.poster[0] &&
+    off.title === 'Jamat Finder - Nanded' && off.cards > 0 && /2026/.test(off.hero) && offProg.cards > 0 && offProg.poster.length > 0 && offProg.poster.every(Boolean) &&
     offMsg.path === '/programs/jalsa-siddiq-e-akbar-2026-12-06.html' && offMsg.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', { off, offProg, offMsg });
   await pg.close();
   // the short note: when the internet goes while the page is open, and when the page is opened without internet

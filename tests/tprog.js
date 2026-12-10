@@ -5,6 +5,15 @@ const { serve, fbMock } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8796, BASE = `http://localhost:${PORT}/`;
 const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
+// The tests below are about the feature, so they run on these two fixed programmes and not on the real list,
+// which grows all the time (opts.real: true uses the real PROGRAMS of index.html).
+const FIXED = "  var PROGRAMS = [\n" +
+  "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',\n" +
+  "      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
+  "    { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', date: '2026-12-06', time: 'After Isha',\n" +
+  "      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',\n" +
+  "      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }\n  ];";
+const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => FIXED);
 (async () => {
   const srv = await serve(PORT); const b = await chromium.launch();
   // The page at an IST moment. opts: lang, w, h, hash ('#programs'), city, db (fb.html), edit (changes the served index.html)
@@ -12,7 +21,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
     const ctx = await b.newContext({ viewport: { width: opts.w || 400, height: opts.h || 900 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(o => { try { localStorage.setItem('mjt-lang', o.lang); if (o.city) localStorage.setItem('mjt-city', o.city); } catch (e) {} }, { lang: opts.lang || 'en', city: opts.city || '' });
     if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
-    if (opts.edit) await ctx.route(BASE, async route => { const r = await route.fetch(); route.fulfill({ response: r, body: opts.edit(await r.text()) }); });
+    await ctx.route(BASE, async route => { const r = await route.fetch(); const html = pin(await r.text(), opts.real); route.fulfill({ response: r, body: opts.edit ? opts.edit(html) : html }); });
     const pg = await ctx.newPage(); pg.errs = []; pg.warns = [];
     pg.on('pageerror', e => pg.errs.push(e.message));
     pg.on('console', m => { if (m.type() === 'warning') pg.warns.push(m.text()); });
@@ -330,6 +339,13 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
   });
   chk('small phone (375 x 667): tapping a day brings its program (title to "View details") above the Today / Close buttons, the tapped day stays in view',
     rv.scrolled && rv.title && rv.details && rv.day && !pg.errs.length, { rv, errs: pg.errs });
+  await pg.context().close();
+
+  // 9. the real list: the Urs of Khwaja Gareeb Nawaz at Masjid-E-Ilahi (13 Dec 2026) with its poster
+  pg = await run('2026-12-13T14:00:00Z', { real: true, hash: '#programs' }); v = await view(pg);
+  const urs = v.days.flatMap(d => d.cards.map(c => Object.assign({ today: d.today }, c))).find(c => /Khwaja Gareeb Nawaz/.test(c.title));
+  chk('real list, Sun 13 Dec: the Urs of Khwaja Gareeb Nawaz is today at Masjid-E-Ilahi, After Isha 7:30 PM, with its poster',
+    !!urs && urs.today && /Masjid-E-Ilahi/.test(urs.place) && /7:30 PM/.test(urs.time) && !!urs.poster && urs.poster.loaded && /urs-khwaja-gareeb-nawaz/.test(urs.poster.src) && !pg.errs.length, { urs, errs: pg.errs });
   await pg.context().close();
 
   await b.close(); srv.close(); console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

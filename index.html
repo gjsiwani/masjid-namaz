@@ -1088,6 +1088,17 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .card.st-yellow .num { border-color: var(--warn); color: var(--warn-fg); }
 .dist { background: var(--accent-grad); color: var(--on-accent); }
 .badge { background: rgb(var(--good-rgb) / .12); border: 1px solid rgb(var(--good-rgb) / .45); color: var(--good-fg); }
+button.pill.prog { position: relative; font-family: inherit; cursor: pointer; background: rgb(var(--accent-rgb) / .14); border: 1px solid var(--accent-line); color: var(--accent-2); }
+button.pill.prog::after { content: ""; position: absolute; inset: -9px -6px; }   /* chhota nishaan, par dabane ki jagah badi */
+button.pill.prog svg { width: 14px; height: 14px; flex: none; }
+button.pill.prog.now { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
+.prog-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 16px; min-height: 48px; border-radius: 16px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .12); color: var(--text); text-decoration: none; font-weight: 700; line-height: 1.3; }
+.prog-banner[hidden] { display: none; }
+.prog-banner > svg { width: 20px; height: 20px; flex: none; color: var(--accent-2); }
+.prog-banner .pb-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.prog-banner .pb-go { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-2); white-space: nowrap; }
+.prog-banner .pb-go svg { width: 16px; height: 16px; }
+.pc-actions .btn.share { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 .pill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
 .pill.green { background: rgb(var(--good-rgb) / .16); border: 1px solid rgb(var(--good-rgb) / .5); color: var(--good-fg); }
 .pill.green i { background: var(--good); box-shadow: 0 0 8px var(--good); }
@@ -1628,6 +1639,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <h1 data-i="h1">Abhi Kahan Jamat Milegi?</h1>
     <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.</p>
   </div>
+
+  <a class="prog-banner" id="progBanner" href="#programs" hidden></a>
 
   <section class="panel toolbar" data-reveal="fade">
     <div class="tb-top">
@@ -2192,6 +2205,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      aur beet jaane par apne aap hat jaate hain. Tab par aane wale PROGRAM_DAYS_AHEAD din ke program ki ginti dikhti hai.
      Program sirf unhi masjidon ka dikhta hai jo upar list mein hain aur jinke namaz ke waqt add hain.
        masjid + city : masjid ka naam aur shehar, bilkul waise jaise upar M(...) / C(...) mein hai
+       venue (+ city): masjid ke bahar ka program (function hall, dargah, madrasa): masjid ki jagah 'venue' (jagah ka naam), optional 'venueArea' (pata) aur 'map' (Google Maps link). Coordinates kabhi nahi banate.
        date          : 'YYYY-MM-DD' (pehli tareekh)
        every         : (optional) har kitne din baad dobara hota hai, jaise 14 = ek hafte chhod kar
        until         : (optional) 'YYYY-MM-DD' - is tareekh ke baad nahi dikhega
@@ -2216,7 +2230,43 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar',
       date: '2026-12-06', time: 'After Isha',
       note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ. Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
-      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }
+      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' },
+    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge, near Kaka Kushan Company', city: 'Nanded', title: 'Urs Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ and Mashaikh-e-Masauli Conference',
+      date: '2026-12-14', time: 'After Isha',
+      note: 'Guest of honour: Hazrat Allama Syed Shah Gulzar Ismail Wasti Qadri Razvi Ismaili Zaidi Alhusaini Sahab Qibla (Masauli Sharif). More speakers and naat khwans are on the poster. Arranged by All India Bazm-e-Gulzar-e-Millat, Nanded. Niyaz after the jalsa.',
+      image: 'posters/urs-masauli-conference-2026-12-14.jpg' },
+    { masjid: 'Masjid E Suleman', city: 'Nanded', title: '5-Day Islahi Programme (Day 1 of 5)',
+      date: '2026-12-11', time: 'After Isha',
+      note: 'Day 1 of the 5-day Islahi programme (1 to 5 Rajab), arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
+      image: 'posters/islahi-program-5-roza-2026-12-11.jpg' },
+    { masjid: 'Masjid E Hazrat Yateem Shah Wali Qadri', city: 'Nanded', title: '5-Day Islahi Programme (Day 2 of 5)',
+      date: '2026-12-12', time: 'After Isha',
+      note: 'Day 2 of the 5-day Islahi programme (1 to 5 Rajab), arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
+      image: 'posters/islahi-program-5-roza-2026-12-11.jpg' },
+    { venue: 'Muhammadi Masjid', venueArea: 'Majnu Ganj', city: 'Nanded', title: '5-Day Islahi Programme (Day 3 of 5)',
+      date: '2026-12-13', time: 'After Isha',
+      note: 'Day 3 of the 5-day Islahi programme (1 to 5 Rajab), arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
+      image: 'posters/islahi-program-5-roza-2026-12-11.jpg' },
+    { masjid: 'Shahi Masjid', city: 'Nanded', title: '5-Day Islahi Programme (Day 4 of 5)',
+      date: '2026-12-14', time: 'After Isha',
+      note: 'Day 4 of the 5-day Islahi programme (1 to 5 Rajab), arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
+      image: 'posters/islahi-program-5-roza-2026-12-11.jpg' },
+    { masjid: 'Chand Masjid', city: 'Nanded', title: '5-Day Islahi Programme (Day 5 of 5)',
+      date: '2026-12-15', time: 'After Isha',
+      note: 'Day 5 of the 5-day Islahi programme (1 to 5 Rajab), arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
+      image: 'posters/islahi-program-5-roza-2026-12-11.jpg' },
+    { venue: 'Darul Uloom Ghareeb Nawaz', venueArea: 'Raza Chowk, Sai Nagar', city: 'Nanded', title: 'Takmeel Hifz-e-Quran Mubarakbad',
+      date: '2026-12-10',
+      note: 'Congratulations: by the grace of Allah, three fortunate students of Darul Uloom Ghareeb Nawaz completed the memorisation of the Holy Quran.',
+      image: 'posters/takmeel-hifz-mubarakbad-2026-12-10.jpg' },
+    { venue: 'Dargah Hazrat Yateem Shah Wali Rahmatullah Alaihi', venueArea: 'Chowk Bazar', city: 'Nanded', title: 'Mehfil-e-Naat-e-Mustafa Sallallahu Alaihi Wasallam',
+      date: '2026-12-15', time: 'After Isha (night of 6 Rajab)',
+      note: 'On the occasion of the Urs of Garib Nawaz. Naat khwan: Maulana Anwarullah Noori Sahab Qibla (Aurangabad).',
+      image: 'posters/mehfil-e-naat-2026-12-15.jpg' },
+    { masjid: 'Faizan-e-Attar', city: 'Mumbra', title: 'Dawateislami Sunnaton Bhara Ijtima: Rajab ul Murajjab ke Fazaail',
+      date: '2026-12-10', time: 'After Isha',
+      note: 'Dawateislami India gathering with Tilawat, Kalaam, Bayaan, Zikr, Dua and Salaam. Topic: Rajab ul Murajjab ke Fazaail.',
+      image: 'posters/dawateislami-ijtima-2026-12-10.jpg' }
   ];
 
   /* NAYA SHEHAR yahan jodein: upar ka Mumbra block copy karke yahan paste karein aur naam/list badlein. */
@@ -2253,6 +2303,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
       badge: 'Sabse jaldi jamat', pillSoon: '{p} jamat {d} mein', pillDone: '{p} ki jamat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· aaj', subTom: '\u00a0· kal',
+      progShare: 'Share karein', progShareMore: 'Aur programs aur masjid ke waqt', progBadgeToday: 'Program aaj', progBadgeTom: 'Program kal', progBadgeDays: 'Program {n} din mein',
+      progBanner: 'Aaj {c} mein {n} programs hain', progBanner1: 'Aaj {c} mein 1 program hai', progBannerGo: 'Dekhein',
       progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein',
       tabNav: 'Hisse', tabNamaz: 'Namaz', tabProg: 'Program', tabSoon: 'agle {d} din mein {n}',
       progEyebrow: 'Masjidon mein', progLead: '{c} ki masjidon mein zikr ki mehfil, bayan aur jalsa: tareekh, waqt aur jagah ke saath.',
@@ -2303,6 +2355,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
       badge: 'Earliest jamat', pillSoon: '{p} jamat in {d}', pillDone: '{p} jamat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· today', subTom: '\u00a0· tomorrow',
+      progShare: 'Share', progShareMore: 'More programs and masjid timings', progBadgeToday: 'Program today', progBadgeTom: 'Program tomorrow', progBadgeDays: 'Program in {n} days',
+      progBanner: '{n} programs today in {c}', progBanner1: '1 program today in {c}', progBannerGo: 'View',
       progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message',
       tabNav: 'Sections', tabNamaz: 'Namaz', tabProg: 'Programs', tabSoon: '{n} in the next {d} days',
       progEyebrow: 'At the masajid', progLead: 'Zikr gatherings, bayans and jalsas at the masajid of {c}, with the date, time and place.',
@@ -2353,6 +2407,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
+      progShare: 'شیئر کریں', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
+      progBanner: 'آج {c} میں {n} پروگرام ہیں', progBanner1: 'آج {c} میں 1 پروگرام ہے', progBannerGo: 'دیکھیں',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
       tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
       progEyebrow: 'مساجد میں', progLead: '{c} کی مساجد میں ذکر کی محفلیں، بیان اور جلسے: تاریخ، وقت اور جگہ کے ساتھ۔',
@@ -2403,6 +2459,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: '\u00a0· આજે', subTom: '\u00a0· કાલે',
+      progShare: 'શેર કરો', progShareMore: 'વધુ કાર્યક્રમો અને મસ્જિદના સમય', progBadgeToday: 'આજે કાર્યક્રમ', progBadgeTom: 'કાલે કાર્યક્રમ', progBadgeDays: '{n} દિવસમાં કાર્યક્રમ',
+      progBanner: 'આજે {c}માં {n} કાર્યક્રમ છે', progBanner1: 'આજે {c}માં 1 કાર્યક્રમ છે', progBannerGo: 'જુઓ',
       progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો',
       tabNav: 'વિભાગો', tabNamaz: 'નમાજ', tabProg: 'કાર્યક્રમો', tabSoon: 'આગામી {d} દિવસમાં {n}',
       progEyebrow: 'મસ્જિદોમાં', progLead: '{c} ની મસ્જિદોમાં ઝિક્રની મહેફિલ, બયાન અને જલસા: તારીખ, સમય અને જગ્યા સાથે.',
@@ -2862,6 +2920,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (idx === 0 && ctx.sort === 'time' && !f.none && f.st !== 'done') tags += '<span class="badge">' + esc(t('badge')) + '</span>';
     if (f.st === 'green' || f.st === 'yellow') tags += '<span class="pill ' + f.st + '"><i></i>' + esc(t('pillSoon', { p: pn(f.label), d: dur(f.d) })) + '</span>';
     if (f.st === 'done') tags += '<span class="pill done"><i></i>' + esc(t('pillDone', { p: pn(f.label) })) + '</span>';
+    if (ctx.pb && ctx.pb[m.key]) tags += progBadge(ctx.pb[m.key]);
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
     var nextBox = n
       ? '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
@@ -3262,10 +3321,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var ICO_ZOOM = svgIcon('<path d="M14.5 3.5h6v6M9.5 20.5h-6v-6M20.5 3.5l-7 7M3.5 20.5l7-7"/>');
   var ICO_REP = svgIcon('<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/>');
   var ICO_GO = svgIcon('<path d="M5 12h14M13 6l6 6-6 6"/>');
+  var ICO_CAL = svgIcon('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
+  var ICO_SHARE = svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>');
+  var SITE_URL = 'https://jamatfinder.com';
   function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
   function ymdNum(str) { var a = String(str || '').split('-'); return a.length === 3 ? dayNum(+a[0], +a[1], +a[2]) : NaN; }
   function hasTimes(m) { return STORED.some(function (p) { return !!m.t[p]; }) || m.jumuahList.length > 0; }
+  function cityLabelOf(name) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i].name === name) return CITIES[i].label; return name; }
   function progMasjid(p) {   /* program ki masjid; null jab woh list mein nahi, ya uske namaz ke waqt nahi */
+    if (!p.masjid) {   /* masjid ke bahar ka program (function hall, dargah, madrasa): venue + venueArea (+ map link). Coordinates kabhi nahi banate. */
+      return p.venue ? { name: p.venue, area: p.venueArea || '', key: '', label: p.venue, city: p.city, cityLabel: cityLabelOf(p.city), maps: p.map || '', lat: null, lng: null, venue: true } : null;
+    }
     for (var i = 0; i < MASJIDS.length; i++) {
       if (MASJIDS[i].name === p.masjid && MASJIDS[i].city === p.city) return hasTimes(MASJIDS[i]) ? MASJIDS[i] : null;
     }
@@ -3321,13 +3387,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="pc-body">' +
         (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
         '<h3 class="pc-title" dir="auto">' + esc(p.title) + '</h3>' +
-        '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p>' +
+        '<p class="pc-place">' + (m.venue ? PIN : ICON.jumuah) + '<span><span dir="auto">' + esc(m.name) + '</span>' + (m.area ? '<span class="ar" dir="auto">' + esc(m.area) + '</span>' : '') + '</span></p>' +
         (p.note ? '<p class="pc-note" dir="auto">' + esc(p.note) + '</p>' : '') +
         (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') +
         (p.full ? '<a class="pc-link" href="' + esc(p.full) + '">' + esc(t('progFull')) + ICO_GO + '</a>' : '') +
         '<div class="pc-actions">' +
           '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
-          '<button type="button" class="btn map" data-go="' + esc(m.key) + '">' + ICON.clock + '<span>' + esc(t('progShow')) + '</span></button>' +
+          (m.venue ? '' : '<button type="button" class="btn map" data-go="' + esc(m.key) + '">' + ICON.clock + '<span>' + esc(t('progShow')) + '</span></button>') +
+          '<button type="button" class="btn share" data-share="' + x.i + '">' + ICO_SHARE + '<span>' + esc(t('progShare')) + '</span></button>' +
         '</div>' +
       '</div></article>';
   }
@@ -3379,10 +3446,59 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     clearTimeout(pvEnterTimer);
     pvEnterTimer = setTimeout(function () { pvListEl.classList.remove('enter'); }, 1400);
   }
+  /* Share: phone ka share (poster ki photo ke saath, jahan chale), warna WhatsApp. Neeche hamesha site ka naam aur link. */
+  function shareText(x) {
+    var p = x.p, m = x.m, dt = dayText(x), place = m.name + (m.area ? ', ' + m.area : '');
+    return p.title + '\n' + dt.full + (p.time ? ' - ' + p.time : '') + '\n' + place + '\n\n' + t('progShareMore') + ': Jamat Finder\n' + SITE_URL;
+  }
+  function shareProg(i) {
+    var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
+    if (!x) return;
+    var msg = shareText(x), data = { title: x.p.title, text: msg };
+    function wa() { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }
+    function plain() { if (navigator.share) navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') wa(); }); else wa(); }
+    if (!navigator.share) { wa(); return; }
+    if (!x.p.image || !window.fetch || !window.File || !navigator.canShare) { plain(); return; }
+    fetch(x.p.image).then(function (r) { return r.blob(); }).then(function (b) {
+      var f = new File([b], 'program.jpg', { type: b.type || 'image/jpeg' });
+      if (!navigator.canShare({ files: [f] })) { plain(); return; }
+      return navigator.share({ title: data.title, text: msg, files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') plain(); });
+    }).catch(plain);
+  }
+  /* Masjid ke card par nishaan: agle PROGRAM_DAYS_AHEAD din mein us masjid mein program ho to. { masjid key: sabse nazdeek program } */
+  function progBadgeMap() {
+    var out = {};
+    CITIES.forEach(function (c) {
+      upcomingPrograms(c.name).forEach(function (x) {
+        if (x.m.venue || x.days > PROGRAM_DAYS_AHEAD) return;
+        if (!out[x.m.key] || x.day < out[x.m.key].day) out[x.m.key] = x;
+      });
+    });
+    return out;
+  }
+  function progBadge(x) {
+    var txt = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
+    return '<button type="button" class="pill prog' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '" aria-label="' + esc(txt + ': ' + x.p.title) + '">' + ICO_CAL + '<span>' + esc(txt) + '</span></button>';
+  }
+  function renderProgBanner() {
+    var el = document.getElementById('progBanner'), n = upcomingPrograms(cityName).filter(function (x) { return x.days === 0; }).length;
+    el.hidden = !n;
+    el.innerHTML = n ? ICO_CAL + '<span class="pb-txt">' + esc(tn('progBanner', n, { n: dg(n), c: cityObj().name })) + '</span><span class="pb-go">' + esc(t('progBannerGo')) + ICO_GO + '</span>' : '';
+  }
+  document.getElementById('progBanner').addEventListener('click', function (e) { e.preventDefault(); goView('programs'); });
+  listEl.addEventListener('click', function (e) {   /* masjid card ka program nishaan: Program wale hisse mein wahi program */
+    var b = e.target.closest ? e.target.closest('[data-pgo]') : null;
+    if (!b) return;
+    var i = +b.getAttribute('data-pgo'), pr = PROGRAMS[i];
+    if (pr && pr.city !== cityName) changeCity(pr.city);
+    goView('programs');
+    showProg(i);
+  });
   document.getElementById('viewProgs').addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-poster], [data-go], [data-city]') : null;
+    var el = e.target.closest ? e.target.closest('[data-poster], [data-go], [data-city], [data-share]') : null;
     if (!el) return;
-    if (el.hasAttribute('data-poster')) openPoster(+el.getAttribute('data-poster'), el);
+    if (el.hasAttribute('data-share')) shareProg(+el.getAttribute('data-share'));
+    else if (el.hasAttribute('data-poster')) openPoster(+el.getAttribute('data-poster'), el);
     else if (el.hasAttribute('data-go')) showMasjid(el.getAttribute('data-go'));
     else { changeCity(el.getAttribute('data-city')); document.getElementById('pvCity').focus({ preventScroll: true }); }
   });
@@ -3514,7 +3630,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var on = !!(near && userPos);
     var pool = on ? nearPool() : null;
     var p = focusPrayer(mode, now, pool);
-    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on };
+    var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on, pb: progBadgeMap() };
     var rows = (on ? pool : cityMasjids()).filter(function (m) {
       var hit = !q || m.name.toLowerCase().indexOf(q) > -1 || m.area.toLowerCase().indexOf(q) > -1;
       return hit && (on || area === 'all' || areaTokens(m.area).indexOf(area) > -1);
@@ -3548,6 +3664,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
     renderProgView();
+    renderProgBanner();
     showDates();
     renderToday();
     showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());
@@ -3810,7 +3927,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return '<article class="pcal-item' + (p.image ? ' has-thumb' : '') + '"><div class="pcal-txt">' +
       (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
       '<h3 class="pcal-title" dir="auto">' + esc(p.title) + '</h3>' +
-      '<p class="pc-place">' + ICON.jumuah + '<span><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></span></p></div>' +
+      '<p class="pc-place">' + (m.venue ? PIN : ICON.jumuah) + '<span><span dir="auto">' + esc(m.name) + '</span>' + (m.area ? '<span class="ar" dir="auto">' + esc(m.area) + '</span>' : '') + '</span></p></div>' +
       (p.image ? '<img class="pcal-thumb" src="' + esc(p.image) + '" alt="" decoding="async">' : '') +
       '<div class="pcal-foot">' + (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') +
         '<button type="button" class="pcal-go" data-prog="' + x.i + '" aria-label="' + esc(t('progCalGo') + ': ' + p.title) + '">' + esc(t('progCalGo')) + ICO_GO + '</button></div></article>';

@@ -2173,7 +2173,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       extras: [['Fajr Azan', '6:00 AM']],
       updated: '2026-12-09'
     }),
-    M('Masjid-E-Abu Bakar Siddique (RA)', 'The Universe, Kalsekar Hospital, Y Junction, Bharat Gears, Kausa', {
+    M('Masjid-E-Abu Bakar Siddique رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ', 'The Universe, Kalsekar Hospital, Y Junction, Bharat Gears, Kausa', {
       times: ['6:30 AM', '1:30 PM', '5:00 PM', '8:40 PM', '1:40 PM'],
       extras: [['Fajr Azan', '6:00 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:40 PM'], ['Maghrib Azan', '6:04 PM'], ['Isha Azan', '8:20 PM']],
       updated: '2026-12-09'
@@ -2199,13 +2199,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',
       note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.',
       image: 'posters/halqa-zikr-e-ilahi.jpg' },
-    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Urs Hazrat Khwaja Gareeb Nawaz (RA)',
+    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Urs Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ',
       date: '2026-12-13', time: 'After Isha, 7:30 PM',
-      note: 'A public jalsa for the Urs of Hazrat Khwaja Gareeb Nawaz (RA), arranged by Tanzeem Islahul Muslimeen, Masjid-E-Ilahi. Special speaker: Hazrat Allama Maulana Abdul Rasheed Qadri Razvi Jabalpuri Sahab Qibla (Nagpur). Niyaz after the jalsa. Everyone is invited.',
+      note: 'A public jalsa for the Urs of Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ, arranged by Tanzeem Islahul Muslimeen, Masjid-E-Ilahi. Special speaker: Hazrat Allama Maulana Abdul Rasheed Qadri Razvi Jabalpuri Sahab Qibla (Nagpur). Niyaz after the jalsa. Everyone is invited.',
       image: 'posters/urs-khwaja-gareeb-nawaz-2026-12-13.jpg' },
     { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar',
       date: '2026-12-06', time: 'After Isha',
-      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
+      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ. Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
       full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }
   ];
 
@@ -2659,7 +2659,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function text12(s) { if (!s) return '-'; var f = parts12(s); return f.t + ' ' + f.ap; }
 
   /* Google Maps links */
-  function mapQuery(m) { return m.name + ' ' + m.area.replace(/\//g, ' ') + ' ' + m.cityLabel; }
+  /* Arabic honorifics in a masjid name are left out of the map search */
+  function mapQuery(m) { return (m.name.replace(/[\u0600-\u06FF]+/g, ' ') + ' ' + m.area.replace(/\//g, ' ') + ' ' + m.cityLabel).replace(/\s+/g, ' ').trim(); }
   function hasLL(m) { return typeof m.lat === 'number' && typeof m.lng === 'number'; }
   function llStr(lat, lng) { return lat.toFixed(5) + ',' + lng.toFixed(5); }
   function mapsLink(m) {

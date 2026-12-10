@@ -79,6 +79,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   pg = await open();
   const off = await pg.evaluate(() => ({ title: document.title, cards: document.querySelectorAll('#list .card').length, hero: document.getElementById('date').textContent.trim() }));
   await pg.evaluate(() => { location.hash = '#programs'; }); await pg.waitForTimeout(500);
+  await pg.evaluate(() => document.querySelectorAll('#pvList .pc-media img').forEach(i => { i.loading = 'eager'; })); await pg.waitForTimeout(600);   // the images below the fold are lazy
   const offProg = await pg.evaluate(() => ({ cards: document.querySelectorAll('#pvList .pc').length, poster: [...document.querySelectorAll('#pvList .pc-media img')].map(i => i.complete && i.naturalWidth > 0) }));
   await pg.click('#pvList .pc-link'); await pg.waitForTimeout(700);
   const offMsg = await pg.evaluate(() => ({ path: location.pathname, h1: (document.querySelector('h1') || {}).textContent }));

@@ -9,7 +9,7 @@ const slots = vm.runInNewContext(html.slice(from, to + 4) + '; pageSlots;'), sho
 const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4 5 … 9'], [3, 9, '1 2 3 4 5 … 9'], [4, 9, '1 … 4 5 6 … 9'], [5, 9, '1 … 5 6 7 8 9'],
   [8, 9, '1 … 5 6 7 8 9'], [10, 20, '1 … 10 11 12 … 20']].filter(([cur, total, want]) => show(cur, total) !== want).map(([cur, total, want]) => ({ cur, total, want, got: show(cur, total) }));
 // These tests are about the pager, so they run on the first 27 masjids of Nanded and the first 17 of Mumbra: new masjids
-// are added at the end of each list and must not change the page counts below.
+// are added at the end of each list and must not change the page counts below. The programme list is emptied too (a badge on a card would change the tag strip).
 const trim = (page, city, n) => {
   const a = page.indexOf("  C('" + city + "'"), z = page.indexOf('\n  ]);', a);
   if (a < 0 || z < a) throw new Error(city + ' block not found in index.html');
@@ -24,7 +24,7 @@ const trim = (page, city, n) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, opts.lang || 'en');
     if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
-    await ctx.route(u => /^http:\/\/localhost:8797\/(fb\.html)?$/.test(u.href), async route => { const r = await route.fetch(); route.fulfill({ response: r, body: trim(trim(await r.text(), 'Nanded', 27), 'Mumbra', 17) }); });
+    await ctx.route(u => /^http:\/\/localhost:8797\/(fb\.html)?$/.test(u.href), async route => { const r = await route.fetch(); route.fulfill({ response: r, body: trim(trim(await r.text(), 'Nanded', 27), 'Mumbra', 17).replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => '  var PROGRAMS = [];') }); });
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(opts.time || '2026-12-02T04:30:00Z') });
     await pg.goto('http://localhost:8797/' + (opts.db ? 'fb.html' : '')); await pg.waitForTimeout(400);

@@ -92,7 +92,8 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   console.log('near order:', names.map((n, i) => n.slice(0, 22) + ' [' + dists[i] + ']').join(' | '));
   chk('4 or 5 masjids in near list', names.length >= 4, names.length);
   chk('first is nearest (<1 km, in m)', /^\d+ m/.test(dists[0]) || /door|away/.test(dists[0]), dists[0]);
-  chk('Mumbra shown last with km', /\d{3} km/.test(dists[dists.length - 1]), dists[dists.length - 1]);
+  const allD = (await eachPage(pg, p => p.$$eval('#list .dist', els => els.map(e => e.textContent)))).flat();   // the list is paged, so look at every page
+  chk('Mumbra shown last with km', /\d{3} km/.test(allD[allD.length - 1]), allD[allD.length - 1]);
   chk('near note mentions missing', /\d+/.test(await pg.textContent('#nearM')), await pg.textContent('#nearM'));
   chk('near bar text ok', +((/\((\d+)\)/.exec(await pg.textContent('#nearT')) || [0, 0])[1]) >= names.length && /±20/.test(await pg.textContent('#nearS')), await pg.textContent('#nearT'));   // the count is the whole list; a page shows at most 6
   chk('card tags show city instead of #', (await pg.locator('#list .card').first().locator('.num').textContent()) === 'Nanded');

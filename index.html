@@ -1183,6 +1183,8 @@ button.pill.prog.now { background: var(--accent-grad); border-color: transparent
 .btn.dir { background: var(--accent-grad); color: var(--on-accent); font-weight: 800; box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .btn.loc { background: transparent; color: var(--text-2); border: 1.5px dashed var(--line-2); }
 .actions .btn.loc { flex-basis: 100%; min-width: 0; padding-inline: 10px; white-space: normal; }   /* apni poori qatar; lamba naam do line mein aa sakta hai */
+.btn.tedit { background: rgb(var(--accent-rgb) / .12); color: var(--text); border: 1.5px solid var(--accent-line); }
+.actions .btn.tedit { flex-basis: 100%; min-width: 0; padding-inline: 10px; white-space: normal; }
 .btn.loc.todo { background: rgb(var(--warn-rgb) / .08); border: 1px solid rgb(var(--warn-rgb) / .45); color: var(--warn-fg); }
 
 /* card ke neeche: kab update hua */
@@ -2561,7 +2563,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearMissing: '{n} masjid ki location abhi add nahi hui, isliye woh yahan nahi hain.', nearMissing1: '{n} masjid ki location abhi add nahi hui, isliye woh yahan nahi hai.',
       nearNone: 'Abhi kisi masjid ki location add nahi hui, isliye doori nahi dikha sakte.', nearHow: ' Masjid card par "Masjid ki location update karo" dabakar add karein.',
       distTag: '{d} door', uM: 'm', uKm: 'km',
-      locBtn: 'Masjid ki location update karo', locRow: 'Exact Location', locNone: 'Abhi add nahi hui', locTitle: 'Masjid ki Location',
+      updBtn: 'Is masjid ka time update karo', locBtn: 'Masjid ki location update karo', locRow: 'Exact Location', locNone: 'Abhi add nahi hui', locTitle: 'Masjid ki Location',
       locGps: 'Main masjid mein hoon: meri location lo', locGpsHint: 'Masjid ke andar ya bahar khule mein khade hokar dabayein.', locFinding: 'Location le rahe hain...',
       locPaste: 'Ya Google Maps ka location link paste karein',
       locPasteHint: 'Google Maps ka link yahan paste karein, ya "19.1383, 77.3210" jaise coordinates likhein. Chhota link (maps.app.goo.gl) kaam nahi karta, Maps mein kholkar poora link lein.',
@@ -2579,7 +2581,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearMissing: '{n} masjids have no location added yet, so they are not shown here.', nearMissing1: '{n} masjid has no location added yet, so it is not shown here.',
       nearNone: 'No masjid has a location yet, so distance cannot be shown.', nearHow: ' Tap "Update masjid location" on a masjid card to add it.',
       distTag: '{d} away', uM: 'm', uKm: 'km',
-      locBtn: 'Update masjid location', locRow: 'Exact Location', locNone: 'Not added yet', locTitle: 'Masjid Location',
+      updBtn: 'Update this masjid time', locBtn: 'Update masjid location', locRow: 'Exact Location', locNone: 'Not added yet', locTitle: 'Masjid Location',
       locGps: 'I am at the masjid: use my location', locGpsHint: 'Press this while standing inside or just outside the masjid, in the open.', locFinding: 'Getting location...',
       locPaste: 'Or paste a Google Maps location link',
       locPasteHint: 'Paste a Google Maps link here, or type coordinates like "19.1383, 77.3210". Short links (maps.app.goo.gl) do not work; open it in Maps and copy the full link.',
@@ -2597,7 +2599,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearMissing: '{n} مساجد کی لوکیشن ابھی شامل نہیں ہوئی، اس لیے وہ یہاں نہیں ہیں۔', nearMissing1: '{n} مسجد کی لوکیشن ابھی شامل نہیں ہوئی، اس لیے وہ یہاں نہیں ہے۔',
       nearNone: 'ابھی کسی مسجد کی لوکیشن شامل نہیں ہوئی، اس لیے فاصلہ نہیں دکھا سکتے۔', nearHow: ' مسجد کارڈ پر "مسجد کی لوکیشن اپڈیٹ کریں" دبا کر شامل کریں۔',
       distTag: '{d} دور', uM: 'میٹر', uKm: 'کلومیٹر',
-      locBtn: 'مسجد کی لوکیشن اپڈیٹ کریں', locRow: 'درست لوکیشن', locNone: 'ابھی شامل نہیں ہوئی', locTitle: 'مسجد کی لوکیشن',
+      updBtn: 'اس مسجد کا وقت اپڈیٹ کریں', locBtn: 'مسجد کی لوکیشن اپڈیٹ کریں', locRow: 'درست لوکیشن', locNone: 'ابھی شامل نہیں ہوئی', locTitle: 'مسجد کی لوکیشن',
       locGps: 'میں مسجد میں ہوں: میری لوکیشن لیں', locGpsHint: 'مسجد کے اندر یا باہر کھلی جگہ پر کھڑے ہو کر دبائیں۔', locFinding: 'لوکیشن لی جا رہی ہے...',
       locPaste: 'یا گوگل میپس کا لوکیشن لنک پیسٹ کریں',
       locPasteHint: 'گوگل میپس کا لنک یہاں پیسٹ کریں، یا "19.1383, 77.3210" جیسے کوآرڈینیٹس لکھیں۔ چھوٹا لنک (maps.app.goo.gl) کام نہیں کرتا، میپس میں کھول کر پورا لنک لیں۔',
@@ -2615,7 +2617,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nearMissing: '{n} મસ્જિદનું લોકેશન હજી ઉમેરાયું નથી, તેથી તે અહીં નથી.', nearMissing1: '{n} મસ્જિદનું લોકેશન હજી ઉમેરાયું નથી, તેથી તે અહીં નથી.',
       nearNone: 'હજી કોઈ મસ્જિદનું લોકેશન ઉમેરાયું નથી, તેથી અંતર બતાવી શકતા નથી.', nearHow: ' મસ્જિદ કાર્ડ પર "મસ્જિદનું લોકેશન અપડેટ કરો" દબાવી ઉમેરો.',
       distTag: '{d} દૂર', uM: 'મી', uKm: 'કિમી',
-      locBtn: 'મસ્જિદનું લોકેશન અપડેટ કરો', locRow: 'સાચું લોકેશન', locNone: 'હજી ઉમેરાયું નથી', locTitle: 'મસ્જિદનું લોકેશન',
+      updBtn: 'આ મસ્જિદનો સમય અપડેટ કરો', locBtn: 'મસ્જિદનું લોકેશન અપડેટ કરો', locRow: 'સાચું લોકેશન', locNone: 'હજી ઉમેરાયું નથી', locTitle: 'મસ્જિદનું લોકેશન',
       locGps: 'હું મસ્જિદમાં છું: મારું લોકેશન લો', locGpsHint: 'મસ્જિદની અંદર કે બહાર ખુલ્લી જગ્યાએ ઊભા રહીને દબાવો.', locFinding: 'લોકેશન લઈ રહ્યા છીએ...',
       locPaste: 'અથવા ગૂગલ મેપ્સનો લોકેશન લિંક પેસ્ટ કરો',
       locPasteHint: 'ગૂગલ મેપ્સની લિંક અહીં પેસ્ટ કરો, અથવા "19.1383, 77.3210" જેવા કોઓર્ડિનેટ્સ લખો. ટૂંકી લિંક (maps.app.goo.gl) ચાલતી નથી, મેપ્સમાં ખોલીને આખી લિંક લો.',
@@ -2741,6 +2743,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Chhote icons, sab ek hi style mein (24x24, line wale). Sirf sajawat: screen reader inhe nahi padhta. */
   function svgIcon(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
   var ICON = {
+    upd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>',
     all: svgIcon('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
     fajr: svgIcon('<path d="M2 19h20"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 3v6"/><path d="M9.5 5.5 12 3l2.5 2.5"/><path d="M4.5 12.5l1.4 1.4M19.5 12.5l-1.4 1.4"/>'),
     sunrise: svgIcon('<path d="M2 19h20"/><path d="M6.5 19a5.5 5.5 0 0 1 11 0"/><path d="M12 7.5v3M4.5 12.5l1.4 1.4M19.5 12.5l-1.4 1.4"/>'),
@@ -2990,6 +2993,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
+        (DB ? '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' : '') +   /* is masjid ka time yahin se badlo */
         (DB ? '<button type="button" class="btn loc' + (hasLL(m) ? '' : ' todo') + '" data-loc="' + esc(m.key) + '">' + ICON.loc + '<span>' + esc(t('locBtn')) + '</span></button>' : '') +   /* bina database ke location sirf usi phone mein rehti */
       '</div>' +
       footHTML(m) +
@@ -3338,7 +3342,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* List har minute (aur har search / filter par) nayi banti hai. Khuli hui "Poori Jaankari"
      aur keyboard focus wahi rahein, warna padhte-padhte band ho jaati hai. */
-  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.loc', '.info a', '.alts a'];
+  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.tedit', '.btn.loc', '.info a', '.alts a'];
   function listState() {
     var st = { open: {}, focus: null };
     Array.prototype.forEach.call(listEl.querySelectorAll('.card'), function (c) {
@@ -4406,6 +4410,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (back) back.focus({ preventScroll: true });
   }
   listEl.addEventListener('click', function (e) {
+    var u = e.target.closest ? e.target.closest('[data-upd]') : null;
+    if (u) { $('uMasjid').value = u.getAttribute('data-upd'); fillForm(); openOverlay(updBox, $('uMasjid')); return; }
     var b = e.target.closest ? e.target.closest('[data-loc]') : null;
     if (b) openLoc(b.getAttribute('data-loc'), b);
   });

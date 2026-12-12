@@ -1253,11 +1253,12 @@ button.pill.prog.now { background: var(--accent-grad); border-color: transparent
 }
 .dialog h2 { margin: 0 0 10px; font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.01em; }
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
-.dialog input[type="text"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
+.dialog input[type="text"], .dialog input[type="password"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
 .dialog select { font-weight: 700; }
 .dialog input::placeholder { color: var(--placeholder-2); opacity: 1; }   /* bhare hue waqt (safed) se alag dikhe */
 .dialog input[type="text"] { text-overflow: ellipsis; }
-@media (max-width: 359.98px) { .dialog input[type="text"] { padding-inline: 12px; } }
+#u-pin { letter-spacing: .3em; }
+@media (max-width: 359.98px) { .dialog input[type="text"], .dialog input[type="password"] { padding-inline: 12px; } }
 .dialog input:focus-visible, .dialog select:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 .dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgb(var(--warn-rgb) / .1); border: 1px solid rgb(var(--warn-rgb) / .42); color: var(--warn-fg); font-weight: 700; font-size: 1rem; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
@@ -1746,8 +1747,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <p class="hint" data-i="hint">Time aise likhein: 5:10 PM. Pata na ho to "-" likhein.</p>
       <label for="u-area" data-i="areaLbl2">Area / Location</label>
       <input id="u-area" type="text" placeholder="Jaise: Laxmi Nagar" data-ph="areaPh" autocomplete="off" maxlength="80">
+      <div id="pinRow"><label for="u-pin" data-i="pinLbl">Masjid ka PIN</label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
+      <label for="u-by" data-i="byLbl">Aapka naam (optional)</label>
+      <input id="u-by" type="text" autocomplete="off" maxlength="40">
       <div class="err" id="uMsg" role="alert"></div>
       <div class="btn-row">
+        <button class="ghost" type="button" id="uUndo" data-i="undo" hidden>Pichla time wapas lao</button>
         <button class="save" type="submit" id="uSave" data-i="save">Save Karo</button>
         <button class="ghost" type="button" id="updCancel" data-i="close">Band Karo</button>
       </div>
@@ -1923,7 +1928,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Shared database (Firebase Realtime Database). Jab tak yeh khali hai, time sirf isi phone mein save hota hai.
      Yahan apne database ka link paste karein, jaise:
      'https://masjid-nanded-default-rtdb.asia-southeast1.firebasedatabase.app' */
-  var FIREBASE_URL = '';
+  var FIREBASE_URL = 'https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app';
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab (-, Not Available) = null = "waqt nahi hai". */
   function tv(x) {
@@ -2375,7 +2380,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Theme chunein', themeGreen: 'Green', themeGreenSub: 'Gehra hara aur sunehra', themeClassic: 'Classic', themeClassicSub: 'Raat jaisa neela aur sunehra',
       themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
-      updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
+      pinLbl: 'Masjid ka PIN', byLbl: 'Aapka naam (optional)', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', undo: 'Pichla time wapas lao', undoOk: '{m} ka pichla time wapas aa gaya.', updBy: ' | {n} ne badla', updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ki jamat apne aap: shehar ke Maghrib ke {g} minute baad.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
       badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', badRange: '{f} ka time sahi nahi lagta. {a} aur {b} ke beech hona chahiye.',
@@ -2427,7 +2432,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Choose a theme', themeGreen: 'Green', themeGreenSub: 'Deep green with gold', themeClassic: 'Classic', themeClassicSub: 'Night blue with gold',
       themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
-      updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
+      pinLbl: 'Masjid PIN', byLbl: 'Your name (optional)', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', undo: 'Bring back the previous time', undoOk: 'Previous time is back for {m}.', updBy: ' | changed by {n}', updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. Maghrib jamat is automatic: {g} minutes after the Maghrib time of the city.',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
       badTime: '{f} time is not valid. Write it like: 5:10 PM', badRange: '{f} time looks wrong. It should be between {a} and {b}.',
@@ -2479,7 +2484,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'تھیم', themeTitle: 'تھیم منتخب کریں', themeGreen: 'سبز', themeGreenSub: 'گہرا سبز اور سنہری', themeClassic: 'کلاسک', themeClassicSub: 'رات جیسا نیلا اور سنہری',
       themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
-      updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
+      pinLbl: 'مسجد کا پن', byLbl: 'آپ کا نام (اختیاری)', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', undo: 'پچھلا وقت واپس لائیں', undoOk: '{m} کا پچھلا وقت واپس آ گیا۔', updBy: ' | {n} نے بدلا', updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کی جماعت خود بخود: شہر میں مغرب کے وقت کے {g} منٹ بعد۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
       badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', badRange: '{f} کا وقت درست نہیں لگتا۔ یہ {a} اور {b} کے درمیان ہونا چاہیے۔',
@@ -2531,7 +2536,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'થીમ', themeTitle: 'થીમ પસંદ કરો', themeGreen: 'લીલો', themeGreenSub: 'ઘેરો લીલો અને સોનેરી', themeClassic: 'ક્લાસિક', themeClassicSub: 'રાત જેવો વાદળી અને સોનેરી',
       themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
-      updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
+      pinLbl: 'મસ્જિદનો PIN', byLbl: 'તમારું નામ (વૈકલ્પિક)', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', undo: 'પાછલો સમય પાછો લાવો', undoOk: '{m} નો પાછલો સમય પાછો આવી ગયો.', updBy: ' | {n} એ બદલ્યું', updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબની જમાત આપોઆપ: શહેરમાં મગરિબના સમયના {g} મિનિટ પછી.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
       badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', badRange: '{f} નો સમય ખોટો લાગે છે. તે {a} અને {b} ની વચ્ચે હોવો જોઈએ.',
@@ -3031,14 +3036,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       m.jumuahList = b.jumuahList.slice();
       m.updatedAt = b.updatedAt || 0;
       m.updatedDayOnly = !!b.updatedDayOnly;
+      m.updatedBy = '';
       var lc = LOCS[b.key];
-      if (okLoc(lc)) { m.lat = lc.lat; m.lng = lc.lng; }
+      if (okLoc(lc) && !okLL(b.lat, b.lng)) { m.lat = lc.lat; m.lng = lc.lng; }
       var u = UPDATES[b.key];
       if (validUpdate(u)) {
         STORED.forEach(function (p) { m.t[p] = tv(u.t[p]); });
         m.jumuahList = [tv(u.jumuah), tv(u.jumuah2)].filter(Boolean);
         if (u.area) m.area = String(u.area);
         m.updatedAt = +u.at || 0;
+        m.updatedBy = u.by ? String(u.by).slice(0, 40) : '';
         m.updatedDayOnly = false;
       }
       return m;
@@ -3070,7 +3077,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function footHTML(m) {
     if (!m.updatedAt) return '';
-    return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '')) + '</span></div>';
+    return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '') + (m.updatedBy ? t('updBy', { n: m.updatedBy }) : '')) + '</span></div>';
   }
 
   /* =====================================================================
@@ -3851,6 +3858,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('u-jumuah2').value = text12(m.jumuahList[1]);
     $('u-area').value = m.area;
     $('uMsg').textContent = '';
+    $('u-pin').value = '';
+    $('pinRow').hidden = pinKnown(m.key);
+    var us = UPDATES[m.key];
+    $('uUndo').hidden = !(us && us.prev && validUpdate(us.prev));
+    try { $('u-by').value = localStorage.getItem('mjt-by') || ''; } catch (e) { /* theek hai */ }
   }
   function toast(msg) {
     $('toastMsg').textContent = msg;
@@ -4080,6 +4092,77 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pcalSet(+b.getAttribute('data-day')); renderPcal(); pcalDayBtn().focus(); pcalReveal();
   });
 
+  /* Masjid ka PIN: yahan PIN nahi, sirf uska SHA-256 hash (kunji + ':' + PIN) hai. Naya masjid jodne par uska PIN bhi banana hai. */
+  var PIN_HASH = {
+    'masjid-e-ilahi-hyder-bagh-degloor-naka': '90419569ad3c3c1a0f837dd9afd7ad85998f6b794cd3ecc067617b80a434925c',
+    'masjid-e-suleman-mafco-road-sai-nagar': '7049c9e49de380d14fa9d4c5363eff22efa864a8a134537ac35eef82fbe80f66',
+    'masjid-e-hazrat-yateem-shah-wali-qadri-hyder-bagh-tipu-sultan-road': '1d058ea6f3a8fcc1e43c562ceec9aa7c937a76ec5d409f0a2ce6ce9ad7691236',
+    'masjid-e-aarefeen-degloor-naka-chuna-bhatti': 'd8ec325a2a926cfb3352c365b4ef055d375c6a0dcea39d66e7ca55145c395415',
+    'masjid-e-razavi-jamali-maltekdi-tipu-sultan-road': 'e29e8ea3d04f93ba4646fb6de3ea780300f4c72f0cdfdae7cf4640c2c4caa542',
+    'sunni-masjid-shaikh-farid-ganj-shakar-harsh-nagar-hamalpura': 'd1ebbe0cb5115f6cf5b91aad6c1c0a436e4bb84bfd6d98c9b1b4a653a6006b0f',
+    'shahi-masjid-sai-nagar-shahi-nagar': 'af4f7fa98824cc2c36593e8b98e2148f78536a137030888610bde1d6d1334543',
+    'kacchi-madina-masjid-old-mondha': '039f5c41020052e0fe4f50dcfef38547b9538e926b51d6461e00b55a7a4dc306',
+    'masjid-e-hazrat-shahensha-e-nanded-kamil-shah-wali-ek-khana-gadipura': 'bd34087a621048baeb6ad2896a6336ad4ee946d24c0b10ffcded8b1ca83b4627',
+    'masjid-e-younus-opp-nanded-railway-station-nanded': '87413df1f4bb7cfe430edadf7687e188f6e5b9ca4868ac2fa30a295b4e200a65',
+    'masjid-e-sufi-azam-new-eidgah-waghi-road': 'b866e8fe39c864a087c505cf8cf0a72803f090e29ffabf7114edc6be6c6b5029',
+    'jama-masjid-qila-road-chowk': 'edb2d38bb143c4784ecde8cb648cd56e676c638dc13d1619724bc154b92be99a',
+    'masjid-e-faizane-maula-ali-iqbal-nagar': '9d3b3925f38df7af4b53238821de16b6d858140078862075ad542c6344af9b8f',
+    'masjid-e-dargah-hazrat-mastaan-shah-wali-mohammad-ali-road-chowk': 'e39b21147c1f8dfac9df406cd3b7eea1bc6b27ebdf0adeb9ba25dd670b02940d',
+    'jama-masjid-barad-nanded': '38e208c3645af80a7eac8a672e4fe120e8293b6408aa25aed43056927981e7b9',
+    'masjid-e-ghousiya-waghi-road': '2cd6cdc0a14dc79d47b7ec744388425a7a26ea5317cfa9b651395288b696fb40',
+    'ayesha-masjid-sayeed-nagar-bhokar': 'fffbc2bc011b246d0ae116ba7e90903e9bf8ddf9589359f1957073badccf7e53',
+    'masjid-e-rifaiyya-shri-nagar': 'd5e9c4157d079c25819974ce76440e90cc5df0bdfbdbd8a93a0ff44925fb250d',
+    'masjid-khaja-gareeb-nawaz-hyderabad-road-dhanegaon': 'a8b241173480c6f66aaba0ad16c652beed813ffee91a8bc4e169a3785d066e57',
+    'chand-masjid-sai-nagar-opp-khoja-colony-raza-chowk': '33c906e0aed4da49e305165eb09b0523baacab6bb083eabc08494f0d04fe5392',
+    'rahmaniya-masjid-dule-shah-rahman-nagar-adam-chowk': '47d0c757ba821b90e6810d2c9253141e0d1d75974f13feb841682f7d0c5651e2',
+    'madina-masjid-kamtha': 'e92544ca22510888a075c8f061f030ecfd348916e625716a4b1686872be42c1b',
+    'jama-masjid-kamtha-kamtha': 'cc6395820f1d9cdde62ba557f9d912261eb73c06d0f6dc6ac89202374ed6ca80',
+    'raza-masjid-eidgah-road-degloor-naka-raza-nagar': '6b6b670eb8723d04b5e9e20b1bfa3462fe90b52aa01a36de5ef60a63da71fed9',
+    'habibiya-masjid-habibiya-colony': 'fd45c4809d5ddc8672ca84a48259d8b7b92612a82df9d9b892b631b335587ff6',
+    'taajul-masjid-taj-nagar-chuna-bhatti': '8e11c0e07e05e425ea8bf1f8304700721d48eeb854d34d2eba572e51572f64e0',
+    'masjid-e-turabuddin-visawa-nagar-vip-road-nanded': 'af96eed635e2d30aa9a28e5db7dcd1020811682699c6e348ed57c31182c12e99',
+    'masjid-e-usman-shahi-mill-gate-kala-mandir-shivaji-nagar': '8efbaf2fc68ff6114791b0d0c1fae8c7feabef45d7dac0e0bdd6dab582281e67',
+    'gausiya-masjid-sai-baba-kaman-murmura-bhatti-kautha-old-mondha': 'f520055152b79d61e674829abbdfd008aab921e670d2f719a73540a811ffe528',
+    'mumbra-sunni-jama-masjid-mumbra-station': '5c1d64e95a6e56dc6f36e7610369f4b786c3ef2e26840c21a07edf333c2c2d1c',
+    'mumbra-garib-nawaz-masjid-bombay-colony-santosh-nagar': '62becc308d7ea1d6c7c54b6fbabf2f7707ad88c2dbf8709a2f7495e08cb2e06e',
+    'mumbra-barkatiya-masjid-near-kids-camp-qadri-colony-near-kismat-colony-kausa': 'c16ff762a801c73df7c8b18d94155790fe7b74a9e2b65d87eeb92dfc25afaf62',
+    'mumbra-taiba-masjid-amrut-nagar': 'bd1bf03224a5060d033fe76f173442db280d692e14a1a4fb2b31f6781ec3429f',
+    'mumbra-faizan-e-attar-dabholkar': '10945751c9fd9e2ab5806184c1286fa911abe102140c580688cb023bb76652d9',
+    'mumbra-gausia-masjid-sanjay-nagar': 'fe62cc727ad70d53f243215141d3e7addcf1cba49e3ac6a28767e017e9758116',
+    'mumbra-masjid-o-qadriya-shailesh-nagar': '513c78bfe9a1c2435654fb6a47a33ce651f21e76fc9f51f64cce409455100eea',
+    'mumbra-dargah-masjid-amrut-nagar': '137a5271df6e71e971602c92d89918e4efd6cff49c5cc0c32664177ccb55f92b',
+    'mumbra-raza-e-mustafa-masjid-chand-nagar-kausa': '6ff2014a8bd868119e69badc2c9040aab18524eb18a0d4c3d35b507d328e9a41',
+    'mumbra-noori-masjid-narayan-nagar': '9458950b4af9ce10ad8c33073b21db551600a690bee6d6cadfc7de8b62dea2d9',
+    'mumbra-raza-masjid-shareefa-road-amrut-nagar': 'f71e78ff5851b3d561a3db438b6d29cf2082db23a82599a92857a3be8acf033b',
+    'mumbra-sunni-noori-jama-masjid-kausa': '9544ac6ccb2ee1096c8bd4c4baa8a1ffbb425b11cac88c935cfe0a01375b97d0',
+    'mumbra-sunni-muhammediya-masjid-amrut-nagar-dadi-colony': '94054c0e0ee635c5367aaace491ba01c37a66ab1d768f76cce2947e398d1824f',
+    'mumbra-masjid-e-juned-mittal-ground-opp-dz-city': 'baded9e0b756761e64ccc6433ad5cf3e0d9803ae60b6cfd8e3b2d37537a05502',
+    'mumbra-masjid-e-raza-ammar-garden-bharat-gears-near-rose-nagar-khardi-road-y-junction-kausa': '98572c248b31abde346d6a621f13e833d26ae2179324e96a6ebf2ba1c24370d6',
+    'mumbra-noor-e-muhammadi-masjid-amaan-complex-mumbra': '783e29ae6c7f90222a95007e5142f2d3648db3a3f3845ad7d8f5a7f34fafc68a',
+    'mumbra-masjid-sahibul-barkaat-gausiya-complex-shibli-nagar-opp-bholenath-kausa': 'ec1e9c1a1d8993d01d6af9d533606bdfb859adcd046819adb3ff62052dc3f862',
+    'mumbra-madrasa-ahle-sunnat-wa-gausiya-masjid-khan-compound': '5243d794d786436450bf82ced4a05991f8dfb2bf915bee11bb4963ae09caed99',
+    'mumbra-masjid-e-abu-bakar-siddique-the-universe-kalsekar-hospital-y-junction-bharat-gears-kausa': 'b7dafb8cba44c475c8247bc704ae5d29bff6f7a59d6b04484ce499841a0a5fd8',
+    'mumbra-ittehad-e-ahle-sunnat-masjid-rashid-compound-3-matka': '594c4d483e20a90470be801001126f14277602fc81f12b2adefdc7b1ffa66658',
+    'mumbra-gausiya-masjid-wa-madarsa-shimla-park-opposite-talao-kausa': 'e2e01c9ad0748f3049c708e60a88772e4d003708efdb726797048a6ae2f313af',
+    'mumbra-masjid-bahar-e-madeena-nathani-complex-millenium-near-y-junction-kausa': '0c15689bc7bdb664a0d7495ac3a335bbe15000ca58a2da940e8066ea6632336b',
+    'mumbra-hidayat-rasool-masjid-chand-nagar-near-baba-medical-kausa': '8d1fb58a63daf5e99c04414a2ea40e4de221067eca7541967d0311e308af360d'
+  };
+  var PIN_KEY = 'mjt-pin-ok-v1', pinOk = {};
+  try { pinOk = JSON.parse(localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (ePin) { pinOk = {}; }
+  /* Is phone par is masjid ka sahi PIN pehle daala ja chuka hai (PIN badla gaya ho to dobara poochega) */
+  function pinKnown(key) { return !PIN_HASH || (!!PIN_HASH[key] && pinOk[key] === PIN_HASH[key]); }
+  function gatePin(key, pin) {
+    if (pinKnown(key)) return Promise.resolve();
+    if (!PIN_HASH[key] || !/^\d{6}$/.test(pin)) return Promise.reject({ pin: 'badPin' });
+    if (!(window.crypto && crypto.subtle && typeof TextEncoder === 'function')) return Promise.reject({ pin: 'pinNoCheck' });
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(key + ':' + pin)).then(function (buf) {
+      var h = Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      if (h !== PIN_HASH[key]) throw { pin: 'badPin' };
+      pinOk[key] = h;
+      try { localStorage.setItem(PIN_KEY, JSON.stringify(pinOk)); } catch (e2) { /* theek hai */ }
+    });
+  }
+
   $('updForm').addEventListener('submit', function (e) {
     e.preventDefault();
     $('uMsg').textContent = '';
@@ -4115,11 +4198,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       $('u-' + wrong.k).focus();
       return;
     }
-    var entry = { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: $('u-area').value.trim() || base.area, at: Date.now() };
-    var btn = $('uSave');
+    var by = $('u-by').value.trim().slice(0, 40);
+    try { localStorage.setItem('mjt-by', by); } catch (e1) { /* theek hai */ }
+    var entry = { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: $('u-area').value.trim() || base.area, at: Date.now(), by: by, prev: snapOf(findMasjid(name)) };
+    saveEntry(name, entry, 'toastOk', $('uSave'));
+  });
+
+  /* Badlav se pehle ka time (ek baar peeche jaane ke liye) */
+  function snapOf(m) {
+    var t0 = {};
+    STORED.forEach(function (p) { t0[p] = m.t[p] || '-'; });
+    return { t: t0, jumuah: m.jumuahList[0] || '-', jumuah2: m.jumuahList[1] || '-', area: m.area, at: m.updatedAt || 0, by: m.updatedBy || '' };
+  }
+  /* PIN pehle, phir shared database mein save, tabhi card badalta hai. Kuch fail ho to kuch nahi badalta. */
+  function saveEntry(name, entry, msgKey, btn) {
+    var txt = btn.textContent;
     btn.disabled = true; btn.textContent = t('saving');
-    /* Pehle shared database mein save, tabhi card badalta hai. Fail ho to kuch nahi badalta. */
-    remoteSave(name, entry).then(function () {
+    gatePin(name, $('u-pin').value.trim()).then(function () { return remoteSave(name, entry); }).then(function () {
       UPDATES[name] = entry;
       saveUpdates();
       MASJIDS = build();
@@ -4133,11 +4228,20 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (view !== 'namaz') goView('namaz');
       $('adminBtn').focus({ preventScroll: true });
       flashCard(name);
-      toast(t('toastOk', { m: upd.label }) + (DB ? t('toastLive') : t('toastLocal')));
-    }, function () {
-      $('uMsg').textContent = t('saveFail');
-    }).then(function () { btn.disabled = false; btn.textContent = t('save'); });
+      toast(t(msgKey, { m: upd.label }) + (DB ? t('toastLive') : t('toastLocal')));
+    }, function (e) {
+      $('uMsg').textContent = e && e.pin ? t(e.pin) : t('saveFail');
+      if (e && e.pin && !$('pinRow').hidden) $('u-pin').focus();
+    }).then(function () { btn.disabled = false; btn.textContent = txt; });
+  }
+  $('uUndo').addEventListener('click', function () {
+    $('uMsg').textContent = '';
+    var name = $('uMasjid').value, u = UPDATES[name];
+    if (!u || !validUpdate(u.prev) || !findMasjid(name)) return;
+    var pv = u.prev, by = $('u-by').value.trim().slice(0, 40);
+    saveEntry(name, { name: u.name, t: pv.t, jumuah: pv.jumuah, jumuah2: pv.jumuah2, area: pv.area || u.area, at: Date.now(), by: by, prev: snapOf(findMasjid(name)) }, 'undoOk', $('uUndo'));
   });
+
 
   /* ---- "Mere paas ki masjid" (geolocation) ---- */
   function getPos() {

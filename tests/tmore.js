@@ -139,7 +139,7 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     !e0.timings && e0.locButtons === 0 && !e0.note && e0.cards > 0 && e1.timings && e1.locButtons === e1.cards && e1.note && !/Update masjid location/.test(nearNote) && !nodb.errs.length, { e0, e1, nearNote });
   await nodb.ctx.close();
   await upg.click('#adminBtn'); await upg.waitForTimeout(150);
-  const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: document.querySelectorAll('#pwBox, input[type="password"]').length }));
+  const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: [].filter.call(document.querySelectorAll('#pwBox, input[type="password"]'), e => e.offsetParent !== null).length }));   // the PIN box exists but stays hidden when the PIN check is off
   const ukey = await upg.inputValue('#uMasjid');
   await upg.fill('#u-fajr', '5:55 AM'); await upg.click('#uSave'); await upg.waitForTimeout(300);
   const us = await upg.evaluate(k => ({ closed: document.getElementById('updBox').hidden, card: (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '' }), ukey);

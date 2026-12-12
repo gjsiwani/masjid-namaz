@@ -12,16 +12,21 @@ const out = name => path.join(__dirname, 'output', name);   // screenshots (git 
 
 // index.html as served to the tests. Leaflet's integrity hashes are removed so the
 // stub served in place of unpkg can load. fb.html is the same page with FIREBASE_URL set.
-function pageHtml(firebase) {
+const crypto = require('crypto');
+const TEST_PIN_KEY = 'masjid-e-ilahi-hyder-bagh-degloor-naka', TEST_PIN = '123456';
+// mode: false = no shared database; true = database on, PIN check off; 'pin' = database on, PIN check on
+// (only Masjid-E-Ilahi has a PIN there, 123456).
+function pageHtml(mode) {
   let html = fs.readFileSync(INDEX, 'utf8');
   const sri = /(css|js)\.integrity = '[^']*'; /g;
   if ((html.match(sri) || []).length !== 2) throw new Error('Leaflet integrity lines not found in index.html');
   html = html.replace(sri, '');
-  if (firebase) {
-    const line = "var FIREBASE_URL = '';";
-    if (!html.includes(line)) throw new Error('FIREBASE_URL line not found in index.html');
-    html = html.replace(line, "var FIREBASE_URL = 'https://fb.example.com';");
-  }
+  const fbRe = /var FIREBASE_URL = '[^']*';/, pinRe = /var PIN_HASH = \{[\s\S]*?\n  \};/;
+  if (!fbRe.test(html)) throw new Error('FIREBASE_URL line not found in index.html');
+  if (!pinRe.test(html)) throw new Error('PIN_HASH block not found in index.html');
+  html = html.replace(fbRe, mode ? "var FIREBASE_URL = 'https://fb.example.com';" : "var FIREBASE_URL = '';");
+  const h = crypto.createHash('sha256').update(TEST_PIN_KEY + ':' + TEST_PIN).digest('hex');
+  html = html.replace(pinRe, mode === 'pin' ? "var PIN_HASH = { '" + TEST_PIN_KEY + "': '" + h + "' };" : 'var PIN_HASH = null;');
   return html;
 }
 
@@ -33,9 +38,9 @@ const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpe
 function serve(port) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
-    if (p === '/' || p === '/index.html' || p === '/fb.html') {
+    if (p === '/' || p === '/index.html' || p === '/fb.html' || p === '/pin.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(pageHtml(p === '/fb.html'));
+      return res.end(pageHtml(p === '/pin.html' ? 'pin' : p === '/fb.html'));
     }
     let file;
     try { file = path.join(ROOT, decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
@@ -75,4 +80,4 @@ async function eachPage(pg, fn) {
   return out;
 }
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage };
+module.exports = { TEST_PIN_KEY, TEST_PIN, ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage };

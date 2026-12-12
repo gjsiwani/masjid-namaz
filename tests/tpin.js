@@ -50,6 +50,12 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('the phone still remembers the PIN after a reload', !(await pg.isVisible('#pinRow')));
   await pg.evaluate(() => document.getElementById('updCancel').click()); await pg.waitForTimeout(100);
 
+  // the pencil in the top bar is easy to miss: every card has its own "Update this masjid time" button
+  const first = await pg.evaluate(() => { const b = document.querySelector('#list .btn.tedit'); return b ? { key: b.getAttribute('data-upd'), text: b.textContent.trim() } : null; });
+  await pg.click('#list .btn.tedit'); await pg.waitForTimeout(200);
+  chk('card button opens the form with that masjid already chosen', !!first && /Update/.test(first.text) && await pg.isVisible('#updBox') && (await pg.inputValue('#uMasjid')) === first.key, first);
+  await pg.evaluate(() => document.getElementById('updCancel').click()); await pg.waitForTimeout(100);
+
   const other = await pg.evaluate(k => [].map.call(document.querySelectorAll('#uMasjid option'), o => o.value).filter(v => v !== k)[0], TEST_PIN_KEY);
   await open(other);
   chk('a masjid with no PIN set shows the PIN box', await pg.isVisible('#pinRow'));

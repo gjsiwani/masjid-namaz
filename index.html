@@ -1606,7 +1606,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <section class="namaz" id="namaz" aria-labelledby="nzTitle">
     <div class="nz-head">
       <h2 class="nz-title" id="nzTitle"><span data-i="nzTitle">Aaj ke Namaz ke Waqt</span> <span class="nz-city" id="nzCity">Nanded</span></h2>
-      <p class="nz-sub" data-i="nzSub">Namaz shuru hone ka waqt (hisaab se). Jamat ka waqt neeche masjid card mein hai.</p>
+      <p class="nz-sub" id="nzSub">Aaj Nanded mein namaz shuru hone ka waqt. Jamat ka waqt neeche masjidon mein dekhein.</p>
     </div>
     <div class="nz-times" id="nzTimes"></div>
     <button type="button" class="nz-year" id="yearBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-i="yearBtn">Poore Saal ke Waqt</span></button>
@@ -2368,7 +2368,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badOrder: 'Jumuah ki 2nd jamat 1st jamat ke baad honi chahiye.', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
       toastOk: '{m} ka naya time save ho gaya.', toastLive: ' Ab sab ko yahi dikhega.', toastLocal: ' Yeh sirf is phone mein save hua, kyunki shared database set nahi hai.',
       hMonths: 'Muharram|Safar|Rabi ul Awwal|Rabi us Sani|Jamadi ul Awwal|Jamadi us Sani|Rajab|Shaban|Ramzan|Shawwal|Zil Qada|Zil Hijja', hEra: 'Hijri',
-      nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Namaz shuru hone ka waqt (hisaab se). Jamat ka waqt neeche masjid card mein hai.', p_sunrise: 'Sunrise',
+      nzTitle: 'Aaj ke Namaz ke Waqt', nzSub: 'Aaj {c} mein namaz shuru hone ka waqt. Jamat ka waqt neeche masjidon mein dekhein.', p_sunrise: 'Sunrise',
       yearBtn: 'Poore Saal ke Waqt', method: 'Namaz shuru hone ka waqt. Karachi tareeqa (Fajr aur Isha 18°), Asr Hanafi.', dateCol: 'Tareekh',
       prevMonth: 'Pichhla mahina', nextMonth: 'Agla mahina',
       pgPrev: 'Pichhla', pgNext: 'Agla', pgNav: 'Masjid list ke page', pgPage: 'Page {n}', pgOf: 'Page {n} / {t}', countRange: '{n} mein se {a}–{b} masjid dikh rahe hain',
@@ -2418,7 +2418,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badOrder: 'The 2nd Jumuah jamat should be after the 1st.', saveFail: 'Could not save to the server. Check the internet and Save again.',
       toastOk: 'New time saved for {m}.', toastLive: ' Everyone will now see this.', toastLocal: ' Saved on this phone only, because the shared database is not set up.',
       hMonths: 'Muharram|Safar|Rabi al-Awwal|Rabi al-Thani|Jumada al-Ula|Jumada al-Akhirah|Rajab|Shaban|Ramadan|Shawwal|Dhul Qadah|Dhul Hijjah', hEra: 'AH',
-      nzTitle: "Today's Prayer Times", nzSub: 'Prayer start times (calculated). Jamat times are on the masjid cards below.', p_sunrise: 'Sunrise',
+      nzTitle: "Today's Prayer Times", nzSub: 'Namaz start times for today in {c}. See the masjids below for jamat times.', p_sunrise: 'Sunrise',
       yearBtn: 'Full Year Timetable', method: 'Prayer start times. Karachi method (Fajr and Isha 18°), Hanafi Asr.', dateCol: 'Date',
       prevMonth: 'Previous month', nextMonth: 'Next month',
       pgPrev: 'Previous', pgNext: 'Next', pgNav: 'Masjid list pages', pgPage: 'Page {n}', pgOf: 'Page {n} of {t}', countRange: 'Showing {a}–{b} of {n} masjids',
@@ -2468,7 +2468,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badOrder: 'جمعہ کی دوسری جماعت پہلی جماعت کے بعد ہونی چاہیے۔', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
       toastOk: '{m} کا نیا وقت محفوظ ہو گیا۔', toastLive: ' اب سب کو یہی نظر آئے گا۔', toastLocal: ' یہ صرف اسی فون میں محفوظ ہوا، کیونکہ مشترکہ ڈیٹا بیس سیٹ نہیں ہے۔',
       hMonths: 'محرم|صفر|ربیع الاول|ربیع الثانی|جمادی الاول|جمادی الثانی|رجب|شعبان|رمضان|شوال|ذوالقعدہ|ذوالحجہ', hEra: 'ہجری',
-      nzTitle: 'آج کے نماز کے اوقات', nzSub: 'نماز شروع ہونے کا وقت (حساب سے)۔ جماعت کا وقت نیچے مسجد کارڈ میں ہے۔', p_sunrise: 'طلوع',
+      nzTitle: 'آج کے نماز کے اوقات', nzSub: 'آج {c} میں نماز شروع ہونے کا وقت۔ جماعت کا وقت نیچے مساجد میں دیکھیں۔', p_sunrise: 'طلوع',
       yearBtn: 'پورے سال کے اوقات', method: 'نماز شروع ہونے کا وقت۔ کراچی طریقہ (فجر اور عشاء 18°)، عصر حنفی۔', dateCol: 'تاریخ',
       prevMonth: 'پچھلا مہینہ', nextMonth: 'اگلا مہینہ',
       pgPrev: 'پچھلا', pgNext: 'اگلا', pgNav: 'مساجد کی فہرست کے صفحات', pgPage: 'صفحہ {n}', pgOf: 'صفحہ {n} از {t}', countRange: '{n} میں سے {a} تا {b} مساجد نظر آ رہی ہیں',
@@ -2518,7 +2518,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badOrder: 'જુમ્આની બીજી જમાત પહેલી જમાત પછી હોવી જોઈએ.', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
       toastOk: '{m} નો નવો સમય સેવ થઈ ગયો.', toastLive: ' હવે બધાને આ જ દેખાશે.', toastLocal: ' આ ફક્ત આ ફોનમાં સેવ થયું, કારણ કે શેર્ડ ડેટાબેઝ સેટ નથી.',
       hMonths: 'મોહરમ|સફર|રબીઉલ અવ્વલ|રબીઉલ આખર|જમાદીલ અવ્વલ|જમાદીલ આખર|રજબ|શાબાન|રમઝાન|શવ્વાલ|ઝીલકાદ|ઝીલહજ', hEra: 'હિજરી',
-      nzTitle: 'આજના નમાજના સમય', nzSub: 'નમાજ શરૂ થવાનો સમય (ગણતરી મુજબ). જમાતનો સમય નીચે મસ્જિદ કાર્ડમાં છે.', p_sunrise: 'સૂર્યોદય',
+      nzTitle: 'આજના નમાજના સમય', nzSub: 'આજે {c}માં નમાજ શરૂ થવાનો સમય. જમાતનો સમય નીચે મસ્જિદોમાં જુઓ.', p_sunrise: 'સૂર્યોદય',
       yearBtn: 'આખા વર્ષના સમય', method: 'નમાજ શરૂ થવાનો સમય. કરાચી પદ્ધતિ (ફજર અને ઇશા 18°), અસર હનફી.', dateCol: 'તારીખ',
       prevMonth: 'પાછલો મહિનો', nextMonth: 'આગલો મહિનો',
       pgPrev: 'પાછળ', pgNext: 'આગળ', pgNav: 'મસ્જિદ યાદીનાં પાનાં', pgPage: 'પાનું {n}', pgOf: 'પાનું {n} / {t}', countRange: '{n} માંથી {a}–{b} મસ્જિદ દેખાય છે',
@@ -3216,6 +3216,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       prog = Math.max(0, Math.min(1, (nowSec / 60 - prev) / (times[next] - prev)));
     }
     document.getElementById('nzCity').textContent = cityObj().name;
+    document.getElementById('nzSub').textContent = t('nzSub', { c: cityObj().name });   /* chuna hua shehar, chuni hui bhasha */
     document.getElementById('nzTimes').innerHTML = waqtTiles(times, next, next ? t('inDur', { d: dur(times[next] * 60 - nowSec) }) : '', nowSec / 60, prog);
   }
   /* ---- Mahine ke din (Poore Saal ke Waqt aur Calendar ke liye). Mahina = { y, m (1-12) } ---- */

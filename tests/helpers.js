@@ -80,4 +80,27 @@ async function eachPage(pg, fn) {
   return out;
 }
 
-module.exports = { TEST_PIN_KEY, TEST_PIN, ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage };
+// The page's own dropdowns (city, sort, area, Programs city): the real <select> is hidden, so pick the way a
+// person does: tap the button, then the choice. value = the option value in the hidden <select>.
+async function pick(pg, id, value) {
+  await pg.click(`#${id}Pick`);
+  await pg.click(`#pickList [data-v="${value}"]`);
+  await pg.waitForTimeout(150);
+}
+
+// The update form's time picker: set a jamat ('fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'jumuah2') to "HH:MM" (24 h)
+// or '-' (not known) by tapping: hour, the 5-minute step, then +1 minute as needed, then Done.
+async function setTime(pg, key, v) {
+  const pop = `#tpp-${key}`;
+  await pg.click(`#u-${key}`);
+  if (v === '-') await pg.click(`${pop} .tp-none`);
+  else {
+    const [h, m] = v.split(':').map(Number), m5 = m - m % 5;
+    await pg.click(`${pop} [data-h="${h}"]`);
+    await pg.click(`${pop} [data-m="${m5}"]`);
+    for (let i = 0; i < m - m5; i++) await pg.click(`${pop} [data-d="1"]`);
+  }
+  await pg.click(`${pop} .tp-done`);
+}
+
+module.exports = { TEST_PIN_KEY, TEST_PIN, ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage, pick, setTime };

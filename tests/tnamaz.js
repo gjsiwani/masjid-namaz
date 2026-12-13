@@ -1,6 +1,6 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { serve, eachPage } = require('./helpers');
+const { serve, eachPage, pick } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8793); const b = await chromium.launch();
@@ -49,9 +49,20 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   }
   const late = await at('2026-11-26T17:30:00Z');   // 11 PM IST, after Isha
   chk('after Isha nothing is marked next', (await late.$$('#nzTimes .wq.next')).length === 0 && (await late.$$('#nzTimes .wq')).length === 6);
-  await late.selectOption('#city', 'Mumbra'); await late.waitForTimeout(150);
-  chk('city change updates the card', (await late.textContent('#nzCity')).trim() === 'Mumbra');
+  chk('the line under the heading names the city', (await late.textContent('#nzSub')) === 'Namaz start times for today in Nanded. See the masjids below for jamat times.', await late.textContent('#nzSub'));
+  await pick(late, 'city', 'Mumbra');
+  chk('city change updates the card and its line', (await late.textContent('#nzCity')).trim() === 'Mumbra' && (await late.textContent('#nzSub')) === 'Namaz start times for today in Mumbra. See the masjids below for jamat times.', await late.textContent('#nzSub'));
   await late.context().close();
+  const subs = {};
+  for (const lang of ['hing', 'ur', 'gu']) { const p = await at('2026-11-26T04:30:00Z', lang, 'Mumbra'); subs[lang] = await p.textContent('#nzSub'); await p.context().close(); }
+  chk('the line in Hinglish, Urdu and Gujarati, with the chosen city', subs.hing === 'Aaj Mumbra mein namaz shuru hone ka waqt. Jamat ka waqt neeche masjidon mein dekhein.' &&
+    subs.ur === 'آج Mumbra میں نماز شروع ہونے کا وقت۔ جماعت کا وقت نیچے مساجد میں دیکھیں۔' && subs.gu === 'આજે Mumbraમાં નમાજ શરૂ થવાનો સમય. જમાતનો સમય નીચે મસ્જિદોમાં જુઓ.', subs);
+  const ten = await at('2026-11-26T04:30:00Z');   // 10 AM: Fajr and sunrise have started, Zuhr is next
+  const tk = await ten.evaluate(() => [...document.querySelectorAll('#nzTimes .wq')].map(w => ({ k: w.dataset.k, past: w.classList.contains('past'), tick: !!w.querySelector('.wq-ck'), icon: !!w.querySelector('.wq-n > svg'),
+    faded: getComputedStyle(w.querySelector('.wq-t')).opacity !== '1', bg: getComputedStyle(w).backgroundImage })));
+  chk('started times get a tick instead of their sign and are not faded; the card is solid (no see-through tiles)',
+    tk.filter(x => x.past).map(x => x.k).join() === 'fajr,sunrise' && tk.every(x => x.tick === x.past && x.icon === !x.past && !x.faded) && tk.filter(x => !x.past && x.k !== 'zuhr').every(x => x.bg === 'none'), tk);
+  await ten.context().close();
 
   // 3. Full-year timetable popup (month by month)
   const yr = await at('2026-11-26T04:30:00Z');   // Thursday 26 Nov 2026, 10:00 AM IST, Nanded
@@ -88,7 +99,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('Today button goes back to this month and today', y.month === 'November 2026' && y.today && y.today.day === '26' && y.todayShown, y);
   await yr.keyboard.press('Escape'); await yr.waitForTimeout(100);
   chk('Escape closes it and focus goes back to the button', await yr.isHidden('#yearBox') && await yr.evaluate(() => document.activeElement.id) === 'yearBtn');
-  await yr.selectOption('#city', 'Mumbra'); await yr.waitForTimeout(150);
+  await pick(yr, 'city', 'Mumbra');
   await yr.click('#yearBtn'); await yr.waitForTimeout(200); y = await info();
   const diffs = y.today.times.map((g, i) => toMin(g) % 720 - toMin(REF.Mumbra['2026-11-26'][i]) % 720);
   chk('timetable follows the selected city (Mumbra)', y.city === 'Mumbra' && diffs.every(d => Math.abs(d) <= 1), { city: y.city, times: y.today.times, diffs });

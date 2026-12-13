@@ -172,7 +172,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto(BASE); await p.waitForTimeout(400);
     langs.push(await p.evaluate(([lang, w]) => {
-      ['installBtn', 'adminBtn'].forEach(id => { document.getElementById(id).hidden = false; });   /* the fullest top bar */
+      document.getElementById('installBtn').hidden = false;   /* the fullest top bar: install, theme and language */
       const bar = document.querySelector('.topbar-in').getBoundingClientRect(), btns = [...document.querySelectorAll('.top-actions > .top-btn')].map(x => x.getBoundingClientRect());
       return { lang, w, label: document.querySelector('#installBtn .lbl').textContent, fits: btns.every(r => r.left >= bar.left - 1 && r.right <= bar.right + 1 && r.height <= 50), sideways: document.documentElement.scrollWidth > innerWidth };
     }, [lang, w]));

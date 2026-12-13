@@ -1,7 +1,7 @@
 // Programs & Gatherings: the Programs tab (#programs), its day-by-day list, the poster popup, "Show this masjid",
 // the rule that a programme shows only for a masjid in the list that has namaz times, and the full message page.
 const { chromium } = require('playwright');
-const { serve, fbMock } = require('./helpers');
+const { serve, fbMock, pick } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8796, BASE = `http://localhost:${PORT}/`;
 const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
@@ -68,8 +68,10 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   // 1. Thu 3 Dec 2026, 3:30 PM IST: the Halqa is today, the Jalsa on Sunday
   let pg = await run('2026-12-03T10:00:00Z'), v = await view(pg);
   const tagText = await pg.evaluate(() => [...document.querySelectorAll('#list .card .tags')].map(t => t.textContent).join(' '));
-  chk('opens on Namaz; the Programs tab shows 2 programmes in the next 7 days; the masjid cards with a programme carry a badge (Masjid-E-Ilahi: Program today), no old programme strip',
-    v.namaz && !v.progs && v.hash === '' && v.current.join() === 'namaz,namaz' && v.badge === '2' && v.badgeSr === ', 2 in the next 7 days' && !v.oldStrip && /#1Program today/.test(tagText), { v, tagText });
+  const strips = await pg.evaluate(() => [...document.querySelectorAll('#list .card .prog-strip')].map(x => x.closest('.card').querySelector('h2').textContent.trim() + ' = ' + x.querySelector('.ps-when').textContent + ' | ' + x.querySelector('.ps-title').textContent));
+  chk('opens on Namaz; the Programs tab shows 2 programmes in the next 7 days; the masjid card with a programme says when and what in the card (Masjid-E-Ilahi: Program today), not as a tag; no old programme strip',
+    v.namaz && !v.progs && v.hash === '' && v.current.join() === 'namaz,namaz' && v.badge === '2' && v.badgeSr === ', 2 in the next 7 days' && !v.oldStrip && !/Program today/.test(tagText) &&
+    strips.length === 1 && /^Masjid-E-Ilahi = Program today/.test(strips[0]), { v, tagText, strips });
   await pg.click(await tab(pg, 'programs')); await pg.waitForTimeout(200); v = await view(pg);
   chk('Programs tab: address #programs, only the Programs view shown, both tab bars mark it, title and focus move to it',
     v.hash === '#programs' && v.progs && !v.namaz && v.current.join() === 'programs,programs' && /^Programs & Gatherings - Jamat Finder - Nanded$/.test(v.title) && v.focus === 'viewProgs', v);
@@ -187,8 +189,8 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     /masajid of Mumbra/.test(v.lead) && /Mumbra$/.test(v.title), v);
   await pg.click('#pvEmpty button[data-city="Nanded"]'); await pg.waitForTimeout(150); v = await view(pg);
   chk('the Nanded button shows Nanded\'s programmes, the Namaz city picker follows, focus goes to the city picker',
-    v.days.length === 2 && !v.empty && await pg.inputValue('#pvCity') === 'Nanded' && await pg.inputValue('#city') === 'Nanded' && v.focus === 'pvCity' && /Nanded$/.test(v.title) && v.badge === '2', v);
-  await pg.selectOption('#pvCity', 'Mumbra'); await pg.waitForTimeout(100);
+    v.days.length === 2 && !v.empty && await pg.inputValue('#pvCity') === 'Nanded' && await pg.inputValue('#city') === 'Nanded' && v.focus === 'pvCityPick' && /Nanded$/.test(v.title) && v.badge === '2', v);
+  await pick(pg, 'pvCity', 'Mumbra');
   chk('the city picker on the Programs view changes the city everywhere', await pg.inputValue('#city') === 'Mumbra' && (await pg.title()).endsWith(' - Mumbra') && !!(await view(pg)).empty && !pg.errs.length, pg.errs);
   await pg.context().close();
 
@@ -246,12 +248,10 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     lay.top === 'grid' && lay.bottom === 'none' && lay.cols === 2 && lay.sticky === 'sticky' && lay.poster === 2 && v.tabs.every(x => !x.cut) && !v.sideways && !pg.errs.length, { lay, tabs: v.tabs });
   await pg.context().close();
 
-  // 9. saving timings while on the Programs view shows the saved masjid in the Namaz list
+  // 9. a masjid is updated only from its own card on the Namaz view: nothing to edit on the Programs view or in the top bar
   pg = await run('2026-12-03T10:00:00Z', { db: true, hash: '#programs' });
-  await pg.click('#adminBtn'); await pg.waitForTimeout(100);
-  await pg.selectOption('#uMasjid', ILAHI); await pg.fill('#u-fajr', '5:55 AM'); await pg.click('#uSave'); await pg.waitForTimeout(300);
-  v = await view(pg); c = await card(pg, ILAHI);
-  chk('saving timings from the Programs view opens the Namaz view and lights up the masjid card', v.namaz && !v.progs && v.hash === '' && !!c && c.flash && !pg.errs.length, { v: { namaz: v.namaz, hash: v.hash }, c, errs: pg.errs });
+  const ed = await pg.evaluate(() => ({ progs: document.querySelectorAll('#viewProgs [data-upd]').length, top: !!document.getElementById('adminBtn'), namaz: document.querySelectorAll('#viewNamaz [data-upd]').length }));
+  chk('no edit button on the Programs view or in the top bar; every masjid card on the Namaz view has one', ed.progs === 0 && !ed.top && ed.namaz > 0 && !pg.errs.length, { ed, errs: pg.errs });
   await pg.context().close();
 
   // 10. the Program Calendar: gold dots on the days with a program, tap a day to see its programs, "View details" goes to the card
@@ -348,24 +348,22 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     !!urs && urs.today && /Masjid-E-Ilahi/.test(urs.place) && /7:30 PM/.test(urs.time) && !!urs.poster && urs.poster.loaded && /urs-khwaja-gareeb-nawaz/.test(urs.poster.src) && !pg.errs.length, { urs, errs: pg.errs });
   await pg.context().close();
 
-  // 10. a venue programme (no masjid), the badge on the masjid card, the banner and Share
+  // 10. a venue programme (no masjid), the programme strip on the masjid card, no banner, and Share
   const LIST10 = "  var PROGRAMS = [\n" +
     "    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge', city: 'Nanded', title: 'Test Conference', date: '2026-12-03', time: 'After Isha', note: 'A venue programme.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
     "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Test Masjid Programme', date: '2026-12-04', time: 'After Isha' }\n  ];";
   pg = await run('2026-12-03T13:30:00Z', { edit: h => h.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => LIST10) });
-  const n10 = await pg.evaluate(() => {
-    const ban = document.getElementById('progBanner'), badges = [...document.querySelectorAll('#list .pill.prog')];
-    return { banner: ban.hidden ? '' : ban.textContent.replace(/\s+/g, ' ').trim(), badges: badges.map(x => x.closest('.card').querySelector('h2').textContent.trim() + ' = ' + x.textContent.trim()) };
-  });
-  chk('venue programme today: the banner says "1 program today in Nanded"; only the masjid with a programme (tomorrow) gets a badge, the venue gets none',
-    /^1 program today in Nanded/.test(n10.banner) && n10.badges.length === 1 && n10.badges[0] === 'Masjid-E-Ilahi = Program tomorrow' && !pg.errs.length, { n10, errs: pg.errs });
-  await pg.click('#progBanner'); await pg.waitForTimeout(300);
+  const n10 = await pg.evaluate(() => ({ banner: !!document.getElementById('progBanner') || !!document.querySelector('.prog-banner'),
+    strips: [...document.querySelectorAll('#list .prog-strip')].map(x => x.closest('.card').querySelector('h2').textContent.trim() + ' = ' + x.querySelector('.ps-when').textContent + ' | ' + x.querySelector('.ps-title').textContent) }));
+  chk('venue programme today: no "programs today" banner; only the masjid with a programme (tomorrow) shows a strip, with when and what; the venue none',
+    !n10.banner && n10.strips.length === 1 && n10.strips[0] === 'Masjid-E-Ilahi = Program tomorrow\u00a0· After Isha | Test Masjid Programme' && !pg.errs.length, { n10, errs: pg.errs });
+  await pg.locator('.tab[data-view="programs"]:visible').first().click(); await pg.waitForTimeout(300);
   const vc = await pg.evaluate(() => {
     const c = [...document.querySelectorAll('#pvList .pc')].find(x => /Test Conference/.test(x.textContent)), dir = c && c.querySelector('.btn.dir');
     return { progs: !document.getElementById('viewProgs').hidden, hash: location.hash, place: c && c.querySelector('.pc-place').innerText.replace(/\s+/g, ' ').trim(), go: c && !!c.querySelector('[data-go]'), share: c && !!c.querySelector('[data-share]'),
       dir: dir && decodeURIComponent(dir.getAttribute('href')), pin: c && !!c.querySelector('.pc-place svg') };
   });
-  chk('tapping the banner opens Programs; the venue card shows the hall and its address, a pin, Directions to the hall, Share, and no "Show this masjid"',
+  chk('the Programs view: the venue card shows the hall and its address, a pin, Directions to the hall, Share, and no "Show this masjid"',
     vc.progs && vc.hash === '#programs' && /BK Function Hall Near Maltekdi Railway Bridge/.test(vc.place) && vc.go === false && vc.share && /destination=BK Function Hall Near Maltekdi Railway Bridge Nanded/.test(vc.dir) && vc.pin && !pg.errs.length, { vc, errs: pg.errs });
   // Share: the phone's share sheet when there is one (title, date, place and the site link), otherwise WhatsApp
   await pg.evaluate(() => { window.__sh = []; Object.defineProperty(navigator, 'share', { value: d => { window.__sh.push(d); return Promise.resolve(); }, configurable: true }); Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true }); });
@@ -377,11 +375,11 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   chk('Share: the share sheet gets the title, date, place and "Jamat Finder jamatfinder.com"; with no share sheet it opens WhatsApp with the same text',
     sh1.length === 1 && sh1[0].title === 'Test Conference' && /Thursday, 3 December 2026/.test(sh1[0].text) && /BK Function Hall/.test(sh1[0].text) && /Jamat Finder\nhttps:\/\/jamatfinder\.com$/.test(sh1[0].text) &&
     sh2.length === 1 && /^https:\/\/wa\.me\/\?text=/.test(sh2[0]) && /jamatfinder\.com/.test(decodeURIComponent(sh2[0])) && !pg.errs.length, { sh1, sh2, errs: pg.errs });
-  // the badge on the masjid card jumps to that programme
+  // the strip on the masjid card jumps to that programme
   await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300);
-  await pg.click('#list .pill.prog'); await pg.waitForTimeout(500);
+  await pg.click('#list .prog-strip'); await pg.waitForTimeout(500);
   const jb = await pg.evaluate(() => ({ progs: !document.getElementById('viewProgs').hidden, flash: !!document.querySelector('#pvList .pc.flash'), title: (document.querySelector('#pvList .pc.flash .pc-title') || {}).textContent }));
-  chk('tapping the badge on the masjid card opens Programs at that programme', jb.progs && jb.flash && jb.title === 'Test Masjid Programme' && !pg.errs.length, { jb, errs: pg.errs });
+  chk('tapping the strip on the masjid card opens Programs at that programme', jb.progs && jb.flash && jb.title === 'Test Masjid Programme' && !pg.errs.length, { jb, errs: pg.errs });
   await pg.context().close();
 
   await b.close(); srv.close(); console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

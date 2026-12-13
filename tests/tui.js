@@ -26,8 +26,8 @@ const { PAGE_URL, out } = require('./helpers');
   // popups
   await pg.click('#langBtn'); await pg.waitForTimeout(100); await pg.screenshot({ path: out('u_lang.png') });
   await pg.click('#langClose');
-  await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(150);   // the button is hidden until the shared database is set up
-  await pg.screenshot({ path: out('u_form.png') });
+  await pg.click('#areaPick'); await pg.waitForTimeout(150); await pg.screenshot({ path: out('u_pick.png') });   // the page's own dropdown
+  await pg.keyboard.press('Escape');
   console.log('400 overflow', await ov(pg));
   // Mumbra Friday noon, Urdu
   pg = await page(400, '2026-11-27T06:30:00Z', () => { try { localStorage.setItem('mjt-city','Mumbra'); localStorage.setItem('mjt-lang','ur'); } catch(e){} });

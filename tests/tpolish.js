@@ -69,7 +69,7 @@ const wrapped = sels => {
       return Math.floor(el.clientWidth - c.measureText(el.placeholder).width);   /* clientWidth: the text area of the field */
     }, sel);
     const q = await room('#q');
-    await pg.click('#list .btn.loc'); await pg.waitForTimeout(700);
+    await pg.click('#list [data-upd]'); await pg.click('#uTabL'); await pg.waitForTimeout(700);   /* the map search: Location part of the Update form */
     const m = await room('#mapQ');
     if (q < 0 || m < 0) cut.push({ lang, w, search: q, map: m });
     await pg.done();
@@ -99,7 +99,7 @@ const wrapped = sels => {
     const pg = await page({ w: 360 });
     await pg.click('#nearBtn'); await pg.waitForTimeout(600);
     const title = await pg.$eval('#nearT', e => e.textContent);
-    chk('near me title keeps the count with its words ("you (1)")', title.includes('you\u00a0(1)'), title);
+    chk('near me title keeps the count with its words ("you (20)")', /you\u00a0\(\d+\)/.test(title), title);   /* any number: masjids keep getting a location */
     await pg.done();
   }
 
@@ -191,6 +191,22 @@ const wrapped = sels => {
       await pg.done();
     }
     chk('"Jamat Finder" in the header with the tagline under it (no city there), the tab title, the tagline also in the footer, "أَوْقَاتُ الصَّلَاة" (at least 26 px) above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
+    // with the shared database on there is still no edit button in the top bar (Update is on each masjid card), so the name and
+    // tagline stay on small phones; the logo is round like the bar and its buttons (here and on the programme message page)
+    const dbBad = [];
+    for (const lang of LANGS) for (const w of [320, 390]) {
+      const pg = await page({ lang, w, db: true });
+      const r = await pg.evaluate(() => { const n = document.querySelector('.topbar .brand-name'), t = document.querySelector('.topbar .brand-tag'), logo = [...document.querySelectorAll('.topbar .logo')].find(x => getComputedStyle(x).display !== 'none');
+        return { name: n.getBoundingClientRect().width > 0 && getComputedStyle(n.parentNode).position !== 'absolute', tag: t.getBoundingClientRect().height > 0, edit: !!document.getElementById('adminBtn'), round: getComputedStyle(logo).borderRadius,
+          cards: document.querySelectorAll('#list [data-upd]').length, fits: document.documentElement.scrollWidth <= innerWidth }; });
+      if (!r.name || !r.tag || r.edit || r.round !== '50%' || !r.cards || !r.fits) dbBad.push({ lang, w, r });
+      await pg.done();
+    }
+    const pctx = await b.newContext({ viewport: { width: 390, height: 844 } }), ppg = await pctx.newPage();
+    await ppg.goto(BASE + 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'); await ppg.waitForTimeout(300);
+    const progLogo = await ppg.evaluate(() => [...document.querySelectorAll('.brand img')].filter(x => getComputedStyle(x).display !== 'none').map(x => getComputedStyle(x).borderRadius).join());
+    await pctx.close();
+    chk('with the shared database on: no edit button in the top bar, name and tagline still on 320 / 390 px phones; the logo is round (main page and programme page)', !dbBad.length && progLogo === '50%', { dbBad: dbBad.slice(0, 3), progLogo });
     const fs = require('fs'), html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), man = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
     const meta = n => (html.match(new RegExp('<meta (?:name|property)="' + n + '" content="([^"]*)">')) || [])[1];
     chk('link preview, search description and app description carry the name and tagline; previews point to jamatfinder.com',

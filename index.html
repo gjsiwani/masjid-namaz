@@ -589,17 +589,12 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .top-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 16px; white-space: nowrap; border-radius: 999px; border: 1px solid var(--line-2); background: var(--glass); color: var(--accent-2); font: 700 .95rem var(--font-body); cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
 .top-btn svg { width: 20px; height: 20px; flex: none; }
-.admin-btn { color: var(--text); }
 /* Chhoti screen par sirf icon; naam screen reader ke liye maujood rehta hai */
 @media (max-width: 439.98px) {
   .lang-btn { padding: 0; }
   .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .theme-btn { padding: 0; }   /* theme: hamesha sirf nishaan */
-@media (max-width: 767.98px) {
-  .admin-btn { padding: 0; }
-  .admin-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
 @media (max-width: 379.98px) {   /* chhota phone (install, theme aur bhasha teeno button): naam aur tagline ke liye thodi aur jagah */
   .topbar-in { gap: 8px; padding-inline: 6px 5px; }
   .brand { gap: 9px; }
@@ -609,15 +604,6 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 339.98px) {   /* bahut chhota phone par teeno button hon to tagline sirf neeche (footer) mein, taaki patti oonchi na ho */
   .topbar-in:has(.install-btn:not([hidden])) .brand-tag { display: none; }
-}
-/* "Timings Update Karo" bhi dikhe (sirf jab database juda ho) to chaar button: chhoti screen par bhasha bhi sirf nishaan,
-   aur bahut chhoti par naam sirf screen reader ke liye (logo dikhta hai), taaki koi button bahar na jaye */
-@media (max-width: 767.98px) {
-  .top-actions:has(.admin-btn:not([hidden])) .lang-btn { padding: 0; }
-  .top-actions:has(.admin-btn:not([hidden])) .lang-btn .cur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
-@media (max-width: 439.98px) {
-  .topbar-in:has(.admin-btn:not([hidden])) .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 1279.98px) {   /* install: badi screen se chhoti par sirf nishaan, taaki upar ki patti mein naam do line mein na tootein */
   .install-btn { padding: 0; }
@@ -1563,10 +1549,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
         <span class="cur" id="langCur"></span>
       </button>
-      <button class="top-btn admin-btn" type="button" id="adminBtn" aria-haspopup="dialog" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>
-        <span class="lbl" data-i="admin">Timings Update Karo</span>
-      </button>
     </div>
   </div>
   </div>
@@ -2351,7 +2333,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   ];
   var STR = {
     hing: {
-      brand: 'Jamat Finder', salaam: 'Assalamu Alaikum', admin: 'Timings Update Karo', cityLbl: 'Shehar (City) chunein',
+      brand: 'Jamat Finder', salaam: 'Assalamu Alaikum', cityLbl: 'Shehar (City) chunein',
       ist: 'India Standard Time (IST)', nowAria: 'Abhi ka samay', h1: 'Abhi Kahan Jamat Milegi?',
       lead: 'Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.', ph: 'Masjid ya area ka naam',
       fAria: 'Namaz ke hisaab se filter', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
@@ -2403,7 +2385,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       calBtn: 'Calendar', calHint: 'Chhote number Islami tareekh hain.', waqtTitle: 'Namaz ke Waqt'
     },
     en: {
-      brand: 'Jamat Finder', salaam: 'Assalamu Alaikum', admin: 'Update Timings', cityLbl: 'Choose your city',
+      brand: 'Jamat Finder', salaam: 'Assalamu Alaikum', cityLbl: 'Choose your city',
       ist: 'India Standard Time (IST)', nowAria: 'Current time', h1: 'Where Can I Find Jamat Now?',
       lead: 'Type your masjid or area name and see the jamat times.', ph: 'Masjid or area name',
       fAria: 'Filter by prayer', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
@@ -2455,7 +2437,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       calBtn: 'Calendar', calHint: 'Small numbers are the Islamic dates.', waqtTitle: 'Prayer Times'
     },
     ur: {
-      brand: 'جماعت فائنڈر', salaam: 'السلام علیکم', admin: 'اوقات اپڈیٹ کریں', cityLbl: 'اپنا شہر منتخب کریں',
+      brand: 'جماعت فائنڈر', salaam: 'السلام علیکم', cityLbl: 'اپنا شہر منتخب کریں',
       ist: 'انڈین اسٹینڈرڈ ٹائم (IST)', nowAria: 'اس وقت کا وقت', h1: 'ابھی جماعت کہاں ملے گی؟',
       lead: 'اپنی مسجد یا علاقے کا نام لکھیں اور جماعت کا وقت دیکھیں۔', ph: 'مسجد یا علاقے کا نام',
       fAria: 'نماز کے حساب سے فلٹر', all: 'سب', sortLbl: 'ترتیب', sOrder: 'فہرست کی ترتیب', sTime: 'قریب ترین وقت', sName: 'نام', sArea: 'علاقہ',
@@ -2507,7 +2489,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       calBtn: 'کیلنڈر', calHint: 'چھوٹے نمبر اسلامی تاریخیں ہیں۔', waqtTitle: 'نماز کے اوقات'
     },
     gu: {
-      brand: 'જમાત ફાઇન્ડર', salaam: 'અસ્સલામુ અલૈકુમ', admin: 'સમય અપડેટ કરો', cityLbl: 'તમારું શહેર પસંદ કરો',
+      brand: 'જમાત ફાઇન્ડર', salaam: 'અસ્સલામુ અલૈકુમ', cityLbl: 'તમારું શહેર પસંદ કરો',
       ist: 'ઇન્ડિયન સ્ટાન્ડર્ડ ટાઈમ (IST)', nowAria: 'અત્યારનો સમય', h1: 'હમણાં જમાત ક્યાં મળશે?',
       lead: 'તમારી મસ્જિદ અથવા વિસ્તારનું નામ લખો અને જમાતનો સમય જુઓ.', ph: 'મસ્જિદ અથવા વિસ્તારનું નામ',
       fAria: 'નમાજ પ્રમાણે ફિલ્ટર', all: 'બધા', sortLbl: 'ગોઠવણ', sOrder: 'યાદીનો ક્રમ', sTime: 'સૌથી નજીકનો સમય', sName: 'નામ', sArea: 'વિસ્તાર',
@@ -3925,11 +3907,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('pvCity').addEventListener('change', function () { changeCity($('pvCity').value); });
   setCity(cityName);
 
-  $('adminBtn').addEventListener('click', function () {
-    fillForm();
-    openOverlay(updBox, $('uMasjid'));
-  });
-  function cancel() { closeOverlays(); $('adminBtn').focus(); }
+  var updOpener = null;   /* jis masjid card ke button se form khula: band hone par focus wahin */
+  function cancel() {
+    var key = $('uMasjid').value;
+    closeOverlays();
+    var back = updOpener && document.body.contains(updOpener) ? updOpener : listEl.querySelector('[data-upd="' + key + '"]');
+    if (back) back.focus({ preventScroll: true });
+  }
   $('updCancel').addEventListener('click', cancel);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -4238,8 +4222,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       render();
       closeOverlays();
       if (view !== 'namaz') goView('namaz');
-      $('adminBtn').focus({ preventScroll: true });
-      flashCard(name);
+      flashCard(name, true);   /* badla hua card chamakta hai aur focus usi par */
       toast(t(msgKey, { m: upd.label }) + (DB ? t('toastLive') : t('toastLocal')));
     }, function (e) {
       $('uMsg').textContent = e && e.pin ? t(e.pin) : t('saveFail');
@@ -4419,7 +4402,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   listEl.addEventListener('click', function (e) {
     var u = e.target.closest ? e.target.closest('[data-upd]') : null;
-    if (u) { $('uMasjid').value = u.getAttribute('data-upd'); fillForm(); openOverlay(updBox, $('uMasjid')); return; }
+    if (u) { updOpener = u; $('uMasjid').value = u.getAttribute('data-upd'); fillForm(); openOverlay(updBox, $('uMasjid')); return; }
     var b = e.target.closest ? e.target.closest('[data-loc]') : null;
     if (b) openLoc(b.getAttribute('data-loc'), b);
   });
@@ -4530,9 +4513,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Data /jamaat/<masjid-ka-slug> mein rehta hai. Page khulte hi wahan se padhta hai,
      aur local backup (localStorage) se pehle turant dikha deta hai. */
   var DB = String(FIREBASE_URL || '').trim().replace(/\/+$/, '');
-  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak "Timings Update Karo", har card par
-     "Masjid ki location update karo" aur database wala sandesh chhupe rehte hain */
-  $('adminBtn').hidden = !DB;
+  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak masjid card par update ke button
+     aur database wala sandesh chhupe rehte hain */
   $('sync').hidden = !DB;
   var lastPull = 0;
 var syncState = 'local', syncChecked = false;

@@ -752,7 +752,6 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .total { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 16px; border-radius: 999px; background: rgb(var(--surf-rgb) / .45); border: 1px solid var(--line-2); color: var(--text-2); font-weight: 700; font-size: .92rem; white-space: nowrap; }
 .sync { display: flex; align-items: flex-start; justify-content: center; gap: 10px; color: var(--text-2); font-size: .86rem; line-height: 1.4; }
 .sd { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; flex: none; background: var(--idle); }
-.sync.live .sd { background: var(--good); }
 .sync.offline .sd { background: var(--warn); }
 
 /* ---- Aaj ke namaz ke waqt (start times): masjid ki khidkiyan, agla waqt roshan ---- */
@@ -1605,7 +1604,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="stats">
         <div class="total" id="total">Total Masjids: 8</div>
       </div>
-      <div class="sync" id="sync" role="status" hidden><i class="sd" aria-hidden="true"></i><span id="syncTxt">Naya time check ho raha hai...</span></div>
+      <div class="sync offline" id="sync" role="status" hidden><i class="sd" aria-hidden="true"></i><span id="syncTxt"></span></div>
     </section>
   </div>
 
@@ -2342,8 +2341,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       foot: 'Namaz se pehle masjid se waqt confirm karein.', tagline: 'Namaz jamat ke saath padhein',
       total: 'Total Masjids: {n}',
       count: '{n} masjid dikh rahe hain', count1: '{n} masjid dikh rahi hai', countP: '\u00a0· {p} jamat',
-      syncLocal: 'Shared database abhi set nahi hui. Time sirf is phone mein save hota hai.', syncChecking: 'Naya time check ho raha hai...',
-      syncLive: 'Live: sab ko yahi time dikh raha hai', syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.', checkLbl: ' · check: ',
+      syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.',
       badge: 'Sabse jaldi jamat', pillSoon: '{p} jamat {d} mein', pillDone: '{p} ki jamat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· aaj', subTom: '\u00a0· kal',
       progShare: 'Share karein', progShareMore: 'Aur programs aur masjid ke waqt', progBadgeToday: 'Program aaj', progBadgeTom: 'Program kal', progBadgeDays: 'Program {n} din mein',
@@ -2394,8 +2392,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       foot: 'Please confirm the time with the masjid before prayer.', tagline: 'Pray namaz with jamat',
       total: 'Total Masjids: {n}',
       count: 'Showing {n} masjids', count1: 'Showing {n} masjid', countP: '\u00a0· {p} jamat',
-      syncLocal: 'Shared database is not set up yet. Times are saved only on this phone.', syncChecking: 'Checking for new times...',
-      syncLive: 'Live: everyone sees these times', syncOffline: 'Cannot reach the internet or server. Showing the last saved times.', checkLbl: ' · checked: ',
+      syncOffline: 'Cannot reach the internet or server. Showing the last saved times.',
       badge: 'Earliest jamat', pillSoon: '{p} jamat in {d}', pillDone: '{p} jamat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· today', subTom: '\u00a0· tomorrow',
       progShare: 'Share', progShareMore: 'More programs and masjid timings', progBadgeToday: 'Program today', progBadgeTom: 'Program tomorrow', progBadgeDays: 'Program in {n} days',
@@ -2446,8 +2443,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔', tagline: 'نماز باجماعت ادا کریں',
       total: 'کل مساجد: {n}',
       count: '{n} مساجد نظر آ رہی ہیں', count1: '{n} مسجد نظر آ رہی ہے', countP: '\u00a0· {p} کی جماعت',
-      syncLocal: 'مشترکہ ڈیٹا بیس ابھی سیٹ نہیں ہوا۔ وقت صرف اسی فون میں محفوظ ہوتا ہے۔', syncChecking: 'نیا وقت چیک ہو رہا ہے...',
-      syncLive: 'لائیو: سب کو یہی وقت نظر آ رہا ہے', syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔', checkLbl: ' · چیک: ',
+      syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
       progShare: 'شیئر کریں', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
@@ -2498,8 +2494,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો.', tagline: 'નમાજ જમાત સાથે પઢો',
       total: 'કુલ મસ્જિદ: {n}',
       count: '{n} મસ્જિદ દેખાય છે', count1: '{n} મસ્જિદ દેખાય છે', countP: '\u00a0· {p} જમાત',
-      syncLocal: 'શેર્ડ ડેટાબેઝ હજી સેટ નથી. સમય ફક્ત આ ફોનમાં સેવ થાય છે.', syncChecking: 'નવો સમય ચેક થઈ રહ્યો છે...',
-      syncLive: 'લાઈવ: બધાને આ જ સમય દેખાય છે', syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.', checkLbl: ' · ચેક: ',
+      syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: '\u00a0· આજે', subTom: '\u00a0· કાલે',
       progShare: 'શેર કરો', progShareMore: 'વધુ કાર્યક્રમો અને મસ્જિદના સમય', progBadgeToday: 'આજે કાર્યક્રમ', progBadgeTom: 'કાલે કાર્યક્રમ', progBadgeDays: '{n} દિવસમાં કાર્યક્રમ',
@@ -4483,7 +4478,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function remoteSaveLoc(key, entry) {
     if (!DB) return Promise.resolve();
     return dbFetch('/location/' + key + '.json', { method: 'PUT', body: JSON.stringify(entry) })
-      .then(function () { setSync('live', checkedAt()); }, function (e) { setSync('offline'); throw e; });
+      .then(function () { setSync('live'); }, function (e) { setSync('offline'); throw e; });
   }
   /* Shared database se sabki bhari hui locations (local wali bhi bani rehti hain) */
   function pullLocs() {
@@ -4513,19 +4508,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      Data /jamaat/<masjid-ka-slug> mein rehta hai. Page khulte hi wahan se padhta hai,
      aur local backup (localStorage) se pehle turant dikha deta hai. */
   var DB = String(FIREBASE_URL || '').trim().replace(/\/+$/, '');
-  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak masjid card par update ke button
-     aur database wala sandesh chhupe rehte hain */
-  $('sync').hidden = !DB;
+  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak masjid card par update ke button chhupe rehte hain */
   var lastPull = 0;
-var syncState = 'local', syncChecked = false;
-  function setSync(state, extra) {
-    syncState = state; syncChecked = !!extra;
-    $('sync').className = 'sync ' + state;
-    $('syncTxt').textContent = t('sync' + state.charAt(0).toUpperCase() + state.slice(1)) + (extra || '');
-  }
-  function checkedAt() {
-    var p = istNow();
-    return t('checkLbl') + (p.h % 12 || 12) + ':' + pad(p.m) + ' ' + (p.h >= 12 ? 'PM' : 'AM');
+  /* Database ka haal: 'local' (database nahi), 'checking', 'live' ya 'offline'. Sab theek ho to kuch nahi dikhta;
+     sirf jab internet / server na mile ('offline') tab ek chhota sandesh, taaki log jaanein ki waqt purane ho sakte hain */
+  var syncState = 'local';
+  function setSync(state) {
+    syncState = state;
+    $('sync').hidden = state !== 'offline';
+    $('syncTxt').textContent = state === 'offline' ? t('syncOffline') : '';
   }
   function slug(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   function dbFetch(path, opts) {
@@ -4544,7 +4535,7 @@ var syncState = 'local', syncChecked = false;
   function remoteSave(name, entry) {
     if (!DB) return Promise.resolve();
     return dbFetch('/jamaat/' + name + '.json', { method: 'PUT', body: JSON.stringify(entry) })
-      .then(function () { setSync('live', checkedAt()); }, function (e) { setSync('offline'); throw e; });
+      .then(function () { setSync('live'); }, function (e) { setSync('offline'); throw e; });
   }
   function pull() {
     if (!DB) { setSync('local'); return Promise.resolve(); }
@@ -4558,7 +4549,7 @@ var syncState = 'local', syncChecked = false;
       if (JSON.stringify(next) !== JSON.stringify(UPDATES)) {
         UPDATES = next; saveUpdates(); MASJIDS = build(); fillAreas(); render();
       }
-      setSync('live', checkedAt());
+      setSync('live');
       pullLocs();
     }, function () { setSync('offline'); });
   }
@@ -4586,7 +4577,7 @@ var syncState = 'local', syncChecked = false;
     catch (e) { dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
     document.getElementById('date').textContent = dg(dateFmt.format(new Date()));
-    setSync(syncState, syncChecked ? checkedAt() : '');
+    setSync(syncState);   /* sandesh nayi bhasha mein */
     fillAreas();
     setTitle();
     render();

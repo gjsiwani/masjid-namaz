@@ -1247,7 +1247,6 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 #u-pin { letter-spacing: .3em; }
 @media (max-width: 359.98px) { .dialog input[type="text"], .dialog input[type="password"] { padding-inline: 12px; } }
 .dialog input:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
-.dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgb(var(--warn-rgb) / .1); border: 1px solid rgb(var(--warn-rgb) / .42); color: var(--warn-fg); font-weight: 700; font-size: 1rem; }
 /* Jamaat ka waqt chunna (typing nahi): har namaz ki ek qatar; waqt dabane par neeche ghanta / minute ke button */
 .tps { display: grid; gap: 8px; margin-top: 14px; }
 .tp { border-radius: 16px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .04); }
@@ -1745,7 +1744,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <form class="dialog" id="updForm" autocomplete="off" novalidate>
       <h2 id="updTitle" data-i="updTitle">Masjid Update Karo</h2>
       <p class="loc-name" id="uName" dir="auto"></p>
-      <p class="note" data-i="updNote">Sirf wahi badlein jo is masjid mein badla hai</p>
       <div class="u-tabs" role="tablist" aria-labelledby="updTitle">
         <button type="button" class="u-tab" role="tab" id="uTabT" aria-controls="uPaneT" aria-selected="true" data-i="uTimes">Waqt</button>
         <button type="button" class="u-tab" role="tab" id="uTabL" aria-controls="uPaneL" aria-selected="false" tabindex="-1" data-i="uLoc">Location</button>
@@ -2390,7 +2388,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Theme chunein', themeGreen: 'Green', themeGreenSub: 'Gehra hara aur sunehra', themeClassic: 'Classic', themeClassicSub: 'Raat jaisa neela aur sunehra',
       themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
-      pinLbl: 'Masjid ka PIN', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', updTitle: 'Masjid Update Karo', updNote: 'Sirf wahi badlein jo is masjid mein badla hai', uTimes: 'Waqt', uLoc: 'Location',
+      pinLbl: 'Masjid ka PIN', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', updTitle: 'Masjid Update Karo', uTimes: 'Waqt', uLoc: 'Location',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', hint: 'Badalne ke liye waqt par tap karein. Maghrib ki jamat apne aap: shehar ke Maghrib ke {g} minute baad.',
       tpHour: 'Ghanta', tpMin: 'Minute', tpNone: 'Pata nahi', tpDone: 'Theek hai', tpEarly: '1 minute pehle', tpLate: '1 minute baad', pickQ: 'Dhoondhein...', pickNone: 'Kuch nahi mila',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
@@ -2440,7 +2438,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Choose a theme', themeGreen: 'Green', themeGreenSub: 'Deep green with gold', themeClassic: 'Classic', themeClassicSub: 'Night blue with gold',
       themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
-      pinLbl: 'Masjid PIN', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', updTitle: 'Update masjid', updNote: 'Change only what has changed at this masjid', uTimes: 'Times', uLoc: 'Location',
+      pinLbl: 'Masjid PIN', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', updTitle: 'Update masjid', uTimes: 'Times', uLoc: 'Location',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', hint: 'Tap a time to change it. Maghrib jamat is automatic: {g} minutes after the Maghrib time of the city.',
       tpHour: 'Hour', tpMin: 'Minute', tpNone: 'Not known', tpDone: 'Done', tpEarly: '1 minute earlier', tpLate: '1 minute later', pickQ: 'Search...', pickNone: 'Nothing found',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
@@ -2490,7 +2488,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'تھیم', themeTitle: 'تھیم منتخب کریں', themeGreen: 'سبز', themeGreenSub: 'گہرا سبز اور سنہری', themeClassic: 'کلاسک', themeClassicSub: 'رات جیسا نیلا اور سنہری',
       themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
-      pinLbl: 'مسجد کا پن', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', updTitle: 'مسجد اپڈیٹ کریں', updNote: 'صرف وہی بدلیں جو اس مسجد میں بدلا ہے', uTimes: 'اوقات', uLoc: 'لوکیشن',
+      pinLbl: 'مسجد کا پن', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', updTitle: 'مسجد اپڈیٹ کریں', uTimes: 'اوقات', uLoc: 'لوکیشن',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', hint: 'بدلنے کے لیے وقت پر ٹیپ کریں۔ مغرب کی جماعت خود بخود: شہر میں مغرب کے وقت کے {g} منٹ بعد۔',
       tpHour: 'گھنٹہ', tpMin: 'منٹ', tpNone: 'معلوم نہیں', tpDone: 'ٹھیک ہے', tpEarly: '1 منٹ پہلے', tpLate: '1 منٹ بعد', pickQ: 'تلاش کریں...', pickNone: 'کچھ نہیں ملا',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
@@ -2540,7 +2538,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'થીમ', themeTitle: 'થીમ પસંદ કરો', themeGreen: 'લીલો', themeGreenSub: 'ઘેરો લીલો અને સોનેરી', themeClassic: 'ક્લાસિક', themeClassicSub: 'રાત જેવો વાદળી અને સોનેરી',
       themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
-      pinLbl: 'મસ્જિદનો PIN', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', updTitle: 'મસ્જિદ અપડેટ કરો', updNote: 'ફક્ત એ જ બદલો જે આ મસ્જિદમાં બદલાયું છે', uTimes: 'સમય', uLoc: 'લોકેશન',
+      pinLbl: 'મસ્જિદનો PIN', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', updTitle: 'મસ્જિદ અપડેટ કરો', uTimes: 'સમય', uLoc: 'લોકેશન',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', hint: 'બદલવા માટે સમય પર ટૅપ કરો. મગરિબની જમાત આપોઆપ: શહેરમાં મગરિબના સમયના {g} મિનિટ પછી.',
       tpHour: 'કલાક', tpMin: 'મિનિટ', tpNone: 'ખબર નથી', tpDone: 'થઈ ગયું', tpEarly: '1 મિનિટ વહેલું', tpLate: '1 મિનિટ પછી', pickQ: 'શોધો...', pickNone: 'કંઈ મળ્યું નથી',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',

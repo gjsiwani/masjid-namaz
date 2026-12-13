@@ -733,15 +733,14 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .city { width: 100%; margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .citybox { width: min(100%, 380px); min-width: 0; }
 .citybox label { display: block; margin: 0 2px 6px; color: var(--text-3); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
-.citybox select {
+.pk-btn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }   /* apna dropdown: chuna hua naam + teer */
+.citybox .pk-btn {
   display: block; width: 100%; min-height: 60px; padding: 2px 46px; border: 0; border-bottom: 1.5px solid var(--accent-line); border-radius: 0;
   background: transparent var(--i-chev) no-repeat right 10px center / 18px;
-  color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.2;
-  text-align: center; text-align-last: center; text-overflow: ellipsis; -webkit-appearance: none; appearance: none; cursor: pointer;
+  color: var(--text); font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 7.4vw, 2.3rem); line-height: 1.2; text-align: center;
 }
-[dir="rtl"] .citybox select { background-position: left 10px center; }
-.citybox select:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 4px; border-radius: 10px; }
-.citybox option, .sel option { color: var(--ink); background: #fff; font-family: var(--font-body); font-size: 1rem; }
+[dir="rtl"] .citybox .pk-btn { background-position: left 10px center; }
+.citybox .pk-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 4px; border-radius: 10px; }
 .stats { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; }
 .total { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 16px; border-radius: 999px; background: rgb(var(--surf-rgb) / .45); border: 1px solid var(--line-2); color: var(--text-2); font-weight: 700; font-size: .92rem; white-space: nowrap; }
 .sync { display: flex; align-items: flex-start; justify-content: center; gap: 10px; color: var(--text-2); font-size: .86rem; line-height: 1.4; }
@@ -844,7 +843,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   -webkit-appearance: none; width: 18px; height: 18px; cursor: pointer;
   background: var(--accent-2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
-.search:focus-visible, .sel select:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
+.search:focus-visible, .sel .pk-btn:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 .near-msg { margin: 0; padding: 13px 16px; border-radius: 16px; background: rgb(var(--accent-rgb) / .1); color: var(--text); border: 1px solid var(--accent-line); font-weight: 700; font-size: 1rem; }
 .near-bar { padding: 18px; border-radius: 20px; background: linear-gradient(160deg, rgb(var(--accent-rgb) / .15), rgb(var(--fg-rgb) / .03)); border: 1px solid var(--accent-line); }
 .nb-t { color: var(--accent); font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; line-height: 1.25; text-wrap: pretty; }
@@ -874,14 +873,13 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .sel { position: relative; min-width: 0; }
 /* naam ("SORT", "AREA") box ke andar upar, chhote akshar mein: alag line ki jagah nahi lagti */
 .sel label { position: absolute; z-index: 1; top: 10px; inset-inline-start: 19px; margin: 0; pointer-events: none; color: var(--text-3); font-weight: 700; font-size: .68rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
-.sel:has(select:disabled) label { opacity: .45; }
-.sel select {
-  display: block; width: 100%; min-height: 58px; padding: 19px 46px 3px 18px; border-radius: 18px; border: 1px solid var(--line-2); color: var(--text); font: 700 1.04rem var(--font-body);
+.sel:has(.pk-btn:disabled) label { opacity: .45; }
+.sel .pk-btn {
+  display: block; width: 100%; min-height: 58px; padding: 19px 46px 3px 18px; border-radius: 18px; border: 1px solid var(--line-2); color: var(--text); font: 700 1.04rem var(--font-body); text-align: start;
   background: rgb(var(--fg-rgb) / .06) var(--i-chev) no-repeat right 16px center / 16px;
-  -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer;
 }
-[dir="rtl"] .sel select { padding: 19px 18px 3px 46px; background-position: left 16px center; }
-.sel select:disabled { opacity: .45; cursor: not-allowed; }
+[dir="rtl"] .sel .pk-btn { padding: 19px 18px 3px 46px; background-position: left 16px center; }
+.sel .pk-btn:disabled { opacity: .45; cursor: not-allowed; }
 /* neeche: rangon ka matlab, aur koi filter laga ho to "Filter hatao" */
 .tb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--text-2); font-size: .86rem; }
@@ -931,14 +929,12 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
   content: ""; position: absolute; top: 50%; inset-inline-start: 16px; width: 18px; height: 18px; margin-top: -9px; pointer-events: none;
   background: var(--accent-2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.pv-city select {
+.pv-city .pk-btn {
   display: block; max-width: 100%; min-height: 48px; padding: 0 44px; border-radius: 999px; border: 1px solid var(--accent-line); color: var(--accent-2); font: 700 1.02rem var(--font-body);
   background: rgb(var(--accent-rgb) / .1) var(--i-chev) no-repeat right 16px center / 14px;
-  -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer;
 }
-[dir="rtl"] .pv-city select { background-position: left 16px center; }
-.pv-city select:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
-.pv-city option { color: var(--ink); background: #fff; font-family: var(--font-body); font-size: 1rem; }
+[dir="rtl"] .pv-city .pk-btn { background-position: left 16px center; }
+.pv-city .pk-btn:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 .pv-count { margin: 0; color: var(--text-2); font-weight: 700; font-size: .95rem; }
 .pv-count:empty { display: none; }
 .pv-calbtn {   /* program calendar kholne ka button: shehar wale pill jaisa */
@@ -949,7 +945,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pv-calbtn:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 @media (max-width: 639.98px) {   /* phone: shehar aur Calendar ek line mein, shehar bachi hui jagah le leta hai */
   .pv-city { flex: 1 1 150px; }
-  .pv-city select { width: 100%; }
+  .pv-city .pk-btn { width: 100%; }
 }
 
 /* din ke hisaab se: har din ek hissa (tareekh, phir us din ke program) */
@@ -1245,13 +1241,12 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 }
 .dialog h2 { margin: 0 0 10px; font-weight: 700; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.01em; }
 .dialog label { display: block; margin: 16px 0 6px; font-weight: 700; font-size: 1rem; }
-.dialog input[type="text"], .dialog input[type="password"], .dialog select { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
-.dialog select { font-weight: 700; }
+.dialog input[type="text"], .dialog input[type="password"] { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
 .dialog input::placeholder { color: var(--placeholder-2); opacity: 1; }   /* bhare hue waqt (safed) se alag dikhe */
 .dialog input[type="text"] { text-overflow: ellipsis; }
 #u-pin { letter-spacing: .3em; }
 @media (max-width: 359.98px) { .dialog input[type="text"], .dialog input[type="password"] { padding-inline: 12px; } }
-.dialog input:focus-visible, .dialog select:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
+.dialog input:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
 .dialog .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: rgb(var(--warn-rgb) / .1); border: 1px solid rgb(var(--warn-rgb) / .42); color: var(--warn-fg); font-weight: 700; font-size: 1rem; }
 /* Jamaat ka waqt chunna (typing nahi): har namaz ki ek qatar; waqt dabane par neeche ghanta / minute ke button */
 .tps { display: grid; gap: 8px; margin-top: 14px; }
@@ -1284,6 +1279,9 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .ghost { min-height: 52px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 700 1.04rem var(--font-body); cursor: pointer; }
 a.ghost { display: flex; align-items: center; justify-content: center; padding: 4px 12px; text-align: center; text-decoration: none; line-height: 1.25; }
 .langs { display: grid; gap: 10px; margin-top: 14px; }
+.pick-q { margin-top: 6px; }   /* lambi list (area) mein dhoondhna */
+.pick-opt { min-height: 54px; }
+.pick-opt > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .lang-opt { min-height: 58px; padding: 0 20px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); color: var(--text); font: 700 1.14rem var(--font-body); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; }
 .lang-opt[aria-pressed="true"] { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); box-shadow: var(--accent-glow); }
 /* Theme chunne ke button: rang ka chhota namoona, naam, aur ek line mein kaisa dikhta hai */
@@ -1446,15 +1444,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .top-btn:hover { background: var(--glass-2); border-color: var(--accent-line); }
   .chip:hover:not([aria-pressed="true"]) { background: rgb(var(--fg-rgb) / .07); color: var(--text); }
   .near-btn:hover, .empty button:hover, .btn.dir:hover, .alts a:hover { filter: brightness(1.05); box-shadow: var(--accent-glow-2), inset 0 1px 0 rgba(255, 255, 255, .5); }
-  .search:hover:not(:focus), .sel select:hover:not(:disabled):not(:focus) { border-color: rgb(var(--fg-rgb) / .3); background-color: rgb(var(--fg-rgb) / .09); }
-  .citybox select:hover { border-bottom-color: var(--accent); }
+  .search:hover:not(:focus), .sel .pk-btn:hover:not(:disabled):not(:focus) { border-color: rgb(var(--fg-rgb) / .3); background-color: rgb(var(--fg-rgb) / .09); }
+  .citybox .pk-btn:hover { border-bottom-color: var(--accent); }
   .cal-btn:hover, .nz-year:hover { background: rgb(var(--accent-rgb) / .16); border-color: var(--accent-2); }
   .wq:not(.next):hover { border-color: var(--line-2); background-color: rgb(var(--fg-rgb) / .06); }
   .btn.map:hover, .btn.tedit:hover, .nb-btns button:hover, .pager button:not(:disabled):not([aria-current]):hover { background: var(--glass-2); border-color: var(--accent-line); }
   .ghost:hover, .lang-opt:hover:not([aria-pressed="true"]), .map-res button:hover, .mn-btn:hover:not(:disabled) { background: var(--glass-2); border-color: var(--accent-line); }
   .save:hover:not(:disabled) { filter: brightness(1.05); box-shadow: var(--accent-glow-2), inset 0 1px 0 rgba(255, 255, 255, .5); }
   .tab:not([aria-current="page"]):hover { color: var(--text); background-color: rgb(var(--fg-rgb) / .07); }
-  .pv-city select:hover, .pv-other button:hover, .tb-clear:hover { background-color: rgb(var(--accent-rgb) / .18); border-color: var(--accent-2); }
+  .pv-city .pk-btn:hover, .pv-other button:hover, .tb-clear:hover { background-color: rgb(var(--accent-rgb) / .18); border-color: var(--accent-2); }
   .pc-media:hover .pc-zoom { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
   .pc-link:hover, .pcal-go:hover, .pcal-next:hover { color: var(--accent); }
   .pv-calbtn:hover { background-image: linear-gradient(rgb(var(--accent-rgb) / .2), rgb(var(--accent-rgb) / .2)); border-color: var(--accent-2); }
@@ -1504,8 +1502,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .more[open]::details-content { block-size: auto; }
   .more summary::after { transition: transform .3s var(--ease-out); }
   /* buttons aur fields: rang dheere badalta hai, mouse par halka upar, dabane par halka andar */
-  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .tab, .tb-clear, .pv-other button, .pv-city select, .pv-calbtn, .pc-zoom, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
-  .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox select, .sel select, .more summary {
+  .top-btn, .near-btn, .chip, .btn, .save, .ghost, .tab, .tb-clear, .pv-other button, .pv-city .pk-btn, .pv-calbtn, .pc-zoom, .pager button, .lang-opt, .nb-btns button, .empty button, .alts a, .pop-use, .map-res button,
+  .cal-btn, .nz-year, .mn-btn, .cd, .wq, .search, .citybox .pk-btn, .sel .pk-btn, .more summary {
     transition: transform .22s var(--ease-out), background-color .25s ease, border-color .25s ease, box-shadow .25s ease, color .25s ease, filter .25s ease;
   }
   .seg-ind, .tab-ind { transition: transform .55s var(--ease-spring), width .3s var(--ease), height .3s var(--ease); }
@@ -1627,8 +1625,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     </section>
     <section class="city">
       <div class="citybox">
-        <label for="city" data-i="cityLbl">Shehar (City) chunein</label>
-        <select id="city"></select>
+        <label id="cityLbl" for="cityPick" data-i="cityLbl">Shehar (City) chunein</label>
+        <select id="city" hidden></select>
+        <button type="button" class="pk-btn" id="cityPick" aria-haspopup="dialog" aria-labelledby="cityLbl cityPick"></button>
       </div>
       <div class="stats">
         <div class="total" id="total">Total Masjids: 8</div>
@@ -1678,17 +1677,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
     <div class="selects">
       <div class="sel">
-        <label for="sort" data-i="sortLbl">Sort</label>
-        <select id="sort">
+        <label id="sortLbl" for="sortPick" data-i="sortLbl">Sort</label>
+        <select id="sort" hidden>
           <option value="order" data-i="sOrder">List Order</option>
           <option value="time" data-i="sTime">Nearest Time</option>
           <option value="name" data-i="sName">Name</option>
           <option value="area" data-i="sArea">Area</option>
         </select>
+        <button type="button" class="pk-btn" id="sortPick" aria-haspopup="dialog" aria-labelledby="sortLbl sortPick"></button>
       </div>
       <div class="sel">
-        <label for="area" data-i="areaLbl">Area</label>
-        <select id="area"><option value="all">All Areas</option></select>
+        <label id="areaLbl" for="areaPick" data-i="areaLbl">Area</label>
+        <select id="area" hidden><option value="all">All Areas</option></select>
+        <button type="button" class="pk-btn" id="areaPick" aria-haspopup="dialog" aria-labelledby="areaLbl areaPick"></button>
       </div>
     </div>
     </div>
@@ -1720,7 +1721,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <div class="pv-side">
         <p class="lead" id="pvLead"></p>
         <div class="pv-bar">
-          <div class="pv-city"><label class="vh" for="pvCity" data-i="cityLbl">Shehar (City) chunein</label><select id="pvCity"></select></div>
+          <div class="pv-city"><label class="vh" id="pvCityLbl" for="pvCityPick" data-i="cityLbl">Shehar (City) chunein</label><select id="pvCity" hidden></select><button type="button" class="pk-btn" id="pvCityPick" aria-haspopup="dialog" aria-labelledby="pvCityLbl pvCityPick"></button></div>
           <button type="button" class="pv-calbtn" id="pvCalBtn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><span data-i="calBtn">Calendar</span></button>
           <p class="pv-count" id="pvCount"></p>
         </div>
@@ -1798,6 +1799,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <h2 id="langTitle" data-i="langTitle">Language / ભાષા / زبان</h2>
       <div class="langs" id="langMain"></div>
       <div class="btn-row"><button class="ghost" type="button" id="langClose" aria-label="Close">✕</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pickBox" role="dialog" aria-modal="true" aria-labelledby="pickTitle" hidden>
+    <div class="dialog">
+      <h2 id="pickTitle"></h2>
+      <input id="pickQ" class="pick-q" type="text" autocomplete="off" placeholder="Dhoondhein..." data-ph="pickQ" data-al="pickQ" aria-label="Dhoondhein..." hidden>
+      <div class="langs pick-list" id="pickList"></div>
+      <p class="hint" id="pickNone" data-i="pickNone" hidden>Kuch nahi mila</p>
+      <div class="btn-row"><button class="ghost" type="button" id="pickClose" data-i="close">Band Karo</button></div>
     </div>
   </div>
 
@@ -2381,7 +2392,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       close: 'Band Karo',
       pinLbl: 'Masjid ka PIN', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', updTitle: 'Masjid Update Karo', updNote: 'Sirf wahi badlein jo is masjid mein badla hai', uTimes: 'Waqt', uLoc: 'Location',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', hint: 'Badalne ke liye waqt par tap karein. Maghrib ki jamat apne aap: shehar ke Maghrib ke {g} minute baad.',
-      tpHour: 'Ghanta', tpMin: 'Minute', tpNone: 'Pata nahi', tpDone: 'Theek hai', tpEarly: '1 minute pehle', tpLate: '1 minute baad',
+      tpHour: 'Ghanta', tpMin: 'Minute', tpNone: 'Pata nahi', tpDone: 'Theek hai', tpEarly: '1 minute pehle', tpLate: '1 minute baad', pickQ: 'Dhoondhein...', pickNone: 'Kuch nahi mila',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
       badRange: '{f} ka time sahi nahi lagta. {a} aur {b} ke beech hona chahiye.',
       badOrder: 'Jumuah ki 2nd jamat 1st jamat ke baad honi chahiye.', saveFail: 'Server par save nahi hua. Internet check karke dobara Save Karo.',
@@ -2431,7 +2442,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       close: 'Close',
       pinLbl: 'Masjid PIN', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', updTitle: 'Update masjid', updNote: 'Change only what has changed at this masjid', uTimes: 'Times', uLoc: 'Location',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', hint: 'Tap a time to change it. Maghrib jamat is automatic: {g} minutes after the Maghrib time of the city.',
-      tpHour: 'Hour', tpMin: 'Minute', tpNone: 'Not known', tpDone: 'Done', tpEarly: '1 minute earlier', tpLate: '1 minute later',
+      tpHour: 'Hour', tpMin: 'Minute', tpNone: 'Not known', tpDone: 'Done', tpEarly: '1 minute earlier', tpLate: '1 minute later', pickQ: 'Search...', pickNone: 'Nothing found',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
       badRange: '{f} time looks wrong. It should be between {a} and {b}.',
       badOrder: 'The 2nd Jumuah jamat should be after the 1st.', saveFail: 'Could not save to the server. Check the internet and Save again.',
@@ -2481,7 +2492,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       close: 'بند کریں',
       pinLbl: 'مسجد کا پن', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', updTitle: 'مسجد اپڈیٹ کریں', updNote: 'صرف وہی بدلیں جو اس مسجد میں بدلا ہے', uTimes: 'اوقات', uLoc: 'لوکیشن',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', hint: 'بدلنے کے لیے وقت پر ٹیپ کریں۔ مغرب کی جماعت خود بخود: شہر میں مغرب کے وقت کے {g} منٹ بعد۔',
-      tpHour: 'گھنٹہ', tpMin: 'منٹ', tpNone: 'معلوم نہیں', tpDone: 'ٹھیک ہے', tpEarly: '1 منٹ پہلے', tpLate: '1 منٹ بعد',
+      tpHour: 'گھنٹہ', tpMin: 'منٹ', tpNone: 'معلوم نہیں', tpDone: 'ٹھیک ہے', tpEarly: '1 منٹ پہلے', tpLate: '1 منٹ بعد', pickQ: 'تلاش کریں...', pickNone: 'کچھ نہیں ملا',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
       badRange: '{f} کا وقت درست نہیں لگتا۔ یہ {a} اور {b} کے درمیان ہونا چاہیے۔',
       badOrder: 'جمعہ کی دوسری جماعت پہلی جماعت کے بعد ہونی چاہیے۔', saveFail: 'سرور پر محفوظ نہیں ہوا۔ انٹرنیٹ چیک کر کے دوبارہ محفوظ کریں۔',
@@ -2531,7 +2542,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       close: 'બંધ કરો',
       pinLbl: 'મસ્જિદનો PIN', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', updTitle: 'મસ્જિદ અપડેટ કરો', updNote: 'ફક્ત એ જ બદલો જે આ મસ્જિદમાં બદલાયું છે', uTimes: 'સમય', uLoc: 'લોકેશન',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', hint: 'બદલવા માટે સમય પર ટૅપ કરો. મગરિબની જમાત આપોઆપ: શહેરમાં મગરિબના સમયના {g} મિનિટ પછી.',
-      tpHour: 'કલાક', tpMin: 'મિનિટ', tpNone: 'ખબર નથી', tpDone: 'થઈ ગયું', tpEarly: '1 મિનિટ વહેલું', tpLate: '1 મિનિટ પછી',
+      tpHour: 'કલાક', tpMin: 'મિનિટ', tpNone: 'ખબર નથી', tpDone: 'થઈ ગયું', tpEarly: '1 મિનિટ વહેલું', tpLate: '1 મિનિટ પછી', pickQ: 'શોધો...', pickNone: 'કંઈ મળ્યું નથી',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
       badRange: '{f} નો સમય ખોટો લાગે છે. તે {a} અને {b} ની વચ્ચે હોવો જોઈએ.',
       badOrder: 'જુમ્આની બીજી જમાત પહેલી જમાત પછી હોવી જોઈએ.', saveFail: 'સર્વર પર સેવ ન થયું. ઇન્ટરનેટ ચેક કરીને ફરી સેવ કરો.',
@@ -3311,6 +3322,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('nearBtn').hidden = on;
     $('nearBar').hidden = !on;
     sortEl.disabled = on; areaEl.disabled = on;
+    syncPicks();   /* har render ke aakhir mein: dropdown ke button par chuna hua naam aur band / chalu */
     $('nearMsg').hidden = !nearErr;
     $('nearMsg').textContent = nearErr ? t(nearErr) : '';
     if (!on) return;
@@ -3538,7 +3550,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (el.hasAttribute('data-share')) shareProg(+el.getAttribute('data-share'));
     else if (el.hasAttribute('data-poster')) openPoster(+el.getAttribute('data-poster'), el);
     else if (el.hasAttribute('data-go')) showMasjid(el.getAttribute('data-go'));
-    else { changeCity(el.getAttribute('data-city')); document.getElementById('pvCity').focus({ preventScroll: true }); }
+    else { changeCity(el.getAttribute('data-city')); document.getElementById('pvCityPick').focus({ preventScroll: true }); }
   });
 
   /* ---- Do hisse: Namaz aur Program. Address mein #programs = Program wala hissa. Tab dabane par page dobara nahi khulta,
@@ -3814,8 +3826,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
-  var langBox = $('langBox'), themeBox = $('themeBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; themeBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  var langBox = $('langBox'), themeBox = $('themeBox'), pickBox = $('pickBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
+  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   var updKey = '';   /* jis masjid ka form khula hai */
   function fillForm() {
     var m = findMasjid(updKey);
@@ -3950,6 +3962,64 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('pvCity').addEventListener('change', function () { changeCity($('pvCity').value); });
   setCity(cityName);
 
+  /* ---- Apna dropdown (shehar, sort, area, Program wala shehar): browser ki list ki jagah app jaisa popup, dono theme mein.
+     Asli <select> chhupa rehta hai aur value / 'change' wahi rakhta hai, isliye baaki code waisa hi chalta hai. ---- */
+  var pickFor = '';
+  function syncPicks() {
+    ['city', 'sort', 'area', 'pvCity'].forEach(function (id) {
+      var sel = document.getElementById(id), b = document.getElementById(id + 'Pick'), o = sel.options[sel.selectedIndex], txt = o ? o.textContent : '';
+      if (b.textContent !== txt) b.textContent = txt;
+      b.disabled = sel.disabled;
+    });
+  }
+  function openSel(id) {
+    var sel = $(id), many = sel.options.length > 10;
+    pickFor = id;
+    $('pickTitle').textContent = $(id + 'Lbl').textContent;
+    $('pickList').innerHTML = Array.prototype.map.call(sel.options, function (o) {
+      var on = o.value === sel.value;
+      return '<button type="button" class="lang-opt pick-opt" data-v="' + esc(o.value) + '" aria-pressed="' + on + '"><span dir="auto">' + esc(o.textContent) + '</span>' + (on ? '<span aria-hidden="true">✓</span>' : '') + '</button>';
+    }).join('');
+    $('pickQ').value = ''; $('pickQ').hidden = !many; $('pickNone').hidden = true;   /* lambi list (area) mein dhoondhne ka box */
+    openOverlay(pickBox, $('pickList').querySelector('[aria-pressed="true"]') || $('pickList').querySelector('button'));
+  }
+  function closeSel() {
+    var id = pickFor;
+    closeOverlays();
+    pickFor = '';
+    if (id) $(id + 'Pick').focus({ preventScroll: true });
+  }
+  ['city', 'sort', 'area', 'pvCity'].forEach(function (id) { $(id + 'Pick').addEventListener('click', function () { openSel(id); }); });
+  $('pickClose').addEventListener('click', closeSel);
+  $('pickList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-v]') : null;
+    if (!b) return;
+    var sel = $(pickFor), v = b.getAttribute('data-v');
+    closeSel();
+    if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    syncPicks();
+  });
+  function pickMove(e, from) {   /* teer (arrow) / Home / End se list mein upar-neeche */
+    var k = e.key;
+    if (k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'Home' && k !== 'End') return;
+    var bs = Array.prototype.filter.call($('pickList').querySelectorAll('[data-v]'), function (b) { return !b.hidden; }), i = bs.indexOf(document.activeElement);
+    if (!bs.length) return;
+    e.preventDefault();
+    if (from === 'q') { if (k === 'ArrowDown') bs[0].focus(); return; }
+    bs[k === 'Home' ? 0 : (k === 'End' ? bs.length - 1 : Math.max(0, Math.min(bs.length - 1, i + (k === 'ArrowDown' ? 1 : -1))))].focus();
+  }
+  $('pickList').addEventListener('keydown', function (e) { pickMove(e, 'list'); });
+  $('pickQ').addEventListener('keydown', function (e) { pickMove(e, 'q'); });
+  $('pickQ').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase(), n = 0;
+    Array.prototype.forEach.call($('pickList').querySelectorAll('[data-v]'), function (b) {
+      var hit = !q || b.textContent.toLowerCase().indexOf(q) > -1;
+      b.hidden = !hit; if (hit) n++;
+    });
+    $('pickNone').hidden = n > 0;
+  });
+  syncPicks();
+
   var updOpener = null;   /* jis masjid card ke button se form khula: band hone par focus wahin */
   function cancel() {
     closeOverlays();
@@ -3976,7 +4046,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!langBox.hidden) closeLang(); else if (!themeBox.hidden) closeTheme(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
+    if (!pickBox.hidden) closeSel(); else if (!langBox.hidden) closeLang(); else if (!themeBox.hidden) closeTheme(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
@@ -4097,7 +4167,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function closePcal() {
     closeOverlays();
     var b = $('pvCalBtn');
-    (b.hidden ? $('pvCity') : b).focus({ preventScroll: true });
+    (b.hidden ? $('pvCityPick') : b).focus({ preventScroll: true });
   }
   function pcalRefresh(list) {   /* calendar khula ho aur din ya program badlein (jaise raat 12 baje) */
     if (!list.length) { closePcal(); return; }

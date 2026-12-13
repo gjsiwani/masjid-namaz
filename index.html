@@ -1074,10 +1074,6 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .card.st-yellow .num { border-color: var(--warn); color: var(--warn-fg); }
 .dist { background: var(--accent-grad); color: var(--on-accent); }
 .badge { background: rgb(var(--good-rgb) / .12); border: 1px solid rgb(var(--good-rgb) / .45); color: var(--good-fg); }
-button.pill.prog { position: relative; font-family: inherit; cursor: pointer; background: rgb(var(--accent-rgb) / .14); border: 1px solid var(--accent-line); color: var(--accent-2); }
-button.pill.prog::after { content: ""; position: absolute; inset: -9px -6px; }   /* chhota nishaan, par dabane ki jagah badi */
-button.pill.prog svg { width: 14px; height: 14px; flex: none; }
-button.pill.prog.now { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
 .pc-actions .btn.share { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 .pill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
 .pill.green { background: rgb(var(--good-rgb) / .16); border: 1px solid rgb(var(--good-rgb) / .5); color: var(--good-fg); }
@@ -1093,6 +1089,23 @@ button.pill.prog.now { background: var(--accent-grad); border-color: transparent
 
 /* agli jamaat + namaz ke waqt */
 .c-body { padding: 2px 16px 16px; }
+/* Is masjid ka aane wala program (aaj / kal / kuch din mein): kab aur kya. Dabane par Program wale hisse mein wahi program */
+.prog-strip {
+  width: 100%; min-height: 60px; margin-top: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 12px;
+  border-radius: 18px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); color: var(--text);
+  font: inherit; text-align: start; cursor: pointer;
+}
+.prog-strip.now { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / .13); }   /* aaj: sunehri jhalak */
+.prog-strip:hover { border-color: var(--accent-line); }
+.ps-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--accent-rgb) / .16); color: var(--accent-2); }
+.prog-strip.now .ps-ico { background: var(--accent-grad); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.ps-ico svg { width: 20px; height: 20px; }
+.ps-txt { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ps-when { color: var(--accent-2); font-weight: 700; font-size: .82rem; line-height: 1.25; }
+.ps-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 700; font-size: .98rem; line-height: 1.3; }
+.ps-go { flex: none; display: inline-flex; color: var(--accent-2); }
+.ps-go svg { width: 18px; height: 18px; }
+[dir="rtl"] .ps-go svg { transform: scaleX(-1); }
 .c-body > .next { padding: 14px 16px; border-radius: 20px; text-align: center; background: radial-gradient(120% 140% at 50% 0%, rgb(var(--accent-rgb) / .18), transparent 62%), rgb(var(--fg-rgb) / .03); border: 1px solid rgb(var(--accent-rgb) / .24); }
 .next .lbl { display: flex; justify-content: center; align-items: center; gap: 6px; color: var(--accent-2); font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
 .next .lbl svg { width: 15px; height: 15px; flex: none; }
@@ -2934,7 +2947,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (idx === 0 && ctx.sort === 'time' && !f.none && f.st !== 'done') tags += '<span class="badge">' + esc(t('badge')) + '</span>';
     if (f.st === 'green' || f.st === 'yellow') tags += '<span class="pill ' + f.st + '"><i></i>' + esc(t('pillSoon', { p: pn(f.label), d: dur(f.d) })) + '</span>';
     if (f.st === 'done') tags += '<span class="pill done"><i></i>' + esc(t('pillDone', { p: pn(f.label) })) + '</span>';
-    if (ctx.pb && ctx.pb[m.key]) tags += progBadge(ctx.pb[m.key]);
     if (isStale(m)) tags += '<span class="stale">' + esc(t('stale')) + '</span>';
     var nextBox = n
       ? '<div class="next"><div class="lbl">' + ICON.clock + '<span>' + esc(t('nextLbl')) + '</span></div>' +
@@ -2947,7 +2959,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
       (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
-      '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div></div>' +
+      '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div>' + (ctx.pb && ctx.pb[m.key] ? progStrip(ctx.pb[m.key]) : '') + '</div>' +
       moreHTML(m, ctx.open[m.key]) +
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
@@ -3494,11 +3506,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
     return out;
   }
-  function progBadge(x) {
-    var txt = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
-    return '<button type="button" class="pill prog' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '" aria-label="' + esc(txt + ': ' + x.p.title) + '">' + ICO_CAL + '<span>' + esc(txt) + '</span></button>';
+  function progStrip(x) {   /* masjid card ke neeche: "Program aaj · Isha ke baad" + program ka naam */
+    var when = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
+    if (x.p.time) when += DOT + x.p.time;
+    return '<button type="button" class="prog-strip' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '">' +
+      '<span class="ps-ico">' + ICO_CAL + '</span>' +
+      '<span class="ps-txt"><span class="ps-when">' + esc(when) + '</span><span class="ps-title" dir="auto">' + esc(x.p.title) + '</span></span>' +
+      '<span class="ps-go">' + ICO_GO + '</span></button>';
   }
-  listEl.addEventListener('click', function (e) {   /* masjid card ka program nishaan: Program wale hisse mein wahi program */
+  listEl.addEventListener('click', function (e) {   /* masjid card ki program patti: Program wale hisse mein wahi program */
     var b = e.target.closest ? e.target.closest('[data-pgo]') : null;
     if (!b) return;
     var i = +b.getAttribute('data-pgo'), pr = PROGRAMS[i];

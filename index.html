@@ -3731,7 +3731,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     renderProgBanner();
     showDates();
     renderToday();
-    showAllDone(mode === 'all' ? PRAYERS : [mode], now, on ? pool : cityMasjids());
+    showAllDone(mode === 'all' ? PRAYERS : [mode], now, cityMasjids());   /* sab masjid ginte hain, "Near me" mein bhi: jin masjidon ki location nahi, unki jamaat baaki ho to "sab masjidon mein ho gayi" na kahe */
     countEl.textContent = rows.length ? (pages > 1 ? t('countRange', { a: ctx.first + 1, b: Math.min(rows.length, ctx.first + size), n: rows.length }) : tn('count', rows.length, { n: rows.length })) +
       (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     renderPager(page, pages, cols === 1);

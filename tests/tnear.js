@@ -143,6 +143,21 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('leaflet fail -> map hidden, message, GPS+paste remain', !(await pg.isVisible('#mapTools')) && (await pg.textContent('#mapHint')).length > 10 && await pg.isVisible('#locPaste') && await pg.isVisible('#locGpsBtn'), await pg.textContent('#mapHint'));
   await pg.fill('#locPaste', '19.14, 77.32'); chk('paste still works w/o map', !(await pg.isDisabled('#locSave')));
   await pg.ctx.close();
+  {   // 1:52 PM on a Sunday in Nanded: Masjid E Suleman (no location yet) still has Zuhr at 2:15 PM, so "Near me" must not say Zuhr is over at all masjids
+    const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, geolocation: { latitude: 19.1527, longitude: 77.3281 }, permissions: ['geolocation'] });
+    await ctx.clock.install({ time: new Date('2026-12-13T08:22:00Z') });
+    await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
+    await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
+    await ctx.route('https://fb.example.com/**', fbMock);
+    const pg = await ctx.newPage(); await pg.goto(URL); await pg.waitForTimeout(500);
+    const state = () => pg.evaluate(() => ({ banner: document.getElementById('allDone').hidden ? '' : document.getElementById('allDone').textContent, cards: Array.prototype.map.call(document.querySelectorAll('#list .card'), c => c.textContent.replace(/\s+/g, ' ')).join(' | ') }));
+    const off = await state();
+    chk('1:52 PM, all masjids: some masjid still has Zuhr coming, no "over" banner', /Zuhr in \d+ min/.test(off.cards) && !off.banner, off);
+    await pg.click('#nearBtn'); await pg.waitForTimeout(900);
+    const on = await state();
+    chk('1:52 PM, Near me: banner does not claim Zuhr is over at all masjids (masjids without a location still count)', !/over at all/.test(on.banner), on.banner);
+    await ctx.close();
+  }
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;
 })();

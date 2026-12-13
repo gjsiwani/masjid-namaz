@@ -98,9 +98,6 @@
   --tsh-tag: 0 2px 16px rgba(0, 0, 0, .35);
   --tsh-time: 0 6px 34px rgba(0, 0, 0, .5);
   --tsh-tz: 0 2px 12px rgba(0, 0, 0, .6);
-  --wq-bg: linear-gradient(180deg, rgb(var(--fg-rgb) / .1), rgb(var(--fg-rgb) / .035) 75%), rgb(var(--surf-rgb) / .55);   /* aaj ke namaz ke tile */
-  --wq-past-bg: rgb(var(--surf-rgb) / .5);
-  --past-op: .66;              /* beete waqt ke tile ka text kitna halka */
   --zoom-bg: rgb(var(--surf-rgb) / .78);   /* poster par "poster dekhein" ki pill */
 
   /* ---- Green theme (sabke liye pehle se), raat: gehra hara aasmaan aur sataah, Classic jaisa sunehra (sunehre par gehra hara text) ---- */
@@ -218,9 +215,6 @@
   --tsh-tag: none;
   --tsh-time: none;
   --tsh-tz: none;
-  --wq-bg: linear-gradient(180deg, rgb(var(--surf3-rgb) / .95), rgb(var(--surf-rgb) / .72) 75%);
-  --wq-past-bg: rgb(var(--surf-rgb) / .4);
-  --past-op: .9;
   --zoom-bg: rgb(var(--surf-rgb) / .94);
 
   /* ---- Green theme, din: halka hara aasmaan, halki hari sataah (bilkul safed nahi), Classic jaisa sunehra ---- */
@@ -754,8 +748,15 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .sd { width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; flex: none; background: var(--idle); }
 .sync.offline .sd { background: var(--warn); }
 
-/* ---- Aaj ke namaz ke waqt (start times): masjid ki khidkiyan, agla waqt roshan ---- */
-.namaz { min-width: 0; display: flex; flex-direction: column; }
+/* ---- Aaj ke namaz ke waqt (start times): thos card (masjid card ke rang), andar masjid ki khidkiyan, agla waqt roshan ---- */
+.namaz {
+  position: relative; min-width: 0; display: flex; flex-direction: column; color: var(--text);
+  padding: 20px 16px 18px; border-radius: var(--r-xl); border: 1px solid rgb(var(--fg-rgb) / .13);
+  background: linear-gradient(180deg, var(--card-1) 0%, var(--card-2) 42%, var(--card-3) 100%);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+.namaz::before { content: ""; position: absolute; top: -1px; left: 32px; right: 32px; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--orn), transparent); opacity: .8; }   /* upar sunehri patli lakeer */
+@media (min-width: 768px) { .namaz { padding: 24px; } }
 .nz-head { margin: 0 2px 18px; }
 .nz-title { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 700; font-size: clamp(1.55rem, 5.6vw, 2rem); line-height: 1.15; letter-spacing: -.01em; }
 .nz-city { display: inline-flex; align-items: center; min-height: 30px; padding: 3px 12px; border-radius: 999px; background: rgb(var(--accent-rgb) / .12); border: 1px solid var(--accent-line); color: var(--accent-2); font: 700 .84rem/1.2 var(--font-body); letter-spacing: 0; }
@@ -765,16 +766,16 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .wq {
   position: relative; min-width: 0; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
   padding: 30px 4px 16px; text-align: center; border-radius: 50% 50% 16px 16px / 44px 44px 16px 16px;
-  background: var(--wq-bg);
-  border: 1px solid rgb(var(--fg-rgb) / .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  background: var(--cell);
+  border: 1px solid rgb(var(--fg-rgb) / .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .wq-n { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text-2); font-weight: 700; font-size: .86rem; line-height: 1.2; }
 .wq-n svg { width: 20px; height: 20px; color: var(--accent-2); }
 .wq-t { font-family: var(--font-num); font-weight: 600; font-size: clamp(1.12rem, 4.8vw, 1.36rem); font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; unicode-bidi: isolate; color: var(--text); letter-spacing: -.01em; }
 .wq-t .ap { font-size: .62em; font-weight: 600; letter-spacing: .04em; }
 .wq-note { color: var(--on-accent); font-size: .8rem; font-weight: 800; }
-.wq.past { background: var(--wq-past-bg); border-color: rgb(var(--fg-rgb) / .07); }
-.wq.past .wq-n, .wq.past .wq-t { opacity: var(--past-op); }   /* is waqt ka shuru ho chuka (halka, par padhne layak) */
+.wq.past { background: var(--cell-done); }   /* is waqt ka shuru ho chuka: halka nahi, ✓ ke saath (masjid card jaisa) */
+.wq-ck { display: inline-flex; align-items: center; justify-content: center; height: 20px; color: var(--good); font-weight: 800; font-size: 1.05rem; line-height: 1; }
 .wq.next { border-color: transparent; background: var(--next-bg); box-shadow: 0 0 0 1px var(--next-ring), 0 0 50px -8px var(--next-glow), inset 0 1px 0 rgba(255, 255, 255, .6); }
 .wq.next .wq-n, .wq.next .wq-n svg, .wq.next .wq-t { color: var(--on-accent); }
 .wq-bar { position: absolute; inset-inline: 16px; bottom: 8px; height: 3px; border-radius: 3px; background: rgb(var(--on-accent-rgb) / .18); overflow: hidden; }   /* agle waqt tak kitna samay beeta */
@@ -3136,7 +3137,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function waqtTiles(times, next, note, nowMin, prog) {
     return WAQT.map(function (k, i) {
       var past = nowMin != null && k !== next && times[k] <= nowMin;
-      return '<div class="wq' + (k === next ? ' next' : '') + (past ? ' past' : '') + '" data-k="' + k + '" style="--i: ' + i + '"><span class="wq-n">' + ICON[k] + '<span>' + esc(t(WAQT_KEY[k])) + '</span></span>' +
+      return '<div class="wq' + (k === next ? ' next' : '') + (past ? ' past' : '') + '" data-k="' + k + '" style="--i: ' + i + '"><span class="wq-n">' + (past ? '<span class="wq-ck" aria-hidden="true">✓</span>' : ICON[k]) + '<span>' + esc(t(WAQT_KEY[k])) + '</span></span>' +
         '<span class="wq-t">' + html12(hm(times[k])) + '</span>' + (k === next && note ? '<span class="wq-note">' + esc(note) + '</span>' : '') +
         (k === next && prog != null ? '<span class="wq-bar" aria-hidden="true"><i style="--p: ' + prog.toFixed(3) + '"></i></span>' : '') + '</div>';
     }).join('');

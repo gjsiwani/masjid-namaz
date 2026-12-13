@@ -1737,11 +1737,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <label for="u-area" data-i="areaLbl2">Area / Location</label>
       <input id="u-area" type="text" placeholder="Jaise: Laxmi Nagar" data-ph="areaPh" autocomplete="off" maxlength="80">
       <div id="pinRow"><label for="u-pin" data-i="pinLbl">Masjid ka PIN</label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
-      <label for="u-by" data-i="byLbl">Aapka naam (optional)</label>
-      <input id="u-by" type="text" autocomplete="off" maxlength="40">
       <div class="err" id="uMsg" role="alert"></div>
       <div class="btn-row">
-        <button class="ghost" type="button" id="uUndo" data-i="undo" hidden>Pichla time wapas lao</button>
         <button class="save" type="submit" id="uSave" data-i="save">Save Karo</button>
         <button class="ghost" type="button" id="updCancel" data-i="close">Band Karo</button>
       </div>
@@ -2365,7 +2362,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Theme chunein', themeGreen: 'Green', themeGreenSub: 'Gehra hara aur sunehra', themeClassic: 'Classic', themeClassicSub: 'Raat jaisa neela aur sunehra',
       themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
-      pinLbl: 'Masjid ka PIN', byLbl: 'Aapka naam (optional)', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', undo: 'Pichla time wapas lao', undoOk: '{m} ka pichla time wapas aa gaya.', updBy: ' | {n} ne badla', updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
+      pinLbl: 'Masjid ka PIN', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', updTitle: 'Timings Update Karo', updNote: 'Sirf Masjid ka time badlo, baaki kuch mat chhedo', pickM: 'Masjid chunein',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM ya -', hint: 'Time aise likhein: 5:10 PM. Pata na ho to "-" likhein. Maghrib ki jamat apne aap: shehar ke Maghrib ke {g} minute baad.',
       areaLbl2: 'Area / Location', areaPh: 'Jaise: Laxmi Nagar', save: 'Save Karo', saving: 'Save ho raha hai...',
       badTime: '{f} ka time sahi nahi hai. Aise likhein: 5:10 PM', badRange: '{f} ka time sahi nahi lagta. {a} aur {b} ke beech hona chahiye.',
@@ -2414,7 +2411,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'Theme', themeTitle: 'Choose a theme', themeGreen: 'Green', themeGreenSub: 'Deep green with gold', themeClassic: 'Classic', themeClassicSub: 'Night blue with gold',
       themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
-      pinLbl: 'Masjid PIN', byLbl: 'Your name (optional)', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', undo: 'Bring back the previous time', undoOk: 'Previous time is back for {m}.', updBy: ' | changed by {n}', updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
+      pinLbl: 'Masjid PIN', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', updTitle: 'Update Timings', updNote: 'Change only the masjid time, do not touch anything else', pickM: 'Choose masjid',
       j1: 'Jumuah (1st Jamat)', j2: 'Jumuah (2nd Jamat)', j2ph: '2:40 PM or -', hint: 'Write time like: 5:10 PM. Write "-" if not known. Maghrib jamat is automatic: {g} minutes after the Maghrib time of the city.',
       areaLbl2: 'Area / Location', areaPh: 'Example: Laxmi Nagar', save: 'Save', saving: 'Saving...',
       badTime: '{f} time is not valid. Write it like: 5:10 PM', badRange: '{f} time looks wrong. It should be between {a} and {b}.',
@@ -2463,7 +2460,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'تھیم', themeTitle: 'تھیم منتخب کریں', themeGreen: 'سبز', themeGreenSub: 'گہرا سبز اور سنہری', themeClassic: 'کلاسک', themeClassicSub: 'رات جیسا نیلا اور سنہری',
       themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
-      pinLbl: 'مسجد کا پن', byLbl: 'آپ کا نام (اختیاری)', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', undo: 'پچھلا وقت واپس لائیں', undoOk: '{m} کا پچھلا وقت واپس آ گیا۔', updBy: ' | {n} نے بدلا', updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
+      pinLbl: 'مسجد کا پن', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', updTitle: 'اوقات اپڈیٹ کریں', updNote: 'صرف مسجد کا وقت بدلیں، باقی کچھ نہ چھیڑیں', pickM: 'مسجد منتخب کریں',
       j1: 'جمعہ (پہلی جماعت)', j2: 'جمعہ (دوسری جماعت)', j2ph: '2:40 PM یا -', hint: 'وقت اس طرح لکھیں: 5:10 PM۔ معلوم نہ ہو تو "-" لکھیں۔ مغرب کی جماعت خود بخود: شہر میں مغرب کے وقت کے {g} منٹ بعد۔',
       areaLbl2: 'علاقہ / مقام', areaPh: 'مثلاً: Laxmi Nagar', save: 'محفوظ کریں', saving: 'محفوظ ہو رہا ہے...',
       badTime: '{f} کا وقت درست نہیں ہے۔ اس طرح لکھیں: 5:10 PM', badRange: '{f} کا وقت درست نہیں لگتا۔ یہ {a} اور {b} کے درمیان ہونا چاہیے۔',
@@ -2512,7 +2509,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       themeBtn: 'થીમ', themeTitle: 'થીમ પસંદ કરો', themeGreen: 'લીલો', themeGreenSub: 'ઘેરો લીલો અને સોનેરી', themeClassic: 'ક્લાસિક', themeClassicSub: 'રાત જેવો વાદળી અને સોનેરી',
       themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
-      pinLbl: 'મસ્જિદનો PIN', byLbl: 'તમારું નામ (વૈકલ્પિક)', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', undo: 'પાછલો સમય પાછો લાવો', undoOk: '{m} નો પાછલો સમય પાછો આવી ગયો.', updBy: ' | {n} એ બદલ્યું', updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
+      pinLbl: 'મસ્જિદનો PIN', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', updTitle: 'સમય અપડેટ કરો', updNote: 'ફક્ત મસ્જિદનો સમય બદલો, બીજું કંઈ બદલશો નહીં', pickM: 'મસ્જિદ પસંદ કરો',
       j1: 'જુમ્આ (પહેલી જમાત)', j2: 'જુમ્આ (બીજી જમાત)', j2ph: '2:40 PM અથવા -', hint: 'સમય આ રીતે લખો: 5:10 PM. ખબર ન હોય તો "-" લખો. મગરિબની જમાત આપોઆપ: શહેરમાં મગરિબના સમયના {g} મિનિટ પછી.',
       areaLbl2: 'વિસ્તાર / સ્થાન', areaPh: 'જેમ કે: Laxmi Nagar', save: 'સેવ કરો', saving: 'સેવ થઈ રહ્યું છે...',
       badTime: '{f} નો સમય સાચો નથી. આ રીતે લખો: 5:10 PM', badRange: '{f} નો સમય ખોટો લાગે છે. તે {a} અને {b} ની વચ્ચે હોવો જોઈએ.',
@@ -3011,7 +3008,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       m.jumuahList = b.jumuahList.slice();
       m.updatedAt = b.updatedAt || 0;
       m.updatedDayOnly = !!b.updatedDayOnly;
-      m.updatedBy = '';
       var lc = LOCS[b.key];
       if (okLoc(lc) && !okLL(b.lat, b.lng)) { m.lat = lc.lat; m.lng = lc.lng; }
       var u = UPDATES[b.key];
@@ -3020,7 +3016,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         m.jumuahList = [tv(u.jumuah), tv(u.jumuah2)].filter(Boolean);
         if (u.area) m.area = String(u.area);
         m.updatedAt = +u.at || 0;
-        m.updatedBy = u.by ? String(u.by).slice(0, 40) : '';
         m.updatedDayOnly = false;
       }
       return m;
@@ -3052,7 +3047,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function footHTML(m) {
     if (!m.updatedAt) return '';
-    return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '') + (m.updatedBy ? t('updBy', { n: m.updatedBy }) : '')) + '</span></div>';
+    return '<div class="card-foot"><span class="upd">' + esc(t('lastUpd', { t: updatedText(m) }) + (isStale(m) ? t('daysAgo', { n: ageDays(m.updatedAt) }) : '')) + '</span></div>';
   }
 
   /* =====================================================================
@@ -3833,9 +3828,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uMsg').textContent = '';
     $('u-pin').value = '';
     $('pinRow').hidden = pinKnown(m.key);
-    var us = UPDATES[m.key];
-    $('uUndo').hidden = !(us && us.prev && validUpdate(us.prev));
-    try { $('u-by').value = localStorage.getItem('mjt-by') || ''; } catch (e) { /* theek hai */ }
   }
   function toast(msg) {
     $('toastMsg').textContent = msg;
@@ -4174,18 +4166,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       $('u-' + wrong.k).focus();
       return;
     }
-    var by = $('u-by').value.trim().slice(0, 40);
-    try { localStorage.setItem('mjt-by', by); } catch (e1) { /* theek hai */ }
-    var entry = { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: $('u-area').value.trim() || base.area, at: Date.now(), by: by, prev: snapOf(findMasjid(name)) };
+    var entry = { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: $('u-area').value.trim() || base.area, at: Date.now() };
     saveEntry(name, entry, 'toastOk', $('uSave'));
   });
 
-  /* Badlav se pehle ka time (ek baar peeche jaane ke liye) */
-  function snapOf(m) {
-    var t0 = {};
-    STORED.forEach(function (p) { t0[p] = m.t[p] || '-'; });
-    return { t: t0, jumuah: m.jumuahList[0] || '-', jumuah2: m.jumuahList[1] || '-', area: m.area, at: m.updatedAt || 0, by: m.updatedBy || '' };
-  }
   /* PIN pehle, phir shared database mein save, tabhi card badalta hai. Kuch fail ho to kuch nahi badalta. */
   function saveEntry(name, entry, msgKey, btn) {
     var txt = btn.textContent;
@@ -4209,13 +4193,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (e && e.pin && !$('pinRow').hidden) $('u-pin').focus();
     }).then(function () { btn.disabled = false; btn.textContent = txt; });
   }
-  $('uUndo').addEventListener('click', function () {
-    $('uMsg').textContent = '';
-    var name = $('uMasjid').value, u = UPDATES[name];
-    if (!u || !validUpdate(u.prev) || !findMasjid(name)) return;
-    var pv = u.prev, by = $('u-by').value.trim().slice(0, 40);
-    saveEntry(name, { name: u.name, t: pv.t, jumuah: pv.jumuah, jumuah2: pv.jumuah2, area: pv.area || u.area, at: Date.now(), by: by, prev: snapOf(findMasjid(name)) }, 'undoOk', $('uUndo'));
-  });
 
 
   /* ---- "Mere paas ki masjid" (geolocation) ---- */

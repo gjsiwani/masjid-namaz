@@ -99,7 +99,7 @@ const wrapped = sels => {
     const pg = await page({ w: 360 });
     await pg.click('#nearBtn'); await pg.waitForTimeout(600);
     const title = await pg.$eval('#nearT', e => e.textContent);
-    chk('near me title keeps the count with its words ("you (1)")', title.includes('you\u00a0(1)'), title);
+    chk('near me title keeps the count with its words ("you (20)")', /you\u00a0\(\d+\)/.test(title), title);   /* any number: masjids keep getting a location */
     await pg.done();
   }
 

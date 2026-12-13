@@ -1077,12 +1077,6 @@ button.pill.prog { position: relative; font-family: inherit; cursor: pointer; ba
 button.pill.prog::after { content: ""; position: absolute; inset: -9px -6px; }   /* chhota nishaan, par dabane ki jagah badi */
 button.pill.prog svg { width: 14px; height: 14px; flex: none; }
 button.pill.prog.now { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
-.prog-banner { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 12px 16px; min-height: 48px; border-radius: 16px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .12); color: var(--text); text-decoration: none; font-weight: 700; line-height: 1.3; }
-.prog-banner[hidden] { display: none; }
-.prog-banner > svg { width: 20px; height: 20px; flex: none; color: var(--accent-2); }
-.prog-banner .pb-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.prog-banner .pb-go { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-2); white-space: nowrap; }
-.prog-banner .pb-go svg { width: 16px; height: 16px; }
 .pc-actions .btn.share { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 .pill i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
 .pill.green { background: rgb(var(--good-rgb) / .16); border: 1px solid rgb(var(--good-rgb) / .5); color: var(--good-fg); }
@@ -1623,8 +1617,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     <h1 data-i="h1">Abhi Kahan Jamat Milegi?</h1>
     <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.</p>
   </div>
-
-  <a class="prog-banner" id="progBanner" href="#programs" hidden></a>
 
   <section class="panel toolbar" data-reveal="fade">
     <div class="tb-top">
@@ -2345,7 +2337,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Sabse jaldi jamat', pillSoon: '{p} jamat {d} mein', pillDone: '{p} ki jamat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· aaj', subTom: '\u00a0· kal',
       progShare: 'Share karein', progShareMore: 'Aur programs aur masjid ke waqt', progBadgeToday: 'Program aaj', progBadgeTom: 'Program kal', progBadgeDays: 'Program {n} din mein',
-      progBanner: 'Aaj {c} mein {n} programs hain', progBanner1: 'Aaj {c} mein 1 program hai', progBannerGo: 'Dekhein',
       progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein',
       tabNav: 'Hisse', tabNamaz: 'Namaz', tabProg: 'Program', tabSoon: 'agle {d} din mein {n}',
       progEyebrow: 'Masjidon mein', progLead: '{c} ki masjidon mein zikr ki mehfil, bayan aur jalsa: tareekh, waqt aur jagah ke saath.',
@@ -2396,7 +2387,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'Earliest jamat', pillSoon: '{p} jamat in {d}', pillDone: '{p} jamat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· today', subTom: '\u00a0· tomorrow',
       progShare: 'Share', progShareMore: 'More programs and masjid timings', progBadgeToday: 'Program today', progBadgeTom: 'Program tomorrow', progBadgeDays: 'Program in {n} days',
-      progBanner: '{n} programs today in {c}', progBanner1: '1 program today in {c}', progBannerGo: 'View',
       progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message',
       tabNav: 'Sections', tabNamaz: 'Namaz', tabProg: 'Programs', tabSoon: '{n} in the next {d} days',
       progEyebrow: 'At the masajid', progLead: 'Zikr gatherings, bayans and jalsas at the masajid of {c}, with the date, time and place.',
@@ -2447,7 +2437,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
       progShare: 'شیئر کریں', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
-      progBanner: 'آج {c} میں {n} پروگرام ہیں', progBanner1: 'آج {c} میں 1 پروگرام ہے', progBannerGo: 'دیکھیں',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
       tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
       progEyebrow: 'مساجد میں', progLead: '{c} کی مساجد میں ذکر کی محفلیں، بیان اور جلسے: تاریخ، وقت اور جگہ کے ساتھ۔',
@@ -2498,7 +2487,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: '\u00a0· આજે', subTom: '\u00a0· કાલે',
       progShare: 'શેર કરો', progShareMore: 'વધુ કાર્યક્રમો અને મસ્જિદના સમય', progBadgeToday: 'આજે કાર્યક્રમ', progBadgeTom: 'કાલે કાર્યક્રમ', progBadgeDays: '{n} દિવસમાં કાર્યક્રમ',
-      progBanner: 'આજે {c}માં {n} કાર્યક્રમ છે', progBanner1: 'આજે {c}માં 1 કાર્યક્રમ છે', progBannerGo: 'જુઓ',
       progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો',
       tabNav: 'વિભાગો', tabNamaz: 'નમાજ', tabProg: 'કાર્યક્રમો', tabSoon: 'આગામી {d} દિવસમાં {n}',
       progEyebrow: 'મસ્જિદોમાં', progLead: '{c} ની મસ્જિદોમાં ઝિક્રની મહેફિલ, બયાન અને જલસા: તારીખ, સમય અને જગ્યા સાથે.',
@@ -3522,12 +3510,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var txt = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
     return '<button type="button" class="pill prog' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '" aria-label="' + esc(txt + ': ' + x.p.title) + '">' + ICO_CAL + '<span>' + esc(txt) + '</span></button>';
   }
-  function renderProgBanner() {
-    var el = document.getElementById('progBanner'), n = upcomingPrograms(cityName).filter(function (x) { return x.days === 0; }).length;
-    el.hidden = !n;
-    el.innerHTML = n ? ICO_CAL + '<span class="pb-txt">' + esc(tn('progBanner', n, { n: dg(n), c: cityObj().name })) + '</span><span class="pb-go">' + esc(t('progBannerGo')) + ICO_GO + '</span>' : '';
-  }
-  document.getElementById('progBanner').addEventListener('click', function (e) { e.preventDefault(); goView('programs'); });
   listEl.addEventListener('click', function (e) {   /* masjid card ka program nishaan: Program wale hisse mein wahi program */
     var b = e.target.closest ? e.target.closest('[data-pgo]') : null;
     if (!b) return;
@@ -3706,7 +3688,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     restoreFocus(keep.focus);
     emptyEl.hidden = rows.length > 0 || (on && !pool.length);
     renderProgView();
-    renderProgBanner();
     showDates();
     renderToday();
     showAllDone(mode === 'all' ? PRAYERS : [mode], now, cityMasjids());   /* sab masjid ginte hain, "Near me" mein bhi: jin masjidon ki location nahi, unki jamaat baaki ho to "sab masjidon mein ho gayi" na kahe */

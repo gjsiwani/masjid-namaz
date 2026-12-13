@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { PAGE_URL, out, eachPage } = require('./helpers');
+const { PAGE_URL, out, eachPage, pick } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, deviceScaleFactor: 1 });
@@ -20,16 +20,15 @@ const { PAGE_URL, out, eachPage } = require('./helpers');
   });
   console.log('NANDED', JSON.stringify(await st()));
   await pg.screenshot({ path: out('c_nanded.png') });
-  await pg.selectOption('#city', 'Mumbra');
-  await pg.waitForTimeout(300);
+  await pick(pg, 'city', 'Mumbra');
+  await pg.waitForTimeout(150);
   console.log('MUMBRA', JSON.stringify(await st()));
   const txt = await listText();
   console.log('To be confirmed x', (txt.match(/To be confirmed/g) || []).length, '| 1st', txt.includes('1st'), '2nd', txt.includes('2nd'));
   await pg.screenshot({ path: out('c_mumbra.png'), fullPage: false });
   await pg.reload(); await pg.waitForTimeout(300);
   console.log('RELOAD remembers', (await pg.inputValue('#city')));
-  await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(200);
-  await pg.evaluate(() => document.getElementById('adminBtn').click()); await pg.waitForTimeout(200);   // the button is hidden until the shared database is set up
+  await pick(pg, 'city', 'Nanded');
   console.log('ERRORS', JSON.stringify(errs));
   process.exitCode = errs.length ? 1 : 0;
   await b.close();

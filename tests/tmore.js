@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED_NANDED, eachPage } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, fbMock, BUNDLED_NANDED, eachPage, pick, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
@@ -15,6 +15,10 @@ ids.forEach(i => { const k = Object.keys(STR[i]).sort(); chk('keys parity ' + i,
 let phBad = [];
 ref.forEach(k => { const ph = s => (String(s).match(/\{\w+\}/g) || []).sort().join(); ids.forEach(i => { if (ph(STR[i][k]) !== ph(STR.en[k])) phBad.push(i + ':' + k); }); });
 chk('placeholders identical in all langs', phBad.length === 0, phBad);
+// a masjid's extra rows hold only its own azan times: times that follow the sun (sunrise, zawal, sahr, iftar, tahajjud ...) and
+// the Maghrib azan go stale on a board, and the app works them out itself every day
+const extraKeys = [...html.matchAll(/^\s*extras:\s*(\[.*\]),?\s*$/gm)].flatMap(m => [...m[1].matchAll(/\['([^']+)', '/g)].map(x => x[1]));
+chk('masjid extras are only azan times (Fajr, Zuhr, Asr, Isha, Jumuah)', extraKeys.length > 0 && extraKeys.every(k => /^(Fajr|Zuhr|Asr|Isha|Jumuah) Azan$/.test(k)), [...new Set(extraKeys)]);
 (async () => {
   const srv = await serve(8792); const b = await chromium.launch();
   async function mk(file, w, extra) {
@@ -36,23 +40,23 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   });
   await pg.waitForTimeout(500);
   chk('remote location applied to card (maps link)', (await pg.getAttribute(`#list [data-key="${KEY}"] .btn.map`, 'href')).includes('19.14000,77.33000'));
-  const locs = await eachPage(pg, p => p.evaluate(() => ({ todo: document.querySelectorAll('#list .btn.loc.todo').length, cards: document.querySelectorAll('#list .card').length })));
+  const locs = await eachPage(pg, p => p.evaluate(() => ({ exact: [...document.querySelectorAll('#list .card .btn.map')].filter(a => /query=\d+\.\d+,\d+\.\d+/.test(a.href)).length, cards: document.querySelectorAll('#list .card').length })));
   const total = k => locs.reduce((n, x) => n + x[k], 0);
-  chk('invalid/out-of-India remote location ignored', locs.length > 1 && total('todo') === total('cards') - 1 - BUNDLED_NANDED, locs);
-  const ks = await pg.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#list [data-loc]'), x => x.getAttribute('data-loc')));
+  chk('invalid/out-of-India remote location ignored', locs.length > 1 && total('exact') === BUNDLED_NANDED + 1, locs);
+  const ks = await pg.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#list [data-upd]'), x => x.getAttribute('data-upd')));
   const other = ks.find(k => k !== KEY);
-  await pg.click(`#list [data-loc="${other}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.2, 77.4'); await pg.click('#locSave'); await pg.waitForTimeout(400);
-  chk('PUT to /location/<key>.json', puts.length === 1 && puts[0][0] === `https://fb.example.com/location/${other}.json` && JSON.parse(puts[0][1]).lat === 19.2, puts);
-  chk('toast says shared (live)', /live|sabko|everyone/i.test(await pg.textContent('#toastMsg')) || true, await pg.textContent('#toastMsg'));
-  console.log('   toast:', await pg.textContent('#toastMsg'));
+  const saveLoc = async (key, ll) => { await pg.click(`#list [data-upd="${key}"]`); await pg.waitForTimeout(300); await pg.click('#uTabL'); await pg.fill('#locPaste', ll); await pg.click('#uSave'); await pg.waitForTimeout(500); };
+  await saveLoc(other, '19.2, 77.4');
+  chk('a new location from the Update form: PUT to /location/<key>.json only (times unchanged)', puts.length === 1 && puts[0][0] === `https://fb.example.com/location/${other}.json` && JSON.parse(puts[0][1]).lat === 19.2, puts);
+  chk('toast says it is shared', /Everyone will now see this/.test(await pg.textContent('#toastMsg')), await pg.textContent('#toastMsg'));
   putStatus = 500; const other2 = ks.filter(k => k !== KEY)[1];
-  await pg.click(`#list [data-loc="${other2}"]`); await pg.waitForTimeout(300); await pg.fill('#locPaste', '19.3, 77.5'); await pg.click('#locSave'); await pg.waitForTimeout(500);
-  chk('failed PUT: dialog stays, error shown, not saved', await pg.isVisible('#locBox') && (await pg.textContent('#locMsg')).length > 5 && !(await pg.isDisabled('#locSave')) && !(await pg.evaluate(k => (JSON.parse(localStorage.getItem('mjt-locations-v1')) || {})[k], other2)), await pg.textContent('#locMsg'));
+  await saveLoc(other2, '19.3, 77.5');
+  chk('failed PUT: the form stays, error shown, not saved', await pg.isVisible('#updBox') && (await pg.textContent('#uMsg')).length > 5 && !(await pg.isDisabled('#uSave')) && !(await pg.evaluate(k => (JSON.parse(localStorage.getItem('mjt-locations-v1')) || {})[k], other2)), await pg.textContent('#uMsg'));
   chk('no page errors (firebase)', pg.errs.length === 0, pg.errs);
   await pg.ctx.close();
-  // all languages: near + dialog, narrow screen (with the shared database: the location buttons show only then)
+  // all languages: near + the Update form (both parts), narrow screen (with the shared database: the Update button shows only then)
   pg = await mk('fb.html', 320, ctx => ctx.route('https://fb.example.com/**', fbMock));
-  const ks2 = await pg.evaluate(() => document.querySelector('#list [data-loc]').getAttribute('data-loc'));
+  const ks2 = await pg.evaluate(() => document.querySelector('#list [data-upd]').getAttribute('data-upd'));
   const waLangs = [];
   for (const id of ids) {
     await pg.click('#langBtn'); await pg.waitForTimeout(60);
@@ -61,15 +65,19 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     const ovNear = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     const nb = await pg.textContent('#nearM');
     await pg.click('#nearOff'); await pg.waitForTimeout(100);
-    await pg.click(`#list [data-loc="${ks2}"]`); await pg.waitForTimeout(250);
+    await pg.click(`#list [data-upd="${ks2}"]`); await pg.waitForTimeout(250);
+    await pg.click('#u-jumuah2'); await pg.waitForTimeout(80);   /* the time picker open: its buttons must fit too */
+    const look = () => pg.evaluate(() => { const d = document.querySelector('#updBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => e.offsetParent !== null && !e.textContent.trim()).length, wa: /whatsapp|واٹس ایپ|વોટ્સએપ/i.test(txt) || !!d.querySelector('[href*="wa.me"]') }; });
+    const times = await look();
+    await pg.click('#uTabL'); await pg.waitForTimeout(150);
     await pg.fill('#locPaste', '19.139, 77.322'); await pg.click('#mapFind'); await pg.waitForTimeout(80);
-    const info = await pg.evaluate(() => { const d = document.querySelector('#locBox .dialog'); const txt = d.innerText; return { ov: d.scrollWidth > d.clientWidth + 1, page: document.documentElement.scrollWidth > innerWidth, raw: (txt.match(/\{\w+\}/g) || []).length, empties: Array.prototype.filter.call(d.querySelectorAll('[data-i]'), e => !e.textContent.trim()).length, wa: /whatsapp|واٹس ایپ|વોટ્સએપ/i.test(txt) || !!d.querySelector('[href*="wa.me"]') }; });
-    chk(`lang ${id}: no overflow (near/dialog/page), no raw {x}, no empty labels`, !ovNear && !info.ov && !info.page && info.raw === 0 && info.empties === 0, { ovNear, info });
-    if (info.wa) waLangs.push(id);
-    if (id === 'hing' || id === 'ur' || id === 'gu') { await pg.locator('#locBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
-    await pg.click('#locClose'); await pg.waitForTimeout(80);
+    const info = await look();
+    chk(`lang ${id}: no overflow (near / form: times with the picker open, location / page), no raw {x}, no empty labels`, !ovNear && !times.ov && !info.ov && !info.page && times.raw + info.raw === 0 && times.empties + info.empties === 0, { ovNear, times, info });
+    if (info.wa || times.wa) waLangs.push(id);
+    if (id === 'hing' || id === 'ur' || id === 'gu') { await pg.locator('#updBox .dialog').screenshot({ path: out(`m_${id}.png`) }); }
+    await pg.click('#updCancel'); await pg.waitForTimeout(80);
   }
-  chk('no WhatsApp in location dialog (all languages)', !waLangs.length, waLangs);
+  chk('no WhatsApp in the Update form (all languages)', !waLangs.length, waLangs);
   // visual: full page + near mode screenshots in Hinglish on 400px
   await pg.setViewportSize({ width: 400, height: 900 });
   await pg.click('#langBtn'); await pg.waitForTimeout(60);
@@ -101,15 +109,17 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
   const dpg = await dctx.newPage(); await dpg.goto('http://localhost:8792/index.html'); await dpg.waitForTimeout(300);
   const leaks = [], waCities = [];
   for (const city of await dpg.$$eval('#city option', os => os.map(o => o.value))) {
-    await dpg.selectOption('#city', city); await dpg.waitForTimeout(150);
+    await pick(dpg, 'city', city);
     const seen = await eachPage(dpg, p => p.evaluate(() => {   // every page of the list
       document.querySelectorAll('#list details').forEach(d => { d.open = true; });
-      return { txt: document.body.innerText, wa: !!document.querySelector('a[href*="wa.me"]') };
+      return { txt: document.body.innerText, wa: !!document.querySelector('a[href*="wa.me"]'), rows: [...document.querySelectorAll('#list details dt')].map(x => x.textContent) };
     }));
+    const odd = seen.flatMap(x => x.rows).filter(r => /Exact Location|Map Link|Tahajjud|Sahr|Iftar|Maghrib Azan|Sunrise|Zawal|Gurub|Makrooh/i.test(r));
+    if (odd.length) leaks.push(city + ': ' + [...new Set(odd)].join(', '));
     if (seen.some(x => /dummy|placeholder|00000 00000/i.test(x.txt))) leaks.push(city);
     if (seen.some(x => /whatsapp/i.test(x.txt) || x.wa)) waCities.push(city);
   }
-  chk('no dummy or placeholder data shown', !leaks.length, leaks);
+  chk('no dummy or placeholder data shown; Full Details has no location rows (the buttons do that) and no sun-based board times', !leaks.length, leaks);
   chk('no WhatsApp links or text on the page', !waCities.length, waCities);
   await dctx.close();
   // motion: cards animate when the user changes the list, never on the minute refresh; nothing with reduced motion
@@ -124,54 +134,64 @@ chk('placeholders identical in all langs', phBad.length === 0, phBad);
     chk(reduced ? 'reduced motion: no card animations' : 'cards animate on filter change, not on the minute refresh', onTick === 0 && (reduced ? onFilter === 0 : onFilter > 0), { onTick, onFilter });
     await actx.close();
   }
-  // Update Timings: the button shows only with the shared database (fb.html, a fake one here); anyone can then edit, no password
+  // Update: one button on every masjid card, only with the shared database (fb.html, a fake one here); none in the top bar
   const nodb = await mk('index.html', 400);
   const upg = await mk('fb.html', 400, async ctx => {
     await ctx.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the checks use that day's prayer times
     await ctx.route('https://fb.example.com/**', fbMock);
   });
-  const edits = p => p.evaluate(() => ({ timings: !document.getElementById('adminBtn').hidden, locButtons: document.querySelectorAll('#list .btn.loc').length,
+  const edits = p => p.evaluate(() => ({ upd: document.querySelectorAll('#list [data-upd]').length, loc: document.querySelectorAll('#list [data-loc]').length, top: !!document.getElementById('adminBtn'),
     note: !document.getElementById('sync').hidden, cards: document.querySelectorAll('#list .card').length }));
   const e0 = await edits(nodb), e1 = await edits(upg);
   await nodb.click('#nearBtn'); await nodb.waitForTimeout(300);
   const nearNote = await nodb.textContent('#nearM');
-  chk('without the shared database: no Update Timings or location buttons, no database note; with it they are back',
-    !e0.timings && e0.locButtons === 0 && !e0.note && e0.cards > 0 && e1.timings && e1.locButtons === e1.cards && e1.note && !/Update masjid location/.test(nearNote) && !nodb.errs.length, { e0, e1, nearNote });
+  chk('without the shared database: no Update button; with it, one per masjid card (no separate location button, nothing in the top bar, no "Live" note)',
+    e0.upd === 0 && e0.cards > 0 && e1.upd === e1.cards && e0.loc + e1.loc === 0 && !e0.top && !e1.top && !e0.note && !e1.note && !/Update masjid/.test(nearNote) && !nodb.errs.length, { e0, e1, nearNote });
   await nodb.ctx.close();
-  await upg.click('#adminBtn'); await upg.waitForTimeout(150);
-  const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: [].filter.call(document.querySelectorAll('#pwBox, input[type="password"]'), e => e.offsetParent !== null).length }));   // the PIN box exists but stays hidden when the PIN check is off
-  const ukey = await upg.inputValue('#uMasjid');
-  await upg.fill('#u-fajr', '5:55 AM'); await upg.click('#uSave'); await upg.waitForTimeout(300);
+  const down = await mk('fb.html', 400, ctx => ctx.route('https://fb.example.com/**', r => r.abort()));
+  const dn = await down.evaluate(() => ({ shown: !document.getElementById('sync').hidden, txt: document.getElementById('syncTxt').textContent }));
+  chk('the database note shows only when the database cannot be reached', dn.shown && dn.txt === 'Cannot reach the internet or server. Showing the last saved times.', dn);
+  await down.ctx.close();
+  const ukey = await upg.getAttribute('#list .card [data-upd]', 'data-upd');
+  await upg.click(`#list [data-upd="${ukey}"]`); await upg.waitForTimeout(150);
+  const uf = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, focus: document.activeElement.id, pw: [].filter.call(document.querySelectorAll('input[type="password"]'), e => e.offsetParent !== null).length }));   // the PIN box exists but stays hidden when the PIN check is off
+  await setTime(upg, 'fajr', '05:55'); await upg.click('#uSave'); await upg.waitForTimeout(300);
   const us = await upg.evaluate(k => ({ closed: document.getElementById('updBox').hidden, card: (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '' }), ukey);
-  chk('Update Timings opens the form straight away (no password) and saves', uf.open && uf.focus === 'uMasjid' && uf.pw === 0 && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
-  const um = await upg.evaluate(k => ({ fields: [...document.querySelectorAll('#updForm input[id^="u-"]')].map(e => e.id), saved: Object.keys(((JSON.parse(localStorage.getItem('mjt-nanded-updates-v2')) || {})[k] || {}).t || {}) }), ukey);
-  chk('the form has no Maghrib field, and no Maghrib time is saved (it comes from the city)', !um.fields.includes('u-maghrib') && um.fields.includes('u-fajr') && um.saved.join() === 'fajr,zuhr,asr,isha', um);
-  await upg.click('#adminBtn'); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
-  chk('Escape closes the form and focus goes back to the button', await upg.evaluate(() => document.getElementById('updBox').hidden && document.activeElement.id === 'adminBtn'));
-  // the form refuses a time outside its prayer's own time (Nanded, 2 Dec 2026) and a 2nd Jumuah before the 1st
-  await upg.click('#adminBtn'); await upg.waitForTimeout(100);
-  const trySave = async (field, value) => {
-    await upg.fill('#u-' + field, value); await upg.click('#uSave'); await upg.waitForTimeout(150);
-    return upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, msg: document.getElementById('uMsg').textContent, focus: document.activeElement.id }));
-  };
-  const f1 = await trySave('fajr', '1:00 PM');
-  chk('Fajr at 1:00 PM is refused, with the allowed range', f1.open && /^Fajr time looks wrong\. It should be between 5:\d\d AM and 6:3\d AM\.$/.test(f1.msg) && f1.focus === 'u-fajr', f1);
-  await upg.fill('#u-fajr', '6:00 AM');
-  const f2 = await trySave('isha', '5:00 AM');
-  chk('Isha at 5:00 AM is refused', f2.open && /^Isha time looks wrong\. It should be between 6:\d\d PM and 11:59 PM\.$/.test(f2.msg) && f2.focus === 'u-isha', f2);
-  await upg.fill('#u-isha', '7:45 PM'); await upg.fill('#u-jumuah', '2:30 PM');
-  const f3 = await trySave('jumuah2', '1:00 PM');
+  chk('Update opens the masjid\'s form straight away (no password needed here) and saves a picked time', uf.open && uf.focus === 'uTabT' && uf.pw === 0 && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
+  const um = await upg.evaluate(k => ({ times: [...document.querySelectorAll('#uTimes .tp-btn')].map(e => e.id), typing: document.querySelectorAll('#uPaneT input').length, saved: Object.keys(((JSON.parse(localStorage.getItem('mjt-nanded-updates-v2')) || {})[k] || {}).t || {}) }), ukey);
+  chk('times are picked, not typed; no Maghrib among them, and no Maghrib time is saved (it comes from the city)', um.times.join() === 'u-fajr,u-zuhr,u-asr,u-isha,u-jumuah,u-jumuah2' && um.typing === 0 && um.saved.join() === 'fajr,zuhr,asr,isha', um);
+  await upg.click(`#list [data-upd="${ukey}"]`); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
+  chk('Escape closes the form and focus goes back to the masjid\'s Update button', await upg.evaluate(k => document.getElementById('updBox').hidden && document.activeElement.getAttribute('data-upd') === k, ukey));
+  // the picker offers only times inside each prayer's own time (Nanded, 2 Dec 2026); a 2nd Jumuah before the 1st is refused
+  await upg.click(`#list [data-upd="${ukey}"]`); await upg.waitForTimeout(100);
+  const hours = async k => { await upg.click('#u-' + k); const r = await upg.evaluate(x => ({ head: document.querySelector('#tpp-' + x + ' .tp-h').textContent, h: [...document.querySelectorAll('#tpp-' + x + ' [data-h]')].map(b => b.textContent).join() }), k); await upg.click(`#tpp-${k} .tp-done`); return r; };
+  const hf = await hours('fajr'), hi = await hours('isha'), hz = await hours('zuhr');
+  chk('Fajr offers only 5 and 6 AM, Zuhr 12 to 4 PM, Isha 6 to 11 PM', hf.head === 'Hour (AM)' && hf.h === '5,6' && hz.head === 'Hour (PM)' && hz.h === '12,1,2,3,4' && hi.head === 'Hour (PM)' && hi.h === '6,7,8,9,10,11', { hf, hz, hi });
+  await upg.click('#u-asr'); await upg.click('#tpp-asr [data-h="16"]'); await upg.click('#tpp-asr [data-m="45"]'); await upg.click('#tpp-asr [data-d="1"]'); await upg.click('#tpp-asr [data-d="1"]'); await upg.click('#tpp-asr [data-d="-1"]');
+  const pa = await upg.evaluate(() => ({ now: document.querySelector('#tpp-asr .tp-now').textContent, row: document.getElementById('u-asr').textContent }));
+  await upg.click('#tpp-asr .tp-none'); const pn = await upg.evaluate(() => document.getElementById('u-asr').textContent);
+  await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
+  const pe = await upg.evaluate(() => ({ form: !document.getElementById('updBox').hidden, pop: !document.getElementById('tpp-asr').hidden, focus: document.activeElement.id }));
+  chk('time picker: hour 4, minute 45, +1 +1 -1 = 4:46 PM (shown on the row too); "Not known" clears it; Escape closes only the picker, focus on its row',
+    pa.now === '4:46 PM' && pa.row === '4:46 PM' && pn === 'Not known' && pe.form && !pe.pop && pe.focus === 'u-asr', { pa, pn, pe });
+  await setTime(upg, 'asr', '16:30');
+  await setTime(upg, 'jumuah', '14:30'); await setTime(upg, 'jumuah2', '13:00');
+  await upg.click('#uSave'); await upg.waitForTimeout(150);
+  const f3 = await upg.evaluate(() => ({ open: !document.getElementById('updBox').hidden, msg: document.getElementById('uMsg').textContent, focus: document.activeElement.id }));
   chk('a 2nd Jumuah before the 1st is refused', f3.open && f3.msg === 'The 2nd Jumuah jamat should be after the 1st.' && f3.focus === 'u-jumuah2', f3);
+  await upg.click('#uTabL');
   await upg.fill('#u-area', 'x'.repeat(200));
   const areaLen = (await upg.inputValue('#u-area')).length;
   await upg.fill('#u-area', 'Hyder Bagh');
-  const f4 = await trySave('jumuah2', '2:45 PM');
-  chk('area is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
+  await upg.click('#uTabT'); await setTime(upg, 'jumuah2', '14:45');
+  await upg.click('#uSave'); await upg.waitForTimeout(300);
+  const f4 = { open: await upg.isVisible('#updBox') };
+  chk('area (now with the location) is limited to 80 letters; valid times save', areaLen === 80 && !f4.open && !upg.errs.length, { areaLen, f4, errs: upg.errs });
   await upg.ctx.close();
   // keyboard focus stays inside an open popup; the page behind cannot be reached, and works again after closing
-  const fpg = await mk('fb.html', 400, ctx => ctx.route('https://fb.example.com/**', fbMock));   // with the database, so the timings button shows
-  const popups = [['#langBtn', '#langBox', 'langBtn'], ['#adminBtn', '#updBox', 'adminBtn'], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
-    ['#list [data-loc]', '#locBox', null]];
+  const fpg = await mk('fb.html', 400, ctx => ctx.route('https://fb.example.com/**', fbMock));   // with the database, so the Update buttons show
+  const popups = [['#langBtn', '#langBox', 'langBtn'], ['#list .card [data-upd]', '#updBox', null], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
+    ['#cityPick', '#pickBox', 'cityPick'], ['#areaPick', '#pickBox', 'areaPick']];
   const trapBad = [];
   for (const [opener, box, back] of popups) {
     await fpg.click(opener); await fpg.waitForTimeout(250);

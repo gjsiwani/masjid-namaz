@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { PAGE_URL, out } = require('./helpers');
+const { PAGE_URL, out, pick } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
@@ -22,7 +22,7 @@ const { PAGE_URL, out } = require('./helpers');
   }
   // persistence + Mumbra cards in Urdu
   await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="ur"]'); await pg.waitForTimeout(100);
-  await pg.selectOption('#city','Mumbra'); await pg.waitForTimeout(200);
+  await pick(pg, 'city', 'Mumbra');
   await pg.locator('#list > *').first().screenshot({ path: out('l_ur_card.png') });
   await pg.reload(); await pg.waitForTimeout(300);
   console.log('RELOAD h1', await pg.textContent('h1'));

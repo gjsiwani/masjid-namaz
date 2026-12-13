@@ -1,6 +1,6 @@
 // Masjid list pages (6, 8 or 9 masjids at a time) and same-size cards when the list has more than one column.
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
-const { INDEX, serve, fbMock } = require('./helpers');
+const { INDEX, serve, fbMock, pick, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // page buttons for a long list: first and last always, "…" for the ones left out, at most 7 in all (read from index.html)
 const html = fs.readFileSync(INDEX, 'utf8'), from = html.indexOf('  function pageSlots('), to = html.indexOf('\n  }\n', from);
@@ -84,16 +84,16 @@ const trim = (page, city, n) => {
   await pg.click('.chip[data-p="isha"]'); s = await state(pg);
   chk('a namaz filter goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids · Isha jamat', s);
   await pg.click('.chip[data-p="all"]'); await pg.click('#pager .pager-next');
-  await pg.selectOption('#sort', 'name'); s = await state(pg);
+  await pick(pg, 'sort', 'name'); s = await state(pg);
   chk('a new sort goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);
-  await pg.selectOption('#sort', 'order'); await pg.click('#pager .pager-next');
+  await pick(pg, 'sort', 'order'); await pg.click('#pager .pager-next');
   await pg.fill('#q', 'hyder bagh'); s = await state(pg);
   chk('a search with 9 or fewer results: no pages, "Showing N masjids"', s.keys.length > 0 && s.keys.length <= 9 && !s.pager && s.count === `Showing ${s.keys.length} masjids`, s);
   await pg.fill('#q', ''); s = await state(pg);
   chk('clearing the search shows page 1 of all 27 again', s.pager && s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);
-  await pg.click('#pager .pager-next'); await pg.selectOption('#city', 'Mumbra'); await pg.waitForTimeout(150); s = await state(pg);
+  await pg.click('#pager .pager-next'); await pick(pg, 'city', 'Mumbra'); s = await state(pg);
   chk('another city starts on page 1 (Mumbra: 17 masjids, pages 1 and 2)', s.cur === '1' && s.buttons.join() === '1,2' && s.count === 'Showing 1–9 of 17 masjids', s);
-  await pg.selectOption('#city', 'Nanded'); await pg.waitForTimeout(150);
+  await pick(pg, 'city', 'Nanded');
   // keyboard: Enter on Next turns the page and puts focus on the count
   await pg.focus('#pager .pager-next'); await pg.keyboard.press('Enter'); s = await state(pg);
   chk('keyboard: Enter on Next goes to page 2, focus on the count', s.cur === '2' && s.focus === 'count', s);
@@ -147,17 +147,15 @@ const trim = (page, city, n) => {
   chk('page 2 cards animate in order from the first (delay steps 0 to 8), not on the minute refresh', mo.anims === 9 && mo.i === '0,1,2,3,4,5,6,7,8' && tickAnims === 0 && !pg.errs.length, { mo, tickAnims, errs: pg.errs });
   await pg.context().close();
 
-  // 5. saving timings for a masjid on another page opens that page and lights up its card
+  // 5. saving timings for a masjid on a later page keeps that page and lights up its card (with the focus on it)
   pg = await at(1440, 900, { db: true });
   await pg.click('#pager .pager-num[data-page="2"]'); const target = (await state(pg)).keys[4];
-  await pg.click('#pager .pager-num[data-page="0"]');
-  await pg.click('#adminBtn'); await pg.waitForTimeout(150);
-  await pg.selectOption('#uMasjid', target); await pg.waitForTimeout(100);
-  await pg.fill('#u-fajr', '5:55 AM'); await pg.click('#uSave'); await pg.waitForTimeout(300);
+  await pg.click(`#list [data-upd="${target}"]`); await pg.waitForTimeout(150);
+  await setTime(pg, 'fajr', '05:55'); await pg.click('#uSave'); await pg.waitForTimeout(300);
   s = await state(pg);
-  const lit = await pg.evaluate(k => { const c = [...document.querySelectorAll('#list .card')].find(x => x.getAttribute('data-key') === k); return c ? { flash: c.classList.contains('flash'), fajr: c.textContent.includes('5:55') } : null; }, target);
-  chk('after saving timings the list opens the page of that masjid and lights up its card',
-    s.cur === '3' && s.keys.includes(target) && !!lit && lit.flash && lit.fajr && await pg.evaluate(() => document.getElementById('updBox').hidden) && !pg.errs.length, { s, lit, errs: pg.errs });
+  const lit = await pg.evaluate(k => { const c = [...document.querySelectorAll('#list .card')].find(x => x.getAttribute('data-key') === k); return c ? { flash: c.classList.contains('flash'), fajr: c.textContent.includes('5:55'), focus: document.activeElement === c } : null; }, target);
+  chk('after saving timings the list stays on the page of that masjid and lights up its card',
+    s.cur === '3' && s.keys.includes(target) && !!lit && lit.flash && lit.fajr && lit.focus && await pg.evaluate(() => document.getElementById('updBox').hidden) && !pg.errs.length, { s, lit, errs: pg.errs });
   await pg.context().close();
 
   // 6. "Clear filters": shows only while a search, namaz or area filter is on, and clears all three at once
@@ -168,14 +166,39 @@ const trim = (page, city, n) => {
   await pg.fill('#q', 'masjid'); const f1 = await filt(); await pg.fill('#q', '');
   await pg.click('.chip[data-p="isha"]'); const f2 = await filt(); await pg.click('.chip[data-p="all"]');
   const area = await pg.evaluate(() => document.querySelector('#area option:nth-child(2)').value);
-  await pg.selectOption('#area', area); const f3 = await filt(); await pg.selectOption('#area', 'all');
-  await pg.selectOption('#sort', 'name'); const f4 = await filt();
+  await pick(pg, 'area', area); const f3 = await filt(); await pick(pg, 'area', 'all');
+  await pick(pg, 'sort', 'name'); const f4 = await filt();
   chk('"Clear filters" is hidden with no filter on, shows for a search, a namaz or an area, but not for the sort order',
     !f0.clear && f1.clear && f2.clear && f3.clear && !f4.clear, { f0, f1, f2, f3, f4 });
-  await pg.fill('#q', 'masjid'); await pg.click('.chip[data-p="isha"]'); await pg.selectOption('#area', area);
+  await pg.fill('#q', 'masjid'); await pg.click('.chip[data-p="isha"]'); await pick(pg, 'area', area);
   await pg.click('#clearAll'); await pg.waitForTimeout(100); const f5 = await filt();
   chk('"Clear filters" clears the search, the namaz and the area (not the sort), hides itself and puts the focus on "All"',
     !f5.clear && f5.q === '' && f5.area === 'all' && f5.chip === 'all' && f5.sort === 'name' && f5.focus === 'all' && /^Showing 1–6 of 27 masjids$/.test(f5.count) && !pg.errs.length, { f5, errs: pg.errs });
+  await pg.context().close();
+
+  // 7. the page's own dropdowns (city, sort, area, Programs city) instead of the browser's list
+  pg = await at(390, 844);
+  const btns = () => pg.evaluate(() => ['city', 'sort', 'area', 'pvCity'].map(id => document.getElementById(id + 'Pick').textContent));
+  const d0 = { btns: await btns(), hidden: await pg.evaluate(() => ['city', 'sort', 'area', 'pvCity'].every(id => document.getElementById(id).hidden)) };
+  await pg.click('#cityPick'); await pg.waitForTimeout(150);
+  const d1 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, title: document.getElementById('pickTitle').textContent, search: !document.getElementById('pickQ').hidden,
+    opts: [...document.querySelectorAll('#pickList [data-v]')].map(x => x.getAttribute('data-v') + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(), focus: document.activeElement.getAttribute('data-v') }));
+  chk('dropdowns are the page\'s own buttons (the browser lists stay hidden); city opens a popup with both cities, the chosen one ticked and focused',
+    JSON.stringify(d0.btns) === '["Nanded","List Order","All Areas","Nanded"]' && d0.hidden && d1.open && d1.title === 'Choose your city' && !d1.search && d1.opts === 'Nanded*,Mumbra' && d1.focus === 'Nanded', { d0, d1 });
+  await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
+  const d2 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id, city: document.getElementById('city').value, nz: document.getElementById('nzCity').textContent }));
+  chk('arrow key and Enter choose Mumbra: the popup closes, focus is back on the button, the page changes city (Programs city too)',
+    !d2.open && d2.focus === 'cityPick' && d2.city === 'Mumbra' && d2.nz === 'Mumbra' && JSON.stringify(await btns()) === '["Mumbra, Thane","List Order","All Areas","Mumbra, Thane"]', { d2, btns: await btns() });
+  await pg.click('#areaPick'); await pg.waitForTimeout(150);
+  const many = await pg.evaluate(() => ({ search: !document.getElementById('pickQ').hidden, n: document.querySelectorAll('#pickList [data-v]').length }));
+  await pg.fill('#pickQ', 'kausa'); await pg.waitForTimeout(80);
+  const hits = await pg.evaluate(() => [...document.querySelectorAll('#pickList [data-v]')].filter(x => !x.hidden).map(x => x.getAttribute('data-v')));
+  await pg.fill('#pickQ', 'zzzz'); await pg.waitForTimeout(80);
+  const none = await pg.isVisible('#pickNone');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(120);
+  const d3 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id }));
+  chk('a long list (areas) has a search box that filters, says when nothing matches; Escape closes with the focus back on the button',
+    many.search && many.n > 10 && hits.length > 0 && hits.every(v => /kausa/i.test(v)) && none && !d3.open && d3.focus === 'areaPick' && !pg.errs.length, { many, hits, none, d3, errs: pg.errs });
   await pg.context().close();
 
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();

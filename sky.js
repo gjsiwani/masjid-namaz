@@ -15,7 +15,7 @@
   'use strict';
   var root = doc.documentElement;
   /* Shehar ki jagah [lat, lng], index.html ke CITY_CENTER jaisi (test dono ko milata hai). Na mile to Nanded. */
-  var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] };
+  var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205], Palghar: [19.6967, 72.7699] };
   /* Har theme ka aasmaan. Qatar: [kab, upar, beech, neeche, roshni [r, g, b, alpha], taare 0-1]. Sirf [kab] = yahan se din ka aasmaan.
      dawn / dusk (raat ki taraf): kab = 0 Fajr / Isha (poori raat) se 1 suraj nikalna / Maghrib.
      morning: suraj nikalne ke kitne minute baad; evening: Maghrib se kitne minute pehle. Narangi sirf suraj nikalne aur doobne

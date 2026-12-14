@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jamat Finder - Nanded</title>
-<meta name="description" content="Pray namaz with jamat. Jamat timings of masajid in Nanded and Mumbra: the next jamat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
+<meta name="description" content="Pray namaz with jamat. Jamat timings of masajid in Nanded, Mumbra and Palghar: the next jamat at every masjid, today's prayer times, the Islamic date and a full year timetable.">
 <meta name="theme-color" content="#0D1C17">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icons/icon-green.svg" type="image/svg+xml">
@@ -2263,6 +2263,20 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     })
   ]);
 
+  /* ============================ SHEHAR 3: PALGHAR (2 masjid) ============================ */
+  C('Palghar', 'Palghar, Maharashtra', [
+    M('Sunni Jama Masjid', 'Palghar', {
+      times: ['6:40 AM', '1:30 PM', '4:45 PM', '8:15 PM', 'Not Available'],
+      extras: [['Fajr Azan', '6:10 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '8:00 PM']],
+      updated: '2026-12-15'
+    }),
+    M('Idgah Masjid', 'Palghar', {
+      times: ['6:30 AM', '1:45 PM', '4:45 PM', '8:15 PM', 'Not Available'],
+      extras: [['Fajr Azan', '6:00 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '8:00 PM']],
+      updated: '2026-12-15'
+    })
+  ]);
+
   /* =====================================================================
      PROGRAMS - masjid mein hone wale khaas program (zikr ki mehfil, bayan, ijtima...).
      Jodne ke liye ek line badhayein. Ye apne alag hisse "Program" (tab) mein tareekh ke hisaab se dikhte hain,
@@ -4346,7 +4360,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     'mumbra-gausiya-masjid-wa-madarsa-shimla-park-opposite-talao-kausa': 'e2e01c9ad0748f3049c708e60a88772e4d003708efdb726797048a6ae2f313af',
     'mumbra-masjid-bahar-e-madeena-nathani-complex-millenium-near-y-junction-kausa': '0c15689bc7bdb664a0d7495ac3a335bbe15000ca58a2da940e8066ea6632336b',
     'mumbra-hidayat-rasool-masjid-chand-nagar-near-baba-medical-kausa': '8d1fb58a63daf5e99c04414a2ea40e4de221067eca7541967d0311e308af360d',
-    'mumbra-masjid-e-ashrafiya-6-rashid-compound-kausa': '39f216deb71f7a7cdb875414218fcf9e5af463efbe5359cba19c438db440ccba'
+    'mumbra-masjid-e-ashrafiya-6-rashid-compound-kausa': '39f216deb71f7a7cdb875414218fcf9e5af463efbe5359cba19c438db440ccba',
+    'palghar-sunni-jama-masjid-palghar': '2cdccab51eb9def45cfd495271093e78cc1e6ecd6a809434063a861908fe5876',
+    'palghar-idgah-masjid-palghar': '5c5b578df5cc829468d9cdb2bd99d9e86b6967aaa9993a7df24c9460f059b0b9'
   };
   var PIN_KEY = 'mjt-pin-ok-v1', pinOk = {};
   try { pinOk = JSON.parse(localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (ePin) { pinOk = {}; }
@@ -4462,7 +4478,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- Masjid ki exact location: GPS / map par tap / link paste ----
      Map = OpenStreetMap + Leaflet (free, bina key ya email ke). Search = Nominatim, masjid dhoondhna = Overpass. */
   var LF_BASE = 'https://unpkg.com/leaflet@1.9.4/dist/';
-  var CITY_CENTER = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205] };   /* shehar ki jagah: map ka shuruaati view aur shehar ke namaz ke waqt (masjid ki location nahi) */
+  var CITY_CENTER = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205], Palghar: [19.6967, 72.7699] };   /* shehar ki jagah: map ka shuruaati view aur shehar ke namaz ke waqt (masjid ki location nahi) */
   var lfPromise = null, lmap = null, lmark = null, lfound = null, locKey = '', draft = null, tileOk = 0, tileBad = 0, mapFor = '';
   function round5(x) { return Math.round(x * 1e5) / 1e5; }
 

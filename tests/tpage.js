@@ -183,8 +183,8 @@ const trim = (page, city, n) => {
   await pg.click('#cityPick'); await pg.waitForTimeout(150);
   const d1 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, title: document.getElementById('pickTitle').textContent, search: !document.getElementById('pickQ').hidden,
     opts: [...document.querySelectorAll('#pickList [data-v]')].map(x => x.getAttribute('data-v') + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(), focus: document.activeElement.getAttribute('data-v') }));
-  chk('dropdowns are the page\'s own buttons (the browser lists stay hidden); city opens a popup with both cities, the chosen one ticked and focused',
-    JSON.stringify(d0.btns) === '["Nanded","List Order","All Areas","Nanded"]' && d0.hidden && d1.open && d1.title === 'Choose your city' && !d1.search && d1.opts === 'Nanded*,Mumbra' && d1.focus === 'Nanded', { d0, d1 });
+  chk('dropdowns are the page\'s own buttons (the browser lists stay hidden); city opens a popup with all three cities, the chosen one ticked and focused',
+    JSON.stringify(d0.btns) === '["Nanded","List Order","All Areas","Nanded"]' && d0.hidden && d1.open && d1.title === 'Choose your city' && !d1.search && d1.opts === 'Nanded*,Mumbra,Palghar' && d1.focus === 'Nanded', { d0, d1 });
   await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
   const d2 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id, city: document.getElementById('city').value, nz: document.getElementById('nzCity').textContent }));
   chk('arrow key and Enter choose Mumbra: the popup closes, focus is back on the button, the page changes city (Programs city too)',

@@ -4,7 +4,7 @@
 
 A simple website that shows **jamat (congregational prayer) timings of masajid**, city by city. It is one HTML page (plus its icons and `sky.js`, which colours it with the sun) designed as a living sky over a masjid for phones and laptops, with large, easy-to-read text so that elders can use it comfortably, and animations that turn off when the device is set to reduce motion.
 
-Live cities: **Nanded** and **Mumbra, Thane**. The default language is **English**.
+Live cities: **Nanded**, **Mumbra, Thane** and **Palghar**. The default language is **English**.
 
 ## Quick start
 

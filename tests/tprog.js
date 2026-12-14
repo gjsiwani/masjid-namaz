@@ -372,9 +372,9 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   await pg.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); window.__open = []; window.open = u => { window.__open.push(u); return null; }; });
   await pg.click('#pvList .pc[data-prog="0"] [data-share]'); await pg.waitForTimeout(200);
   const sh2 = await pg.evaluate(() => window.__open);
-  chk('Share: the share sheet gets the title, date, place and "Jamat Finder jamatfinder.com"; with no share sheet it opens WhatsApp with the same text',
-    sh1.length === 1 && sh1[0].title === 'Test Conference' && /Thursday, 3 December 2026/.test(sh1[0].text) && /BK Function Hall/.test(sh1[0].text) && /Jamat Finder\nhttps:\/\/jamatfinder\.com$/.test(sh1[0].text) &&
-    sh2.length === 1 && /^https:\/\/wa\.me\/\?text=/.test(sh2[0]) && /jamatfinder\.com/.test(decodeURIComponent(sh2[0])) && !pg.errs.length, { sh1, sh2, errs: pg.errs });
+  chk('Share: the share sheet gets the title, date, place and the programme link; with no share sheet it opens WhatsApp with the same text',
+    sh1.length === 1 && sh1[0].title === 'Test Conference' && /Thursday, 3 December 2026/.test(sh1[0].text) && /BK Function Hall/.test(sh1[0].text) && /Jamat Finder\nhttps:\/\/jamatfinder\.com\/#p-nanded-2026-12-03-bk-function-hall$/.test(sh1[0].text) &&
+    sh2.length === 1 && /^https:\/\/wa\.me\/\?text=/.test(sh2[0]) && /jamatfinder\.com\/#p-nanded-2026-12-03-bk-function-hall/.test(decodeURIComponent(sh2[0])) && !pg.errs.length, { sh1, sh2, errs: pg.errs });
   // the strip on the masjid card jumps to that programme
   await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300);
   await pg.click('#list .prog-strip'); await pg.waitForTimeout(500);

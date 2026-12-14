@@ -1171,7 +1171,8 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .btn.map { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 .btn.dir { background: var(--accent-grad); color: var(--on-accent); font-weight: 800; box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .btn.tedit { background: rgb(var(--accent-rgb) / .12); color: var(--text); border: 1.5px solid var(--accent-line); }
-.actions .btn.tedit { flex-basis: 100%; min-width: 0; padding-inline: 10px; white-space: normal; }
+.actions .btn.tedit { flex: 1 1 calc(60% - 5px); min-width: 0; padding-inline: 10px; white-space: normal; }
+.actions .btn.mshare { flex: 1 1 calc(40% - 5px); min-width: 0; padding-inline: 10px; background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 
 /* card ke neeche: kab update hua */
 .card-foot { margin: 0 18px; padding: 10px 0 16px; border-top: 1px solid var(--line); text-align: center; }
@@ -2369,7 +2370,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.',
       badge: 'Sabse jaldi jamat', pillSoon: '{p} jamat {d} mein', pillDone: '{p} ki jamat ho gayi', stale: 'Purana ho sakta hai',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· aaj', subTom: '\u00a0· kal',
-      progShare: 'Share karein', progShareMore: 'Aur programs aur masjid ke waqt', progBadgeToday: 'Program aaj', progBadgeTom: 'Program kal', progBadgeDays: 'Program {n} din mein',
+      progShare: 'Share karein', shareNamaz: 'Masjid ke jamat ke waqt', progPast: 'Ye program ho chuka hai.', progShareMore: 'Aur programs aur masjid ke waqt', progBadgeToday: 'Program aaj', progBadgeTom: 'Program kal', progBadgeDays: 'Program {n} din mein',
       progHead: 'Program aur Ijtima', progToday: 'Aaj', progTom: 'Kal', progShow: 'Masjid dekhein', progPoster: 'Poori poster dekhein', progFull: 'Poora message padhein',
       tabNav: 'Hisse', tabNamaz: 'Namaz', tabProg: 'Program', tabSoon: 'agle {d} din mein {n}',
       progEyebrow: 'Masjidon mein', progLead: '{c} ki masjidon mein zikr ki mehfil, bayan aur jalsa: tareekh, waqt aur jagah ke saath.',
@@ -2419,7 +2420,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncOffline: 'Cannot reach the internet or server. Showing the last saved times.',
       badge: 'Earliest jamat', pillSoon: '{p} jamat in {d}', pillDone: '{p} jamat is over', stale: 'May be outdated',
       nextLbl: 'Next Jamat', inFmt: '{p} in {d}', subToday: '\u00a0· today', subTom: '\u00a0· tomorrow',
-      progShare: 'Share', progShareMore: 'More programs and masjid timings', progBadgeToday: 'Program today', progBadgeTom: 'Program tomorrow', progBadgeDays: 'Program in {n} days',
+      progShare: 'Share', shareNamaz: 'Jamat times of the masjid', progPast: 'This programme has already taken place.', progShareMore: 'More programs and masjid timings', progBadgeToday: 'Program today', progBadgeTom: 'Program tomorrow', progBadgeDays: 'Program in {n} days',
       progHead: 'Programs & Gatherings', progToday: 'Today', progTom: 'Tomorrow', progShow: 'Show this masjid', progPoster: 'View full poster', progFull: 'Read the full message',
       tabNav: 'Sections', tabNamaz: 'Namaz', tabProg: 'Programs', tabSoon: '{n} in the next {d} days',
       progEyebrow: 'At the masajid', progLead: 'Zikr gatherings, bayans and jalsas at the masajid of {c}, with the date, time and place.',
@@ -2469,7 +2470,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
       nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
-      progShare: 'شیئر کریں', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
+      progShare: 'شیئر کریں', shareNamaz: 'مسجد کے جماعت کے اوقات', progPast: 'یہ پروگرام ہو چکا ہے۔', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
       tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
       progEyebrow: 'مساجد میں', progLead: '{c} کی مساجد میں ذکر کی محفلیں، بیان اور جلسے: تاریخ، وقت اور جگہ کے ساتھ۔',
@@ -2519,7 +2520,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.',
       badge: 'સૌથી વહેલી જમાત', pillSoon: '{p} જમાત {d} માં', pillDone: '{p} ની જમાત થઈ ગઈ', stale: 'જૂનું હોઈ શકે',
       nextLbl: 'હવે પછીની જમાત', inFmt: '{p} — {d} માં', subToday: '\u00a0· આજે', subTom: '\u00a0· કાલે',
-      progShare: 'શેર કરો', progShareMore: 'વધુ કાર્યક્રમો અને મસ્જિદના સમય', progBadgeToday: 'આજે કાર્યક્રમ', progBadgeTom: 'કાલે કાર્યક્રમ', progBadgeDays: '{n} દિવસમાં કાર્યક્રમ',
+      progShare: 'શેર કરો', shareNamaz: 'મસ્જિદના જમાતના સમય', progPast: 'આ કાર્યક્રમ થઈ ગયો છે.', progShareMore: 'વધુ કાર્યક્રમો અને મસ્જિદના સમય', progBadgeToday: 'આજે કાર્યક્રમ', progBadgeTom: 'કાલે કાર્યક્રમ', progBadgeDays: '{n} દિવસમાં કાર્યક્રમ',
       progHead: 'કાર્યક્રમો અને મેળાવડા', progToday: 'આજે', progTom: 'કાલે', progShow: 'આ મસ્જિદ જુઓ', progPoster: 'આખું પોસ્ટર જુઓ', progFull: 'આખો સંદેશ વાંચો',
       tabNav: 'વિભાગો', tabNamaz: 'નમાજ', tabProg: 'કાર્યક્રમો', tabSoon: 'આગામી {d} દિવસમાં {n}',
       progEyebrow: 'મસ્જિદોમાં', progLead: '{c} ની મસ્જિદોમાં ઝિક્રની મહેફિલ, બયાન અને જલસા: તારીખ, સમય અને જગ્યા સાથે.',
@@ -2990,6 +2991,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
+        '<button type="button" class="btn share mshare" data-mshare="' + esc(m.key) + '" aria-label="' + esc(t('progShare') + ': ' + m.label) + '">' + ICO_SHARE + '<span>' + esc(t('progShare')) + '</span></button>' +
         (DB ? '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' : '') +   /* waqt aur location, dono yahin se (bina database ke edit sirf usi phone mein rehta, isliye tab button nahi) */
       '</div>' +
       footHTML(m) +
@@ -3338,7 +3340,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* List har minute (aur har search / filter par) nayi banti hai. Khuli hui "Poori Jaankari"
      aur keyboard focus wahi rahein, warna padhte-padhte band ho jaati hai. */
-  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.tedit', '.info a', '.alts a'];
+  var FOCUS_SEL = ['summary', '.btn.map', '.btn.dir', '.btn.mshare', '.btn.tedit', '.info a', '.alts a'];
   function listState() {
     var st = { open: {}, focus: null };
     Array.prototype.forEach.call(listEl.querySelectorAll('.card'), function (c) {
@@ -3378,6 +3380,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var ICO_CAL = svgIcon('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
   var ICO_SHARE = svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>');
   var SITE_URL = 'https://jamatfinder.com';
+  /* Share ke link: #p-<program> aur #m-<masjid>. Link kholne par seedha wahi program ya masjid. Key shehar + pehli tareekh + jagah se banti hai. */
+  var PROG_KEYS = (function () {
+    var seen = {};
+    return PROGRAMS.map(function (p) {
+      var k = slug(p.city + ' ' + p.date + ' ' + (p.masjid || p.venue || ''));
+      seen[k] = (seen[k] || 0) + 1;
+      return seen[k] > 1 ? k + '-' + seen[k] : k;
+    });
+  })();
+  function progLink(i) { return SITE_URL + '/#p-' + PROG_KEYS[i]; }
+  function masjidLink(key) { return SITE_URL + '/#m-' + key; }
   function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
   function ymdNum(str) { var a = String(str || '').split('-'); return a.length === 3 ? dayNum(+a[0], +a[1], +a[2]) : NaN; }
   function hasTimes(m) { return STORED.some(function (p) { return !!m.t[p]; }) || m.jumuahList.length > 0; }
@@ -3503,7 +3516,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Share: phone ka share (poster ki photo ke saath, jahan chale), warna WhatsApp. Neeche hamesha site ka naam aur link. */
   function shareText(x) {
     var p = x.p, m = x.m, dt = dayText(x), place = m.name + (m.area ? ', ' + m.area : '');
-    return p.title + '\n' + dt.full + (p.time ? ' - ' + p.time : '') + '\n' + place + '\n\n' + t('progShareMore') + ': Jamat Finder\n' + SITE_URL;
+    return p.title + '\n' + dt.full + (p.time ? ' - ' + p.time : '') + '\n' + place + '\n\n' + t('progShareMore') + ': Jamat Finder\n' + progLink(x.i);
   }
   function shareProg(i) {
     var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
@@ -3519,6 +3532,28 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       return navigator.share({ title: data.title, text: msg, files: [f] }).catch(function (e) { if (!e || e.name !== 'AbortError') plain(); });
     }).catch(plain);
   }
+  /* Masjid card ka Share: us masjid ke jamat ke waqt + us masjid ka link */
+  function masjidShareText(m) {
+    var now = istNow(), lines = [m.name, m.area ? m.area + ', ' + m.cityLabel : m.cityLabel, '', t('shareNamaz') + ':'];
+    PRAYERS.forEach(function (p) {
+      var sl = p === 'maghrib' ? slotsOf(m, p, now.dow)[0] : null, time = p === 'maghrib' ? (sl ? sl.time : null) : m.t[p];
+      if (time) lines.push(pn(NAMES[p]) + ': ' + text12(time));
+      if (p === 'zuhr' && m.jumuahList.length) lines.push(pn('Jumuah') + ': ' + m.jumuahList.map(text12).join(', '));
+    });
+    lines.push('', t('progShareMore') + ': Jamat Finder', masjidLink(m.key));
+    return lines.join('\n');
+  }
+  function shareMasjid(key) {
+    var m = findMasjid(key);
+    if (!m) return;
+    var msg = masjidShareText(m);
+    function wa() { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }
+    if (navigator.share) navigator.share({ title: m.name, text: msg }).catch(function (e) { if (!e || e.name !== 'AbortError') wa(); }); else wa();
+  }
+  listEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-mshare]') : null;
+    if (b) shareMasjid(b.getAttribute('data-mshare'));
+  });
   /* Masjid ke card par nishaan: agle PROGRAM_DAYS_AHEAD din mein us masjid mein program ho to. { masjid key: sabse nazdeek program } */
   function progBadgeMap() {
     var out = {};
@@ -3577,7 +3612,22 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nav.classList.add('js-ind');   /* pehli baar patti seedhe apni jagah dikhti hai (chhupi cheez par animation nahi chalta) */
     });
   }
-  function hashView() { return location.hash === '#programs' ? 'programs' : 'namaz'; }
+  function routeOf() {   /* address se: hissa + (share link ho to) program ya masjid. #programs, #p-<program>, #m-<masjid> */
+    var h = location.hash || '';
+    try { h = decodeURIComponent(h); } catch (e) { /* jaisa hai waisa */ }
+    var m = /^#p-(.+)$/.exec(h), i, mm;
+    if (m) {
+      i = PROG_KEYS.indexOf(m[1]);
+      return i < 0 ? { view: 'programs' } : { view: 'programs', prog: i, city: PROGRAMS[i].city };
+    }
+    m = /^#m-(.+)$/.exec(h);
+    if (m) {
+      mm = findMasjid(m[1]);
+      return mm ? { view: 'namaz', masjid: mm.key, city: mm.city } : { view: 'namaz' };
+    }
+    return { view: h === '#programs' ? 'programs' : 'namaz' };
+  }
+  function hashView() { return routeOf().view; }
   function setTitle() {
     try { document.title = (view === 'programs' ? t('progHead') + ' - ' : '') + 'Jamat Finder - ' + cityObj().name; } catch (e) { /* chalega */ }
   }
@@ -3616,8 +3666,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       goView(a.getAttribute('data-view'));
     });
   });
-  function onRoute() {   /* Back / Forward, ya address mein khud #programs likha */
-    var v = hashView();
+  function openRoute(rt) {   /* share link: sahi shehar, sahi hissa, phir wahi program ya masjid */
+    if (rt.city && rt.city !== cityName && cityKnown(rt.city)) { if (near) { near = false; userPos = null; } setCity(rt.city); }
+    if (view !== rt.view) showView(rt.view); else render();
+    if (rt.prog !== undefined) {
+      if (upcomingPrograms(cityName).some(function (x) { return x.i === rt.prog; })) showProg(rt.prog); else toast(t('progPast'));
+    } else if (rt.masjid) revealMasjid(rt.masjid);
+  }
+  function onRoute() {   /* Back / Forward, ya address mein khud #programs ya share link likha */
+    var rt = routeOf();
+    if (rt.prog !== undefined || rt.masjid) { openRoute(rt); return; }
+    var v = rt.view;
     if (v === view) return;
     var y = viewY[v] || 0;
     showView(v);
@@ -3628,6 +3687,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   window.addEventListener('hashchange', onRoute);
   function showMasjid(key) {   /* program se: Namaz wale hisse mein us masjid ka card (chamak ke saath) */
     goView('namaz');
+    revealMasjid(key);
+  }
+  function revealMasjid(key) {
     if (pageKeys.indexOf(key) < 0) {   /* search, area ya "mere paas" ki wajah se list mein nahi */
       qEl.value = ''; areaEl.value = 'all';
       if (near) { near = false; userPos = null; nearErr = ''; }
@@ -4950,7 +5012,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     } catch (e) { /* sandbox ya purana browser */ }
   });
 
-  view = hashView();   /* address mein #programs ho to Program wala hissa */
+  var bootRoute = routeOf();   /* share link se khula ho to pehle uska shehar */
+  if (bootRoute.city && bootRoute.city !== cityName && cityKnown(bootRoute.city)) setCity(bootRoute.city);
+  view = bootRoute.view;   /* address mein #programs ho to Program wala hissa */
   applyView();
   animateList();   /* pehli baar page khulne par */
   applyLang();
@@ -4958,6 +5022,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   tick();
   pull();
   setInterval(tick, 1000);
+  if (bootRoute.prog !== undefined || bootRoute.masjid) setTimeout(function () { openRoute(bootRoute); }, 500);
 })();
 </script>
 </body>

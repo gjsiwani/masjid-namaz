@@ -1993,7 +1993,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     CITIES.push({ name: name, label: label, list: list });
   }
 
-  /* ============================ SHEHAR 1: NANDED (29 masjid) ============================ */
+  /* ============================ SHEHAR 1: NANDED (30 masjid) ============================ */
   C('Nanded', 'Nanded', [
     M('Masjid-E-Ilahi', 'Hyder Bagh, Degloor Naka', {
       times: ['06:15', '13:30', '16:30', '19:30', '13:30'],
@@ -2133,6 +2133,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     M('Gausiya Masjid', 'Sai Baba Kaman, Murmura Bhatti, Kautha, Old Mondha', {
       times: ['06:15', '13:30', '16:30', '19:30', '13:30'],
       updated: '2026-12-11'
+    }),
+    M('Masjid E Noori', 'Ashraf Nagar, Hingoli Gate', {
+      times: ['06:15', '13:45', '16:30', '19:45', '13:45'],
+      extras: [['Fajr Azan', '5:50 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:30 PM'], ['Jumuah Azan', '12:45 PM']],
+      lat: 19.161437, lng: 77.318937,   /* Plus Code 5869+HH3 */
+      updated: '2026-12-15'
     })
   ]);
 
@@ -2267,6 +2273,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   C('Palghar', 'Palghar, Maharashtra', [
     M('Sunni Jama Masjid', 'Palghar', {
       times: ['6:40 AM', '1:30 PM', '4:45 PM', '8:15 PM', 'Not Available'],
+      lat: 19.694687, lng: 72.770687,   /* Plus Code MQVC+V78 */
       extras: [['Fajr Azan', '6:10 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '8:00 PM']],
       updated: '2026-12-15'
     }),
@@ -4362,7 +4369,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     'mumbra-hidayat-rasool-masjid-chand-nagar-near-baba-medical-kausa': '8d1fb58a63daf5e99c04414a2ea40e4de221067eca7541967d0311e308af360d',
     'mumbra-masjid-e-ashrafiya-6-rashid-compound-kausa': '39f216deb71f7a7cdb875414218fcf9e5af463efbe5359cba19c438db440ccba',
     'palghar-sunni-jama-masjid-palghar': '2cdccab51eb9def45cfd495271093e78cc1e6ecd6a809434063a861908fe5876',
-    'palghar-idgah-masjid-palghar': '5c5b578df5cc829468d9cdb2bd99d9e86b6967aaa9993a7df24c9460f059b0b9'
+    'palghar-idgah-masjid-palghar': '5c5b578df5cc829468d9cdb2bd99d9e86b6967aaa9993a7df24c9460f059b0b9',
+    'masjid-e-noori-ashraf-nagar-hingoli-gate': '84e5269e3cbf38a19334335e179004ea439c9ae0e259dc260566cd065882344f'
   };
   var PIN_KEY = 'mjt-pin-ok-v1', pinOk = {};
   try { pinOk = JSON.parse(localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (ePin) { pinOk = {}; }

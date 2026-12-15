@@ -40,6 +40,9 @@ const mins = t => { const m = /(\d{1,2}):(\d\d)\s*(AM|PM)/.exec(t); return m ? (
   const want = { Fajr: 5 * 60 + 46, Zuhr: 12 * 60 + 34, Asr: 16 * 60 + 29, Maghrib: 18 * 60 + 4, Isha: 19 * 60 + 22 };
   const off = Object.keys(want).map(k => [k, get(k) === null ? 'missing' : get(k) - want[k]]);
   chk('Palghar\'s own prayer times are within 3 minutes of the board', off.every(([, d]) => d !== 'missing' && Math.abs(d) <= 3), off);
+  const dirs = await pg.evaluate(() => [...document.querySelectorAll('#list .card')].map(c => [c.querySelector('h2').textContent.trim(), (c.querySelector('a.btn.dir') || {}).href || '']));
+  const dSj = (dirs.find(d => d[0] === 'Sunni Jama Masjid') || [])[1] || '', dIg = (dirs.find(d => d[0] === 'Idgah Masjid') || [])[1] || '';
+  chk('Sunni Jama Masjid has its exact location (Directions use the pin), Idgah Masjid does not yet', /destination=19\.69469,72\.77069/.test(dSj) && !/destination=-?\d/.test(dIg), dirs);
   await pg.fill('#q', 'idgah'); await pg.waitForTimeout(300);
   chk('search works inside Palghar', (await cards(pg)).length === 1, await cards(pg));
   chk('Palghar: no errors', pg.errs.length === 0, pg.errs);

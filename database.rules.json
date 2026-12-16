@@ -112,7 +112,7 @@
         "contacts": {
           ".write": "(auth != null && root.child('pins').child($m).isString() && root.child('pinTries').child($m).child(auth.uid).child('guess').val() === root.child('pins').child($m).val())",
           "$k": {
-            ".validate": "$k.matches(/^c[0-9]{1,2}$/) && newData.hasChildren(['name'])",
+            ".validate": "$k.matches(/^c[0-9]{1,2}$/) && (newData.hasChild('name') || newData.hasChild('phone'))",
             "name": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
             },
@@ -894,7 +894,7 @@
           },
           "contacts": {
             "$k": {
-              ".validate": "$k.matches(/^c[0-9]{1,2}$/) && newData.hasChildren(['name'])",
+              ".validate": "$k.matches(/^c[0-9]{1,2}$/) && (newData.hasChild('name') || newData.hasChild('phone'))",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
               },

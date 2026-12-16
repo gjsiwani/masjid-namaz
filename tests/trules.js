@@ -200,6 +200,22 @@ async function expect(name, want, method, path, body, who) {
   await expect('a row id that is not a UUID-like id', false, 'PUT', '/cities/x', { name: 'X', label: 'X', location: { lat: 19, lng: 77 }, order: 9, status: 'active', createdAt: NOW, updatedAt: NOW }, admin);
   await expect('old data paths are closed', false, 'PUT', '/jamaat/x', { a: 1 }, admin);
 
+  // ---- 7. Today's data (tests/fixtures/db.json, the same as the import) fits the rules ----
+  // Loaded as the owner (like the import in the Firebase console), then every row saved once more through the rules.
+  const DATA = require('./fixtures/db.json');
+  await EMU.reset();
+  await EMU.owner('PUT', '/', DATA);
+  const adm2 = await EMU.signUp();
+  await EMU.owner('PUT', '/admins/' + adm2.uid, true);
+  for (const col of ['cities', 'masjid', 'namaz', 'programs']) {
+    const bad = [];
+    for (const id of Object.keys(DATA[col])) {
+      const r = await EMU.req('PATCH', '/' + col + '/' + id, { updatedAt: NOW }, adm2);
+      if (!r.ok) bad.push((DATA[col][id].name || DATA[col][id].title || id) + ' ' + r.status);
+    }
+    check(`every row of ${col} fits the rules (${Object.keys(DATA[col]).length})`, !bad.length, bad.join(', '));
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;
 })().catch(e => { console.error(e); process.exitCode = 1; });

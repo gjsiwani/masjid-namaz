@@ -6,3 +6,5 @@ tests
 node_modules
 wrangler.jsonc
 wrangler.toml
+firebase.json
+database.rules.json

@@ -4360,7 +4360,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
     if (keep && keep.jamaats) Object.keys(keep.jamaats).forEach(function (x) { if (+x.slice(1) > parts.filter(function (p) { return /^j\d$/.test(p); }).length && TIME_RE.test(keep.jamaats[x])) j['j' + (++n)] = keep.jamaats[x]; });
     if (n) o.jamaats = j;
-    if (keep) ['place', 'note', 'rakats', 'khatmDate'].forEach(function (f) { if (keep[f] !== undefined && o[f] === undefined) o[f] = keep[f]; });
+    if (keep) ['place', 'note'].forEach(function (f) { if (keep[f] !== undefined && o[f] === undefined) o[f] = keep[f]; });
     return Object.keys(o).length ? o : null;
   }
   function toast(msg) {

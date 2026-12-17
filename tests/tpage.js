@@ -1,6 +1,6 @@
 // Masjid list pages (6, 8 or 9 masjids at a time) and same-size cards when the list has more than one column.
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
-const { INDEX, serve, fbMock, pick, setTime } = require('./helpers');
+const { INDEX, serve, dbMock, ready, data, CITY, pick, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // page buttons for a long list: first and last always, "…" for the ones left out, at most 7 in all (read from index.html)
 const html = fs.readFileSync(INDEX, 'utf8'), from = html.indexOf('  function pageSlots('), to = html.indexOf('\n  }\n', from);
@@ -8,26 +8,27 @@ if (from < 0 || to < from) throw new Error('pageSlots not found in index.html');
 const slots = vm.runInNewContext(html.slice(from, to + 4) + '; pageSlots;'), show = (cur, total) => slots(cur, total, 7).map(p => p === '…' ? p : p + 1).join(' ');
 const slotCases = [[0, 5, '1 2 3 4 5'], [0, 7, '1 2 3 4 5 6 7'], [0, 9, '1 2 3 4 5 … 9'], [3, 9, '1 2 3 4 5 … 9'], [4, 9, '1 … 4 5 6 … 9'], [5, 9, '1 … 5 6 7 8 9'],
   [8, 9, '1 … 5 6 7 8 9'], [10, 20, '1 … 10 11 12 … 20']].filter(([cur, total, want]) => show(cur, total) !== want).map(([cur, total, want]) => ({ cur, total, want, got: show(cur, total) }));
-// These tests are about the pager, so they run on the first 27 masjids of Nanded and the first 17 of Mumbra: new masjids
-// are added at the end of each list and must not change the page counts below. The programme list is emptied too (a badge on a card would change the tag strip).
-const trim = (page, city, n) => {
-  const a = page.indexOf("  C('" + city + "'"), z = page.indexOf('\n  ]);', a);
-  if (a < 0 || z < a) throw new Error(city + ' block not found in index.html');
-  const parts = page.slice(a, z).split('\n    M(');
-  return page.slice(0, a) + parts.slice(0, n + 1).join('\n    M(').replace(/\}\),\s*$/, '})') + page.slice(z);
-};
+// These tests are about the pager, so they run on the first 27 masjids of Nanded and the first 17 of Mumbra (by their place in
+// the list): new masjids are added at the end of each list and must not change the page counts below. No programmes either
+// (a badge on a card would change the tag strip).
+const PAGED = (() => {
+  const d = data(), keep = { [CITY.Nanded]: 27, [CITY.Mumbra]: 17 };
+  Object.keys(d.masjid).forEach(id => { const m = d.masjid[id]; if (keep[m.city] && m.order > keep[m.city]) { delete d.masjid[id]; delete d.namaz[id]; } });
+  d.programs = {};
+  return d;
+})();
 (async () => {
   const srv = await serve(8797); const b = await chromium.launch();
   chk('page buttons for long lists: first and last always, "…" in between, never more than 7', !slotCases.length, slotCases);
   // the page on Wed 2 Dec 2026, 10 AM IST (or opts.time), in Nanded (27 masjids). Reduced motion unless asked, so the cards can be measured.
+  // opts.save: the database accepts saves (any PIN).
   async function at(w, h, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, opts.lang || 'en');
-    if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
-    await ctx.route(u => /^http:\/\/localhost:8797\/(fb\.html)?$/.test(u.href), async route => { const r = await route.fetch(); route.fulfill({ response: r, body: trim(trim(await r.text(), 'Nanded', 27), 'Mumbra', 17).replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => '  var PROGRAMS = [];') }); });
+    await dbMock(ctx, JSON.parse(JSON.stringify(PAGED)), { writes: !!opts.save });
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(opts.time || '2026-12-02T04:30:00Z') });
-    await pg.goto('http://localhost:8797/' + (opts.db ? 'fb.html' : '')); await pg.waitForTimeout(400);
+    await pg.goto('http://localhost:8797/'); await ready(pg);
     return pg;
   }
   // what the list and the pager show right now
@@ -148,10 +149,11 @@ const trim = (page, city, n) => {
   await pg.context().close();
 
   // 5. saving timings for a masjid on a later page keeps that page and lights up its card (with the focus on it)
-  pg = await at(1440, 900, { db: true });
+  pg = await at(1440, 900, { save: true });
   await pg.click('#pager .pager-num[data-page="2"]'); const target = (await state(pg)).keys[4];
-  await pg.click(`#list [data-upd="${target}"]`); await pg.waitForTimeout(150);
-  await setTime(pg, 'fajr', '05:55'); await pg.click('#uSave'); await pg.waitForTimeout(300);
+  await pg.click(`#list [data-upd="${target}"]`); await pg.waitForSelector('#updBox:not([hidden])');
+  await setTime(pg, 'fajr', '05:55'); await pg.fill('#u-pin', '123456'); await pg.click('#uSave');
+  await pg.waitForSelector('#updBox', { state: 'hidden', timeout: 10000 }).catch(() => {}); await pg.waitForTimeout(300);
   s = await state(pg);
   const lit = await pg.evaluate(k => { const c = [...document.querySelectorAll('#list .card')].find(x => x.getAttribute('data-key') === k); return c ? { flash: c.classList.contains('flash'), fajr: c.textContent.includes('5:55'), focus: document.activeElement === c } : null; }, target);
   chk('after saving timings the list stays on the page of that masjid and lights up its card',
@@ -182,13 +184,15 @@ const trim = (page, city, n) => {
   const d0 = { btns: await btns(), hidden: await pg.evaluate(() => ['city', 'sort', 'area', 'pvCity'].every(id => document.getElementById(id).hidden)) };
   await pg.click('#cityPick'); await pg.waitForTimeout(150);
   const d1 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, title: document.getElementById('pickTitle').textContent, search: !document.getElementById('pickQ').hidden,
-    opts: [...document.querySelectorAll('#pickList [data-v]')].map(x => x.getAttribute('data-v') + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(), focus: document.activeElement.getAttribute('data-v') }));
+    opts: [...document.querySelectorAll('#pickList [data-v]')].map(x => [x.getAttribute('data-v'), x.getAttribute('aria-pressed') === 'true']), focus: document.activeElement.getAttribute('data-v') }));
+  const NAME = id => Object.keys(CITY).find(n => CITY[n] === id) || id;
+  d1.opts = d1.opts.map(([v, on]) => NAME(v) + (on ? '*' : '')).join(); d1.focus = NAME(d1.focus);
   chk('dropdowns are the page\'s own buttons (the browser lists stay hidden); city opens a popup with all three cities, the chosen one ticked and focused',
     JSON.stringify(d0.btns) === '["Nanded","List Order","All Areas","Nanded"]' && d0.hidden && d1.open && d1.title === 'Choose your city' && !d1.search && d1.opts === 'Nanded*,Mumbra,Palghar' && d1.focus === 'Nanded', { d0, d1 });
   await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
   const d2 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id, city: document.getElementById('city').value, nz: document.getElementById('nzCity').textContent }));
   chk('arrow key and Enter choose Mumbra: the popup closes, focus is back on the button, the page changes city (Programs city too)',
-    !d2.open && d2.focus === 'cityPick' && d2.city === 'Mumbra' && d2.nz === 'Mumbra' && JSON.stringify(await btns()) === '["Mumbra, Thane","List Order","All Areas","Mumbra, Thane"]', { d2, btns: await btns() });
+    !d2.open && d2.focus === 'cityPick' && d2.city === CITY.Mumbra && d2.nz === 'Mumbra' && JSON.stringify(await btns()) === '["Mumbra, Thane","List Order","All Areas","Mumbra, Thane"]', { d2, btns: await btns() });
   await pg.click('#areaPick'); await pg.waitForTimeout(150);
   const many = await pg.evaluate(() => ({ search: !document.getElementById('pickQ').hidden, n: document.querySelectorAll('#pickList [data-v]').length }));
   await pg.fill('#pickQ', 'kausa'); await pg.waitForTimeout(80);

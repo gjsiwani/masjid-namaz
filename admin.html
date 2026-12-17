@@ -74,7 +74,7 @@ main { padding: 20px 0 48px; }
 
 .list { display: grid; gap: 14px; }
 .item { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, var(--card-2), var(--card)); padding: 18px; min-width: 0; overflow-wrap: anywhere; }   /* a long word or link in a submission wraps, the page never scrolls sideways */
-.item h3 { font-size: 1.25rem; font-weight: 800; }
+.item h2 { font-size: 1.25rem; font-weight: 800; }
 .item .sub { margin: 4px 0 0; color: var(--text-2); }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .badge { padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: rgba(244, 195, 90, .16); color: var(--warn-fg); }
@@ -462,7 +462,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       var p = D.pm[id], m = p.masjid || {}, nc = p.newCity, known = nc ? cityLike(nc.name) : '', city = m.city || known || 'new';
       var like = similar(m.name, m.area, m.city || known);
       return '<article class="item" data-pm="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
-        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(m.name) + '</h3><p class="sub" dir="auto">' + esc(m.area) + ' · ' + esc(nc ? nc.name + (nc.state ? ', ' + nc.state : '') : cityName(m.city)) + '</p>' +
+        '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(m.name) + '</h2><p class="sub" dir="auto">' + esc(m.area) + ' · ' + esc(nc ? nc.name + (nc.state ? ', ' + nc.state : '') : cityName(m.city)) + '</p>' +
         '<div class="badges">' + (nc ? '<span class="badge">New city asked for</span>' : '') + '</div>' +
         (known ? '<p class="warn">The app already has ' + esc(cityName(known)) + ', so it is chosen below instead of a new city.</p>' : '') +
         '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + masjidFacts(m) + '</dl>' +
@@ -549,7 +549,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       var p = D.pp[id], r = p.program || {}, last = (r.repeat && r.repeat.until) || r.endDate || (r.repeat ? '9999' : r.date);
       var spk = list(r.speakers).map(function (s) { return esc(s.name + (s.from ? ' (' + s.from + ')' : '')); }).join('<br>');
       return '<article class="item" data-pp="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
-        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(r.title) + '</h3><p class="sub">' + esc([r.type ? TYPES[r.type] : '', cityName(r.city)].filter(Boolean).join(' · ')) + '</p>' +
+        '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(r.title) + '</h2><p class="sub">' + esc([r.type ? TYPES[r.type] : '', cityName(r.city)].filter(Boolean).join(' · ')) + '</p>' +
         '<div class="badges">' + (last < today ? '<span class="badge off">Date has passed</span>' : '') + '</div>' +
         '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + fact('When', esc(progWhen(r))) + fact('Where', progWhere(r)) +
           fact('Speakers', spk) + fact('Organiser', esc(r.organiser)) + fact('For', r.audience && r.audience !== 'everyone' ? esc(r.audience[0].toUpperCase() + r.audience.slice(1)) : '') +
@@ -590,7 +590,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     $('tp-r').innerHTML = ids.length ? '<div class="list">' + ids.map(function (id) {
       var q = D.rq[id], m = D.masjid[q.masjid];
       return '<article class="item" data-rq="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
-        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(m ? m.name : 'A masjid no longer in the list') + '</h3><p class="sub" dir="auto">' + esc(m ? m.area + ' · ' + cityName(m.city) : '') + '</p>' +
+        '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(m ? m.name : 'A masjid no longer in the list') + '</h2><p class="sub" dir="auto">' + esc(m ? m.area + ' · ' + cityName(m.city) : '') + '</p>' +
         '<div class="badges">' + (m && m.status !== 'active' ? '<span class="badge off">Already removed</span>' : '') + '</div>' +
         '<dl class="facts">' + fact('Sent', esc(when(q.createdAt))) + fact('Asked for', 'Remove this masjid from the app (sent with its PIN)') + '</dl>' +
         '<p class="note" dir="auto"><b>Reason:</b> ' + esc(q.reason) + '</p>' +

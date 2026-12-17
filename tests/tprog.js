@@ -88,7 +88,7 @@ const FIXED = () => {
   const halqa = v.days[0].cards[0], jalsa = v.days[1].cards[0];
   chk('Halqa card: lit for today, time, masjid and area, "Every 2 weeks", poster loads, Directions opens maps in a new tab, "Show this masjid" names it',
     v.days[0].cards.length === 1 && halqa.now && halqa.title === 'Halqa-e-Zikr-e-Ilahi' && halqa.time === 'After Isha, 7:30 PM' && halqa.place === 'Masjid-E-Ilahi Hyder Bagh, Degloor Naka' &&
-    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
+    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
     /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI, halqa);
   chk('Jalsa card: one-off (no repeat line, no poster), its full message folded inside the card under "Read the full message"',
     !jalsa.now && /^Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar$/.test(jalsa.title) && jalsa.place === 'Masjid-E-Ghousiya Waghi Road' && !jalsa.every && !jalsa.poster &&
@@ -101,7 +101,7 @@ const FIXED = () => {
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
   const popShut = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, back: document.activeElement.classList.contains('pc-media'), inert: document.querySelector('main').inert }));
   chk('poster popup: title, "masjid · date", the full poster and "Open full size"; focus on Close, page behind inert; Escape closes it and focus returns to the poster',
-    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === 'posters/halqa-zikr-e-ilahi.jpg' && pop.loaded && pop.full === pop.img &&
+    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && pop.loaded && pop.full === pop.img &&
     pop.focus === 'posterClose' && pop.inert && !popShut.open && popShut.back && !popShut.inert, { pop, popShut });
   await pg.click('.pc-media'); await pg.waitForTimeout(100); await pg.mouse.click(5, 5); await pg.waitForTimeout(100);
   chk('poster popup closes on a tap outside it', await pg.evaluate(() => document.getElementById('posterBox').hidden));

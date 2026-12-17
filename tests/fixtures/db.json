@@ -740,7 +740,7 @@
    }
   },
   "42d67b21-5e69-4300-a3d8-5ec517ac8e34": {
-   "confirmedAt": 1797272004583,
+   "confirmedAt": 1797473374305,
    "createdAt": 1797457245781,
    "updatedAt": 1797457245781,
    "prayers": {
@@ -2509,9 +2509,9 @@
    "note": "A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.",
    "posters": {
     "p1": {
-     "path": "posters/halqa-zikr-e-ilahi.jpg",
-     "height": 1343,
-     "width": 900
+     "path": "posters/halqa-zikr-e-ilahi-2026-12-17.jpg",
+     "height": 1498,
+     "width": 1000
     }
    },
    "status": "scheduled",
@@ -2828,6 +2828,46 @@
     "p1": {
      "path": "posters/sunni-deeni-nashist-2026-12-12.jpg",
      "height": 1000,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e85a5161-6e6f-404c-b166-b540022cd122": {
+   "title": "Urs-e-Sultanul Hind رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ and Special Sawal o Jawab Session",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "type": "urs",
+   "masjid": "fdf6342c-9bd6-46a0-92b8-0b3c44462451",
+   "date": "2026-12-20",
+   "afterPrayer": "isha",
+   "timeText": "After Isha, 8:30 PM to 10:30 PM",
+   "note": "Special speaker: Shehzada-e-Mehmoodul Ulama wa Khalifa-e-Tajushshariah Hazrat Allama Mufti Maqsood Akhtarul Qadri Sahab Qibla (Mumbai). Naat khwan: Janab Arbaz Razavi and Janab Furqan Razavi (Rukn, STM Mumbra). Zere Himayat: Hafiz o Qari Mujibullah Nizami Sahab (Imam, Qadriya Masjid). At Qadriya Masjid, Shailesh Nagar, near Mumbra Station. Arranged by Sunni Tabligi Mission, Branch Mumbra. Mehfil, then Langar-e-Garib Nawaz.",
+   "posters": {
+    "p1": {
+     "path": "posters/urs-sultanul-hind-qadriya-masjid-2026-12-20.jpg",
+     "height": 1501,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "18870631-c510-4063-a629-257a41fded99": {
+   "title": "Baunwaan Jashn-e-Sultanul Hind Huzur Khwaja Gareeb Nawaz Rahmatullah Alaihi: Ek Roza Azeemushaan Jalsa",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "jalsa",
+   "masjid": "726b9805-60f3-4230-b0e6-c0d9e603e818",
+   "date": "2026-12-25",
+   "afterPrayer": "isha",
+   "timeText": "After Isha (Friday)",
+   "note": "The 52nd Jalsa for the Urs Shareef of Ataa-e-Rasul Sultanul Hind Huzur Khwaja Gareeb Nawaz Rahmatullah Alaihi, at Masjid-E-Sufi Azam, Waghi Road. Special speaker: Aale Rasul, Fakhre Dakan Hazrat Allama wa Maulana Sayyad Azeezullaah Shah Qadri Sahab Qibla (Sabiq Shaikhul Aqaaid, Jamia Nizamia Hyderabad). Arranged by Tanzeem Bazme Qadriya wa Intizami Committee, Masjid-E-Sufi Azam, Nanded. Niyaz after the jalsa. All lovers of the Prophet Sallallahu Alaihi Wasallam are invited.",
+   "posters": {
+    "p1": {
+     "path": "posters/jalsa-urs-shareef-sufi-azam-2026-12-25.jpg",
+     "height": 1500,
      "width": 1000
     }
    },

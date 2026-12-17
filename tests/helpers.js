@@ -4,7 +4,7 @@ const http = require('http');
 const path = require('path');
 const crypto = require('crypto');
 const { pathToFileURL } = require('url');
-const { LIVE_DB } = require('./emu');
+const { LIVE_DB, CORS, APP_CHECK, appCheckMock } = require('./emu');
 
 const ROOT = path.join(__dirname, '..');
 const INDEX = path.join(ROOT, 'index.html');
@@ -61,9 +61,9 @@ function serve(port) {
 // is always right) and kept in memory, with Firebase's server time filled in, and signing in gives a test ID: for checks of
 // what the page does around a save. The rules themselves are tested on the emulator (trules.js, tpin.js).
 // Returns { db, gets, writes }: the data, the paths read and the saves made so far ([method, path, body]).
-const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
+// opts.appCheck: the App Check mode for appCheckMock (emu.js); the result's appCheck tells which passes were sent.
 async function dbMock(ctx, d, opts) {
-  const db = d || data(), gets = [], writes = [], open = !!(opts && opts.writes);
+  const db = d || data(), gets = [], writes = [], open = !!(opts && opts.writes), ac = await appCheckMock(ctx, opts && opts.appCheck);
   const parts = p => p.replace(/\.json$/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const at = path => { let v = db; for (const k of parts(path)) v = v && typeof v === 'object' ? v[k] : undefined; return v; };
   const sv = v => v && typeof v === 'object' ? (v['.sv'] === 'timestamp' ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sv(x)]))) : v;
@@ -76,6 +76,7 @@ async function dbMock(ctx, d, opts) {
   await ctx.route(LIVE_DB + '/**', route => {
     const req = route.request(), u = new URL(req.url()), m = req.method();
     if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    ac.passes.push([m, u.pathname, req.headers()['x-firebase-appcheck'] || '']);
     const json = (body, status) => route.fulfill({ status: status || 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body === undefined ? null : body) });
     if (m !== 'GET') {
       if (!open) return json({ error: 'Permission denied' }, 401);
@@ -104,7 +105,7 @@ async function dbMock(ctx, d, opts) {
   };
   await ctx.route('https://identitytoolkit.googleapis.com/**', auth);
   await ctx.route('https://securetoken.googleapis.com/**', auth);
-  return { db, gets, writes };
+  return { db, gets, writes, appCheck: ac };
 }
 
 // The list shows a few masjids at a time. Runs fn(pg) on each page, first to last, returns what each

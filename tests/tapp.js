@@ -67,7 +67,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
     saved = await pg.evaluate(async CACHE => {
       const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
       const want = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
-        'posters/halqa-zikr-e-ilahi.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
+        'posters/halqa-zikr-e-ilahi-2026-12-17.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
     }, CACHE);
   }

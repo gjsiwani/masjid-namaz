@@ -9,7 +9,7 @@ const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
 // which grows all the time (opts.real: true uses the real PROGRAMS of index.html).
 const FIXED = "  var PROGRAMS = [\n" +
   "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',\n" +
-  "      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
+  "      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.', image: 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' },\n" +
   "    { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', date: '2026-12-06', time: 'After Isha',\n" +
   "      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',\n" +
   "      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }\n  ];";
@@ -82,7 +82,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   const halqa = v.days[0].cards[0], jalsa = v.days[1].cards[0];
   chk('Halqa card: lit for today, time, masjid and area, "Every 2 weeks", poster loads, Directions opens maps in a new tab, "Show this masjid" names it',
     v.days[0].cards.length === 1 && halqa.now && halqa.title === 'Halqa-e-Zikr-e-Ilahi' && halqa.time === 'After Isha, 7:30 PM' && halqa.place === 'Masjid-E-Ilahi Hyder Bagh, Degloor Naka' &&
-    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
+    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
     /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI, halqa);
   chk('Jalsa card: one-off (no repeat line, no poster), "Read the full message" opens its page in the same tab',
     !jalsa.now && /^Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar$/.test(jalsa.title) && jalsa.place === 'Masjid-E-Ghousiya Waghi Road' && !jalsa.every && !jalsa.poster &&
@@ -95,7 +95,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
   const popShut = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, back: document.activeElement.classList.contains('pc-media'), inert: document.querySelector('main').inert }));
   chk('poster popup: title, "masjid · date", the full poster and "Open full size"; focus on Close, page behind inert; Escape closes it and focus returns to the poster',
-    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === 'posters/halqa-zikr-e-ilahi.jpg' && pop.loaded && pop.full === pop.img &&
+    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && pop.loaded && pop.full === pop.img &&
     pop.focus === 'posterClose' && pop.inert && !popShut.open && popShut.back && !popShut.inert, { pop, popShut });
   await pg.click('.pc-media'); await pg.waitForTimeout(100); await pg.mouse.click(5, 5); await pg.waitForTimeout(100);
   chk('poster popup closes on a tap outside it', await pg.evaluate(() => document.getElementById('posterBox').hidden));
@@ -350,7 +350,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
 
   // 10. a venue programme (no masjid), the programme strip on the masjid card, no banner, and Share
   const LIST10 = "  var PROGRAMS = [\n" +
-    "    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge', city: 'Nanded', title: 'Test Conference', date: '2026-12-03', time: 'After Isha', note: 'A venue programme.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
+    "    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge', city: 'Nanded', title: 'Test Conference', date: '2026-12-03', time: 'After Isha', note: 'A venue programme.', image: 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' },\n" +
     "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Test Masjid Programme', date: '2026-12-04', time: 'After Isha' }\n  ];";
   pg = await run('2026-12-03T13:30:00Z', { edit: h => h.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => LIST10) });
   const n10 = await pg.evaluate(() => ({ banner: !!document.getElementById('progBanner') || !!document.querySelector('.prog-banner'),

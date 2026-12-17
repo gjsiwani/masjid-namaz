@@ -491,6 +491,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var cname = card.querySelector('.e-cname').value.trim(), clabel = card.querySelector('.e-clabel').value.trim();
     if (!name || !area) return say('Write the masjid name and area.', true);
     if (city === 'new' && (!cname || !clabel)) return say('Write the new city\'s name and the name shown in the app.', true);
+    if (city === 'new' && !(src.location && typeof src.location.lat === 'number')) return say('A new city needs the masjid\'s map pin (its prayer times come from it), and this one was sent without one. Choose a listed city.', true);
     if (city !== 'new' && !D.cities[city]) return say('Choose a city.', true);
     return ask('Approve ' + name + '?', 'It shows in the app at once, in ' + (city === 'new' ? clabel + ' (a new city)' : cityName(city)) + '. A new PIN is made for it.', 'Approve').then(function (ok) {
       if (!ok) return;

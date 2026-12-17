@@ -1188,7 +1188,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .list.multi .card h2 { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 .list.multi .card > .more { margin-top: auto; }
 
-/* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9) ---- */
+/* ---- Pages: list ek baar mein 10 masjid ---- */
 .pager { margin: 36px 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .pager ol { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pager button { min-width: 48px; height: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(var(--surf2-rgb) / .8); color: var(--text); font: 700 1rem var(--font-body); cursor: pointer; }
@@ -4015,15 +4015,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     flashCard(key, true);
   }
 
-  /* ---- Pages: list ek baar mein kuch masjid (phone 6, do column 8, teen column 9).
+  /* ---- Pages: list ek baar mein 10 masjid (phone, tablet aur computer par ek jaise).
      Search / filter / sort / area / shehar / "mere paas" badle to pehla page; har minute wala naya render wahi page rakhta hai. ---- */
-  var pagerEl = document.getElementById('pager'), pageSig = '', pageFirst = 0, pageKeys = [], pagerKey = '', pageSizeNow = 6;
+  var pagerEl = document.getElementById('pager'), pageSig = '', pageFirst = 0, pageKeys = [], pagerKey = '', colsNow = 0;
   var ARROW_PREV = svgIcon('<path d="m15 18-6-6 6-6"/>'), ARROW_NEXT = svgIcon('<path d="m9 18 6-6-6-6"/>');
   function listCols() {   /* list mein kitne column hain ('(' = abhi layout nahi hua, tab 1) */
     var tpl = String(getComputedStyle(listEl).gridTemplateColumns || '');
     return tpl.indexOf('(') > -1 ? 1 : (tpl.split(' ').filter(Boolean).length || 1);
   }
-  function pageSize(cols) { return cols === 1 ? 6 : (cols === 2 ? 8 : cols * 3); }   /* 1 column = 6, 2 = 8, 3 = 9: poori qataarein */
+  var PAGE_SIZE = 10;   /* ek page par itni masjid: phone, tablet aur computer, sab par */
   function pageSlots(cur, total, max) {   /* dikhane wale page (0 se), '…' = beech ke chhode hue; pehla aur aakhri hamesha */
     var out = [], i;
     if (total <= max) { for (i = 0; i < total; i++) out.push(i); return out; }
@@ -4086,8 +4086,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     ctx.rows = rows; showTotal();
     var sig = [cityId, mode, q, area, sort, on ? 'near' : ''].join('|');
     if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
-    var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
-    pageSizeNow = size; ctx.first = page * size;
+    var cols = listCols(), size = PAGE_SIZE, pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
+    colsNow = cols; ctx.first = page * size;
     listEl.classList.toggle('multi', cols > 1);
     pageKeys = rows.map(function (r) { return r.m.key; });
     var keep = listState();
@@ -4147,9 +4147,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       render(); animateList();
     });
   });
-  /* Page badalna: naye card halke se aate hain, list ke upar scroll, focus ginti par (padhne wale ko "10–18 of 27" sunai deta hai) */
+  /* Page badalna: naye card halke se aate hain, list ke upar scroll, focus ginti par (padhne wale ko "11–20 of 27" sunai deta hai) */
   function goPage(p) {
-    pageFirst = Math.max(0, p) * pageSizeNow;
+    pageFirst = Math.max(0, p) * PAGE_SIZE;
     render(); animateList();
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     countEl.focus({ preventScroll: true });
@@ -4160,10 +4160,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (b && !b.disabled) goPage(+b.getAttribute('data-page'));
   });
   var resizeRaf = 0;
-  window.addEventListener('resize', function () {   /* phone ghumane par column badle to page ka size bhi (pehla dikhta card wahi rehta hai) */
+  window.addEventListener('resize', function () {   /* phone ghumane par column badle to cards ka layout bhi (.multi) */
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(function () {
-      if (pageSize(listCols()) !== pageSizeNow) render();
+      if (listCols() !== colsNow) render();
     });
   });
   qEl.addEventListener('input', render);

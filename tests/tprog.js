@@ -121,13 +121,13 @@ const FIXED = () => {
   await pg.click(await tab(pg, 'programs')); await pg.waitForTimeout(100);
   await pg.click(`.pc button[data-go="${GHOUSIYA}"]`); await pg.waitForTimeout(200);
   v = await view(pg); let c = await card(pg, GHOUSIYA);
-  chk('"Show this masjid" (Masjid-E-Ghousiya, #16): Namaz view, search cleared, page 3 of 5 opened, card on screen, lit and focused',
-    v.namaz && !v.progs && v.hash === '' && await pg.inputValue('#q') === '' && !!c && c.page === 'Page 3 of 5' && c.onScreen && c.flash && c.focused, { v, c });
+  chk('"Show this masjid" (Masjid-E-Ghousiya, #16): Namaz view, search cleared, page 2 of 3 opened, card on screen, lit and focused',
+    v.namaz && !v.progs && v.hash === '' && await pg.inputValue('#q') === '' && !!c && c.page === 'Page 2 of 3' && c.onScreen && c.flash && c.focused, { v, c });
   await pg.clock.runFor(61000); c = await card(pg, GHOUSIYA);
   chk('the minute refresh keeps the focus on that card', !!c && c.focused, c);
   await pg.goBack(); await pg.waitForTimeout(150);
   await pg.click(`.pc button[data-go="${ILAHI}"]`); await pg.waitForTimeout(200); c = await card(pg, ILAHI);
-  chk('"Show this masjid" for Masjid-E-Ilahi (#1): page 1, lit and focused', !!c && c.page === 'Page 1 of 5' && c.flash && c.focused && !pg.errs.length, { c, errs: pg.errs });
+  chk('"Show this masjid" for Masjid-E-Ilahi (#1): page 1, lit and focused', !!c && c.page === 'Page 1 of 3' && c.flash && c.focused && !pg.errs.length, { c, errs: pg.errs });
   // a Ctrl / Cmd click opens the tab in a new browser tab and leaves this one as it is
   const [np] = await Promise.all([pg.context().waitForEvent('page'), pg.click(await tab(pg, 'programs'), { modifiers: ['ControlOrMeta'] })]);
   await np.waitForLoadState(); await pg.waitForTimeout(150);

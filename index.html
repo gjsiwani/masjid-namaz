@@ -2328,18 +2328,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var FIREBASE_PROJECT_ID = 'jamat-finder-001', FIREBASE_APP_ID = '1:144927432598:web:108d9a52ad03e7f08c87b7';
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   var DATE_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-  /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab = null = "waqt nahi hai". */
-  function tv(x) {
-    if (typeof x !== 'string') return null;
-    x = x.trim();
-    if (TIME_RE.test(x)) return x;
-    var m = /^(\d{1,2})[:.](\d{2})\s*([AaPp])\.?[Mm]\.?$/.exec(x);
-    if (!m) return null;
-    var h = +m[1], mi = +m[2];
-    if (h < 1 || h > 12 || mi > 59) return null;
-    h = (h % 12) + (/[Pp]/.test(m[3]) ? 12 : 0);
-    return pad(h) + ':' + pad(mi);
-  }
   /* Masjid ki location: sirf India ke andar ki lat/lng maani jaati hai */
   function okLL(lat, lng) { return typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) && lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98; }
 
@@ -3967,7 +3955,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }
     return { view: h === '#programs' ? 'programs' : 'namaz' };
   }
-  function hashView() { return routeOf().view; }
   function setTitle() {
     try { document.title = (view === 'programs' ? t('progHead') + ' - ' : '') + 'Jamat Finder' + (cityObj().name ? ' - ' + cityObj().name : ''); } catch (e) { /* chalega */ }
   }
@@ -5062,7 +5049,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- Masjid ki exact location: GPS / map par tap / link paste ----
      Map = OpenStreetMap + Leaflet (free, bina key ya email ke). Search = Nominatim, masjid dhoondhna = Overpass. */
   var LF_BASE = 'https://unpkg.com/leaflet@1.9.4/dist/';
-  var lfPromise = null, lmap = null, lmark = null, lfound = null, locKey = '', draft = null, tileOk = 0, tileBad = 0, mapFor = '';
+  var lfPromise = null, lmap = null, lmark = null, lfound = null, draft = null, tileOk = 0, tileBad = 0, mapFor = '';
   var locFor = null;   /* kis form ke liye jagah chun rahe hain: { id, m: () => masjid (ya { city }), box } */
   function locActive() { return !!(locFor && !locFor.box.hidden); }
   function round5(x) { return Math.round(x * 1e5) / 1e5; }
@@ -5176,7 +5163,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function openUpd(key, opener) {
     var m = findMasjid(key);
     if (!m) return;
-    updKey = key; locKey = key; updOpener = opener || null;
+    updKey = key; updOpener = opener || null;
     locFor = { id: key, m: function () { return findMasjid(key); }, box: updBox };
     $('uName').textContent = m.name + ' - ' + m.area;
     locToolsTo($('locHome'));
@@ -5294,7 +5281,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('sync').hidden = state !== 'offline';
     $('syncTxt').textContent = state === 'offline' ? t('syncOffline') : '';
   }
-  function slug(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
   /* ---- App Check: har database request ke saath ek "pass" (header X-Firebase-AppCheck). Google ka reCAPTCHA chupke se dekhta
      hai ki yeh asli site par asli browser hai (koi puzzle nahi), aur Firebase uske badle pass deta hai. Pass phone par uski muddat
      tak rakha jaata hai: is beech reCAPTCHA dobara load nahi hota. Pass na mile (internet, blocker) to request bina pass ke jaati

@@ -1007,14 +1007,14 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .pc-link { align-self: flex-start; margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent-2); font-weight: 800; font-size: 1rem; text-underline-offset: 4px; }
 .pc-link svg { width: 18px; height: 18px; flex: none; }
 [dir="rtl"] .pc-link svg { transform: scaleX(-1); }
-.pc-actions { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 10px; }   /* jagah kam ho to ek ke neeche ek */
+.pc-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }   /* chhote button, apne naam jitne chaude; jagah kam ho to agli qatar mein */
+.pc-actions .btn { min-height: 44px; padding: 6px 16px; font-size: .95rem; }
+.pc-actions .btn svg { width: 16px; height: 16px; }
 @container (min-width: 620px) {   /* chaudi jagah (computer / tablet): poster baayen, baaki daayen */
   .pc { padding: 12px; }
   .pc.has-poster { grid-template-columns: 210px minmax(0, 1fr); gap: 8px; }
   .pc-media { aspect-ratio: auto; min-height: 280px; border-radius: 50% 50% 18px 18px / 56px 56px 18px 18px; }
   .pc-body { padding: 12px 16px 8px; }
-  .pc-actions { grid-template-columns: repeat(2, minmax(0, max-content)); }
-  .pc-actions .btn { padding-inline: 22px; }
 }
 
 /* is shehar mein koi program nahi */

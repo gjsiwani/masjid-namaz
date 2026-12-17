@@ -1163,16 +1163,17 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .info a { color: var(--accent-2); font-weight: 700; }
 
 /* buttons */
-.actions { padding: 12px 18px 16px; display: flex; flex-wrap: wrap; gap: 10px; }
-/* dono button barabar; naam hamesha ek line mein. Card itna patla ho ki dono ek qatar mein na samayein to ek ke neeche ek (poori chaudai) */
-.actions .btn { flex: 1 1 0; min-width: max-content; padding-inline: 8px; white-space: nowrap; }
+/* chaar button 2 x 2: Maps | Directions, Share | Update. Saare barabar chaude aur barabar unche, kinare ek seedh mein; lamba naam do line mein */
+.actions { padding: 12px 16px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+.actions .btn { min-width: 0; gap: 6px; padding-inline: 6px; font-size: .95rem; }
+.actions .btn svg { width: 16px; height: 16px; }
+.actions .btn span { text-wrap: balance; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 6px 10px; border-radius: 999px; border: 1px solid transparent; text-align: center; text-decoration: none; font: 700 .98rem/1.2 var(--font-body); cursor: pointer; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.map { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 .btn.dir { background: var(--accent-grad); color: var(--on-accent); font-weight: 800; box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .btn.tedit { background: rgb(var(--accent-rgb) / .12); color: var(--text); border: 1.5px solid var(--accent-line); }
-.actions .btn.tedit { flex: 1 1 calc(60% - 5px); min-width: 0; padding-inline: 10px; white-space: normal; }
-.actions .btn.mshare { flex: 1 1 calc(40% - 5px); min-width: 0; padding-inline: 10px; background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
+.actions .btn.mshare { background: rgb(var(--fg-rgb) / .06); color: var(--text); border-color: var(--line-2); }
 
 /* card ke neeche: kab update hua */
 .card-foot { margin: 0 18px; padding: 10px 0 16px; border-top: 1px solid var(--line); text-align: center; }

@@ -579,9 +579,9 @@
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$id": {
         ".write": "(auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('submitTries').child(auth.uid).child('last').val() === now) || auth != null && root.child('admins').child(auth.uid).val() === true",
-        ".validate": "$id.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['masjid', 'namaz', 'submitter', 'createdAt']) && newData.child('createdAt').val() === now && newData.child('masjid').hasChild('city') !== newData.hasChild('newCity')",
+        ".validate": "$id.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['masjid', 'submitter', 'createdAt']) && newData.child('createdAt').val() === now && newData.child('masjid').hasChild('city') !== newData.hasChild('newCity') && (!newData.hasChild('newCity') || newData.child('masjid').hasChild('location'))",
         "masjid": {
-          ".validate": "newData.hasChildren(['name', 'area', 'location'])",
+          ".validate": "newData.hasChildren(['name', 'area'])",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
           },
@@ -731,8 +731,7 @@
               },
               "$other": {
                 ".validate": "false"
-              },
-              ".validate": "newData.child('jamaats').hasChild('j1')"
+              }
             },
             "zuhr": {
               "azan": {
@@ -757,8 +756,7 @@
               },
               "$other": {
                 ".validate": "false"
-              },
-              ".validate": "newData.child('jamaats').hasChild('j1')"
+              }
             },
             "asr": {
               "azan": {
@@ -783,8 +781,7 @@
               },
               "$other": {
                 ".validate": "false"
-              },
-              ".validate": "newData.child('jamaats').hasChild('j1')"
+              }
             },
             "maghrib": {
               "azanAfterStart": {
@@ -820,8 +817,7 @@
               },
               "$other": {
                 ".validate": "false"
-              },
-              ".validate": "newData.child('jamaats').hasChild('j1')"
+              }
             },
             "jumuah": {
               "azan": {
@@ -850,8 +846,7 @@
             },
             "$other": {
               ".validate": "false"
-            },
-            ".validate": "newData.hasChildren(['fajr', 'zuhr', 'asr', 'isha'])"
+            }
           },
           "$other": {
             ".validate": "false"

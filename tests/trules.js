@@ -181,13 +181,19 @@ async function expect(name, want, method, path, body, who) {
   await expect('jamaat keys 1, 2 instead of j1, j2', false, 'PUT', '/namaz/' + A, row({ fajr: { jamaats: { 1: '07:30' } } }), admin);
   await expect('an unknown prayer', false, 'PUT', '/namaz/' + A, row({ duha: { jamaats: { j1: '09:00' } } }), admin);
   await expect('Maghrib more than an hour after it starts', false, 'PUT', '/namaz/' + A, row({ maghrib: { jamaatAfterStart: 70 } }), admin);
-  await expect('Ramzan and Eid times', true, 'PUT', '/namaz/' + A, Object.assign(row({ fajr: { jamaats: { j1: '06:15' } } }), { special: {
-    [uuid()]: { type: 'ramzan', from: '2027-02-08', to: '2027-03-09', prayers: { isha: { jamaats: { j1: '20:15' } }, taraweeh: { jamaats: { j1: '20:45' }, rakats: 20, khatmDate: '2027-03-05' } } },
-    [uuid()]: { type: 'eidUlFitr', from: '2027-03-10', to: '2027-03-10', showFrom: '2027-03-01', prayers: { eid: { jamaats: { j1: '07:30', j2: '08:30' }, khutbah: '07:50', place: 'Eidgah' } } }
+  await expect('special namaz: Taraweeh every night, Eid with two jamats, a named nafil and another with its name', true, 'PUT', '/namaz/' + A, Object.assign(row({ fajr: { jamaats: { j1: '06:15' } } }), { special: {
+    [uuid()]: { type: 'taraweeh', date: '2027-02-08', until: '2027-03-09', jamaats: { j1: '20:45' }, note: '20 rakat' },
+    [uuid()]: { type: 'eidUlFitr', date: '2027-03-10', jamaats: { j1: '07:30', j2: '08:30' }, note: 'Eidgah' },
+    [uuid()]: { type: 'nafil', title: 'Shab-e-Barat', date: '2027-01-24', jamaats: { j1: '21:30' } },
+    [uuid()]: { type: 'other', title: 'Salatul Tasbeeh', date: '2027-01-26', jamaats: { j1: '22:00' } }
   } }), admin);
-  await expect('a special time that ends before it starts', false, 'PUT', '/namaz/' + A, Object.assign(row({}), { special: { [uuid()]: { type: 'other', from: '2027-03-10', to: '2027-03-01', prayers: { isha: { jamaats: { j1: '20:15' } } } } } }), admin);
-  await expect('Taraweeh outside a special time', false, 'PUT', '/namaz/' + A, row({ taraweeh: { jamaats: { j1: '20:45' } } }), admin);
-  await expect('a date like 10-03-2027', false, 'PUT', '/namaz/' + A, Object.assign(row({}), { special: { [uuid()]: { type: 'other', from: '10-03-2027', to: '10-03-2027', prayers: { isha: { jamaats: { j1: '20:15' } } } } } }), admin);
+  const sp = x => Object.assign(row({}), { special: { [uuid()]: x } });
+  await expect('a special namaz whose last day is before its first', false, 'PUT', '/namaz/' + A, sp({ type: 'taraweeh', date: '2027-03-10', until: '2027-03-01', jamaats: { j1: '20:45' } }), admin);
+  await expect('"other" special namaz without a name', false, 'PUT', '/namaz/' + A, sp({ type: 'other', date: '2027-01-26', jamaats: { j1: '22:00' } }), admin);
+  await expect('a special namaz without a time', false, 'PUT', '/namaz/' + A, sp({ type: 'nafil', date: '2027-01-26', note: 'After Isha' }), admin);
+  await expect('the old Ramzan timetable shape', false, 'PUT', '/namaz/' + A, sp({ type: 'ramzan', from: '2027-02-08', to: '2027-03-09', prayers: { isha: { jamaats: { j1: '20:15' } } } }), admin);
+  await expect('Taraweeh as a daily prayer', false, 'PUT', '/namaz/' + A, row({ taraweeh: { jamaats: { j1: '20:45' } } }), admin);
+  await expect('a date like 10-03-2027', false, 'PUT', '/namaz/' + A, sp({ type: 'nafil', date: '10-03-2027', jamaats: { j1: '20:15' } }), admin);
   await expect('a contact phone with letters', false, 'PATCH', '/masjid/' + A, { contacts: { c1: { name: 'X', phone: 'call me' } }, updatedAt: NOW }, admin);
   await expect('a facility that is not on the list', false, 'PATCH', '/masjid/' + A, { facilities: { pool: true }, updatedAt: NOW }, admin);
   await expect('a photo outside the photos folder', false, 'PATCH', '/masjid/' + A, { photos: { p1: { path: '../index.html' } }, updatedAt: NOW }, admin);

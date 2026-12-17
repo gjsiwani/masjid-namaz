@@ -237,12 +237,6 @@
             "note": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
             },
-            "rakats": {
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-            },
-            "khatmDate": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
             "$other": {
               ".validate": "false"
             }
@@ -268,12 +262,6 @@
             "note": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
             },
-            "rakats": {
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-            },
-            "khatmDate": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
             "$other": {
               ".validate": "false"
             }
@@ -298,12 +286,6 @@
             },
             "note": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-            },
-            "rakats": {
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-            },
-            "khatmDate": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
             },
             "$other": {
               ".validate": "false"
@@ -341,12 +323,6 @@
             "note": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
             },
-            "rakats": {
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-            },
-            "khatmDate": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
             "$other": {
               ".validate": "false"
             }
@@ -372,12 +348,6 @@
             "note": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
             },
-            "rakats": {
-              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-            },
-            "khatmDate": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
             "$other": {
               ".validate": "false"
             }
@@ -388,256 +358,23 @@
         },
         "special": {
           "$s": {
-            ".validate": "$s.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['type', 'from', 'to', 'prayers']) && newData.child('to').val() >= newData.child('from').val()",
+            ".validate": "$s.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['type', 'date', 'jamaats']) && (!newData.hasChild('until') || newData.child('until').val() > newData.child('date').val()) && (newData.child('type').val() !== 'other' || newData.hasChild('title'))",
             "type": {
-              ".validate": "newData.isString() && (newData.val() === 'ramzan' || newData.val() === 'eidUlFitr' || newData.val() === 'eidUlAdha' || newData.val() === 'timetable' || newData.val() === 'other')"
+              ".validate": "newData.isString() && (newData.val() === 'taraweeh' || newData.val() === 'eidUlFitr' || newData.val() === 'eidUlAdha' || newData.val() === 'nafil' || newData.val() === 'other')"
             },
             "title": {
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
             },
-            "from": {
+            "date": {
               ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
             },
-            "to": {
+            "until": {
               ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
             },
-            "showFrom": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
-            "showUntil": {
-              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-            },
-            "prayers": {
-              "fajr": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "zuhr": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "asr": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "maghrib": {
-                "azanAfterStart": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 60"
-                },
-                "jamaatAfterStart": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 60"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "isha": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "jumuah": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "$other": {
-                ".validate": "false"
-              },
-              "taraweeh": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
-              },
-              "eid": {
-                "azan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "jamaats": {
-                  "$j": {
-                    ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                  }
-                },
-                "bayan": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "khutbah": {
-                  ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
-                },
-                "place": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
-                },
-                "note": {
-                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-                },
-                "rakats": {
-                  ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-                },
-                "khatmDate": {
-                  ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-                },
-                "$other": {
-                  ".validate": "false"
-                }
+            "jamaats": {
+              ".validate": "newData.hasChild('j1')",
+              "$j": {
+                ".validate": "$j.matches(/^j[1-2]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
               }
             },
             "note": {
@@ -992,12 +729,6 @@
               "note": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
               },
-              "rakats": {
-                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-              },
-              "khatmDate": {
-                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-              },
               "$other": {
                 ".validate": "false"
               },
@@ -1024,12 +755,6 @@
               "note": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
               },
-              "rakats": {
-                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-              },
-              "khatmDate": {
-                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-              },
               "$other": {
                 ".validate": "false"
               },
@@ -1055,12 +780,6 @@
               },
               "note": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-              },
-              "rakats": {
-                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-              },
-              "khatmDate": {
-                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
               },
               "$other": {
                 ".validate": "false"
@@ -1099,12 +818,6 @@
               "note": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
               },
-              "rakats": {
-                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-              },
-              "khatmDate": {
-                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
-              },
               "$other": {
                 ".validate": "false"
               },
@@ -1130,12 +843,6 @@
               },
               "note": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-              },
-              "rakats": {
-                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 40"
-              },
-              "khatmDate": {
-                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
               },
               "$other": {
                 ".validate": "false"

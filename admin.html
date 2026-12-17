@@ -32,9 +32,11 @@ button, input, select { font: inherit; color: inherit; }
 .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 16px; }
 
 .top { position: sticky; top: 0; z-index: 5; background: rgba(13, 28, 23, .92); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px); }
-.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 64px; padding-block: 8px; }
 .top img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
-.top .t { min-width: 0; flex: 1; }
+.top .t { min-width: 0; flex: 1 1 170px; }
+.top-btns { display: flex; gap: 8px; margin-left: auto; }   /* Refresh, Sign out: on a narrow phone their own line, on the right */
+.top-btns:not(:has(.btn:not([hidden]))) { display: none; }
 .top h1 { font-size: 1.2rem; font-weight: 800; }
 .top p { margin: 0; color: var(--text-3); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -44,6 +46,9 @@ button, input, select { font: inherit; color: inherit; }
 .btn.primary:hover { filter: brightness(1.05); }
 .btn.danger { border-color: rgba(255, 156, 143, .55); color: var(--err); }
 .btn.sm { min-height: 40px; padding: 0 14px; font-size: .95rem; }
+.btn.google { background: #fff; border-color: #747775; color: #1f1f1f; margin-top: 8px; }   /* Google's own light sign-in button */
+.btn.google:hover { background: #f2f2f2; }
+.btn.google svg { width: 20px; height: 20px; flex: none; }
 .btn:disabled { opacity: .55; cursor: default; }
 
 main { padding: 20px 0 48px; }
@@ -124,8 +129,11 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 <header class="top">
   <div class="wrap">
     <img src="icons/icon-green.svg" alt="">
-    <div class="t"><h1>Jamat Finder admin</h1><p id="who">Signing in…</p></div>
-    <button type="button" class="btn sm" id="refresh" hidden>Refresh</button>
+    <div class="t"><h1>Jamat Finder admin</h1><p id="who">Loading…</p></div>
+    <div class="top-btns">
+      <button type="button" class="btn sm" id="refresh" hidden>Refresh</button>
+      <button type="button" class="btn sm" id="signOut" hidden>Sign out</button>
+    </div>
   </div>
 </header>
 
@@ -137,9 +145,15 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     <button type="button" class="btn" id="retry" hidden>Try again</button>
   </section>
 
+  <section class="panel" id="signin" hidden aria-labelledby="signinT">
+    <h2 id="signinT">Sign in</h2>
+    <p>Admins sign in with their Google account.</p>
+    <button type="button" class="btn google" id="google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</button>
+  </section>
+
   <section class="panel" id="gate" hidden aria-labelledby="gateT">
-    <h2 id="gateT">This device is not an admin yet</h2>
-    <p>Each admin device has its own ID. Make this device an admin once, from the Firebase console:</p>
+    <h2 id="gateT">This account is not an admin yet</h2>
+    <p>Signed in as <b id="gateWho"></b>. Each Google account has its own ID, the same on every phone or computer. Make this account an admin once, from the Firebase console:</p>
     <div class="uid"><code id="uid"></code><button type="button" class="btn sm" id="copyUid">Copy ID</button></div>
     <ol>
       <li>Open the Firebase console, then <b>Realtime Database</b>, then <b>Data</b>.</li>
@@ -195,7 +209,6 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   /* Same database and key as index.html */
   var FIREBASE_URL = 'https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app';
   var FIREBASE_API_KEY = 'AIzaSyBi4p_T-DCmex1hZVbJel7Dktstw8SUOX4';
-  var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1', TOKEN_URL = 'https://securetoken.googleapis.com/v1';
   /* App Check, as in index.html: reCAPTCHA Enterprise site key, Firebase project and web app ID. None of them is secret. */
   var APP_CHECK_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJuAuQD0';
   var FIREBASE_PROJECT_ID = 'jamat-finder-001', FIREBASE_APP_ID = '1:144927432598:web:108d9a52ad03e7f08c87b7';
@@ -239,34 +252,28 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     return String(100000 + b[0] % 900000);
   }
 
-  /* ---- Sign-in. For now each admin device signs in on its own (anonymous Firebase sign-in, kept on this device) and the
-     owner makes it an admin by adding its ID under /admins in the Firebase console. The login method can change later:
-     anything that gives a Firebase ID token can replace signIn(). ---- */
-  var AUTH_KEY = 'mjt-admin-auth-v1', auth = null, signing = null;
-  try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
-  function postJSON(url, body, form) {
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }, body: form ? body : JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); });
+  /* ---- Sign-in: each admin signs in with their Google account (Firebase Authentication, Google provider; the site's address
+     must be under Authentication > Settings > Authorized domains). An account is an admin once its ID is under /admins with the
+     value true (set in the Firebase console); the ID is the same on every phone or computer. Firebase's own sign-in library
+     (this pinned version) keeps the account signed in on this device and renews its ID token. ---- */
+  var FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/', FIREBASE_AUTH_DOMAIN = 'jamat-finder-001.firebaseapp.com';
+  var fb = null, fbLoad = null;   /* fb = { api, auth } once the sign-in library has loaded */
+  try { localStorage.removeItem('mjt-admin-auth-v1'); } catch (e) { /* nothing to remove */ }   /* this device's old anonymous sign-in */
+  function loadAuth() {
+    if (!fbLoad) fbLoad = Promise.all([import(FIREBASE_SDK + 'firebase-app.js'), import(FIREBASE_SDK + 'firebase-auth.js')]).then(function (m) {
+      var app = m[0].initializeApp({ apiKey: FIREBASE_API_KEY, authDomain: FIREBASE_AUTH_DOMAIN, projectId: FIREBASE_PROJECT_ID, appId: FIREBASE_APP_ID });
+      fb = { api: m[1], auth: m[1].getAuth(app) };
+      return fb;
+    });
+    return fbLoad;
   }
-  function signIn() {
-    if (auth && auth.token && auth.exp - Date.now() > 120000) return Promise.resolve(auth);
-    if (signing) return signing;
-    var key = encodeURIComponent(FIREBASE_API_KEY);
-    var refresh = auth && auth.refresh
-      ? postJSON(TOKEN_URL + '/token?key=' + key, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refresh), true)
-          .then(function (j) { return { uid: j.user_id, token: j.id_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; })
-      : Promise.reject(null);
-    signing = refresh.catch(function (e) {
-      /* Keep this device's ID (it may be an admin): a new sign-in only when the old one is gone for good, not when the internet failed */
-      if (auth && auth.uid && e && !/USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED/.test(e.message || '')) throw e;
-      return postJSON(AUTH_URL + '/accounts:signUp?key=' + key, { returnSecureToken: true })
-        .then(function (j) { return { uid: j.localId, token: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; });
-    }).then(function (a) {
-      auth = a; signing = null;
-      try { localStorage.setItem(AUTH_KEY, JSON.stringify(a)); } catch (e) { /* this visit only */ }
-      return a;
-    }, function (e) { signing = null; throw e; });
-    return signing;
+  function idToken() {   /* the signed-in account's ID token for the database (renewed by Firebase when needed) */
+    var u = fb && fb.auth.currentUser;
+    return u ? u.getIdToken() : Promise.reject(new Error('not signed in'));
+  }
+  function postJSON(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); });
   }
 
   /* ---- App Check: every database request carries a pass (header X-Firebase-AppCheck) that only the real site can get.
@@ -315,11 +322,11 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 
   /* ---- Database (REST) ---- */
   function db(method, path, body) {
-    return Promise.all([signIn(), appCheck()]).then(function (got) {
-      var a = got[0], pass = got[1], opts = { method: method, cache: 'no-store' };
+    return Promise.all([idToken(), appCheck()]).then(function (got) {
+      var token = got[0], pass = got[1], opts = { method: method, cache: 'no-store' };
       if (pass) opts.headers = { 'X-Firebase-AppCheck': pass };
       if (body !== undefined) opts.body = JSON.stringify(body);
-      return fetch(FIREBASE_URL + path + '.json?auth=' + encodeURIComponent(a.token), opts);
+      return fetch(FIREBASE_URL + path + '.json?auth=' + encodeURIComponent(token), opts);
     }).then(function (r) {
       return r.text().then(function (txt) {
         var j = null;
@@ -347,7 +354,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     clearTimeout(msgTimer);
     if (text && !bad) msgTimer = setTimeout(function () { m.textContent = ''; m.className = 'msg'; }, 8000);
   }
-  function failText(e) { return e && e.denied ? 'Not allowed. Is this device still an admin? (Or the data changed: press Refresh.)' : 'Could not save. Check the internet and try again.'; }
+  function failText(e) { return e && e.denied ? 'Not allowed. Is this account still an admin? (Or the data changed: press Refresh.)' : 'Could not save. Check the internet and try again.'; }
   function ask(title, text, yes, danger) {
     return new Promise(function (resolve) {
       var d = $('askDlg');
@@ -692,30 +699,63 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     showTab(TABS[n], true);
   });
 
-  /* ---- Start: sign in, check this device is an admin, load everything ---- */
+  /* ---- Start: who is signed in, is that account an admin, then load everything ---- */
   function render() { renderPM(); renderPP(); renderRQ(); renderAll(); }
   function refresh() { return load().then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
-  function busy(text, retry) { $('busy').hidden = false; $('busyTxt').textContent = text; $('retry').hidden = !retry; $('gate').hidden = true; $('panel').hidden = true; }
-  function start() {
+  function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; }
+  function busy(text, retry) { show('busy'); $('busyTxt').textContent = text; $('retry').hidden = !retry; }
+  function same(u) { var c = fb && fb.auth.currentUser; return !!c && c.uid === u.uid; }   /* still the account that started */
+  var bootFailed = false;
+  function start() {   /* the signed-in account: the admin panel, or how to make it an admin */
+    var u = fb && fb.auth.currentUser;
+    if (!u) return;
     busy('Loading…', false);
-    signIn().then(function (a) {
-      $('who').textContent = 'This device: ' + a.uid;
-      return db('GET', '/admins/' + a.uid).then(function (isAdmin) {
-        if (isAdmin !== true) { $('busy').hidden = true; $('uid').textContent = a.uid; $('gate').hidden = false; $('refresh').hidden = true; return; }
-        return load().then(function () { $('busy').hidden = true; $('panel').hidden = false; $('refresh').hidden = false; render(); });
-      });
+    db('GET', '/admins/' + u.uid).then(function (isAdmin) {
+      if (!same(u)) return;
+      if (isAdmin !== true) { $('uid').textContent = u.uid; $('gateWho').textContent = u.email || u.uid; $('copyUid').textContent = 'Copy ID'; show('gate'); return; }
+      return load().then(function () { if (same(u)) { show('panel'); render(); } });
     }).catch(function (e) {
-      busy('Could not sign in or load (' + (e && e.message ? e.message : 'no internet') + '). Check the internet and try again.', true);
+      if (same(u)) busy('Could not load (' + (e && e.message ? e.message : 'no internet') + '). Check the internet and try again.', true);
     });
   }
-  $('retry').addEventListener('click', start);
+  function signedIn(u) {   /* from Firebase: when the page opens, after signing in and after signing out */
+    $('who').textContent = u ? 'Signed in as ' + (u.email || u.uid) : 'Not signed in';
+    $('signOut').hidden = !u;
+    if (u) { start(); return; }
+    Object.keys(D).forEach(function (k) { D[k] = {}; });   /* nothing of the last account's data stays on the page */
+    render();
+    show('signin');
+  }
+  /* The sign-in window has to open straight from the click. The button stays usable: Firebase notices a closed window only after
+     some seconds, and pressing again simply opens a new window (the earlier try then ends as "cancelled", which is not shown). */
+  $('google').addEventListener('click', function () {
+    if (!fb) return;
+    var provider = new fb.api.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });   /* choose the account each time */
+    say('');
+    fb.api.signInWithPopup(fb.auth, provider).catch(function (e) {
+      var code = (e && e.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
+      say(code === 'auth/popup-blocked' ? 'The browser blocked the sign-in window. Allow pop-ups for this site and try again.'
+        : code === 'auth/unauthorized-domain' ? 'Sign-in is not allowed on this address. Add it under Authentication > Settings > Authorized domains in the Firebase console.'
+        : code === 'auth/network-request-failed' ? 'No internet. Check the connection and try again.'
+        : 'Could not sign in (' + (code || (e && e.message) || 'unknown error') + ').', true);
+    });
+  });
+  $('signOut').addEventListener('click', function () { if (fb) { say(''); fb.api.signOut(fb.auth); } });
+  $('retry').addEventListener('click', function () { if (bootFailed) location.reload(); else start(); });
   $('check').addEventListener('click', start);
   $('refresh').addEventListener('click', function () { say(''); refresh().then(function () { if (!$('msg').textContent) say('Up to date.'); }); });
   $('copyUid').addEventListener('click', function () {
     var b = this;
     (navigator.clipboard ? navigator.clipboard.writeText($('uid').textContent) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copy failed: select it'; });
   });
-  start();
+  busy('Loading…', false);
+  loadAuth().then(function (f) { f.api.onAuthStateChanged(f.auth, signedIn); }, function () {
+    bootFailed = true;
+    $('who').textContent = 'Not signed in';
+    busy('Could not load the sign-in. Check the internet and try again.', true);
+  });
 })();
 </script>
 </body>

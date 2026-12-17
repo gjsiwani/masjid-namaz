@@ -86,6 +86,8 @@ main { padding: 20px 0 48px; }
 .nw { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--well); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rc-note { margin: 28px 0 0; text-align: center; color: var(--text-2); font-size: .85rem; }   /* reCAPTCHA (App Check) notice */
+.grecaptcha-badge { visibility: hidden; }   /* the floating reCAPTCHA badge: the notice above takes its place */
 details.more { margin-top: 12px; }
 details.more summary { cursor: pointer; font-weight: 700; color: var(--accent-2); min-height: 40px; display: flex; align-items: center; }
 .warn { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(244, 195, 90, .45); background: rgba(244, 195, 90, .08); color: var(--warn-fg); }
@@ -165,6 +167,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       <div class="list" id="aList"></div>
     </div>
   </section>
+  <p class="rc-note">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
 </main>
 
 <dialog id="pinDlg" aria-labelledby="pinT">
@@ -193,6 +196,9 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   var FIREBASE_URL = 'https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app';
   var FIREBASE_API_KEY = 'AIzaSyBi4p_T-DCmex1hZVbJel7Dktstw8SUOX4';
   var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1', TOKEN_URL = 'https://securetoken.googleapis.com/v1';
+  /* App Check, as in index.html: reCAPTCHA Enterprise site key, Firebase project and web app ID. None of them is secret. */
+  var APP_CHECK_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJuAuQD0';
+  var FIREBASE_PROJECT_ID = 'jamat-finder-001', FIREBASE_APP_ID = '1:144927432598:web:108d9a52ad03e7f08c87b7';
   var SV = { '.sv': 'timestamp' };   /* Firebase fills in its own time */
   var NAMES = { fajr: 'Fajr', zuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumuah: 'Jumuah' };
   var FAC = { women: 'Place for women', wudu: 'Wudu area', washroom: 'Washroom', parking: 'Parking', wheelchair: 'Wheelchair access', ac: 'AC', janazah: 'Janazah', madrasa: 'Madrasa' };
@@ -263,10 +269,55 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     return signing;
   }
 
+  /* ---- App Check: every database request carries a pass (header X-Firebase-AppCheck) that only the real site can get.
+     reCAPTCHA checks the browser quietly and Firebase swaps its token for the pass, which is kept on this device until it runs
+     out (shared with the app: same site). Without one (no internet, a blocker) the request goes without it, with no new try
+     for a minute; until App Check is enforced in the Firebase console, such requests still work. ---- */
+  var AC_STORE = 'mjt-appcheck-v1', AC_WAIT = 5000, AC_RETRY = 60000, acPass = null, acBusy = null, acSkip = 0, rcLoad = null;
+  try { acPass = JSON.parse(localStorage.getItem(AC_STORE) || 'null'); } catch (e) { acPass = null; }
+  function acFresh() { return !!acPass && typeof acPass.token === 'string' && typeof acPass.exp === 'number' && acPass.exp - Date.now() > 300000; }   /* over 5 minutes left */
+  function loadRecaptcha() {
+    if (!rcLoad) rcLoad = new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(APP_CHECK_KEY);
+      s.async = true;
+      s.onload = function () { var g = window.grecaptcha && window.grecaptcha.enterprise; if (g && g.ready) g.ready(function () { ok(g); }); else fail(new Error('reCAPTCHA')); };
+      s.onerror = function () { fail(new Error('reCAPTCHA')); };
+      document.head.appendChild(s);
+    }).catch(function (e) { rcLoad = null; throw e; });   /* not loaded: try again next time */
+    return rcLoad;
+  }
+  function acMint() {   /* a new pass, for reCAPTCHA's token */
+    return loadRecaptcha().then(function (g) { return g.execute(APP_CHECK_KEY, { action: 'fire_app_check' }); })
+      .then(function (rt) {
+        return postJSON('https://content-firebaseappcheck.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/apps/' + FIREBASE_APP_ID +
+          ':exchangeRecaptchaEnterpriseToken?key=' + encodeURIComponent(FIREBASE_API_KEY), { recaptcha_enterprise_token: rt });
+      })
+      .then(function (j) {
+        if (!j || typeof j.token !== 'string' || !j.token) throw new Error('App Check');
+        acPass = { token: j.token, exp: Date.now() + (parseFloat(j.ttl) || 3600) * 1000 };   /* ttl like "86400s" */
+        try { localStorage.setItem(AC_STORE, JSON.stringify(acPass)); } catch (e) { /* this visit only */ }
+        return j.token;
+      })
+      .catch(function () { acSkip = Date.now() + AC_RETRY; return ''; })
+      .then(function (tk) { acBusy = null; return tk; });
+  }
+  function appCheck() {   /* the pass, or '' when there is none. Never rejects, and never waits longer than AC_WAIT */
+    if (acFresh()) return Promise.resolve(acPass.token);
+    if (Date.now() < acSkip) return Promise.resolve('');
+    if (!acBusy) acBusy = acMint();
+    var busy = acBusy;
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { acSkip = Date.now() + AC_RETRY; done(''); }, AC_WAIT);
+      busy.then(function (tk) { clearTimeout(timer); done(tk); });
+    });
+  }
+
   /* ---- Database (REST) ---- */
   function db(method, path, body) {
-    return signIn().then(function (a) {
-      var opts = { method: method, cache: 'no-store' };
+    return Promise.all([signIn(), appCheck()]).then(function (got) {
+      var a = got[0], pass = got[1], opts = { method: method, cache: 'no-store' };
+      if (pass) opts.headers = { 'X-Firebase-AppCheck': pass };
       if (body !== undefined) opts.body = JSON.stringify(body);
       return fetch(FIREBASE_URL + path + '.json?auth=' + encodeURIComponent(a.token), opts);
     }).then(function (r) {

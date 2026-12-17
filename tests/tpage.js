@@ -1,4 +1,5 @@
-// Masjid list pages (10 masjids at a time on every screen) and same-size cards when the list has more than one column.
+// Masjid list pages (10 masjids at a time, 9 when there are three columns, so the last row is full) and same-size cards when
+// the list has more than one column.
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
 const { INDEX, serve, dbMock, ready, data, CITY, pick, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
@@ -57,22 +58,22 @@ const PAGED = (() => {
   const same = a => a.length > 0 && new Set(a).size === 1;
   const NUMS = n => Array.from({ length: n }, (_, i) => '#' + (i + 1)).join();
 
-  // 1. laptop: three columns, 10 at a time, cards all the same size
+  // 1. laptop: three columns, 9 at a time (three full rows), cards all the same size
   let pg = await at(1440, 900), s = await state(pg);
-  chk('laptop: 10 masjids, "Showing 1–10 of 27 masjids", page buttons 1 2 3 with 1 current and Previous off',
-    s.keys.length === 10 && s.count === 'Showing 1–10 of 27 masjids' && s.pager && !s.compact && s.label === 'Masjid list pages' && s.buttons.join() === '1,2,3' &&
+  chk('laptop: 9 masjids, "Showing 1–9 of 27 masjids", page buttons 1 2 3 with 1 current and Previous off',
+    s.keys.length === 9 && s.count === 'Showing 1–9 of 27 masjids' && s.pager && !s.compact && s.label === 'Masjid list pages' && s.buttons.join() === '1,2,3' &&
     s.cur === '1' && s.curLabel === 'Page 1' && s.prev.off && !s.next.off && s.prev.name === 'Previous' && s.next.name === 'Next' && s.pagerFits, s);
-  chk('laptop: all 10 cards the same size, in rows of 3; names, Full Details, buttons and Last Updated in line across each row (no tags at 10 AM, so no empty tag strip)',
-    s.multi && s.cols === 3 && same(s.heights) && s.rows === 4 && s.aligned && !s.tagged && !s.tagRows, { heights: s.heights, rows: s.rows, aligned: s.aligned, tagged: s.tagged, tagRows: s.tagRows });
+  chk('laptop: all 9 cards the same size, in 3 full rows (no card alone in the last row); names, Full Details, buttons and Last Updated in line across each row (no tags at 10 AM, so no empty tag strip)',
+    s.multi && s.cols === 3 && same(s.heights) && s.rows === 3 && s.aligned && !s.tagged && !s.tagRows, { heights: s.heights, rows: s.rows, aligned: s.aligned, tagged: s.tagged, tagRows: s.tagRows });
   const nums = [...s.nums], keys = [...s.keys];
   await pg.click('#pager .pager-next'); s = await state(pg); nums.push(...s.nums); keys.push(...s.keys);
-  chk('Next: masjids 11–20 on page 2, focus moves to the count above the list; no tag on this page, so no empty tag strip',
-    s.count === 'Showing 11–20 of 27 masjids' && s.cur === '2' && !s.prev.off && !s.next.off && s.focus === 'count' && same(s.heights) && s.aligned && !s.tagged && !s.tagRows, s);
+  chk('Next: masjids 10–18 on page 2, focus moves to the count above the list; no tag on this page, so no empty tag strip',
+    s.count === 'Showing 10–18 of 27 masjids' && s.cur === '2' && !s.prev.off && !s.next.off && s.focus === 'count' && same(s.heights) && s.aligned && !s.tagged && !s.tagRows, s);
   await pg.click('#pager .pager-num[data-page="2"]'); s = await state(pg); nums.push(...s.nums); keys.push(...s.keys);
-  chk('page 3: masjids 21–27, Next off; the 3 pages show all 27 masjids once each, in list order',
-    s.count === 'Showing 21–27 of 27 masjids' && s.cur === '3' && s.next.off && !s.prev.off && nums.join() === NUMS(27) && new Set(keys).size === 27, { s, nums });
+  chk('page 3: masjids 19–27, Next off; the 3 pages show all 27 masjids once each, in list order',
+    s.count === 'Showing 19–27 of 27 masjids' && s.cur === '3' && s.next.off && !s.prev.off && nums.join() === NUMS(27) && new Set(keys).size === 27, { s, nums });
   await pg.clock.runFor(60000); s = await state(pg);
-  chk('the list refreshes every minute and stays on page 3', s.cur === '3' && s.count === 'Showing 21–27 of 27 masjids' && s.keys.join() === keys.slice(20).join(), s);
+  chk('the list refreshes every minute and stays on page 3', s.cur === '3' && s.count === 'Showing 19–27 of 27 masjids' && s.keys.join() === keys.slice(18).join(), s);
   // opening Full Details makes only that row taller; closing it makes all cards the same size again
   const h0 = s.heights;
   await pg.locator('#list .card').first().locator('summary').click(); await pg.waitForTimeout(100);
@@ -83,31 +84,31 @@ const PAGED = (() => {
     h1[0] > h0[0] && h1[1] === h1[0] && h1[2] === h1[0] && h1.slice(3).every(h => h <= h0[3] && h < h1[0]) && same(h2) && h2[0] === h0[0], { h0, h1, h2 });
   // anything that changes the list goes back to page 1
   await pg.click('.chip[data-p="isha"]'); s = await state(pg);
-  chk('a namaz filter goes back to page 1', s.cur === '1' && s.count === 'Showing 1–10 of 27 masjids · Isha jamat', s);
+  chk('a namaz filter goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids · Isha jamat', s);
   await pg.click('.chip[data-p="all"]'); await pg.click('#pager .pager-next');
   await pick(pg, 'sort', 'name'); s = await state(pg);
-  chk('a new sort goes back to page 1', s.cur === '1' && s.count === 'Showing 1–10 of 27 masjids', s);
+  chk('a new sort goes back to page 1', s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);
   await pick(pg, 'sort', 'order'); await pg.click('#pager .pager-next');
   await pg.fill('#q', 'hyder bagh'); s = await state(pg);
-  chk('a search with 10 or fewer results: no pages, "Showing N masjids"', s.keys.length > 0 && s.keys.length <= 10 && !s.pager && s.count === `Showing ${s.keys.length} masjids`, s);
+  chk('a search with 9 or fewer results: no pages, "Showing N masjids"', s.keys.length > 0 && s.keys.length <= 9 && !s.pager && s.count === `Showing ${s.keys.length} masjids`, s);
   await pg.fill('#q', ''); s = await state(pg);
-  chk('clearing the search shows page 1 of all 27 again', s.pager && s.cur === '1' && s.count === 'Showing 1–10 of 27 masjids', s);
+  chk('clearing the search shows page 1 of all 27 again', s.pager && s.cur === '1' && s.count === 'Showing 1–9 of 27 masjids', s);
   await pg.click('#pager .pager-next'); await pick(pg, 'city', 'Mumbra'); s = await state(pg);
-  chk('another city starts on page 1 (Mumbra: 17 masjids, pages 1 and 2)', s.cur === '1' && s.buttons.join() === '1,2' && s.count === 'Showing 1–10 of 17 masjids', s);
+  chk('another city starts on page 1 (Mumbra: 17 masjids, pages 1 and 2)', s.cur === '1' && s.buttons.join() === '1,2' && s.count === 'Showing 1–9 of 17 masjids', s);
   await pick(pg, 'city', 'Nanded');
   // keyboard: Enter on Next turns the page and puts focus on the count
   await pg.focus('#pager .pager-next'); await pg.keyboard.press('Enter'); s = await state(pg);
   chk('keyboard: Enter on Next goes to page 2, focus on the count', s.cur === '2' && s.focus === 'count', s);
-  // a smaller window: same page and still 10 at a time; the cards follow the columns
+  // a smaller window: 10 at a time again (one or two columns); the first masjid on screen (#10) stays on the page
   await pg.setViewportSize({ width: 1024, height: 800 }); await pg.waitForTimeout(150); s = await state(pg);
-  chk('1024 px: two columns, still page 2 with masjids 11–20, cards the same size',
-    s.cols === 2 && s.multi && s.keys.length === 10 && s.count === 'Showing 11–20 of 27 masjids' && s.cur === '2' && s.nums.join() === '#11,#12,#13,#14,#15,#16,#17,#18,#19,#20' && same(s.heights) && s.rows === 5 && s.aligned && s.pagerFits, s);
+  chk('1024 px: two columns, 10 at a time (5 full rows), the page with masjid #10 (1–10), cards the same size',
+    s.cols === 2 && s.multi && s.keys.length === 10 && s.count === 'Showing 1–10 of 27 masjids' && s.cur === '1' && s.nums.includes('#10') && same(s.heights) && s.rows === 5 && s.aligned && s.pagerFits, s);
   await pg.setViewportSize({ width: 600, height: 800 }); await pg.waitForTimeout(150); s = await state(pg);
-  chk('600 px: one column, still masjids 11–20, short pager "Page 2 of 3"',
-    s.cols === 1 && !s.multi && s.compact && s.info === 'Page 2 of 3' && s.count === 'Showing 11–20 of 27 masjids' && s.keys.length === 10 && s.pagerFits && !s.sideways, s);
-  await pg.click('#pager .pager-prev'); s = await state(pg);
-  chk('600 px, page 1: one column, so each card keeps its own height (#9 is taller, the others are not stretched to it)',
-    s.info === 'Page 1 of 3' && s.count === 'Showing 1–10 of 27 masjids' && !s.multi && !same(s.heights) && s.pagerFits && !s.sideways, s);
+  chk('600 px: one column, 10 at a time, short pager "Page 1 of 3", still masjid #10; each card keeps its own height (#9 is taller, the others are not stretched to it)',
+    s.cols === 1 && !s.multi && s.compact && s.info === 'Page 1 of 3' && s.count === 'Showing 1–10 of 27 masjids' && s.nums.includes('#10') && !same(s.heights) && s.pagerFits && !s.sideways, s);
+  await pg.setViewportSize({ width: 1440, height: 900 }); await pg.waitForTimeout(150); s = await state(pg);
+  chk('back to 1440 px: three columns, 9 at a time, page 2 again (masjids 10–18)',
+    s.cols === 3 && s.multi && s.count === 'Showing 10–18 of 27 masjids' && s.cur === '2' && s.keys.length === 9 && same(s.heights) && s.rows === 3 && s.pagerFits, s);
   chk('no page errors (laptop)', !pg.errs.length, pg.errs);
   await pg.context().close();
 
@@ -132,12 +133,12 @@ const PAGED = (() => {
   // 3. Urdu on a laptop: labels, count and the arrows turned for right-to-left
   pg = await at(1440, 900, { lang: 'ur' }); s = await state(pg);
   chk('Urdu: count, page labels and Previous / Next in Urdu, arrows point the right way',
-    s.count === '27 میں سے 1 تا 10 مساجد نظر آ رہی ہیں' && s.label === 'مساجد کی فہرست کے صفحات' && s.curLabel === 'صفحہ 1' && s.prev.name === 'پچھلا' && s.next.name === 'اگلا' &&
+    s.count === '27 میں سے 1 تا 9 مساجد نظر آ رہی ہیں' && s.label === 'مساجد کی فہرست کے صفحات' && s.curLabel === 'صفحہ 1' && s.prev.name === 'پچھلا' && s.next.name === 'اگلا' &&
     s.prev.flip === 'matrix(-1, 0, 0, 1, 0, 0)' && s.next.flip === 'matrix(-1, 0, 0, 1, 0, 0)' && s.pagerFits && !s.sideways, s);
   await pg.click('#pager .pager-next');
   await pg.click('#langBtn'); await pg.waitForTimeout(60); await pg.click('.lang-opt[data-l="en"]'); await pg.waitForTimeout(150); s = await state(pg);
   chk('changing the language keeps the page and changes the labels',
-    s.cur === '2' && s.count === 'Showing 11–20 of 27 masjids' && s.label === 'Masjid list pages' && s.prev.name === 'Previous' && s.prev.flip === 'none' && !pg.errs.length, { s, errs: pg.errs });
+    s.cur === '2' && s.count === 'Showing 10–18 of 27 masjids' && s.label === 'Masjid list pages' && s.prev.name === 'Previous' && s.prev.flip === 'none' && !pg.errs.length, { s, errs: pg.errs });
   await pg.context().close();
 
   // 4. motion: a new page brings its cards in from the first one again; the minute refresh does not animate
@@ -148,7 +149,7 @@ const PAGED = (() => {
   const mo = { anims: await cardAnims(), i: await pg.evaluate(() => [...document.querySelectorAll('#list .card')].map(c => c.style.getPropertyValue('--i')).join()) };
   await pg.mouse.move(1, 1); await pg.waitForTimeout(1600); await pg.clock.runFor(60000);
   const tickAnims = await cardAnims();
-  chk('page 2 cards animate in order from the first (delay steps 0 to 9), not on the minute refresh', mo.anims === 10 && mo.i === '0,1,2,3,4,5,6,7,8,9' && tickAnims === 0 && !pg.errs.length, { mo, tickAnims, errs: pg.errs });
+  chk('page 2 cards animate in order from the first (delay steps 0 to 8), not on the minute refresh', mo.anims === 9 && mo.i === '0,1,2,3,4,5,6,7,8' && tickAnims === 0 && !pg.errs.length, { mo, tickAnims, errs: pg.errs });
   await pg.context().close();
 
   // 5. saving timings for a masjid on a later page keeps that page and lights up its card (with the focus on it)

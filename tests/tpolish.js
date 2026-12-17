@@ -36,7 +36,7 @@ const wrapped = sels => {
     return pg;
   };
 
-  // 1. one-line labels: masjid card buttons, near-me buttons and the "Showing 1-6 of 27" line
+  // 1. one-line labels: masjid card buttons, near-me buttons and the "Showing 1-10 of 27" line
   const wraps = [];
   for (const lang of LANGS) for (const w of [360, 375, 390, 414, 768, 1024, 1440]) {
     const pg = await page({ lang, w });

@@ -787,10 +787,11 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 
 /* ---- Bada heading ---- */
 .intro { margin: 84px 2px 26px; display: grid; gap: 14px; }
+.intro-side { min-width: 0; display: grid; gap: 14px; justify-items: start; }
 @media (min-width: 900px) {
   .intro { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: end; column-gap: 56px; }
   .intro .salaam { grid-column: 1 / -1; }
-  .intro .lead { margin-bottom: .6em; }
+  .intro-side { margin-bottom: .6em; }
 }
 .salaam { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--accent-2); font-weight: 700; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; }
 .salaam::before { content: ""; width: 36px; height: 1px; flex: none; background: linear-gradient(90deg, var(--orn), transparent); }
@@ -1485,12 +1486,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .io [data-reveal="up"]:not(.in) { opacity: 0; transform: translateY(40px); }
   .io [data-reveal="fade"] { transition: opacity .9s var(--ease-out); }   /* search: apni jagah se nahi hilta (turant dabaya ja sake) */
   .io [data-reveal="fade"]:not(.in) { opacity: 0; }
-  .io [data-reveal="title"]:not(.in) :is(.salaam, h1, .lead) { opacity: 0; }
+  .io [data-reveal="title"]:not(.in) :is(.salaam, h1, .lead, .add-bar) { opacity: 0; }
   [data-reveal="title"].in .salaam { animation: rise .8s var(--ease-out) backwards; }
   [data-reveal="title"].in h1 { animation: rise 1s var(--ease-out) .1s backwards; }
   [data-reveal="title"].in h1 .acc { animation: acc-in 1s var(--ease-spring) .45s backwards; }   /* "Jamaat" thoda baad mein, apni lakeer ke saath */
   [data-reveal="title"].in h1 .acc::after { animation: swash .9s var(--ease-out) .95s backwards; }
   [data-reveal="title"].in .lead { animation: rise .9s var(--ease-out) .5s backwards; }
+  [data-reveal="title"].in .add-bar { animation: rise .9s var(--ease-out) .6s backwards; }
   .list.enter > .card { animation: card-rise .75s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }   /* sirf nayi list par, har minute par nahi */
   .near-msg:not([hidden]), .near-bar:not([hidden]), .all-done:not([hidden]) { animation: rise .45s var(--ease-out) backwards; }
   .view.v-in { animation: view-in .5s var(--ease-out) backwards; }   /* doosra hissa (Namaz / Program) khulte hi halke se aata hai */
@@ -1688,7 +1690,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .m-pick button { min-height: 52px; padding: 6px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-radius: 12px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); color: var(--text); font: 700 1rem/1.3 var(--font-body); text-align: start; cursor: pointer; }
 .m-pick button .ar { color: var(--text-3); font-weight: 400; font-size: .9rem; }
 .m-pick button[aria-pressed="true"] { border-color: var(--accent-2); background: rgb(var(--accent-rgb) / .16); box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .3); }
-.add-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 26px 0 0; }
+.add-bar { display: flex; flex-wrap: wrap; gap: 10px; }   /* "Masjid jodein" / "Program jodein": upar, intro ke neeche */
 .add-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px dashed var(--accent-line); background: rgb(var(--accent-rgb) / .06); color: var(--accent-2); font: 800 1rem var(--font-body); cursor: pointer; }
 .add-btn svg { width: 18px; height: 18px; }
 @media (hover: hover) and (pointer: fine) { .add-btn:hover, .opt-chip:hover:not([aria-pressed="true"]), .tc:hover, .seg button:hover:not([aria-pressed="true"]), .m-pick button:hover { border-color: var(--accent-line); } }
@@ -1806,7 +1808,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="intro" data-reveal="title">
     <p class="salaam" data-i="salaam">Assalamu Alaikum</p>
     <h1 data-i="h1">Abhi Kahan Jamat Milegi?</h1>
-    <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.</p>
+    <div class="intro-side">
+      <p class="lead" data-i="lead">Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.</p>
+      <div class="add-bar"><button type="button" class="add-btn" data-add="masjid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addMasjidBtn">Add a masjid</span></button></div>
+    </div>
   </div>
 
   <section class="panel toolbar" data-reveal="fade">
@@ -1865,7 +1870,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="count" id="count" aria-live="polite" tabindex="-1"></div>
   <div class="list" id="list"></div>
   <nav class="pager" id="pager" aria-label="Masjid list ke page" data-al="pgNav" hidden></nav>
-  <div class="add-bar"><button type="button" class="add-btn" data-add="masjid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addMasjidBtn">Add a masjid</span></button></div>
   <div class="empty" id="empty" hidden>
     <p data-i="emptyTxt">Koi masjid nahi mili. Dusra naam ya area try karein.</p>
     <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
@@ -1878,6 +1882,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <h1 class="pv-title" id="pvTitle" data-i="progHead">Program aur Ijtima</h1>
       <div class="pv-side">
         <p class="lead" id="pvLead"></p>
+        <div class="add-bar"><button type="button" class="add-btn" data-add="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addProgBtn">Add a programme</span></button></div>
         <div class="pv-bar">
           <div class="pv-city"><label class="vh" id="pvCityLbl" for="pvCityPick" data-i="cityLbl">Shehar (City) chunein</label><select id="pvCity" hidden></select><button type="button" class="pk-btn" id="pvCityPick" aria-haspopup="dialog" aria-labelledby="pvCityLbl pvCityPick"></button></div>
           <button type="button" class="pv-calbtn" id="pvCalBtn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg><span data-i="calBtn">Calendar</span></button>
@@ -1887,7 +1892,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     </header>
     <div class="pv-list" id="pvList"></div>
     <div class="pv-empty" id="pvEmpty" hidden></div>
-    <div class="add-bar"><button type="button" class="add-btn" data-add="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addProgBtn">Add a programme</span></button></div>
   </section>
 
   <div class="callig" lang="ar" dir="rtl" aria-hidden="true" data-reveal="up">حَيَّ عَلَى الصَّلَاةِ</div>

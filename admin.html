@@ -152,14 +152,9 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   </section>
 
   <section class="panel" id="gate" hidden aria-labelledby="gateT">
-    <h2 id="gateT">This account is not an admin yet</h2>
-    <p>Signed in as <b id="gateWho"></b>. Each Google account has its own ID, the same on every phone or computer. Make this account an admin once, from the Firebase console:</p>
+    <h2 id="gateT">Not an admin</h2>
+    <p><b id="gateWho"></b> is not added as an admin. Use this ID to add it:</p>
     <div class="uid"><code id="uid"></code><button type="button" class="btn sm" id="copyUid">Copy ID</button></div>
-    <ol>
-      <li>Open the Firebase console, then <b>Realtime Database</b>, then <b>Data</b>.</li>
-      <li>Under <b>admins</b>, add this ID as a key with the value <b>true</b> (the value is true, not the text "true").</li>
-      <li>Come back here and press <b>Check again</b>.</li>
-    </ol>
     <button type="button" class="btn primary" id="check">Check again</button>
   </section>
 

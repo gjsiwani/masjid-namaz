@@ -17,9 +17,11 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.goto('http://localhost:8818/'); await ready(pg);
   const msg = sel => pg.textContent(sel);
   const next = async (box, wait) => { await pg.click(box === 'a' ? '#aNext' : '#pNext'); await pg.waitForTimeout(wait || 300); };
+  const above = (el, ...below) => pg.evaluate(([e, xs]) => { const top = s => document.querySelector(s).getBoundingClientRect().top; return xs.every(x => top(e) < top(x)); }, [el, below]);
 
   // ---- Add a masjid ----
-  chk('"Add a masjid" sits under the masjid list', await pg.isVisible('#viewNamaz [data-add="masjid"]'));
+  chk('"Add a masjid" sits at the top of the Namaz page, above the search and the masjid list',
+    await pg.isVisible('#viewNamaz [data-add="masjid"]') && await above('#viewNamaz [data-add="masjid"]', '#q', '#list'));
   await pg.click('[data-add="masjid"]'); await pg.waitForSelector('#addBox:not([hidden])');
   chk('step 1 of 5, with the chosen city already picked', /Step 1 of 5/.test(await msg('#aStepT')) && (await pg.getAttribute('#aCities [aria-pressed="true"]', 'data-acity')) === data().masjid[ILAHI].city, await msg('#aStepT'));
   await next('a');
@@ -64,7 +66,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
 
   // ---- Add a programme ----
   await pg.click('.tab[data-view="programs"] >> visible=true'); await pg.waitForTimeout(300);
-  chk('"Add a programme" sits on the Programs page', await pg.isVisible('#viewProgs [data-add="prog"]'));
+  chk('"Add a programme" sits at the top of the Programs page, above the filters and the programme list',
+    await pg.isVisible('#viewProgs [data-add="prog"]') && await above('#viewProgs [data-add="prog"]', '#viewProgs .pv-bar', '#pvList'));
   await pg.click('[data-add="prog"]'); await pg.waitForSelector('#paBox:not([hidden])');
   await next('p');
   chk('the programme needs a name', await msg('#pMsg') === 'Write the programme name.', await msg('#pMsg'));

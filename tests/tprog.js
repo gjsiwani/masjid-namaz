@@ -1,32 +1,39 @@
 // Programs & Gatherings: the Programs tab (#programs), its day-by-day list, the poster popup, "Show this masjid",
 // the rule that a programme shows only for a masjid in the list that has namaz times, and the full message page.
 const { chromium } = require('playwright');
-const { serve, fbMock, pick } = require('./helpers');
+const { serve, dbMock, ready, data, DATA, CITY, masjidId, pick } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8796, BASE = `http://localhost:${PORT}/`;
-const FULL = 'programs/jalsa-siddiq-e-akbar-2026-12-06.html';
-// The tests below are about the feature, so they run on these two fixed programmes and not on the real list,
-// which grows all the time (opts.real: true uses the real PROGRAMS of index.html).
-const FIXED = "  var PROGRAMS = [\n" +
-  "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',\n" +
-  "      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
-  "    { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', date: '2026-12-06', time: 'After Isha',\n" +
-  "      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',\n" +
-  "      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' }\n  ];";
-const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => FIXED);
+const ILAHI = masjidId('Masjid-E-Ilahi', 'Nanded'), GHOUSIYA = masjidId('Masjid-E-Ghousiya', 'Nanded'), SULEMAN = masjidId('Masjid E Suleman', 'Nanded');
+const real = re => Object.values(DATA.programs).find(p => re.test(p.title));
+// The tests below are about the feature, so they run on these two fixed programmes and not on the real list, which grows
+// all the time (opts.real: true uses the real data). opts.data(d) changes the data before the page reads it.
+const ID = n => 'bbbbbbbb-' + String(n).padStart(4, '0') + '-4000-8000-000000000000';
+const row = o => Object.assign({ status: 'scheduled', createdAt: 1764547200000, updatedAt: 1764547200000 }, o);
+const FIXED = () => {
+  const d = data();
+  d.programs = {
+    [ID(1)]: row({ masjid: ILAHI, city: CITY.Nanded, title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-03', repeat: { everyDays: 14 }, afterPrayer: 'isha', startTime: '19:30',
+      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.', posters: real(/^Halqa-e-Zikr-e-Ilahi$/).posters }),
+    [ID(2)]: row({ masjid: GHOUSIYA, city: CITY.Nanded, title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', date: '2026-12-06', afterPrayer: 'isha',
+      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq (RA). Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
+      message: real(/Siddiq-e-Akbar/).message })
+  };
+  return d;
+};
 (async () => {
   const srv = await serve(PORT); const b = await chromium.launch();
-  // The page at an IST moment. opts: lang, w, h, hash ('#programs'), city, db (fb.html), edit (changes the served index.html)
+  // The page at an IST moment. opts: lang, w, h, hash ('#programs'), city, real (the real programmes), data (changes the data)
   async function run(iso, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: opts.w || 400, height: opts.h || 900 }, reducedMotion: 'reduce' });
-    await ctx.addInitScript(o => { try { localStorage.setItem('mjt-lang', o.lang); if (o.city) localStorage.setItem('mjt-city', o.city); } catch (e) {} }, { lang: opts.lang || 'en', city: opts.city || '' });
-    if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
-    await ctx.route(BASE, async route => { const r = await route.fetch(); const html = pin(await r.text(), opts.real); route.fulfill({ response: r, body: opts.edit ? opts.edit(html) : html }); });
-    const pg = await ctx.newPage(); pg.errs = []; pg.warns = [];
+    await ctx.addInitScript(o => { try { localStorage.setItem('mjt-lang', o.lang); if (o.city) localStorage.setItem('mjt-city', o.city); } catch (e) {} }, { lang: opts.lang || 'en', city: CITY[opts.city] || '' });
+    const d = opts.real ? data() : FIXED();
+    if (opts.data) opts.data(d);
+    await dbMock(ctx, d);
+    const pg = await ctx.newPage(); pg.errs = [];
     pg.on('pageerror', e => pg.errs.push(e.message));
-    pg.on('console', m => { if (m.type() === 'warning') pg.warns.push(m.text()); });
     await pg.clock.install({ time: new Date(iso) });
-    await pg.goto(BASE + (opts.db ? 'fb.html' : '') + (opts.hash || '')); await pg.waitForTimeout(400);
+    await pg.goto(BASE + (opts.hash || '')); await ready(pg);
     return pg;
   }
   const navSel = pg => pg.evaluate(() => innerWidth >= 1024 ? '.tabs-top' : '.tabs-bottom');
@@ -47,7 +54,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
         today: d.classList.contains('today'), h2: txt(d.querySelector('.pv-dh')), tile: [...d.querySelectorAll('.pv-tile span')].map(txt).join(' '), hijri: txt(d.querySelector('.pv-hijri')),
         cards: [...d.querySelectorAll('.pc')].map(c => ({
           now: c.classList.contains('now'), title: txt(c.querySelector('.pc-title')), time: txt(c.querySelector('.pc-time')), place: itxt(c.querySelector('.pc-place')),
-          every: txt(c.querySelector('.pc-rep')), full: c.querySelector('.pc-link') && { href: c.querySelector('.pc-link').getAttribute('href'), target: c.querySelector('.pc-link').getAttribute('target'), text: txt(c.querySelector('.pc-link')) },
+          every: txt(c.querySelector('.pc-rep')), msg: c.querySelector('.pc-msg') && { summary: txt(c.querySelector('.pc-msg summary')), open: c.querySelector('.pc-msg').open },
           poster: c.querySelector('.pc-media img') && { src: c.querySelector('.pc-media img').getAttribute('src'), loaded: c.querySelector('.pc-media img').complete && c.querySelector('.pc-media img').naturalWidth > 0, label: c.querySelector('.pc-media').getAttribute('aria-label') },
           dir: c.querySelector('.btn.dir') && { href: c.querySelector('.btn.dir').getAttribute('href'), target: c.querySelector('.btn.dir').getAttribute('target') },
           go: c.querySelector('button[data-go]') && c.querySelector('button[data-go]').getAttribute('data-go')
@@ -63,7 +70,6 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     const r = c.getBoundingClientRect(), pager = document.querySelector('#pager .pager-info');
     return { flash: c.classList.contains('flash'), focused: document.activeElement === c, onScreen: r.bottom > 0 && r.top < innerHeight, page: pager ? pager.textContent.trim() : '' };
   }, key);
-  const ILAHI = 'masjid-e-ilahi-hyder-bagh-degloor-naka', GHOUSIYA = 'masjid-e-ghousiya-waghi-road';
 
   // 1. Thu 3 Dec 2026, 3:30 PM IST: the Halqa is today, the Jalsa on Sunday
   let pg = await run('2026-12-03T10:00:00Z'), v = await view(pg);
@@ -84,9 +90,9 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     v.days[0].cards.length === 1 && halqa.now && halqa.title === 'Halqa-e-Zikr-e-Ilahi' && halqa.time === 'After Isha, 7:30 PM' && halqa.place === 'Masjid-E-Ilahi Hyder Bagh, Degloor Naka' &&
     halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
     /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI, halqa);
-  chk('Jalsa card: one-off (no repeat line, no poster), "Read the full message" opens its page in the same tab',
+  chk('Jalsa card: one-off (no repeat line, no poster), its full message folded inside the card under "Read the full message"',
     !jalsa.now && /^Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar$/.test(jalsa.title) && jalsa.place === 'Masjid-E-Ghousiya Waghi Road' && !jalsa.every && !jalsa.poster &&
-    !!jalsa.full && jalsa.full.href === FULL && !jalsa.full.target && jalsa.full.text === 'Read the full message' && jalsa.go === GHOUSIYA, jalsa);
+    !!jalsa.msg && jalsa.msg.summary === 'Read the full message' && !jalsa.msg.open && jalsa.go === GHOUSIYA, jalsa);
   // the poster popup
   await pg.click('.pc-media'); await pg.waitForTimeout(150);
   const pop = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, title: document.getElementById('posterTitle').textContent, where: document.getElementById('posterWhere').textContent.replace(/\u00a0/g, ' '),
@@ -128,39 +134,21 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   chk('Ctrl / Cmd click on the Programs tab opens #programs in a new tab, this one stays on Namaz', /#programs$/.test(np.url()) && (await view(pg)).namaz, np.url());
   await pg.context().close();
 
-  // 3. the full message page: the message exactly as sent, in the site's design, with links back to Programs
-  pg = await run('2026-12-05T10:00:00Z', { lang: 'ur', w: 320 });
-  const pp = await pg.context().newPage(), errs2 = []; pp.on('pageerror', e => errs2.push(e.message));
-  const resp = await pp.goto(BASE + FULL); await pp.waitForTimeout(200);
-  const txt = await pp.textContent('.msg');
-  chk('full message page opens and keeps the original text (Roman Urdu, Urdu, emoji)', resp.ok() && /JALSA/.test(txt) && /MASJIDE GAUSIYA WAGHI ROAD NANDED/.test(txt) && /انتظامی کمیٹی/.test(txt) && /6️⃣/.test(txt) && (await pp.locator('.msg strong').count()) >= 8, txt.slice(0, 80));
-  const fp = await pp.evaluate(() => ({ h1: document.querySelector('h1').textContent, theme: document.querySelector('meta[name="theme-color"]').content, look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, icon: !!document.querySelector('link[rel="icon"][href="../icons/icon-green.svg"]'),
-    logo: document.querySelector('.brand img').naturalWidth > 0, home: document.querySelector('.brand').getAttribute('href'),
-    backs: [...document.querySelectorAll('a.back')].map(a => a.getAttribute('href') + ' ' + a.textContent.trim()), font: getComputedStyle(document.querySelector('.msg')).fontFamily, sideways: document.documentElement.scrollWidth > innerWidth }));
-  chk('full message page: heading, site colours (Green theme by day, 3:30 PM: the day sky, no sunset colours yet) and icons, logo links home, two "Programs" links back (in the chosen language), no sideways scroll at 320 px',
-    fp.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && fp.look === 'green/day' && fp.theme === '#abc4b5' && fp.icon && fp.logo && fp.home === '../' && fp.backs.length === 2 && fp.backs.every(x => x === '../#programs پروگرام') &&
-    /Source Sans 3/.test(fp.font) && !fp.sideways && !errs2.length, { fp, errs2 });
-  await pp.evaluate(() => localStorage.setItem('mjt-theme', 'classic')); await pp.reload(); await pp.waitForTimeout(200);
-  const fc = await pp.evaluate(() => ({ look: document.documentElement.dataset.theme + '/' + document.documentElement.dataset.mode, theme: document.querySelector('meta[name="theme-color"]').content,
-    logo: [...document.querySelectorAll('.brand img')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.getAttribute('src')).join(), tab: document.querySelector('link[rel="icon"][type="image/svg+xml"]').getAttribute('href') }));
-  chk('full message page follows the theme chosen on the site (Classic: navy logo, tab icon and colours)', fc.look === 'classic/day' && fc.theme === '#a3b6d1' && fc.logo === '../icons/icon.svg' && fc.tab === '../icons/icon.svg', fc);
-  await pp.click('.top a.back'); await pp.waitForTimeout(400);
-  chk('"Programs" on the message page opens the site on the Programs view', /\/#programs$/.test(pp.url()) && await pp.evaluate(() => !document.getElementById('viewProgs').hidden && document.getElementById('viewNamaz').hidden), pp.url());
+  // 3. the full message, folded inside the programme card: exactly as sent (*bold* in bold, its lines kept), in the chosen language
+  pg = await run('2026-12-05T10:00:00Z', { lang: 'ur', w: 320, hash: '#programs' });
+  const jc = pg.locator('#pvList .pc', { hasText: 'Siddiq-e-Akbar' });
+  await jc.locator('.pc-msg summary').click(); await pg.waitForTimeout(150);
+  const msg = await jc.locator('.pc-msg').evaluate(d => ({ open: d.open, text: d.querySelector('.pc-msg-t').innerText, strong: d.querySelectorAll('.pc-msg-t strong').length, br: d.querySelectorAll('.pc-msg-t br').length,
+    summary: d.querySelector('summary').textContent.trim(), script: !!d.querySelector('.pc-msg-t script, .pc-msg-t img') }));
+  chk('the full message opens inside the card and keeps the original text (Roman Urdu, Urdu, emoji), *bold* in bold, its lines; label in Urdu; no sideways scroll at 320 px',
+    msg.open && /JALSA/.test(msg.text) && /MASJIDE GAUSIYA WAGHI ROAD NANDED/.test(msg.text) && /انتظامی کمیٹی/.test(msg.text) && /6️⃣/.test(msg.text) && msg.strong >= 8 && msg.br > 10 &&
+    msg.summary === 'مکمل پیغام پڑھیں' && !msg.script && !(await view(pg)).sideways && !pg.errs.length, { msg, errs: pg.errs });
   await pg.context().close();
-
-  // 3b. the message page has the site's sky (sky.js): Sat 5 Dec, 6:20 AM (sunrise 6:39 AM): night colours under a dawn sky; 30 minutes later, by itself: day colours
-  pg = await run('2026-12-05T00:50:00Z');
-  const pd = await pg.context().newPage(), errs3 = []; pd.on('pageerror', e => errs3.push(e.message));
-  await pd.goto(BASE + FULL); await pd.waitForTimeout(200);
-  const sun = () => pd.evaluate(() => { const v = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-    return { mode: document.documentElement.dataset.mode, night: +v('--night'), text: v('--text'), sky: v('--sky'), meta: document.querySelector('meta[name="theme-color"]').content }; });
-  const dawn = await sun(); await pd.clock.runFor(30 * 60000); const morning = await sun();
-  const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
-  const lum = h => rgb(h).reduce((a, v, i) => a + [.2126, .7152, .0722][i] * ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), 0);
-  const top = x => (/#[0-9a-f]{6}/i.exec(x.sky) || [''])[0].toLowerCase();
-  chk('message page: the site\'s sky by itself (6:20 AM: night colours, a rose dawn at the top, stars fading; 6:50 AM: day colours, a light morning sky), browser bar the colour of its top',
-    dawn.mode === 'night' && dawn.text === '#EEF5F0' && dawn.night > 0 && dawn.night < 1 && rgb(dawn.meta)[0] > rgb(dawn.meta)[1] && lum(dawn.meta) < .06 && dawn.meta === top(dawn) &&
-    morning.mode === 'day' && morning.text === '#0D1F18' && morning.night === 0 && lum(morning.meta) > .45 && morning.meta === top(morning) && !errs3.length, { dawn, morning, errs3 });
+  pg = await run('2026-12-05T10:00:00Z', { hash: '#programs', data: d => { d.programs[ID(2)].message = '<img src=x onerror="window.__x=1">*Bold* line\nnext <b>line</b>'; } });
+  await pg.locator('#pvList .pc', { hasText: 'Siddiq-e-Akbar' }).locator('.pc-msg summary').click(); await pg.waitForTimeout(150);
+  const safe = await pg.evaluate(() => { const t = document.querySelector('.pc-msg-t'); return { img: !!t.querySelector('img, b'), strong: t.querySelector('strong') && t.querySelector('strong').textContent, text: t.textContent, x: !!window.__x }; });
+  chk('the message is shown as text (no HTML from the database is run), only *bold* becomes bold',
+    !safe.img && !safe.x && safe.strong === 'Bold' && /<img src=x/.test(safe.text) && /<b>line<\/b>/.test(safe.text), safe);
   await pg.context().close();
 
   // 4. dates: tomorrow, the next time a repeating programme comes, and the day it is on again
@@ -187,33 +175,35 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   chk('Mumbra: no list, "No upcoming programs in Mumbra", a button to Nanded with its 2 programmes, no tab badge',
     !v.days.length && /^No upcoming programs in Mumbra When a masjid announces a program, it will show here\. Programs in other cities Nanded 2$/i.test(v.empty) && v.count === '' && v.badge === '' &&
     /masajid of Mumbra/.test(v.lead) && /Mumbra$/.test(v.title), v);
-  await pg.click('#pvEmpty button[data-city="Nanded"]'); await pg.waitForTimeout(150); v = await view(pg);
+  await pg.click(`#pvEmpty button[data-city="${CITY.Nanded}"]`); await pg.waitForTimeout(150); v = await view(pg);
   chk('the Nanded button shows Nanded\'s programmes, the Namaz city picker follows, focus goes to the city picker',
-    v.days.length === 2 && !v.empty && await pg.inputValue('#pvCity') === 'Nanded' && await pg.inputValue('#city') === 'Nanded' && v.focus === 'pvCityPick' && /Nanded$/.test(v.title) && v.badge === '2', v);
+    v.days.length === 2 && !v.empty && await pg.inputValue('#pvCity') === CITY.Nanded && await pg.inputValue('#city') === CITY.Nanded && v.focus === 'pvCityPick' && /Nanded$/.test(v.title) && v.badge === '2', v);
   await pick(pg, 'pvCity', 'Mumbra');
-  chk('the city picker on the Programs view changes the city everywhere', await pg.inputValue('#city') === 'Mumbra' && (await pg.title()).endsWith(' - Mumbra') && !!(await view(pg)).empty && !pg.errs.length, pg.errs);
+  chk('the city picker on the Programs view changes the city everywhere', await pg.inputValue('#city') === CITY.Mumbra && (await pg.title()).endsWith(' - Mumbra') && !!(await view(pg)).empty && !pg.errs.length, pg.errs);
   await pg.context().close();
 
   // 6. the rule: a programme shows only for a masjid in the list that has namaz times (same name and city)
-  const edit = html => {
-    const city = "  C('Nanded', 'Nanded', [\n", list = '  var PROGRAMS = [\n';
-    if (!html.includes(city) || !html.includes(list)) throw new Error('Nanded block or PROGRAMS not found in index.html');
-    return html.replace(city, city + "    M('Test Masjid Bina Waqt', 'Test Area'),\n").replace(list, list +
-      "    { masjid: 'Test Masjid Bina Waqt', city: 'Nanded', title: 'NO-TIMES', date: '2026-12-04', time: 'After Isha' },\n" +
-      "    { masjid: 'No Such Masjid', city: 'Nanded', title: 'NOT-IN-LIST', date: '2026-12-04', time: 'After Isha' },\n" +
-      "    { masjid: 'Masjid-E-Ilahi', city: 'Mumbra', title: 'WRONG-CITY', date: '2026-12-04', time: 'After Isha' },\n" +
-      "    { masjid: 'Masjid E Suleman', city: 'Nanded', title: 'PAST', date: '2026-12-01', time: 'After Isha' },\n" +
-      "    { masjid: 'Masjid E Suleman', city: 'Nanded', title: 'ENDED', date: '2026-11-05', every: 7, until: '2026-11-30', time: 'After Isha' },\n" +
-      "    { masjid: 'Masjid E Suleman', city: 'Nanded', title: 'WEEKLY', date: '2026-11-06', every: 7, time: 'After Juma' },\n");
+  const TEST_M = 'cccccccc-0001-4000-8000-000000000000';
+  const rule = d => {
+    Object.keys(d.masjid).forEach(k => { if (d.masjid[k].city === CITY.Nanded) d.masjid[k].order++; });
+    d.masjid[TEST_M] = { name: 'Test Masjid Bina Waqt', area: 'Test Area', city: CITY.Nanded, order: 1, status: 'active', createdAt: 1, updatedAt: 1 };   // first in the list, no namaz times
+    Object.assign(d.programs, {
+      [ID(11)]: row({ masjid: TEST_M, city: CITY.Nanded, title: 'NO-TIMES', date: '2026-12-04', afterPrayer: 'isha' }),
+      [ID(12)]: row({ masjid: 'dddddddd-0000-4000-8000-000000000000', city: CITY.Nanded, title: 'NOT-IN-LIST', date: '2026-12-04', afterPrayer: 'isha' }),
+      [ID(13)]: row({ masjid: ILAHI, city: CITY.Mumbra, title: 'WRONG-CITY', date: '2026-12-04', afterPrayer: 'isha' }),
+      [ID(14)]: row({ masjid: SULEMAN, city: CITY.Nanded, title: 'PAST', date: '2026-12-01', afterPrayer: 'isha' }),
+      [ID(15)]: row({ masjid: SULEMAN, city: CITY.Nanded, title: 'ENDED', date: '2026-11-05', repeat: { everyDays: 7, until: '2026-11-30' }, afterPrayer: 'isha' }),
+      [ID(16)]: row({ masjid: SULEMAN, city: CITY.Nanded, title: 'WEEKLY', date: '2026-11-06', repeat: { everyDays: 7 }, afterPrayer: 'jumuah' }),
+      [ID(17)]: row({ masjid: SULEMAN, city: CITY.Nanded, title: 'DELETED', date: '2026-12-04', afterPrayer: 'isha', status: 'deleted' })
+    });
   };
-  pg = await run('2026-12-03T10:00:00Z', { edit, hash: '#programs' }); v = await view(pg);
+  pg = await run('2026-12-03T10:00:00Z', { data: rule, hash: '#programs' }); v = await view(pg);
   const titles = v.days.map(d => d.cards.map(x => x.title)).flat();
   const noTimes = await pg.evaluate(() => [...document.querySelectorAll('#list .card')].some(c => /Test Masjid Bina Waqt/.test(c.textContent)) || null);
-  chk('not shown: a masjid without namaz times, a masjid not in the list, the wrong city, a past one-off, a repeat after its last date; shown: a weekly one on its next day',
+  chk('not shown: a masjid without namaz times, a masjid not in the list, the wrong city, a past one-off, a repeat after its last date, a deleted one; shown: a weekly one on its next day',
     noTimes && titles.join() === 'Halqa-e-Zikr-e-Ilahi,WEEKLY,Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar' && /^Friday, 4 December 2026$/.test(v.days[1].h2.replace(/^Tomorrow, /, '')) &&
     v.days[1].cards[0].every === 'Every week' && v.count === '3 upcoming' && v.badge === '3', { noTimes, titles, days: v.days.map(d => d.h2) });
-  chk('each programme that cannot be shown is named in the browser console', ['NO-TIMES', 'NOT-IN-LIST', 'WRONG-CITY'].every(t => pg.warns.some(w => w.includes('"' + t + '"'))) &&
-    !pg.warns.some(w => /PAST|ENDED|WEEKLY/.test(w)) && !pg.errs.length, { warns: pg.warns, errs: pg.errs });
+  chk('no page errors with programmes that cannot be shown', !pg.errs.length, pg.errs);
   await pg.context().close();
 
   // 7. languages and small phones: the tab names fit, nothing goes sideways
@@ -226,9 +216,8 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
     await pg.context().close();
   }
   // the longest tab name (English "Programs") with a 2-digit count fits at every phone width; tab icons show from 360 px
-  const many = html => html.replace('  var PROGRAMS = [\n', '  var PROGRAMS = [\n' + Array.from({ length: 10 }, (_, i) =>
-    `    { masjid: 'Masjid E Suleman', city: 'Nanded', title: 'EXTRA ${i}', date: '2026-12-0${4 + i % 6}', time: 'After Isha' },\n`).join(''));
-  pg = await run('2026-12-03T10:00:00Z', { w: 320, h: 700, hash: '#programs', edit: many });
+  const many = d => { for (let i = 0; i < 10; i++) d.programs[ID(30 + i)] = row({ masjid: SULEMAN, city: CITY.Nanded, title: 'EXTRA ' + i, date: '2026-12-0' + (4 + i % 6), afterPrayer: 'isha' }); };
+  pg = await run('2026-12-03T10:00:00Z', { w: 320, h: 700, hash: '#programs', data: many });
   const fit = [];
   for (const w of [320, 340, 359, 360, 375, 390, 399, 400, 412, 430, 768]) {
     await pg.setViewportSize({ width: w, height: 700 }); await pg.waitForTimeout(50); v = await view(pg);
@@ -249,7 +238,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   await pg.context().close();
 
   // 9. a masjid is updated only from its own card on the Namaz view: nothing to edit on the Programs view or in the top bar
-  pg = await run('2026-12-03T10:00:00Z', { db: true, hash: '#programs' });
+  pg = await run('2026-12-03T10:00:00Z', { hash: '#programs' });
   const ed = await pg.evaluate(() => ({ progs: document.querySelectorAll('#viewProgs [data-upd]').length, top: !!document.getElementById('adminBtn'), namaz: document.querySelectorAll('#viewNamaz [data-upd]').length }));
   chk('no edit button on the Programs view or in the top bar; every masjid card on the Namaz view has one', ed.progs === 0 && !ed.top && ed.namaz > 0 && !pg.errs.length, { ed, errs: pg.errs });
   await pg.context().close();
@@ -311,12 +300,12 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   chk('no Calendar button for a city with no programs (Mumbra)', mumbraBtn && !pg.errs.length, { mumbraBtn });
   await pg.context().close();
   // the calendar keeps the list's rule: a masjid without times, not in the list, or in another city never shows; a weekly one shows every week
-  pg = await run('2026-12-03T10:00:00Z', { edit, hash: '#programs' });
+  pg = await run('2026-12-03T10:00:00Z', { data: rule, hash: '#programs' });
   await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 4); await pg.waitForTimeout(150); k = await cal(pg);
   chk('calendar uses the same rule as the list: only the weekly program on 4 Dec (not the masjid without times, not in the list or in another city), and on every week after',
     k.marked.join() === '3,4,6,11,17,18,25,31' && k.items.map(x => x.title).join() === 'WEEKLY' && k.items[0].every === 'Every week', { marked: k.marked, items: k.items });
   await pg.context().close();
-  pg = await run('2026-12-03T10:00:00Z', { edit: many, hash: '#programs' });
+  pg = await run('2026-12-03T10:00:00Z', { data: many, hash: '#programs' });
   await pg.click('#pvCalBtn'); await pg.waitForTimeout(250); await day(pg, 6); await pg.waitForTimeout(150); k = await cal(pg);
   chk('a busy day: one dot for each program (3 on 6 Dec), and all its programs listed in list order',
     JSON.stringify(k.dots) === JSON.stringify({ 3: 1, 4: 2, 5: 2, 6: 3, 7: 2, 8: 1, 9: 1, 17: 1, 31: 1 }) && k.items.map(x => x.title).join() === 'EXTRA 2,EXTRA 8,Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', { dots: k.dots, items: k.items.map(x => x.title) });
@@ -349,10 +338,10 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   await pg.context().close();
 
   // 10. a venue programme (no masjid), the programme strip on the masjid card, no banner, and Share
-  const LIST10 = "  var PROGRAMS = [\n" +
-    "    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge', city: 'Nanded', title: 'Test Conference', date: '2026-12-03', time: 'After Isha', note: 'A venue programme.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
-    "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Test Masjid Programme', date: '2026-12-04', time: 'After Isha' }\n  ];";
-  pg = await run('2026-12-03T13:30:00Z', { edit: h => h.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => LIST10) });
+  const LIST10 = d => { d.programs = {
+    [ID(21)]: row({ venue: { name: 'BK Function Hall', area: 'Near Maltekdi Railway Bridge' }, city: CITY.Nanded, title: 'Test Conference', date: '2026-12-03', afterPrayer: 'isha', note: 'A venue programme.', posters: real(/^Halqa-e-Zikr-e-Ilahi$/).posters }),
+    [ID(22)]: row({ masjid: ILAHI, city: CITY.Nanded, title: 'Test Masjid Programme', date: '2026-12-04', afterPrayer: 'isha' }) }; };
+  pg = await run('2026-12-03T13:30:00Z', { data: LIST10 });
   const n10 = await pg.evaluate(() => ({ banner: !!document.getElementById('progBanner') || !!document.querySelector('.prog-banner'),
     strips: [...document.querySelectorAll('#list .prog-strip')].map(x => x.closest('.card').querySelector('h2').textContent.trim() + ' = ' + x.querySelector('.ps-when').textContent + ' | ' + x.querySelector('.ps-title').textContent) }));
   chk('venue programme today: no "programs today" banner; only the masjid with a programme (tomorrow) shows a strip, with when and what; the venue none',
@@ -373,8 +362,8 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   await pg.click('#pvList .pc[data-prog="0"] [data-share]'); await pg.waitForTimeout(200);
   const sh2 = await pg.evaluate(() => window.__open);
   chk('Share: the share sheet gets the title, date, place and the programme link; with no share sheet it opens WhatsApp with the same text',
-    sh1.length === 1 && sh1[0].title === 'Test Conference' && /Thursday, 3 December 2026/.test(sh1[0].text) && /BK Function Hall/.test(sh1[0].text) && /Jamat Finder\nhttps:\/\/jamatfinder\.com\/#p-nanded-2026-12-03-bk-function-hall$/.test(sh1[0].text) &&
-    sh2.length === 1 && /^https:\/\/wa\.me\/\?text=/.test(sh2[0]) && /jamatfinder\.com\/#p-nanded-2026-12-03-bk-function-hall/.test(decodeURIComponent(sh2[0])) && !pg.errs.length, { sh1, sh2, errs: pg.errs });
+    sh1.length === 1 && sh1[0].title === 'Test Conference' && /Thursday, 3 December 2026/.test(sh1[0].text) && /BK Function Hall/.test(sh1[0].text) && sh1[0].text.endsWith('Jamat Finder\nhttps://jamatfinder.com/#p-' + ID(21)) &&
+    sh2.length === 1 && /^https:\/\/wa\.me\/\?text=/.test(sh2[0]) && decodeURIComponent(sh2[0]).includes('jamatfinder.com/#p-' + ID(21)) && !pg.errs.length, { sh1, sh2, errs: pg.errs });
   // the strip on the masjid card jumps to that programme
   await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300);
   await pg.click('#list .prog-strip'); await pg.waitForTimeout(500);

@@ -12,6 +12,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const D = data(), NANDED = CITY.Nanded, MUMBRA_M = masjidId('Taiba Masjid', 'Mumbra');
   const A = '11111111-aaaa-4aaa-8aaa-111111111111', B = '22222222-bbbb-4bbb-8bbb-222222222222', C = '66666666-ffff-4fff-8fff-666666666666';
   const P = '33333333-cccc-4ccc-8ccc-333333333333', Q = '44444444-dddd-4ddd-8ddd-444444444444', R = '55555555-eeee-4eee-8eee-555555555555';
+  const E = '77777777-aaaa-4aaa-8aaa-777777777777';   // sent with only its name, area and city (no map pin, no times)
   const now = Date.now(), who = { name: 'Ahmed', phone: '98765 43210', email: 'ahmed@example.com' };
   const times = { fajr: { jamaats: { j1: '06:15' } }, zuhr: { jamaats: { j1: '13:30' } }, asr: { azan: '16:20', jamaats: { j1: '16:45' } }, isha: { jamaats: { j1: '20:00', j2: '21:00' } }, jumuah: { jamaats: { j1: '13:30' }, khutbah: '13:15' } };
   await EMU.reset();
@@ -20,7 +21,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
     pendingMasjid: {
       [A]: { masjid: { name: 'Masjid Noor E Islam', area: 'Station Road', city: NANDED, location: { lat: 19.1402, lng: 77.3051 }, facilities: { wudu: true } }, namaz: { prayers: times }, submitter: who, note: 'Near the bus stand', createdAt: now - 3600e3 },
       [B]: { masjid: { name: 'Jama Masjid', area: 'Old Town', location: { lat: 19.2704, lng: 76.7742 } }, newCity: { name: 'Parbhani', state: 'Maharashtra' }, namaz: { prayers: times }, submitter: who, createdAt: now - 1800e3 },
-      [C]: { masjid: { name: 'Masjid Bilal', area: 'Itwara', location: { lat: 19.15, lng: 77.31 } }, newCity: { name: 'nanded' }, namaz: { prayers: times }, submitter: who, createdAt: now - 1200e3 }
+      [C]: { masjid: { name: 'Masjid Bilal', area: 'Itwara', location: { lat: 19.15, lng: 77.31 } }, newCity: { name: 'nanded' }, namaz: { prayers: times }, submitter: who, createdAt: now - 1200e3 },
+      [E]: { masjid: { name: 'Masjid Umar', area: 'Deglur Naka', city: NANDED }, submitter: who, createdAt: now - 600e3 }
     },
     masjidIndex: { [NANDED]: { 'masjidnooreislam~stationroad': A }, 'new-parbhani': { 'jamamasjid~oldtown': B }, 'new-nanded': { 'masjidbilal~itwara': C } },
     pendingPrograms: {
@@ -60,7 +62,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.click('#copyUid'); chk('Copy ID copies it', await pg.evaluate(() => navigator.clipboard.readText()) === uid);
   await EMU.owner('PUT', '/admins/' + uid, true);
   await pg.click('#check'); await pg.waitForSelector('#panel:not([hidden])');
-  chk('once added: the panel with what is waiting (3 masjids, 2 programmes, 1 removal request)', [await pg.textContent('#n-m'), await pg.textContent('#n-p'), await pg.textContent('#n-r')].join() === '3,2,1');
+  chk('once added: the panel with what is waiting (4 masjids, 2 programmes, 1 removal request)', [await pg.textContent('#n-m'), await pg.textContent('#n-p'), await pg.textContent('#n-r')].join() === '4,2,1');
   chk('an admin cannot make other accounts admins from the page (admins are set only in the console)', (await EMU.req('PUT', '/admins/someone', true, G)).status === 401);
   await pg.reload(); await pg.waitForSelector('#panel:not([hidden])');
   chk('opening the page again: still signed in, straight to the panel', /Signed in as admin@example\.com/.test(await pg.textContent('#who')), await pg.textContent('#who'));
@@ -91,6 +93,18 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const mB = await EMU.owner('GET', '/masjid/' + B), cities = await EMU.owner('GET', '/cities'), nc = cities[mB.city];
   chk('a new city: made with the masjid\'s map pin as its centre, shown last in the city list; the name can be fixed before approving',
     !!nc && nc.name === 'Parbhani' && nc.label === 'Parbhani' && nc.status === 'active' && nc.order === 4 && nc.location.lat === 19.2704 && mB.name === 'Jama Masjid Parbhani' && mB.order === 1, { nc, mB });
+
+  // a masjid sent without map pin or times: a new city cannot be made from it (no position for its prayer times); a listed city can
+  const cardE = pg.locator(`[data-pm="${E}"]`);
+  await cardE.locator('.e-city').selectOption('new'); await cardE.locator('.e-cname').fill('Latur'); await cardE.locator('.e-clabel').fill('Latur');
+  await cardE.locator('[data-act="approveM"]').click(); await pg.waitForTimeout(300);
+  chk('no map pin: approving it into a new city is refused with a message, and nothing is saved',
+    /new city needs the masjid's map pin/.test(await pg.textContent('#msg')) && !(await pg.isVisible('#askDlg[open]')) && !!(await EMU.owner('GET', '/pendingMasjid/' + E)), await pg.textContent('#msg'));
+  await cardE.locator('.e-city').selectOption(NANDED);
+  await cardE.locator('[data-act="approveM"]').click(); await yes(); await pinShown(); await pg.click('#pinDone');
+  const mE = await EMU.owner('GET', '/masjid/' + E), nE = await EMU.owner('GET', '/namaz/' + E);
+  chk('approved into Nanded without map pin or times: listed with no location, its times row has none yet, and it is no longer waiting',
+    !!mE && mE.status === 'active' && mE.city === NANDED && !mE.location && !!nE && !nE.prayers && typeof nE.confirmedAt === 'number' && !(await EMU.owner('GET', '/pendingMasjid/' + E)), { mE, nE });
 
   // 3. programmes: approve one, reject one
   await pg.click('#tab-p');

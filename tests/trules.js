@@ -129,14 +129,22 @@ async function expect(name, want, method, path, body, who) {
   await expect('the same masjid again (same name and area)', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(CITY), [`masjidIndex/${CITY}/${key1}`]: uuid(), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   await expect('changing a masjid already sent', false, 'PATCH', '/', { ['pendingMasjid/' + N1]: pm(CITY, { note: 'x' }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   await expect('an index entry without a new masjid', false, 'PUT', `/masjidIndex/${CITY}/other`, N1, d3);
-  await expect('a new masjid without a map pin', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { masjid: { name: 'X', area: 'Y', city: CITY } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
-  const noFajr = pm(CITY); delete noFajr.namaz.prayers.fajr;
-  await expect('a new masjid without the Fajr jamaat', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: noFajr, ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('a new masjid without its area', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { masjid: { name: 'X', city: CITY } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('a new masjid with a time that is not a time', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { namaz: { prayers: { fajr: { jamaats: { j1: '25:00' } } } } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   await expect('a new masjid without the submitter\'s email', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { submitter: { name: 'A', phone: '9876543210' } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   await expect('a new masjid with a city and a new city', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(CITY, { newCity: { name: 'Pune' } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   await expect('a new masjid in a city that is not listed', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(uuid()), ['submitTries/' + d3.uid]: tries2(2) }, d3);
   const N2 = uuid();
   await expect('a new masjid in a new city (request)', true, 'PATCH', '/', { ['pendingMasjid/' + N2]: pm(null, { newCity: { name: 'Pune', state: 'Maharashtra' } }), ['masjidIndex/new-pune/masjidnoor~stationroad']: N2, ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  // the map pin and the times are optional (another phone, so the counts above stay as they are); a new city still needs the pin
+  const d4 = await EMU.signUp(), N4 = uuid();
+  const bare = (city, extra) => Object.assign({ masjid: Object.assign({ name: 'Masjid Umar', area: 'Deglur Naka' }, city ? { city } : {}), submitter: { name: 'Ahmed', phone: '9876543210', email: 'ahmed@example.com' }, createdAt: NOW }, extra || {});
+  await expect('a new masjid with only its name, area and city (no map pin, no times)', true, 'PATCH', '/', { ['pendingMasjid/' + N4]: bare(CITY), ['submitTries/' + d4.uid]: tries(1) }, d4);
+  const s4 = JSON.parse((await EMU.req('GET', '/submitTries/' + d4.uid, undefined, d4)).text).since;
+  await expect('a new masjid with only some times (an azan without its jamat too)', true, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(CITY, { namaz: { prayers: { fajr: { azan: '05:40' }, isha: { jamaats: { j1: '20:15' } } } } }), ['submitTries/' + d4.uid]: { count: 2, since: s4, last: NOW } }, d4);
+  await expect('times sent without any namaz in them', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(CITY, { namaz: { note: 'x' } }), ['submitTries/' + d4.uid]: { count: 3, since: s4, last: NOW } }, d4);
+  await expect('a new city without the map pin (the city\'s prayer times are worked out from it)', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(null, { newCity: { name: 'Latur' } }), ['submitTries/' + d4.uid]: { count: 3, since: s4, last: NOW } }, d4);
+  await expect('a new city with the map pin', true, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(null, { newCity: { name: 'Latur' }, masjid: { name: 'Jama Masjid', area: 'Gandhi Chowk', location: { lat: 18.4, lng: 76.57 } } }), ['submitTries/' + d4.uid]: { count: 3, since: s4, last: NOW } }, d4);
   const NP = uuid(), pp = { program: { title: 'Mehfil-e-Naat', city: CITY, venue: { name: 'Community Hall', area: 'Chowk' }, date: '2026-12-28', timeText: 'After Isha', note: 'Everyone is welcome' }, submitter: { name: 'Bilal', phone: '+91 99999 11111', email: 'bilal@example.com' }, note: 'I will send the poster on WhatsApp', createdAt: NOW };
   await expect('a new programme at a venue', true, 'PATCH', '/', { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }, d3);
   await expect('a new programme with a poster from the phone', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }, d3);
@@ -153,6 +161,12 @@ async function expect(name, want, method, path, body, who) {
     ['pins/' + N1]: pinHash,
     ['pendingMasjid/' + N1]: null,
     [`masjidIndex/${CITY}/${key1}`]: null
+  }, admin);
+  await expect('an admin approves a masjid sent without map pin or times (listed with no location, a times row with none yet)', true, 'PATCH', '/', {
+    ['masjid/' + N4]: { name: 'Masjid Umar', city: CITY, order: 3, area: 'Deglur Naka', status: 'active', createdAt: NOW, updatedAt: NOW },
+    ['namaz/' + N4]: { confirmedAt: NOW, createdAt: NOW, updatedAt: NOW },
+    ['pins/' + N4]: sha(N4 + ':551177'),
+    ['pendingMasjid/' + N4]: null
   }, admin);
   const C3 = uuid(), N3 = uuid();
   await expect('an admin approves a masjid in a new city (the city is made in the same save)', true, 'PATCH', '/', {

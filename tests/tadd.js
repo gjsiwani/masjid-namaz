@@ -32,17 +32,13 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.fill('#a-name', 'Masjid-e-Ilahi'); await pg.fill('#a-area', 'Hyder Bagh, Degloor Naka'); await next('a', 800);
   chk('a masjid already in the list is caught (any spelling of the same name and area), and it does not go on', /already listed: Masjid-E-Ilahi/.test(await msg('#aDup')) && /Step 1 of 5/.test(await msg('#aStepT')), await msg('#aDup'));
   await pg.fill('#a-name', 'Masjid Noor E Islam'); await pg.fill('#a-area', 'Station Road'); await next('a', 800);
-  chk('a new name goes on to step 2 (map pin)', /Step 2 of 5/.test(await msg('#aStepT')), await msg('#aStepT'));
-  await next('a');
-  chk('the map pin is needed', /Put the masjid on the map/.test(await msg('#aMsg')), await msg('#aMsg'));
+  chk('a new name goes on to step 2 (map pin), which says the pin is optional', /Step 2 of 5/.test(await msg('#aStepT')) && /map pin is optional/.test(await msg('#aPinHint')), { step: await msg('#aStepT'), hint: await msg('#aPinHint') });
   await pg.fill('#locPaste', '19.1402, 77.3051'); await next('a');
-  chk('step 3: the namaz times', /Step 3 of 5/.test(await msg('#aStepT')), await msg('#aStepT'));
+  chk('step 3: the namaz times, all optional (no "No Jumuah" button any more)', /Step 3 of 5/.test(await msg('#aStepT')) && /All the times are optional/.test(await msg('#aStep3')) && !(await pg.$('#aNoJum')), await msg('#aStepT'));
+  await setTime(pg, 'a:fajr.j1', '06:15'); await setTime(pg, 'a:zuhr.j1', '13:30'); await setTime(pg, 'a:asr.j1', '16:45'); await setTime(pg, 'a:isha.j1', '20:00'); await setTime(pg, 'a:isha.j2', '19:30');
   await next('a');
-  chk('Fajr jamat time is needed first', await msg('#aMsg') === 'Add the Fajr jamat time.', await msg('#aMsg'));
-  await setTime(pg, 'a:fajr.j1', '06:15'); await setTime(pg, 'a:zuhr.j1', '13:30'); await setTime(pg, 'a:asr.j1', '16:45'); await setTime(pg, 'a:isha.j1', '20:00');
-  await next('a');
-  chk('Jumuah is needed too, unless "No Jumuah here" is chosen', /Jumuah/.test(await msg('#aMsg')), await msg('#aMsg'));
-  await pg.click('#aNoJum'); await next('a');
+  chk('times that are given are still checked: a 2nd jamat before the 1st is refused', /2nd jamat should be after/.test(await msg('#aMsg')) && /Step 3 of 5/.test(await msg('#aStepT')), await msg('#aMsg'));
+  await setTime(pg, 'a:isha.j2', '-'); await next('a');
   chk('step 4: more details (all optional)', /Step 4 of 5/.test(await msg('#aStepT')) && !(await msg('#aMsg')), await msg('#aStepT'));
   await pg.click('[data-fac="wudu"]'); await next('a');
   chk('step 5: your details, and a summary to check', /Step 5 of 5/.test(await msg('#aStepT')) && /Masjid Noor E Islam/.test(await msg('#aReview')) && /Fajr 6:15 AM/.test(await msg('#aReview')) && /Wudu area/.test(await msg('#aReview')), await msg('#aReview'));
@@ -67,6 +63,24 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.fill('#a-name', 'Masjid Noor-e-Islam'); await pg.fill('#a-area', 'Station Road'); await next('a', 800);
   chk('the same masjid again: "already sent and waiting for approval"', /waiting for approval/.test(await msg('#aDup')) && /Step 1 of 5/.test(await msg('#aStepT')), await msg('#aDup'));
   await pg.click('#aBack'); await pg.waitForTimeout(300);
+  // only what is needed: the name, area and city; the map pin and the times are skipped
+  await pg.click('[data-add="masjid"]'); await pg.waitForTimeout(300);
+  await pg.fill('#a-name', 'Masjid Bilal'); await pg.fill('#a-area', 'Itwara'); await next('a', 800);
+  await next('a'); const sk3 = await msg('#aStepT');
+  await next('a'); const sk4 = await msg('#aStepT');
+  await next('a'); const rows = await pg.$$eval('#aReview dt', ds => ds.map(d => d.textContent));
+  await pg.fill('#a-you', 'Ahmed'); await pg.fill('#a-phone', '98765 43210'); await pg.fill('#a-email', 'ahmed@example.com'); await next('a', 2000);
+  const bare = Object.values(await EMU.owner('GET', '/pendingMasjid') || {}).find(x => x.masjid && x.masjid.name === 'Masjid Bilal');
+  chk('a masjid with only its name, area and city: no map pin and no times needed; the summary leaves them out; it is sent without them',
+    /Step 3 of 5/.test(sk3) && /Step 4 of 5/.test(sk4) && !rows.includes('Map pin') && !rows.includes('Times') && rows.includes('Masjid name') && !!bare && !bare.masjid.location && !bare.namaz &&
+    bare.masjid.area === 'Itwara' && await pg.isVisible('#aDone'), { sk3, sk4, rows, bare });
+  await pg.click('#aBack'); await pg.waitForTimeout(300);
+  // a new city still needs the map pin: the city's prayer times are worked out from it
+  await pg.click('[data-add="masjid"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-acity="new"]'); await pg.fill('#a-ncity', 'Latur'); await pg.fill('#a-name', 'Jama Masjid'); await pg.fill('#a-area', 'Gandhi Chowk'); await next('a', 800);
+  const nh = await msg('#aPinHint'); await next('a');
+  chk('a new city still needs the map pin, and step 2 says why', /new city needs the masjid on the map/.test(nh) && /Put the masjid on the map/.test(await msg('#aMsg')) && /Step 2 of 5/.test(await msg('#aStepT')), { nh, m: await msg('#aMsg') });
+  await pg.click('#aBack'); await pg.waitForTimeout(200); await pg.click('#aBack'); await pg.waitForTimeout(300);
 
   // ---- Add a programme ----
   await pg.click('.tab[data-view="programs"] >> visible=true'); await pg.waitForTimeout(300);
@@ -111,7 +125,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
 
   // ---- the daily limit: 5 things sent per phone in 24 hours ----
   const tries = Object.values(await EMU.owner('GET', '/submitTries') || {})[0];
-  chk('the phone\'s count for today went up with each thing sent to the admin (2)', tries && tries.count === 2, tries);
+  chk('the phone\'s count for today went up with each thing sent to the admin (3)', tries && tries.count === 3, tries);
   await EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: 5 });
   await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
   await pg.fill('#p-title', 'One too many'); await next('p'); await pg.click('#pAtV'); await pg.fill('#p-vname', 'Hall'); await next('p');

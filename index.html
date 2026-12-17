@@ -2050,6 +2050,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="dup-box" id="aDup" role="status" hidden></div>
       </div>
       <div class="a-step" id="aStep2" hidden>
+        <p class="hint" id="aPinHint" data-i="addPinHint">The map pin is optional. It can also be added later with the masjid PIN.</p>
         <div class="f-grid">
           <div class="f-field f-wide"><label for="a-address"><span data-i="addressLbl">Full address</span> <span class="opt" data-i="optional">(optional)</span></label><input id="a-address" type="text" maxlength="300" autocomplete="off"></div>
           <div class="f-field f-wide"><label for="a-landmark"><span data-i="landmarkLbl">Landmark</span> <span class="opt" data-i="optional">(optional)</span></label><input id="a-landmark" type="text" maxlength="150" autocomplete="off" placeholder="Example: Near the bus stand" data-ph="landmarkPh"></div>
@@ -2057,9 +2058,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div id="aLocHome"></div>
       </div>
       <div class="a-step" id="aStep3" hidden>
-        <p class="hint" data-i="addTimesHint">Fajr, Zuhr, Asr and Isha jamat times are needed. Azan and a 2nd jamat are optional.</p>
+        <p class="hint" data-i="addTimesHint">All the times are optional: add the ones you know. They can also be added later with the masjid PIN.</p>
         <div class="tgrid" id="aTimes"></div>
-        <div class="chips-row"><button type="button" class="opt-chip" id="aNoJum" aria-pressed="false" data-i="noJumuah">No Jumuah at this masjid</button></div>
       </div>
       <div class="a-step" id="aStep4" hidden>
         <p class="hint" data-i="addMoreHint">All of this is optional. You can also add it later with the masjid's PIN.</p>
@@ -2814,7 +2814,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       f_women: 'Place for women', f_wudu: 'Wudu area', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair access', f_ac: 'AC', f_janazah: 'Janazah facility', f_madrasa: 'Madrasa',
       needName: 'Write the name.', needArea: 'Write the area.', needReason: 'Write why it should be removed.', badPhone: 'This phone number does not look right.',
       badEmail: 'This email does not look right.', needCity: 'Choose the city.', needPin: 'Put the masjid on the map: use your location, tap the map or paste a link.',
-      needTime: 'Add the {p} jamat time.', needYou: 'Write your name.', needTitle: 'Write the programme name.', needMasjid: 'Choose the masjid.',
+      needYou: 'Write your name.', needTitle: 'Write the programme name.', needMasjid: 'Choose the masjid.',
       needPlace: 'Write the place name.', badLink: 'The map link should start with https://', needDate: 'Choose the date.', pastDate: 'This date has already passed.',
       badEnd: 'The last day should be after the first day.', badUntil: 'The repeat end should be after the first day.', needStart: 'Add the start time first.',
       badEndTime: 'The end time should be after the start time.', needPinCode: 'Enter the 6-digit masjid PIN.',
@@ -2832,7 +2832,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       aud_everyone: 'Everyone', aud_men: 'Men', aud_women: 'Women', aud_children: 'Children',
       addMasjidBtn: 'Add a masjid', addTitle: 'Add a masjid', addIntro: 'An admin checks every new masjid before it shows. The admin then gives its PIN to the masjid.',
       cityH: 'City', otherCity: 'Other city', newCityLbl: 'City name', stateLbl: 'State', newCityHint: 'An admin will add the city with your masjid.', newCityTag: 'new city',
-      addTimesHint: 'Fajr, Zuhr, Asr and Isha jamat times are needed. Azan and a 2nd jamat are optional.', noJumuah: 'No Jumuah at this masjid',
+      addTimesHint: 'All the times are optional: add the ones you know. They can also be added later with the masjid PIN.',
+      addPinHint: 'The map pin is optional. It can also be added later with the masjid PIN.', addPinNewCity: 'A new city needs the masjid on the map: the city\'s prayer times are worked out from it.',
       addMoreHint: 'All of this is optional. It can also be added later with the masjid PIN.', youHint: 'Only admins see these, to confirm the masjid with you.',
       youName: 'Your name', youPhone: 'Your phone number', youEmail: 'Your email', noteAdmin: 'Note for the admin', reviewH: 'Check before sending',
       addDone: 'Thank you! The masjid has been sent. An admin will check it and contact you.',
@@ -2873,7 +2874,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       f_women: 'Auraton ke liye jagah', f_wudu: 'Wazu khana', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair ke liye raasta', f_ac: 'AC', f_janazah: 'Janaze ki suvidha', f_madrasa: 'Madrasa',
       needName: 'Naam likhein.', needArea: 'Area likhein.', needReason: 'Hatane ki wajah likhein.', badPhone: 'Yeh phone number sahi nahi lagta.',
       badEmail: 'Yeh email sahi nahi lagta.', needCity: 'Shehar chunein.', needPin: 'Masjid ko map par lagayein: apni location lein, map par tap karein ya link paste karein.',
-      needTime: '{p} ki jamat ka waqt daalein.', needYou: 'Apna naam likhein.', needTitle: 'Program ka naam likhein.', needMasjid: 'Masjid chunein.',
+      needYou: 'Apna naam likhein.', needTitle: 'Program ka naam likhein.', needMasjid: 'Masjid chunein.',
       needPlace: 'Jagah ka naam likhein.', badLink: 'Map ka link https:// se shuru hona chahiye.', needDate: 'Tareekh chunein.', pastDate: 'Yeh tareekh guzar chuki hai.',
       badEnd: 'Aakhri din pehle din ke baad hona chahiye.', badUntil: 'Dohrane ka aakhri din pehle din ke baad hona chahiye.', needStart: 'Pehle shuru hone ka waqt daalein.',
       badEndTime: 'Khatam hone ka waqt shuru hone ke baad hona chahiye.', needPinCode: 'Masjid ka 6 ank ka PIN daalein.',
@@ -2891,7 +2892,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       aud_everyone: 'Sab ke liye', aud_men: 'Mard', aud_women: 'Auratein', aud_children: 'Bachche',
       addMasjidBtn: 'Masjid jodein', addTitle: 'Masjid jodein', addIntro: 'Har nayi masjid admin dekh kar hi dikhaata hai. Phir admin masjid ko uska PIN deta hai.',
       cityH: 'Shehar', otherCity: 'Doosra shehar', newCityLbl: 'Shehar ka naam', stateLbl: 'Rajya (State)', newCityHint: 'Admin aapki masjid ke saath shehar jod dega.', newCityTag: 'naya shehar',
-      addTimesHint: 'Fajr, Zuhr, Asr aur Isha ki jamat ka waqt zaroori hai. Azan aur 2nd jamat zaroori nahi.', noJumuah: 'Is masjid mein Jumuah nahi hota',
+      addTimesHint: 'Koi bhi waqt zaroori nahi: jo pata hon woh daalein. Baad mein masjid ke PIN se bhi jod sakte hain.',
+      addPinHint: 'Map par jagah zaroori nahi. Baad mein masjid ke PIN se bhi jod sakte hain.', addPinNewCity: 'Naye shehar ke liye masjid ka map par hona zaroori hai: shehar ke namaz ke waqt wahin se nikalte hain.',
       addMoreHint: 'Yeh sab zaroori nahi. Baad mein masjid ke PIN se bhi jod sakte hain.', youHint: 'Yeh sirf admin dekhte hain, masjid ki tasdeeq ke liye.',
       youName: 'Aapka naam', youPhone: 'Aapka phone number', youEmail: 'Aapka email', noteAdmin: 'Admin ke liye note', reviewH: 'Bhejne se pehle dekh lein',
       addDone: 'Shukriya! Masjid bhej di gayi. Admin dekh kar aapse rabta karega.',
@@ -2932,7 +2934,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       f_women: 'خواتین کے لیے جگہ', f_wudu: 'وضو خانہ', f_washroom: 'واش روم', f_parking: 'پارکنگ', f_wheelchair: 'وہیل چیئر کا راستہ', f_ac: 'اے سی', f_janazah: 'جنازے کی سہولت', f_madrasa: 'مدرسہ',
       needName: 'نام لکھیں۔', needArea: 'علاقہ لکھیں۔', needReason: 'ہٹانے کی وجہ لکھیں۔', badPhone: 'یہ فون نمبر درست نہیں لگتا۔',
       badEmail: 'یہ ای میل درست نہیں لگتا۔', needCity: 'شہر منتخب کریں۔', needPin: 'مسجد کو نقشے پر لگائیں: اپنی لوکیشن لیں، نقشے پر ٹیپ کریں یا لنک لگائیں۔',
-      needTime: '{p} کی جماعت کا وقت لکھیں۔', needYou: 'اپنا نام لکھیں۔', needTitle: 'پروگرام کا نام لکھیں۔', needMasjid: 'مسجد منتخب کریں۔',
+      needYou: 'اپنا نام لکھیں۔', needTitle: 'پروگرام کا نام لکھیں۔', needMasjid: 'مسجد منتخب کریں۔',
       needPlace: 'جگہ کا نام لکھیں۔', badLink: 'نقشے کا لنک https:// سے شروع ہونا چاہیے۔', needDate: 'تاریخ منتخب کریں۔', pastDate: 'یہ تاریخ گزر چکی ہے۔',
       badEnd: 'آخری دن پہلے دن کے بعد ہونا چاہیے۔', badUntil: 'دہرانے کا آخری دن پہلے دن کے بعد ہونا چاہیے۔', needStart: 'پہلے شروع ہونے کا وقت لکھیں۔',
       badEndTime: 'ختم ہونے کا وقت شروع ہونے کے بعد ہونا چاہیے۔', needPinCode: 'مسجد کا 6 ہندسوں کا پن لکھیں۔',
@@ -2950,7 +2952,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       aud_everyone: 'سب کے لیے', aud_men: 'مرد', aud_women: 'خواتین', aud_children: 'بچے',
       addMasjidBtn: 'مسجد شامل کریں', addTitle: 'مسجد شامل کریں', addIntro: 'ہر نئی مسجد ایڈمن دیکھ کر ہی دکھاتا ہے۔ پھر ایڈمن مسجد کو اس کا پن دیتا ہے۔',
       cityH: 'شہر', otherCity: 'دوسرا شہر', newCityLbl: 'شہر کا نام', stateLbl: 'ریاست', newCityHint: 'ایڈمن آپ کی مسجد کے ساتھ شہر شامل کر دے گا۔', newCityTag: 'نیا شہر',
-      addTimesHint: 'فجر، ظہر، عصر اور عشاء کی جماعت کا وقت ضروری ہے۔ اذان اور دوسری جماعت ضروری نہیں۔', noJumuah: 'اس مسجد میں جمعہ نہیں ہوتا',
+      addTimesHint: 'کوئی بھی وقت ضروری نہیں: جو معلوم ہوں وہ لکھیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔',
+      addPinHint: 'نقشے پر جگہ ضروری نہیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔', addPinNewCity: 'نئے شہر کے لیے مسجد کا نقشے پر ہونا ضروری ہے: شہر کے نماز کے اوقات وہیں سے نکالے جاتے ہیں۔',
       addMoreHint: 'یہ سب ضروری نہیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔', youHint: 'یہ صرف ایڈمن دیکھتے ہیں، مسجد کی تصدیق کے لیے۔',
       youName: 'آپ کا نام', youPhone: 'آپ کا فون نمبر', youEmail: 'آپ کا ای میل', noteAdmin: 'ایڈمن کے لیے نوٹ', reviewH: 'بھیجنے سے پہلے دیکھ لیں',
       addDone: 'شکریہ! مسجد بھیج دی گئی۔ ایڈمن دیکھ کر آپ سے رابطہ کرے گا۔',
@@ -2991,7 +2994,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       f_women: 'સ્ત્રીઓ માટે જગ્યા', f_wudu: 'વઝૂ ખાનું', f_washroom: 'વોશરૂમ', f_parking: 'પાર્કિંગ', f_wheelchair: 'વ્હીલચેર માટે રસ્તો', f_ac: 'એસી', f_janazah: 'જનાઝાની સુવિધા', f_madrasa: 'મદ્રસા',
       needName: 'નામ લખો.', needArea: 'વિસ્તાર લખો.', needReason: 'કાઢવાનું કારણ લખો.', badPhone: 'આ ફોન નંબર સાચો નથી લાગતો.',
       badEmail: 'આ ઈમેલ સાચો નથી લાગતો.', needCity: 'શહેર પસંદ કરો.', needPin: 'મસ્જિદને નકશા પર મૂકો: તમારું લોકેશન લો, નકશા પર ટેપ કરો કે લિંક પેસ્ટ કરો.',
-      needTime: '{p}ની જમાતનો સમય લખો.', needYou: 'તમારું નામ લખો.', needTitle: 'કાર્યક્રમનું નામ લખો.', needMasjid: 'મસ્જિદ પસંદ કરો.',
+      needYou: 'તમારું નામ લખો.', needTitle: 'કાર્યક્રમનું નામ લખો.', needMasjid: 'મસ્જિદ પસંદ કરો.',
       needPlace: 'જગ્યાનું નામ લખો.', badLink: 'નકશાની લિંક https:// થી શરૂ થવી જોઈએ.', needDate: 'તારીખ પસંદ કરો.', pastDate: 'આ તારીખ વીતી ગઈ છે.',
       badEnd: 'છેલ્લો દિવસ પહેલા દિવસ પછી હોવો જોઈએ.', badUntil: 'ફરી થવાનો છેલ્લો દિવસ પહેલા દિવસ પછી હોવો જોઈએ.', needStart: 'પહેલાં શરૂ થવાનો સમય લખો.',
       badEndTime: 'પૂરા થવાનો સમય શરૂ થવા પછી હોવો જોઈએ.', needPinCode: 'મસ્જિદનો 6 અંકનો PIN લખો.',
@@ -3009,7 +3012,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       aud_everyone: 'બધા માટે', aud_men: 'પુરુષો', aud_women: 'સ્ત્રીઓ', aud_children: 'બાળકો',
       addMasjidBtn: 'મસ્જિદ ઉમેરો', addTitle: 'મસ્જિદ ઉમેરો', addIntro: 'દરેક નવી મસ્જિદ એડમિન જોઈને જ બતાવે છે. પછી એડમિન મસ્જિદને તેનો PIN આપે છે.',
       cityH: 'શહેર', otherCity: 'બીજું શહેર', newCityLbl: 'શહેરનું નામ', stateLbl: 'રાજ્ય', newCityHint: 'એડમિન તમારી મસ્જિદ સાથે શહેર ઉમેરશે.', newCityTag: 'નવું શહેર',
-      addTimesHint: 'ફજર, ઝોહર, અસર અને ઈશાની જમાતનો સમય જરૂરી છે. અઝાન અને બીજી જમાત જરૂરી નથી.', noJumuah: 'આ મસ્જિદમાં જુમ્આ નથી થતી',
+      addTimesHint: 'કોઈ પણ સમય જરૂરી નથી: જે ખબર હોય તે લખો. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.',
+      addPinHint: 'નકશા પર જગ્યા જરૂરી નથી. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.', addPinNewCity: 'નવા શહેર માટે મસ્જિદ નકશા પર હોવી જરૂરી છે: શહેરના નમાજના સમય ત્યાંથી જ ગણાય છે.',
       addMoreHint: 'આ બધું જરૂરી નથી. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.', youHint: 'આ ફક્ત એડમિન જુએ છે, મસ્જિદની ખાતરી માટે.',
       youName: 'તમારું નામ', youPhone: 'તમારો ફોન નંબર', youEmail: 'તમારો ઈમેલ', noteAdmin: 'એડમિન માટે નોંધ', reviewH: 'મોકલતા પહેલાં જોઈ લો',
       addDone: 'આભાર! મસ્જિદ મોકલાઈ ગઈ. એડમિન જોઈને તમારો સંપર્ક કરશે.',
@@ -5863,6 +5867,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('aNext').hidden = aSent;
     $('aMsg').textContent = '';
     if (n === 2) {
+      $('aPinHint').setAttribute('data-i', aCity === 'new' ? 'addPinNewCity' : 'addPinHint');   /* pin: marzi ka, naye shehar ke liye zaroori */
+      $('aPinHint').textContent = t($('aPinHint').getAttribute('data-i'));
       locToolsTo($('aLocHome'));
       locFor = { id: 'add:' + aCity, m: function () { return { city: aCity === 'new' ? cityId : aCity, lat: draft ? draft.lat : null, lng: draft ? draft.lng : null }; }, box: addBox };
       if (!draft) locReset(null);
@@ -5890,7 +5896,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     tvals['a:hours.open'] = '-'; tvals['a:hours.close'] = '-';
     $('aTimes').innerHTML = '';
     $('aHours').innerHTML = tgRow('a:hours', '', '', [['open', t('hOpen')], ['close', t('hClose')]]);
-    $('aNoJum').setAttribute('aria-pressed', 'false');
     $('aFac').innerHTML = facHTML([]);
     ctFill('a', $('aContacts'), []);
     aShow(1);
@@ -5909,12 +5914,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('aNewCity').hidden = aCity !== 'new';
     aDupOk = ''; $('aDup').hidden = true;
     if (aCity === 'new') $('a-ncity').focus();
-  });
-  $('aNoJum').addEventListener('click', function () {
-    var on = this.getAttribute('aria-pressed') !== 'true';
-    this.setAttribute('aria-pressed', String(on));
-    var row = $('aTimes').querySelector('[data-row="a:jumuah"]');
-    if (row) row.hidden = on;
   });
   wireContacts('a', $('aContacts'), $('aAddContact'));
   function aFail(msg, el) { $('aMsg').textContent = msg; if (el) el.focus(); return false; }
@@ -5946,12 +5945,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (!$('a-area').value.trim()) return Promise.resolve(aFail(t('needArea'), $('a-area')));
       return aCheckDup();
     }
-    if (n === 2) return Promise.resolve(draft ? true : aFail(t('needPin'), $('locGpsBtn')));
-    if (n === 3) {
-      var noJ = $('aNoJum').getAttribute('aria-pressed') === 'true';
-      if (noJ) ['azan', 'j1', 'j2', 'bayan', 'khutbah'].forEach(function (x) { tvals['a:jumuah.' + x] = '-'; });
-      var need = ['fajr', 'zuhr', 'asr', 'isha'].concat(noJ ? [] : ['jumuah']).filter(function (p) { var v = tvals['a:' + p + '.j1']; return !v || v === '-'; })[0];
-      if (need) return Promise.resolve(aFail(t('needTime', { p: pn(need === 'jumuah' ? 'Jumuah' : NAMES[need]) }), document.querySelector('.tc[data-tk="a:' + need + '.j1"]')));
+    if (n === 2) return Promise.resolve(draft || aCity !== 'new' ? true : aFail(t('needPin'), $('locGpsBtn')));   /* naye shehar ke waqt isi jagah se */
+    if (n === 3) {   /* waqt marzi ke: jo diye, woh sahi hon */
       var bad = checkTimes('a');
       return Promise.resolve(bad ? aFail(bad.msg, document.querySelector('.tc[data-tk="' + bad.k + '"]')) : true);
     }
@@ -5966,7 +5961,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return Promise.resolve(true);
   }
   function aMasjid() {   /* bhejne wali masjid (pendingMasjid.masjid) */
-    var m = { name: $('a-name').value.trim(), area: $('a-area').value.trim(), location: { lat: draft.lat, lng: draft.lng } };
+    var m = { name: $('a-name').value.trim(), area: $('a-area').value.trim() };
+    if (draft) m.location = { lat: draft.lat, lng: draft.lng };
     if (aCity !== 'new') m.city = aCity;
     [['address', 'a-address'], ['landmark', 'a-landmark'], ['imam', 'a-imam']].forEach(function (x) { var v = $(x[1]).value.trim(); if (v) m[x[0]] = v; });
     var h = {};
@@ -5981,12 +5977,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function aReview() {
     var m = aMasjid(), c = aCity === 'new' ? $('a-ncity').value.trim() + ($('a-nstate').value.trim() ? ', ' + $('a-nstate').value.trim() : '') + ' (' + t('newCityTag') + ')' : cityLabelOf(aCity);
     $('aReview').innerHTML = '<dl>' + revRow(t('nameLbl'), m.name) + revRow(t('cityH'), c) + revRow(t('areaLbl2'), [m.area, m.address, m.landmark].filter(Boolean).join(', ')) +
-      revRow(t('pinH'), m.location.lat.toFixed(5) + ', ' + m.location.lng.toFixed(5)) + revRow(t('uTimes'), timesText('a')) +
+      revRow(t('pinH'), m.location ? m.location.lat.toFixed(5) + ', ' + m.location.lng.toFixed(5) : '') + revRow(t('uTimes'), timesText('a')) +
       revRow(t('imam'), m.imam) + revRow(t('fac'), m.facilities ? Object.keys(m.facilities).map(function (k) { return t('f_' + k); }).join(', ') : '') + '</dl>';
   }
   function aSend() {
-    var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = newId();
-    var pm = { masjid: m, namaz: { prayers: prayersFrom('a', {}) }, submitter: { name: $('a-you').value.trim(), phone: $('a-phone').value.trim(), email: $('a-email').value.trim() }, createdAt: SV };
+    var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = newId(), prayers = prayersFrom('a', {});
+    var pm = { masjid: m, submitter: { name: $('a-you').value.trim(), phone: $('a-phone').value.trim(), email: $('a-email').value.trim() }, createdAt: SV };
+    if (Object.keys(prayers).length) pm.namaz = { prayers: prayers };   /* waqt sirf jab diye hon */
     if (aCity === 'new') { pm.newCity = { name: $('a-ncity').value.trim() }; if ($('a-nstate').value.trim()) pm.newCity.state = $('a-nstate').value.trim(); }
     if ($('a-note').value.trim()) pm.note = $('a-note').value.trim();
     var ck = aCity === 'new' ? 'new-' + norm(pm.newCity.name) : aCity, nk = nameKey(m.name, m.area);

@@ -59,6 +59,7 @@ All settings are at the top of the `<script>` in `index.html`.
 | `PROGRAM_DAYS_AHEAD` | Days ahead counted on the Programs tab |
 | `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
 | `FIREBASE_URL`, `FIREBASE_API_KEY` | The Realtime Database, and the project's web API key (Firebase console → Project settings → General). The key only lets each phone sign in anonymously; it is not a secret. `admin.html` has the same two |
+| `APP_CHECK_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` | App Check (see The database): the reCAPTCHA Enterprise site key (Google Cloud → Security → reCAPTCHA, for jamatfinder.com and www.jamatfinder.com), the project ID and the web app's ID (Project settings → General → Your apps). None is a secret. `admin.html` has the same three |
 
 ## The database
 
@@ -85,6 +86,8 @@ How data gets in:
 - **A new city**: approve a masjid sent with a new city (its map pin becomes the city's centre), or add a row under `cities`.
 
 Phones keep a copy of the data. They read only what changed since their last visit (rows by `updatedAt`), and all of it once a day, so rows deleted in the console also go away.
+
+**App Check** keeps the database for the real site. The page (and `/admin`) quietly gets a pass from reCAPTCHA Enterprise (no puzzle for the visitor) and sends it with every database request (the `X-Firebase-AppCheck` header). The pass is kept on the phone until it runs out (its length is App Check's token time to live, set in the console), so reCAPTCHA loads only now and then. Without a pass (no internet, a blocker) a request goes without one, after at most 5 seconds. While App Check is not enforced, such requests still work, and Firebase console → App Check shows how many requests came with a valid pass. Once nearly all do, turn on **Enforce** for the Realtime Database (App Check → APIs): from then on the database refuses requests without a pass. The floating reCAPTCHA badge is hidden; the notice Google asks for is at the bottom of the page.
 
 Setting up a database (once): create a Realtime Database, turn on **Anonymous** sign-in (Authentication → Sign-in method), publish `database.rules.json` (Realtime Database → Rules), and put its address and the web API key in `FIREBASE_URL` and `FIREBASE_API_KEY` in `index.html` and `admin.html`.
 
@@ -142,7 +145,7 @@ npx playwright install chromium
 node tests/tnear.js
 ```
 
-Most scripts use a stand-in for the database that serves `tests/fixtures/db.json`: `tlang.js`, `tcity.js`, `tcity2.js`, `tui.js` (languages, cities, UI), `tnear.js` (Near me and the map), `tmore.js` (strings, the Update form, special namaz, popups, icons), `tnamaz.js` (Islamic date, prayer times, timetable and calendar), `tprog.js` (programmes and their calendar), `tpage.js` (list pages and dropdowns), `tapp.js` (the app and offline), `tpolish.js` (finishing details), `ttheme.js` (themes and the sky), `tshare.js` (share links) and `tpalghar.js` (the third city).
+Most scripts use a stand-in for the database that serves `tests/fixtures/db.json`: `tlang.js`, `tcity.js`, `tcity2.js`, `tui.js` (languages, cities, UI), `tnear.js` (Near me and the map), `tmore.js` (strings, the Update form, special namaz, popups, icons), `tnamaz.js` (Islamic date, prayer times, timetable and calendar), `tprog.js` (programmes and their calendar), `tpage.js` (list pages and dropdowns), `tapp.js` (the app and offline), `tappcheck.js` (App Check), `tpolish.js` (finishing details), `ttheme.js` (themes and the sky), `tshare.js` (share links) and `tpalghar.js` (the third city).
 
 The ones about saving use Firebase's local emulator with the real rules (it needs Java): `trules.js` (the rules), `tpin.js` (the masjid PIN and its tries), `tcity3.js` (an update from a card), `tadd.js` (Add a masjid and Add a programme) and `tadmin.js` (the admin page). Run each like this:
 

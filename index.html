@@ -3173,7 +3173,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
         '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
       (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
-      '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div>' + (ctx.pb && ctx.pb[m.key] ? progStrip(ctx.pb[m.key]) : '') + '</div>' +
+      '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div>' + specialStrip(m) + (ctx.pb && ctx.pb[m.key] ? progStrip(ctx.pb[m.key]) : '') + '</div>' +
       moreHTML(m, ctx.open[m.key]) +
       '<div class="actions">' +
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
@@ -3719,6 +3719,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<span class="ps-ico">' + ICO_CAL + '</span>' +
       '<span class="ps-txt"><span class="ps-when">' + esc(when) + '</span><span class="ps-title" dir="auto">' + esc(x.p.title) + '</span></span>' +
       '<span class="ps-go">' + ICO_GO + '</span></button>';
+  }
+  /* Ramzan / Eid / doosre khaas waqt: card par pehle se. Ramzan: 7 din pehle se khatam hone ke 7 din baad tak; Eid aur baaki:
+     7 din pehle se aakhri din tak; naya timetable: 7 din pehle se shuru hone tak (phir wahi roz ke waqt). showFrom / showUntil se badle. */
+  function showWindow(s) {
+    var from = s.showFrom || addDays(s.from, -7);
+    var until = s.showUntil || (s.type === 'ramzan' ? addDays(s.to, 7) : (s.type === 'timetable' ? addDays(s.from, -1) : s.to));
+    return [from, until];
+  }
+  function specialStrip(m) {
+    if (!m.special.length) return '';
+    var d = ymdStr(todayYMD());
+    return m.special.filter(function (s) { var w = showWindow(s); return w[0] <= d && d <= w[1]; }).map(function (s) {
+      var on = s.from <= d && d <= s.to, lines = spLines(s);
+      return '<div class="sp-strip' + (on ? ' now' : '') + '"><div class="sp-head"><span class="sp-ico">' + ICON.isha + '</span><span class="sp-txt"><span class="sp-when">' +
+        esc(on ? t('spNow') : t('spSoon', { d: spRange(s) })) + '</span><span class="sp-t" dir="auto">' + esc(spTitle(s)) + '</span></span></div>' +
+        (lines.length ? '<ul class="sp-lines">' + lines.map(function (l) { return '<li><span class="k">' + esc(l.k) + '</span> <span dir="auto">' + esc(l.v) + '</span></li>'; }).join('') + '</ul>' : '') +
+        (s.note ? '<p class="sp-note" dir="auto">' + esc(s.note) + '</p>' : '') + '</div>';
+    }).join('');
   }
   listEl.addEventListener('click', function (e) {   /* masjid card ki program patti: Program wale hisse mein wahi program */
     var b = e.target.closest ? e.target.closest('[data-pgo]') : null;

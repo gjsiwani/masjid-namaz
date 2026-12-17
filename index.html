@@ -1866,6 +1866,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="count" id="count" aria-live="polite" tabindex="-1"></div>
   <div class="list" id="list"></div>
   <nav class="pager" id="pager" aria-label="Masjid list ke page" data-al="pgNav" hidden></nav>
+  <div class="add-bar"><button type="button" class="add-btn" data-add="masjid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addMasjidBtn">Add a masjid</span></button></div>
   <div class="empty" id="empty" hidden>
     <p data-i="emptyTxt">Koi masjid nahi mili. Dusra naam ya area try karein.</p>
     <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
@@ -2005,6 +2006,78 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="btn-row two">
           <button class="ghost" type="button" id="updCancel" data-i="close">Close</button>
           <button class="save" type="submit" id="uSave" data-i="save">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="overlay" id="addBox" role="dialog" aria-modal="true" aria-labelledby="addTitle" hidden>
+    <form class="dialog dlg-form" id="addForm" autocomplete="off" novalidate>
+      <h2 id="addTitle" data-i="addTitle">Add a masjid</h2>
+      <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="step-t" id="aStepT" aria-live="polite"></p>
+      <div class="a-step" id="aStep1">
+        <p class="hint" data-i="addIntro">An admin checks every new masjid before it shows. The admin then gives its PIN to the masjid.</p>
+        <label for="a-name" data-i="nameLbl">Masjid name</label>
+        <input id="a-name" type="text" maxlength="100" autocomplete="off">
+        <p class="f-h" id="aCityH" data-i="cityH">City</p>
+        <div class="chips-row" id="aCities" role="group" aria-labelledby="aCityH"></div>
+        <div id="aNewCity" hidden>
+          <div class="f-grid">
+            <div class="f-field"><label for="a-ncity" data-i="newCityLbl">City name</label><input id="a-ncity" type="text" maxlength="60" autocomplete="off"></div>
+            <div class="f-field"><label for="a-nstate"><span data-i="stateLbl">State</span> <span class="opt" data-i="optional">(optional)</span></label><input id="a-nstate" type="text" maxlength="60" autocomplete="off"></div>
+          </div>
+          <p class="hint" data-i="newCityHint">An admin will add the city with your masjid.</p>
+        </div>
+        <label for="a-area" data-i="areaLbl2">Area / Location</label>
+        <input id="a-area" type="text" maxlength="150" autocomplete="off" placeholder="Example: Laxmi Nagar" data-ph="areaPh">
+        <div class="dup-box" id="aDup" role="status" hidden></div>
+      </div>
+      <div class="a-step" id="aStep2" hidden>
+        <div class="f-grid">
+          <div class="f-field f-wide"><label for="a-address"><span data-i="addressLbl">Full address</span> <span class="opt" data-i="optional">(optional)</span></label><input id="a-address" type="text" maxlength="300" autocomplete="off"></div>
+          <div class="f-field f-wide"><label for="a-landmark"><span data-i="landmarkLbl">Landmark</span> <span class="opt" data-i="optional">(optional)</span></label><input id="a-landmark" type="text" maxlength="150" autocomplete="off" placeholder="Example: Near the bus stand" data-ph="landmarkPh"></div>
+        </div>
+        <div id="aLocHome"></div>
+      </div>
+      <div class="a-step" id="aStep3" hidden>
+        <p class="hint" data-i="addTimesHint">Fajr, Zuhr, Asr and Isha jamat times are needed. Azan and a 2nd jamat are optional.</p>
+        <div class="tgrid" id="aTimes"></div>
+        <div class="chips-row"><button type="button" class="opt-chip" id="aNoJum" aria-pressed="false" data-i="noJumuah">No Jumuah at this masjid</button></div>
+      </div>
+      <div class="a-step" id="aStep4" hidden>
+        <p class="hint" data-i="addMoreHint">All of this is optional. You can also add it later with the masjid's PIN.</p>
+        <label for="a-imam"><span data-i="imam">Imam</span> <span class="opt" data-i="optional">(optional)</span></label>
+        <input id="a-imam" type="text" maxlength="100" autocomplete="off">
+        <p class="f-h" data-i="hoursH">Open hours</p>
+        <div class="tgrid" id="aHours"></div>
+        <p class="f-h" id="aFacH" data-i="fac">Facilities</p>
+        <div class="chips-row" id="aFac" role="group" aria-labelledby="aFacH"></div>
+        <p class="f-h" data-i="contactsH">Contact numbers</p>
+        <p class="hint" data-i="contactsHint">Anyone can see these. Add a number only if its owner agrees.</p>
+        <div class="ct-list" id="aContacts"></div>
+        <button type="button" class="ghost add-row" id="aAddContact" data-i="addContact">+ Add a contact</button>
+      </div>
+      <div class="a-step" id="aStep5" hidden>
+        <p class="hint" data-i="youHint">Only admins see these, to confirm the masjid with you.</p>
+        <div class="f-grid">
+          <div class="f-field"><label for="a-you" data-i="youName">Your name</label><input id="a-you" type="text" maxlength="80" autocomplete="name"></div>
+          <div class="f-field"><label for="a-phone" data-i="youPhone">Your phone number</label><input id="a-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
+          <div class="f-field f-wide"><label for="a-email" data-i="youEmail">Your email</label><input id="a-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
+        </div>
+        <label for="a-note"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
+        <input id="a-note" type="text" maxlength="500" autocomplete="off">
+        <p class="f-h" data-i="reviewH">Check before sending</p>
+        <div class="review" id="aReview"></div>
+      </div>
+      <div class="a-step" id="aDone" hidden>
+        <p class="done-t" data-i="addDone">Thank you! The masjid has been sent. An admin will check it and contact you.</p>
+      </div>
+      <div class="df-foot">
+        <div class="err" id="aMsg" role="alert"></div>
+        <div class="btn-row two">
+          <button class="ghost" type="button" id="aBack" data-i="close">Close</button>
+          <button class="save" type="submit" id="aNext" data-i="next">Next</button>
         </div>
       </div>
     </form>
@@ -4057,7 +4130,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
   var langBox = $('langBox'), themeBox = $('themeBox'), pickBox = $('pickBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
-  function closeOverlays() { updBox.hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  function closeOverlays() { updBox.hidden = true; $('addBox').hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   var updKey = '';   /* jis masjid ka form khula hai */
 
   /* ---- Waqt chunna (har form mein): har waqt ek button (.tc); dabane par us qatar ke neeche ghanta aur minute (5-5) ke
@@ -4714,6 +4787,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (!pickBox.hidden) closeSel(); else if (!langBox.hidden) closeLang(); else if (!themeBox.hidden) closeTheme(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
+    else if (!$('addBox').hidden) { if (tOpen) closePick(true); else closeAdd(); }
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
@@ -5597,6 +5671,219 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         if (reg.active) reg.active.postMessage({ type: 'save', urls: urls });
       }).catch(function () { /* service worker nahi: site phir bhi chalti hai */ });
     } catch (e) { /* sandbox ya purana browser */ }
+  });
+
+  /* =====================================================================
+     JODNA: "Masjid jodein" aur "Program jodein" (koi bhi bhej sakta hai). Naya masjid / program admin ke paas jaata hai
+     (pendingMasjid / pendingPrograms, sirf admin dekh sakta hai) aur manzoori ke baad dikhta hai. Masjid ka PIN ho to
+     us masjid ka program seedha dikhta hai. Ek phone 24 ghante mein 5 cheezein bhej sakta hai (submitTries).
+     ===================================================================== */
+  var SUBMITS = 5;
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  function norm(x) { return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }   /* sirf akshar aur ank: "Masjid-E-Ilahi" = "masjideilahi" */
+  function nameKey(name, area) { return (norm(name) + '~' + norm(area)).slice(0, 380); }
+  /* Bhejna, phone ki din ki ginti ke saath (ek hi save mein). Ginti poori ho to { msg: 'sendLimit' } */
+  function sendCounted(make) {
+    return signIn().then(function () { return dbRead('/submitTries/' + auth.uid); }).then(function (cur) {
+      cur = cur && typeof cur.count === 'number' ? cur : null;
+      function go(tries) { return make(tries).then(function () { return true; }, function (e) { if (e && e.denied) return false; throw e; }); }
+      function fresh() { return go({ count: 1, since: SV, last: SV }); }
+      var first = cur && cur.count < SUBMITS ? go({ count: cur.count + 1, since: cur.since, last: SV }).then(function (ok) { return ok || fresh(); }) : fresh();
+      return first.then(function (ok) {
+        if (!ok) throw { msg: cur && cur.count >= SUBMITS && Date.now() - cur.since < 86400000 ? 'sendLimit' : 'sendFail' };
+      });
+    });
+  }
+  function chipsHTML(list, sel, attr, label) {   /* ek hi chuna ja sakta hai: [value, text] */
+    return list.map(function (x) { return '<button type="button" class="opt-chip" ' + attr + '="' + esc(x[0]) + '" aria-pressed="' + (x[0] === sel) + '">' + esc(x[1]) + '</button>'; }).join('');
+  }
+  function pickChip(box, attr, b) {
+    Array.prototype.forEach.call(box.querySelectorAll('[' + attr + ']'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    return b.getAttribute(attr);
+  }
+  function revRow(k, v) { return v ? '<div class="r"><dt>' + esc(k) + '</dt><dd dir="auto">' + esc(v) + '</dd></div>' : ''; }
+  function stepsUI(box, n, total, name) {
+    Array.prototype.forEach.call(box.querySelectorAll('.steps i'), function (i, x) { i.classList.toggle('on', x < n); });
+    return t('stepOf', { n: dg(n), t: dg(total) }) + DOT + name;
+  }
+  function timesText(f) {   /* jaanch ke liye: "Fajr 6:15 AM · Zuhr 1:30 PM ..." */
+    var out = [];
+    ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) {
+      var js = ['j1', 'j2'].map(function (j) { return tvals[f + ':' + p + '.' + j]; }).filter(function (v) { return v && v !== '-'; });
+      if (js.length) out.push(pn(p === 'jumuah' ? 'Jumuah' : NAMES[p]) + ' ' + js.map(text12).join(', '));
+    });
+    return out.join(DOT);
+  }
+
+  /* ---- Masjid jodein: 1 naam / shehar / area, 2 jagah (map), 3 waqt, 4 aur jaankari (marzi), 5 aapki jaankari + jaanch ---- */
+  var addBox = $('addBox'), aStep = 1, aCity = '', aOpener = null, aDupOk = '', aSent = false;
+  var A_NAMES = ['addS1', 'addS2', 'addS3', 'addS4', 'addS5'];
+  function aShow(n) {
+    aStep = n;
+    closePick(false);
+    for (var i = 1; i <= 5; i++) $('aStep' + i).hidden = i !== n || aSent;
+    $('aDone').hidden = !aSent;
+    $('aStepT').textContent = aSent ? '' : stepsUI(addBox, n, 5, t(A_NAMES[n - 1]));
+    $('aBack').textContent = n === 1 || aSent ? t('close') : t('back');
+    $('aNext').textContent = n === 5 ? t('send') : t('next');
+    $('aNext').hidden = aSent;
+    $('aMsg').textContent = '';
+    if (n === 2) {
+      locToolsTo($('aLocHome'));
+      locFor = { id: 'add:' + aCity, m: function () { return { city: aCity === 'new' ? cityId : aCity, lat: draft ? draft.lat : null, lng: draft ? draft.lng : null }; }, box: addBox };
+      if (!draft) locReset(null);
+      prepMap();
+    }
+    if (n === 3) {
+      var day = istYMD(new Date());
+      tw = cityTimes(day.y, day.m, day.d, aCity === 'new' ? '' : aCity);
+      if (!$('aTimes').innerHTML) $('aTimes').innerHTML = timesHTML('a');
+      showAllTV(); showMg('a');
+    }
+    if (n === 5 && !aSent) aReview();
+    var first = addBox.querySelector('#aStep' + n + ' input, #aStep' + n + ' button');
+    addBox.scrollTop = 0;
+    if (first && n > 1) first.focus({ preventScroll: true });
+  }
+  function openAdd(opener) {
+    aOpener = opener || null; aSent = false; aDupOk = '';
+    aCity = cityId; draft = null;
+    ['a-name', 'a-area', 'a-ncity', 'a-nstate', 'a-address', 'a-landmark', 'a-imam', 'a-you', 'a-phone', 'a-email', 'a-note'].forEach(function (id) { $(id).value = ''; });
+    $('aCities').innerHTML = chipsHTML(CITIES.map(function (c) { return [c.id, c.label]; }).concat([['new', t('otherCity')]]), aCity, 'data-acity');
+    $('aNewCity').hidden = true; $('aDup').hidden = true;
+    Object.keys(tvals).forEach(function (k) { if (k.indexOf('a:') === 0) delete tvals[k]; });
+    setTimes('a', {});
+    tvals['a:hours.open'] = '-'; tvals['a:hours.close'] = '-';
+    $('aTimes').innerHTML = '';
+    $('aHours').innerHTML = tgRow('a:hours', '', '', [['open', t('hOpen')], ['close', t('hClose')]]);
+    $('aNoJum').setAttribute('aria-pressed', 'false');
+    $('aFac').innerHTML = facHTML([]);
+    ctFill('a', $('aContacts'), []);
+    aShow(1);
+    openOverlay(addBox, $('a-name'));
+    showAllTV();
+  }
+  function closeAdd() {
+    closePick(false);
+    closeOverlays();
+    if (aOpener && document.body.contains(aOpener)) aOpener.focus({ preventScroll: true });
+  }
+  $('aCities').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-acity]') : null;
+    if (!b) return;
+    aCity = pickChip($('aCities'), 'data-acity', b);
+    $('aNewCity').hidden = aCity !== 'new';
+    aDupOk = ''; $('aDup').hidden = true;
+    if (aCity === 'new') $('a-ncity').focus();
+  });
+  $('aNoJum').addEventListener('click', function () {
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    var row = $('aTimes').querySelector('[data-row="a:jumuah"]');
+    if (row) row.hidden = on;
+  });
+  wireContacts('a', $('aContacts'), $('aAddContact'));
+  function aFail(msg, el) { $('aMsg').textContent = msg; if (el) el.focus(); return false; }
+  /* Kya yeh masjid pehle se hai (list mein, ya manzoori ke intezar mein)? Milti-julti masjidein dikhao, phir bhi aage ja sakte hain */
+  function aCheckDup() {
+    var name = $('a-name').value.trim(), area = $('a-area').value.trim(), key = nameKey(name, area), nn = norm(name);
+    var ck = aCity === 'new' ? 'new-' + norm($('a-ncity').value) : aCity;
+    var live = aCity === 'new' ? [] : (cityById(aCity) || NOCITY).list;
+    var same = live.filter(function (m) { return nameKey(m.name, m.area) === key; })[0];
+    if (same) { $('aDup').innerHTML = '<p>' + esc(t('dupLive', { m: same.name + ', ' + same.area })) + '</p>'; $('aDup').hidden = false; return Promise.resolve(false); }
+    return dbFetch('/masjidIndex/' + encodeURIComponent(ck) + '.json?shallow=true').then(function (idx) {
+      if (idx && idx[key]) { $('aDup').innerHTML = '<p>' + esc(t('dupPending')) + '</p>'; $('aDup').hidden = false; return false; }
+      var like = live.filter(function (m) { var x = norm(m.name); return x === nn || (nn.length >= 6 && x.length >= 6 && (x.indexOf(nn) > -1 || nn.indexOf(x) > -1)); }).slice(0, 5);
+      if (like.length && aDupOk !== key) {
+        aDupOk = key;
+        $('aDup').innerHTML = '<p>' + esc(t('dupLike')) + '</p><ul>' + like.map(function (m) { return '<li dir="auto">' + esc(m.name + ', ' + m.area) + '</li>'; }).join('') + '</ul><p class="hint">' + esc(t('dupGoOn')) + '</p>';
+        $('aDup').hidden = false;
+        return false;
+      }
+      $('aDup').hidden = true;
+      return true;
+    }, function () { return aFail(t('saveFail')); });
+  }
+  function aValid(n) {
+    if (n === 1) {
+      if (!$('a-name').value.trim()) return Promise.resolve(aFail(t('needName'), $('a-name')));
+      if (!aCity) return Promise.resolve(aFail(t('needCity'), $('aCities').querySelector('button')));
+      if (aCity === 'new' && !$('a-ncity').value.trim()) return Promise.resolve(aFail(t('needCity'), $('a-ncity')));
+      if (!$('a-area').value.trim()) return Promise.resolve(aFail(t('needArea'), $('a-area')));
+      return aCheckDup();
+    }
+    if (n === 2) return Promise.resolve(draft ? true : aFail(t('needPin'), $('locGpsBtn')));
+    if (n === 3) {
+      var noJ = $('aNoJum').getAttribute('aria-pressed') === 'true';
+      if (noJ) ['azan', 'j1', 'j2', 'bayan', 'khutbah'].forEach(function (x) { tvals['a:jumuah.' + x] = '-'; });
+      var need = ['fajr', 'zuhr', 'asr', 'isha'].concat(noJ ? [] : ['jumuah']).filter(function (p) { var v = tvals['a:' + p + '.j1']; return !v || v === '-'; })[0];
+      if (need) return Promise.resolve(aFail(t('needTime', { p: pn(need === 'jumuah' ? 'Jumuah' : NAMES[need]) }), document.querySelector('.tc[data-tk="a:' + need + '.j1"]')));
+      var bad = checkTimes('a');
+      return Promise.resolve(bad ? aFail(bad.msg, document.querySelector('.tc[data-tk="' + bad.k + '"]')) : true);
+    }
+    if (n === 4) {
+      var cb = ctBad(ctRead($('aContacts'))), hb = checkTimes('a');
+      if (hb) return Promise.resolve(aFail(hb.msg, document.querySelector('.tc[data-tk="' + hb.k + '"]')));
+      return Promise.resolve(cb > -1 ? aFail(t('badPhone'), $('aContacts').querySelectorAll('.ct-p')[cb]) : true);
+    }
+    if (!$('a-you').value.trim()) return Promise.resolve(aFail(t('needYou'), $('a-you')));
+    if (!PHONE_RE.test($('a-phone').value.trim())) return Promise.resolve(aFail(t('badPhone'), $('a-phone')));
+    if (!EMAIL_RE.test($('a-email').value.trim())) return Promise.resolve(aFail(t('badEmail'), $('a-email')));
+    return Promise.resolve(true);
+  }
+  function aMasjid() {   /* bhejne wali masjid (pendingMasjid.masjid) */
+    var m = { name: $('a-name').value.trim(), area: $('a-area').value.trim(), location: { lat: draft.lat, lng: draft.lng } };
+    if (aCity !== 'new') m.city = aCity;
+    [['address', 'a-address'], ['landmark', 'a-landmark'], ['imam', 'a-imam']].forEach(function (x) { var v = $(x[1]).value.trim(); if (v) m[x[0]] = v; });
+    var h = {};
+    if (tvals['a:hours.open'] && tvals['a:hours.open'] !== '-') h.open = tvals['a:hours.open'];
+    if (tvals['a:hours.close'] && tvals['a:hours.close'] !== '-') h.close = tvals['a:hours.close'];
+    if (Object.keys(h).length) m.hours = h;
+    var fac = facFrom($('aFac')), cts = ctObj(ctRead($('aContacts')));
+    if (fac) m.facilities = fac;
+    if (cts) m.contacts = cts;
+    return m;
+  }
+  function aReview() {
+    var m = aMasjid(), c = aCity === 'new' ? $('a-ncity').value.trim() + ($('a-nstate').value.trim() ? ', ' + $('a-nstate').value.trim() : '') + ' (' + t('newCityTag') + ')' : cityLabelOf(aCity);
+    $('aReview').innerHTML = '<dl>' + revRow(t('nameLbl'), m.name) + revRow(t('cityH'), c) + revRow(t('areaLbl2'), [m.area, m.address, m.landmark].filter(Boolean).join(', ')) +
+      revRow(t('pinH'), m.location.lat.toFixed(5) + ', ' + m.location.lng.toFixed(5)) + revRow(t('uTimes'), timesText('a')) +
+      revRow(t('imam'), m.imam) + revRow(t('fac'), m.facilities ? Object.keys(m.facilities).map(function (k) { return t('f_' + k); }).join(', ') : '') + '</dl>';
+  }
+  function aSend() {
+    var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = newId();
+    var pm = { masjid: m, namaz: { prayers: prayersFrom('a', {}) }, submitter: { name: $('a-you').value.trim(), phone: $('a-phone').value.trim(), email: $('a-email').value.trim() }, createdAt: SV };
+    if (aCity === 'new') { pm.newCity = { name: $('a-ncity').value.trim() }; if ($('a-nstate').value.trim()) pm.newCity.state = $('a-nstate').value.trim(); }
+    if ($('a-note').value.trim()) pm.note = $('a-note').value.trim();
+    var ck = aCity === 'new' ? 'new-' + norm(pm.newCity.name) : aCity, nk = nameKey(m.name, m.area);
+    btn.disabled = true; btn.textContent = t('sending');
+    sendCounted(function (tries) {
+      var b = {};
+      b['pendingMasjid/' + id] = pm;
+      b['masjidIndex/' + ck + '/' + nk] = id;
+      b['submitTries/' + auth.uid] = tries;
+      return dbWrite('PATCH', '/', b);
+    }).then(function () { aSent = true; draft = null; }, function (err) { $('aMsg').textContent = errText(err); }).then(function () {
+      btn.disabled = false; btn.textContent = txt;
+      if (aSent) { aShow(5); $('aBack').focus(); }
+    });
+  }
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (aSent) return;
+    closePick(false);
+    var n = aStep;
+    aValid(n).then(function (ok) {
+      if (!ok || aStep !== n || addBox.hidden) return;
+      if (n < 5) aShow(n + 1); else aSend();
+    });
+  });
+  $('aBack').addEventListener('click', function () { if (aStep === 1 || aSent) closeAdd(); else aShow(aStep - 1); });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-add]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-add') === 'masjid') openAdd(b);
   });
 
   /* ---- Shuruaat: data (phone ki copy, ya pehli baar internet se) aate hi page. Internet na mile to "Dobara koshish karein". ---- */

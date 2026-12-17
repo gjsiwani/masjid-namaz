@@ -1,7 +1,9 @@
 // Finishing details: labels that fit on one line, hints that are not cut off, wording for one masjid, keyboard focus
-// above the phone tab bar, spoken names that match what is shown, and no slow colour fade of the sky.
+// above the phone tab bar, spoken names that match what is shown, no slow colour fade of the sky, long words and links that
+// wrap, map links that are only https, and a page heading even when nothing could load.
 const { chromium } = require('playwright');
-const { serve, dbMock, ready, CITY } = require('./helpers');
+const { serve, dbMock, ready, data, CITY } = require('./helpers');
+const { LIVE_DB } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8799, BASE = `http://localhost:${PORT}/`, AT = '2026-12-03T10:00:00Z';   /* Thursday 3:30 PM IST: Zuhr is over everywhere */
 const LANGS = ['hing', 'en', 'ur', 'gu'];
@@ -235,6 +237,46 @@ const wrapped = sels => {
     const man = fs.readFileSync(path.join(__dirname, '..', 'manifest.webmanifest'), 'utf8');
     chk('"Jamat" with one a (no "jamaat", no "jama’at") in all text, spoken labels, page descriptions and the app manifest (English and Hinglish); the heading\'s gold word is "Jamat"',
       !left.length && !metas.length && !/jamaat|jama[’']at/i.test(man), { left, metas });
+  }
+
+  // 13. Long words and links typed into the database wrap inside their card (a map link pasted as the area, a long venue
+  //     name, a long special namaz title), so nothing pushes a 320 px phone screen sideways; and a map link that is not
+  //     https is never used (the masjid has no map pin, so its stored link would otherwise be the Maps button)
+  {
+    const d = data(), id = Object.keys(d.masjid).find(k => d.masjid[k].city === CITY.Nanded && d.masjid[k].status === 'active' && d.namaz[k]), m = d.masjid[id];
+    const LINK = 'https://maps.app.goo.gl/' + 'x'.repeat(70);
+    m.area = 'Near ' + LINK; m.mapUrl = 'javascript:alert(1)'; delete m.location;
+    d.namaz[id].special = { s1: { type: 'other', title: 'T'.repeat(80), date: '2026-12-03', jamaats: { j1: '21:00' } } };
+    const pid = Object.keys(d.programs).find(k => d.programs[k].city === CITY.Nanded);
+    Object.assign(d.programs[pid], { date: '2026-12-03', venue: { name: 'V'.repeat(120), area: LINK, mapUrl: 'javascript:alert(2)' } }); delete d.programs[pid].masjid;
+    const ctx = await b.newContext({ viewport: { width: 320, height: 640 }, reducedMotion: 'reduce' });
+    await ctx.addInitScript(([c]) => { try { localStorage.setItem('mjt-lang', 'en'); localStorage.setItem('mjt-city', c); } catch (e) {} }, [CITY.Nanded]);
+    await dbMock(ctx, d);
+    const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('long: ' + e.message));
+    await pg.clock.install({ time: new Date(AT) }); await pg.goto(BASE); await ready(pg);
+    const fits = () => pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.card, .pc, .sp-card')].every(c => c.scrollWidth <= c.clientWidth + 1));
+    await pg.fill('#q', 'Near https'); await pg.waitForTimeout(150);
+    const card = await pg.evaluate(() => { const c = document.querySelector('#list .card'); return c && { map: c.querySelector('a.btn.map').getAttribute('href'), dir: c.querySelector('a.btn.dir').getAttribute('href') }; });
+    const r1 = await fits();
+    await pg.click('#list .card [data-upd]'); await pg.click('#uTabS'); await pg.waitForTimeout(150);
+    const r2 = await fits();
+    await pg.keyboard.press('Escape'); await pg.click('.tabs a[data-view="programs"] >> visible=true'); await pg.waitForTimeout(200);
+    const r3 = await fits(), dir = await pg.evaluate(() => [...document.querySelectorAll('#pvList .pc a.btn.dir')].map(a => a.getAttribute('href')));
+    chk('a long link or word in a masjid\'s area, a venue name or a special namaz title wraps: nothing goes sideways on a 320 px phone (list, Update form, Programs)', r1 && r2 && r3, { r1, r2, r3 });
+    chk('a map link that is not https is never used: the Maps and Directions buttons are the site\'s own Google Maps links',
+      !!card && /^https:\/\/www\.google\.com\/maps\//.test(card.map) && /^https:\/\/www\.google\.com\/maps\//.test(card.dir) && dir.length > 0 && dir.every(h => /^https:\/\/www\.google\.com\/maps\//.test(h)), { card, dir });
+    await ctx.close();
+  }
+
+  // 14. A first visit with no internet: the "could not load" screen still has the page's heading (for screen readers)
+  {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await dbMock(ctx); await ctx.route(LIVE_DB + '/**', r => r.abort());
+    const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push('offline: ' + e.message));
+    await pg.goto(BASE); await pg.waitForSelector('#bootRetry:not([hidden])', { timeout: 20000 });
+    const h = await pg.evaluate(() => [...document.querySelectorAll('h1')].filter(x => x.checkVisibility()).map(x => x.textContent.trim()));
+    chk('first visit without internet: the "could not load" screen has one page heading (Jamat Finder)', h.length === 1 && h[0] === 'Jamat Finder', h);
+    await ctx.close();
   }
 
   chk('no page errors', !errs.length, errs);

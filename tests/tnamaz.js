@@ -1,16 +1,17 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { serve, eachPage, pick } = require('./helpers');
+const { serve, eachPage, pick, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8793); const b = await chromium.launch();
   // the page at a fixed moment, optionally in another language / city / screen size
   async function at(iso, lang, city, ctxOpts) {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 400, height: 900 } }, ctxOpts || {}));
-    await ctx.addInitScript(([l, c]) => { try { if (l) localStorage.setItem('mjt-lang', l); if (c) localStorage.setItem('mjt-city', c); } catch (e) {} }, [lang || '', city || '']);
+    await dbMock(ctx);
+    await ctx.addInitScript(([l, c]) => { try { if (l) localStorage.setItem('mjt-lang', l); if (c) localStorage.setItem('mjt-city', c); } catch (e) {} }, [lang || '', CITY[city] || '']);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(iso) });
-    await pg.goto('http://localhost:8793/'); await pg.waitForTimeout(400);
+    await pg.goto('http://localhost:8793/'); await ready(pg);
     return pg;
   }
 
@@ -218,12 +219,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const maghrib = async (day, min, city, opts) => {   // the city's Maghrib start, and every card's Maghrib cell and next jamat
     opts = opts || {};
     let pg;
-    if (opts.saved) {   // timings saved on this phone earlier (an old entry can still carry a Maghrib time)
+    if (opts.db) {   // other data, and timings saved on this phone before the database (they are no longer used)
       const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
-      await ctx.addInitScript(([c, u]) => { try { localStorage.setItem('mjt-city', c); localStorage.setItem('mjt-nanded-updates-v2', JSON.stringify(u)); } catch (e) {} }, [city, opts.saved]);
+      await dbMock(ctx, opts.db);
+      await ctx.addInitScript(([c, u]) => { try { localStorage.setItem('mjt-city', c); if (u) localStorage.setItem('mjt-nanded-updates-v2', JSON.stringify(u)); } catch (e) {} }, [CITY[city], opts.saved || null]);
       pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
       await pg.clock.install({ time: new Date(istIso(day, min)) });
-      await pg.goto('http://localhost:8793/'); await pg.waitForTimeout(400);
+      await pg.goto('http://localhost:8793/'); await ready(pg);
+      pg.oldGone = await pg.evaluate(() => localStorage.getItem('mjt-nanded-updates-v2') === null);
     } else pg = await at(istIso(day, min), '', city);
     if (opts.chip) { await pg.click(`.chip[data-p="${opts.chip}"]`); await pg.waitForTimeout(150); }
     const start = toMin((await pg.$$eval('#nzTimes .wq-t', els => els.map(e => e.textContent.trim())))[4]);   // Fajr, Sunrise, Zuhr, Asr, Maghrib, Isha
@@ -234,8 +237,8 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
         big: c.querySelector('.next .big').textContent, sub: c.querySelector('.next .sub').textContent.replace(/ /g, ' '), pill: (c.querySelector('.pill') || {}).textContent || '',
         next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
     })))).flat();
-    const errs = pg.errs; await pg.context().close();
-    return { start, jamat: fmt12(start + 2), r, errs };
+    const errs = pg.errs, oldGone = pg.oldGone; await pg.context().close();
+    return { start, jamat: fmt12(start + 2), r, errs, oldGone };
   };
   for (const [day, city] of [['2026-11-26', 'Nanded'], ['2026-11-26', 'Mumbra'], ['2026-06-21', 'Nanded'], ['2026-06-21', 'Mumbra']]) {
     const x = await maghrib(day, 10 * 60, city);
@@ -256,12 +259,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   mb = await maghrib('2027-01-16', 20 * 60, 'Nanded', { chip: 'maghrib' });
   chk(`after the jamat, the next one is tomorrow's: ${tom.jamat} (not today's ${mb.jamat})`, tom.start !== mb.start && mb.r.length > 0 && mb.r.every(c => c.next && c.mg === tom.jamat && c.note === 'Tomorrow' &&
     c.sub === `${tom.jamat} · tomorrow`) && !mb.errs.length && !tom.errs.length, { today: mb.jamat, tomorrow: tom.jamat, cards: mb.r.slice(0, 3) });
-  // timings saved before this change can still carry a Maghrib time (or "After Azaan"): the entry still counts, its Maghrib does not
-  const KEY1 = 'masjid-e-ilahi-hyder-bagh-degloor-naka', KEY2 = 'masjid-e-suleman-mafco-road-sai-nagar';
-  const entry = (name, area, mg) => ({ name, t: { fajr: '05:55', zuhr: '13:30', asr: '16:30', maghrib: mg, isha: '19:30' }, jumuah: '13:30', jumuah2: '-', area, at: Date.parse('2026-11-25T10:00:00+05:30') });
-  mb = await maghrib('2026-11-26', 10 * 60, 'Nanded', { saved: { [KEY1]: entry('Masjid-E-Ilahi', 'Hyder Bagh, Degloor Naka', '19:00'), [KEY2]: entry('Masjid E Suleman', 'Mafco Road, Sai Nagar', 'AZAAN') } });
-  const olds = mb.r.filter(c => c.key === KEY1 || c.key === KEY2);
-  chk('old saved timings with a Maghrib time still apply (Fajr 5:55 AM), and their Maghrib is the city\'s + 2 min', olds.length === 2 && olds.every(c => c.fajr === '5:55 AM' && c.mg === mb.jamat) && !mb.errs.length, { jamat: mb.jamat, olds, errs: mb.errs });
+  // a masjid can set its own gap (the Maghrib - / + on the Update form): Masjid-E-Ilahi 5 minutes after the azaan, the rest 2.
+  // Timings saved on a phone before the database (mjt-nanded-updates-v2) are not used any more, and are removed.
+  const d5 = data(); d5.namaz[ILAHI].prayers.maghrib = { jamaatAfterStart: 5 };
+  const old = { [ILAHI]: { name: 'Masjid-E-Ilahi', t: { fajr: '05:55', zuhr: '13:30', asr: '16:30', isha: '19:30' }, area: 'Hyder Bagh, Degloor Naka', at: Date.parse('2026-11-25T10:00:00+05:30') } };
+  mb = await maghrib('2026-11-26', 10 * 60, 'Nanded', { db: d5, saved: old });
+  const il = mb.r.find(c => c.key === ILAHI), rest = mb.r.filter(c => c.key !== ILAHI);
+  chk('a masjid\'s own Maghrib gap (5 min) shows on its card, the others stay at 2 min; old timings saved on the phone are not used and are removed',
+    il && il.mg === fmt12(mb.start + 5) && il.fajr !== '5:55 AM' && rest.length > 0 && rest.every(c => c.mg === mb.jamat) && mb.oldGone && !mb.errs.length, { il, jamat: mb.jamat, oldGone: mb.oldGone, errs: mb.errs });
 
   // 6. After each namaz's last jamaat in the city: one message above the list (no box repeated on every card).
   //    The expected next jamaat is read from the cards, so this does not depend on the masjid list.

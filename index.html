@@ -1540,6 +1540,159 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 @keyframes toast-in { from { opacity: 0; transform: translateY(28px) scale(.97); } }
 @keyframes flash { from { box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / .9), var(--shadow); } to { box-shadow: 0 0 0 22px rgb(var(--accent-rgb) / 0), var(--shadow); } }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .8s; }   /* suraj nikalte / Maghrib par page halke se din / raat ke rang mein (sky.js) */
+
+/* ---- Pehli baar data aane tak ---- */
+.boot-load { min-height: 52vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 40px 16px; text-align: center; }
+.boot-load p { margin: 0; color: var(--text-2); font-weight: 700; font-size: 1.05rem; max-width: 34ch; }
+.boot-load .ghost { padding: 0 26px; }
+.bl-spin { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgb(var(--accent-rgb) / .2); border-top-color: var(--accent-2); animation: bl-spin .9s linear infinite; }
+@keyframes bl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .bl-spin { animation-duration: 2.4s; } }
+
+/* ---- Card: Ramzan / Eid jaise khaas waqt (pehle se dikhte hain) ---- */
+.sp-strip { margin-top: 12px; padding: 10px 12px 12px; border-radius: 18px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); }
+.sp-strip.now { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / .12); }
+.sp-head { display: flex; align-items: center; gap: 12px; }
+.sp-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--accent-rgb) / .16); color: var(--accent-2); }
+.sp-strip.now .sp-ico { background: var(--accent-grad); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.sp-ico svg { width: 20px; height: 20px; }
+.sp-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-when { color: var(--accent-2); font-weight: 700; font-size: .82rem; line-height: 1.25; }
+.sp-t { font-weight: 700; font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
+.sp-lines { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; }
+.sp-lines .k { color: var(--text-3); font-weight: 700; }
+.sp-note { margin: 8px 0 0; color: var(--text-2); font-size: .92rem; line-height: 1.45; }
+
+/* ---- Poori jaankari: suvidhayein, khulne ka waqt, photo ---- */
+.facs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fac { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: 999px; background: rgb(var(--fg-rgb) / .07); border: 1px solid var(--line-2); font-size: .88rem; font-weight: 700; }
+.i-note { display: block; margin-top: 2px; color: var(--text-3); font-size: .9rem; }
+.m-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.m-photos img { display: block; width: 100%; height: 80px; object-fit: cover; border-radius: 10px; }
+
+/* ---- Program card: radd / aage badha, bolne wale, poora message ---- */
+.pc-status { align-self: flex-start; margin: 0 0 8px; padding: 3px 12px; border-radius: 999px; background: rgba(220, 80, 80, .14); background: color-mix(in srgb, var(--err) 14%, transparent); border: 1px solid var(--err); color: var(--err); font-weight: 800; font-size: .86rem; }
+.pc.st-cancelled .pc-title { text-decoration: line-through; text-decoration-thickness: 2px; }
+.pc-who { margin: 8px 0 0; color: var(--text-2); font-size: .96rem; line-height: 1.45; overflow-wrap: anywhere; }
+.pc-who .k { color: var(--text-3); font-weight: 700; }
+.pc-who a { color: var(--accent-2); font-weight: 700; }
+.pc-msg { margin-top: 12px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .04); }
+.pc-msg summary { min-height: 46px; padding: 10px 14px; display: flex; align-items: center; color: var(--accent-2); font-weight: 800; cursor: pointer; }
+.pc-msg-t { padding: 0 14px 14px; font-size: .98rem; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* ---- Forms: masjid update, masjid jodein, program jodein ---- */
+.dlg-form { max-width: 600px; padding-bottom: 0; }
+@media (min-width: 900px) { .dlg-form { max-width: 760px; } }
+.dialog input[type="tel"], .dialog input[type="date"], .dialog input[type="email"], .dialog textarea { display: block; width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 400 1.1rem var(--font-body); }
+.dialog textarea { min-height: 120px; padding: 12px 16px; line-height: 1.5; resize: vertical; }
+.dialog input[type="date"] { color-scheme: dark; }
+:root[data-mode="day"] .dialog input[type="date"] { color-scheme: light; }
+.dialog textarea:focus-visible { outline: 0; border-color: var(--accent-2); box-shadow: 0 0 0 4px rgb(var(--accent-rgb) / .22); }
+.dialog label .opt { color: var(--text-3); font-weight: 400; font-size: .9rem; }
+.u-tabs.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.u-tabs.four .u-tab { padding: 4px 6px; font-size: .94rem; }
+@media (max-width: 479.98px) { .u-tabs.four { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 22px; } .u-tabs.four .u-tab { border-radius: 18px; } }
+.u-pane { padding-top: 4px; }
+.f-h { margin: 22px 0 4px; color: var(--accent-2); font-weight: 800; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+:is(:lang(ur), :lang(gu)) .f-h { letter-spacing: normal; }
+.f-sec + .f-sec { margin-top: 6px; border-top: 1px solid var(--line); }
+.f-grid { display: grid; gap: 0 14px; }
+@media (min-width: 560px) { .f-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-grid .f-wide { grid-column: 1 / -1; } }
+.f-field { min-width: 0; }
+.f-more { margin-top: 18px; border-radius: 16px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .03); padding: 0 14px; }
+.f-more > summary { min-height: 52px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+.f-more[open] { padding-bottom: 14px; }
+.f-more.danger > summary { color: var(--err); }
+.f-more.danger .ghost { width: 100%; margin-top: 12px; border-color: var(--err); color: var(--err); }
+.chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opt-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 700 .96rem var(--font-body); cursor: pointer; }
+.opt-chip.sm { min-height: 38px; padding: 0 12px; font-size: .88rem; }
+.opt-chip[aria-pressed="true"] { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); box-shadow: var(--accent-glow); }
+.ghost.sm { min-height: 40px; padding: 0 16px; font-size: .92rem; }
+.add-row { width: 100%; margin-top: 10px; }
+.df-foot { position: sticky; bottom: 0; z-index: 2; margin: 18px -20px 0; padding: 4px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--dlg); box-shadow: var(--sh-up); }
+@media (min-width: 640px) {   /* popup ke neeche ki khaali jagah (24px) bhi dhak de, taaki peeche ka hissa na jhaanke */
+  .dlg-form { padding-bottom: 0; }
+  .df-foot { bottom: -24px; margin-inline: -28px; padding: 4px 28px 28px; border-radius: 0 0 var(--r-xl) var(--r-xl); }
+}
+.df-foot #pinRow label { margin-top: 10px; }
+.df-foot .err:empty { min-height: 0; margin: 0; }
+/* Waqt ki jaali: har namaz ek qatar (naam, phir uske waqt). Phone par naam upar, badi screen par baayein. */
+.tgrid { display: grid; gap: 8px; margin-top: 12px; }
+.tg-row { padding: 10px; border-radius: 16px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .04); }
+.tg-name { display: flex; align-items: center; gap: 8px; padding-inline: 2px; font-weight: 700; font-size: 1rem; }
+.tg-name svg { width: 20px; height: 20px; flex: none; color: var(--accent-2); }
+.tg-cells { display: grid; gap: 6px; margin-top: 8px; }
+.tg-cells.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tg-cells.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tg-cells.c1 { grid-template-columns: minmax(0, 1fr); }
+.tg-row > .tg-cells:first-child { margin-top: 0; }
+.tg-more { margin-top: 6px; }
+@media (min-width: 560px) {
+  .tg-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+  .tg-row > .tg-cells { margin-top: 0; grid-column: 2; }
+  .tg-row > .tg-more { margin-top: 6px; }
+  .tg-row > .tg-cells:first-child { grid-column: 1 / -1; }
+  .tg-row > .tp-pop { grid-column: 1 / -1; }
+}
+.tc { min-width: 0; min-height: 56px; padding: 6px 8px 6px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 4px; border-radius: 12px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .07); color: var(--text); text-align: start; cursor: pointer; }
+[dir="rtl"] .tc { padding: 6px 10px 6px 8px; }
+.tc-k { grid-column: 1; color: var(--text-3); font-weight: 700; font-size: .76rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-v { grid-column: 1; font: 700 1.02rem/1.25 var(--font-num); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc svg { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--accent-2); }
+.tc.none .tc-v { color: var(--text-3); font: 600 .92rem/1.25 var(--font-body); }
+.tc[aria-expanded="true"] { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .22); }
+.tc[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tg-row > .tp-pop { margin: 10px -10px -10px; border-radius: 0 0 16px 16px; }
+@media (max-width: 359.98px) { .tc { padding-inline: 6px; } .tc-v { font-size: .94rem; } }
+.mg-row .mg-auto { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+@media (min-width: 560px) { .mg-row .mg-auto { margin-top: 0; } }
+.mg-txt { min-width: 0; color: var(--text-2); font-size: .95rem; line-height: 1.35; }
+.stepper { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.stepper button { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .07); color: var(--text); font: 800 1.2rem var(--font-num); cursor: pointer; }
+.stepper button:disabled { opacity: .35; cursor: not-allowed; }
+.stepper output { min-width: 30px; text-align: center; font: 700 1.1rem var(--font-num); }
+/* Rabta (contact) ki qatarein */
+.ct-list { display: grid; gap: 10px; margin-top: 8px; }
+.ct-list:empty { display: none; }
+.ct-row { padding: 0 12px 12px; border-radius: 16px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .03); }
+.ct-row label { margin-top: 12px; }
+.ct-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ct-del { min-height: 40px; padding: 0 12px; margin-top: 8px; border: 0; background: transparent; color: var(--err); font: 700 .92rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* Ramzan / Eid: list aur badalne ka hissa */
+.sp-eds { display: grid; gap: 10px; margin-top: 12px; }
+.sp-none { margin: 0; padding: 18px; border-radius: 16px; border: 1.5px dashed var(--line-2); color: var(--text-3); text-align: center; }
+.sp-card { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .07); }
+.sp-card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sp-card-t { font-weight: 800; font-size: 1.05rem; }
+.sp-card-d { color: var(--accent-2); font-weight: 700; font-size: .9rem; }
+.sp-card-b { display: flex; gap: 8px; margin-top: 10px; }
+.sp-new .chips-row { margin-top: 6px; }
+.sp-ed { margin-top: 4px; }
+/* Kadam-ba-kadam form (masjid / program jodein) */
+.steps { display: flex; gap: 6px; margin: 6px 0 2px; }
+.steps i { flex: 1; height: 5px; border-radius: 999px; background: rgb(var(--fg-rgb) / .12); }
+.steps i.on { background: var(--accent-grad); }
+.step-t { margin: 6px 0 0; color: var(--text-3); font-weight: 700; font-size: .9rem; }
+.dup-box { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .08); }
+.dup-box p { margin: 0; font-weight: 700; }
+.dup-box ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.review { margin-top: 12px; }
+.review dl { margin: 0; }
+.review .r { display: grid; grid-template-columns: minmax(96px, 34%) minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.review dt { color: var(--text-3); font-weight: 700; }
+.review dd { margin: 0; overflow-wrap: anywhere; }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 8px; padding: 4px; border-radius: 18px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); }
+.seg button { min-height: 46px; padding: 4px 10px; border: 0; border-radius: 14px; background: transparent; color: var(--text-2); font: 700 .98rem/1.2 var(--font-body); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-grad); color: var(--on-accent); box-shadow: var(--accent-glow); }
+.m-pick { display: grid; gap: 6px; max-height: 280px; overflow-y: auto; margin-top: 8px; padding: 2px; }
+.m-pick button { min-height: 52px; padding: 6px 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border-radius: 12px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); color: var(--text); font: 700 1rem/1.3 var(--font-body); text-align: start; cursor: pointer; }
+.m-pick button .ar { color: var(--text-3); font-weight: 400; font-size: .9rem; }
+.m-pick button[aria-pressed="true"] { border-color: var(--accent-2); background: rgb(var(--accent-rgb) / .16); box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .3); }
+.add-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 26px 0 0; }
+.add-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px dashed var(--accent-line); background: rgb(var(--accent-rgb) / .06); color: var(--accent-2); font: 800 1rem var(--font-body); cursor: pointer; }
+.add-btn svg { width: 18px; height: 18px; }
+@media (hover: hover) and (pointer: fine) { .add-btn:hover, .opt-chip:hover:not([aria-pressed="true"]), .tc:hover, .seg button:hover:not([aria-pressed="true"]), .m-pick button:hover { border-color: var(--accent-line); } }
 </style>
 <!-- Page ke rang suraj ke saath (sky.js): style ke baad, taaki page pehli baar dikhne se pehle hi abhi ke rang mein ho -->
 <script src="sky.js"></script>

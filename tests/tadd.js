@@ -18,6 +18,9 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const msg = sel => pg.textContent(sel);
   const next = async (box, wait) => { await pg.click(box === 'a' ? '#aNext' : '#pNext'); await pg.waitForTimeout(wait || 300); };
   const above = (el, ...below) => pg.evaluate(([e, xs]) => { const top = s => document.querySelector(s).getBoundingClientRect().top; return xs.every(x => top(e) < top(x)); }, [el, below]);
+  // after sending: the thank-you message and the lone Close button sit in the middle (the button as wide as one of two)
+  const centred = (btn, txt) => pg.evaluate(([bt, tx]) => { const b = document.querySelector(bt).getBoundingClientRect(), r = document.querySelector(bt).parentElement.getBoundingClientRect();
+    return Math.abs((b.left + b.right) / 2 - (r.left + r.right) / 2) < 1 && Math.abs(b.width - (r.width - 10) / 2) < 1 && getComputedStyle(document.querySelector(tx)).textAlign === 'center'; }, [btn, txt]);
 
   // ---- Add a masjid ----
   chk('"Add a masjid" sits at the top of the Namaz page, above the search and the masjid list',
@@ -51,6 +54,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   chk('a wrong email is refused', /email/i.test(await msg('#aMsg')), await msg('#aMsg'));
   await pg.fill('#a-email', 'ahmed@example.com'); await next('a', 2000);
   chk('sent: thank-you message, the form can be closed', await pg.isVisible('#aDone') && !(await pg.isVisible('#aNext')) && (await msg('#aBack')) === 'Close', await msg('#aMsg'));
+  chk('the thank-you message and the Close button are in the middle', await centred('#aBack', '#aDone .done-t'));
   const pend = await EMU.owner('GET', '/pendingMasjid'), pid = Object.keys(pend || {})[0], pm = pid && pend[pid];
   chk('what is sent: the masjid, its times, the map pin and facilities, and the sender (for the admin only)',
     !!pm && pm.masjid.name === 'Masjid Noor E Islam' && pm.masjid.area === 'Station Road' && pm.masjid.location.lat === 19.1402 && pm.masjid.facilities.wudu === true &&
@@ -90,6 +94,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const pp = Object.values(await EMU.owner('GET', '/pendingPrograms') || {})[0];
   chk('sent to the admin: the programme with its place, date and times, and the sender', /sent/i.test(await msg('#pDoneT')) && !!pp && pp.program.title === 'Mehfil-e-Naat' && pp.program.type === 'naat' &&
     pp.program.venue.name === 'Community Hall' && pp.program.date === ymd(3) && pp.program.afterPrayer === 'isha' && pp.program.startTime === '21:00' && pp.program.endTime === '22:30' && pp.submitter.name === 'Bilal', pp);
+  chk('the programme\'s thank-you message and its Close button are in the middle', await centred('#pBack', '#pDoneT'));
   await pg.click('#pBack'); await pg.waitForTimeout(300);
   // at a masjid, with its PIN: published at once
   await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);

@@ -1888,6 +1888,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     </header>
     <div class="pv-list" id="pvList"></div>
     <div class="pv-empty" id="pvEmpty" hidden></div>
+    <div class="add-bar"><button type="button" class="add-btn" data-add="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addProgBtn">Add a programme</span></button></div>
   </section>
 
   <div class="callig" lang="ar" dir="rtl" aria-hidden="true" data-reveal="up">حَيَّ عَلَى الصَّلَاةِ</div>
@@ -2078,6 +2079,107 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="btn-row two">
           <button class="ghost" type="button" id="aBack" data-i="close">Close</button>
           <button class="save" type="submit" id="aNext" data-i="next">Next</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="overlay" id="paBox" role="dialog" aria-modal="true" aria-labelledby="paTitle" hidden>
+    <form class="dialog dlg-form" id="paForm" autocomplete="off" novalidate>
+      <h2 id="paTitle" data-i="paTitle">Add a programme</h2>
+      <div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="step-t" id="pStepT" aria-live="polite"></p>
+      <div class="a-step" id="pStep1">
+        <label for="p-title" data-i="pTitleLbl">Programme name</label>
+        <input id="p-title" type="text" maxlength="200" autocomplete="off" placeholder="Example: Jalsa-e-Seerat-un-Nabi" data-ph="pTitlePh">
+        <p class="f-h" id="pTypeH"><span data-i="pTypeH">Kind of programme</span> <span class="opt" data-i="optional">(optional)</span></p>
+        <div class="chips-row" id="pTypes" role="group" aria-labelledby="pTypeH"></div>
+        <p class="f-h" id="pCityH" data-i="cityH">City</p>
+        <div class="chips-row" id="pCities" role="group" aria-labelledby="pCityH"></div>
+      </div>
+      <div class="a-step" id="pStep2" hidden>
+        <div class="seg" role="group" aria-label="Where" data-al="pWhereH">
+          <button type="button" id="pAtM" aria-pressed="true" data-i="pAtMasjid">At a masjid</button>
+          <button type="button" id="pAtV" aria-pressed="false" data-i="pAtVenue">Somewhere else</button>
+        </div>
+        <div id="pMasjidBox">
+          <label for="p-mq" data-i="pFindMasjid">Find the masjid</label>
+          <input id="p-mq" type="text" autocomplete="off" placeholder="Masjid or area name" data-ph="ph">
+          <div class="m-pick" id="pMasjids" role="group" aria-label="Masjid"></div>
+          <p class="hint" data-i="pNotListed">Masjid not listed? Choose "Somewhere else" and write its name.</p>
+        </div>
+        <div id="pVenueBox" hidden>
+          <label for="p-vname" data-i="pVenueName">Place name</label>
+          <input id="p-vname" type="text" maxlength="120" autocomplete="off" placeholder="Example: BK Function Hall" data-ph="pVenuePh">
+          <label for="p-varea"><span data-i="areaLbl2">Area / Location</span> <span class="opt" data-i="optional">(optional)</span></label>
+          <input id="p-varea" type="text" maxlength="150" autocomplete="off">
+          <label for="p-vmap"><span data-i="pMapLink">Google Maps link</span> <span class="opt" data-i="optional">(optional)</span></label>
+          <input id="p-vmap" type="text" maxlength="500" autocomplete="off" dir="ltr" placeholder="https://maps.app.goo.gl/...">
+        </div>
+      </div>
+      <div class="a-step" id="pStep3" hidden>
+        <div class="f-grid">
+          <div class="f-field"><label for="p-date" data-i="pDate">Date</label><input id="p-date" type="date"></div>
+          <div class="f-field"><label for="p-end"><span data-i="pEndDate">Last day</span> <span class="opt" data-i="pEndOpt">(if more than one day)</span></label><input id="p-end" type="date"></div>
+        </div>
+        <p class="f-h" id="pAfterH"><span data-i="pAfterH">After which namaz?</span> <span class="opt" data-i="optional">(optional)</span></p>
+        <div class="chips-row" id="pAfter" role="group" aria-labelledby="pAfterH"></div>
+        <div class="tgrid" id="pTimes"></div>
+        <p class="f-h" id="pRepH" data-i="pRepH">Does it repeat?</p>
+        <div class="chips-row" id="pRepeat" role="group" aria-labelledby="pRepH"></div>
+        <div id="pUntilBox" hidden><label for="p-until"><span data-i="pUntil">Repeats until</span> <span class="opt" data-i="optional">(optional)</span></label><input id="p-until" type="date"></div>
+      </div>
+      <div class="a-step" id="pStep4" hidden>
+        <p class="hint" data-i="addMoreHint">All of this is optional. You can also add it later with the masjid's PIN.</p>
+        <label for="p-note" data-i="pNote">Short description</label>
+        <textarea id="p-note" maxlength="1000"></textarea>
+        <p class="f-h" data-i="pSpeakersH">Speakers</p>
+        <div class="ct-list" id="pSpeakers"></div>
+        <button type="button" class="ghost add-row" id="pAddSpeaker" data-i="pAddSpeaker">+ Add a speaker</button>
+        <div class="f-grid">
+          <div class="f-field"><label for="p-org" data-i="pOrg">Organised by</label><input id="p-org" type="text" maxlength="150" autocomplete="off"></div>
+          <div class="f-field"><label for="p-contact" data-i="pContact">Phone number for questions</label><input id="p-contact" type="tel" inputmode="tel" maxlength="20" autocomplete="off" dir="ltr"></div>
+        </div>
+        <p class="f-h" id="pAudH" data-i="pAudH">Who is it for?</p>
+        <div class="chips-row" id="pAud" role="group" aria-labelledby="pAudH"></div>
+        <details class="f-more"><summary data-i="pMsgH">Full message (as it was sent)</summary>
+          <p class="hint" data-i="pMsgHint">Paste the WhatsApp message. *Stars* make words bold.</p>
+          <textarea id="p-msg" maxlength="5000" aria-label="Full message"></textarea>
+        </details>
+      </div>
+      <div class="a-step" id="pStep5" hidden>
+        <div id="pPinChoice">
+          <div class="seg" role="group" aria-label="How to send">
+            <button type="button" id="pViaPin" aria-pressed="false" data-i="pViaPin">I have the masjid's PIN</button>
+            <button type="button" id="pViaAdmin" aria-pressed="true" data-i="pViaAdmin">Send to admin</button>
+          </div>
+        </div>
+        <div id="pPinBox" hidden>
+          <p class="hint" data-i="pPinHint">With the masjid's PIN the programme shows straight away.</p>
+          <label for="p-pin" data-i="pinLbl">Masjid PIN</label>
+          <input id="p-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6">
+        </div>
+        <div id="pYouBox">
+          <p class="hint" data-i="pYouHint">An admin checks it before it shows. Only admins see your details. Have a poster? Send it to the admin after this.</p>
+          <div class="f-grid">
+            <div class="f-field"><label for="p-you" data-i="youName">Your name</label><input id="p-you" type="text" maxlength="80" autocomplete="name"></div>
+            <div class="f-field"><label for="p-phone" data-i="youPhone">Your phone number</label><input id="p-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
+            <div class="f-field f-wide"><label for="p-email" data-i="youEmail">Your email</label><input id="p-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
+          </div>
+          <label for="p-anote"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
+          <input id="p-anote" type="text" maxlength="500" autocomplete="off">
+        </div>
+        <p class="f-h" data-i="reviewH">Check before sending</p>
+        <div class="review" id="pReview"></div>
+      </div>
+      <div class="a-step" id="pDone" hidden>
+        <p class="done-t" id="pDoneT"></p>
+      </div>
+      <div class="df-foot">
+        <div class="err" id="pMsg" role="alert"></div>
+        <div class="btn-row two">
+          <button class="ghost" type="button" id="pBack" data-i="close">Close</button>
+          <button class="save" type="submit" id="pNext" data-i="next">Next</button>
         </div>
       </div>
     </form>
@@ -4130,7 +4232,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
   var langBox = $('langBox'), themeBox = $('themeBox'), pickBox = $('pickBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
-  function closeOverlays() { updBox.hidden = true; $('addBox').hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  function closeOverlays() { updBox.hidden = true; $('addBox').hidden = true; $('paBox').hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   var updKey = '';   /* jis masjid ka form khula hai */
 
   /* ---- Waqt chunna (har form mein): har waqt ek button (.tc); dabane par us qatar ke neeche ghanta aur minute (5-5) ke
@@ -4787,7 +4889,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (!pickBox.hidden) closeSel(); else if (!langBox.hidden) closeLang(); else if (!themeBox.hidden) closeTheme(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
-    else if (!$('addBox').hidden) { if (tOpen) closePick(true); else closeAdd(); }
+    else if (!$('addBox').hidden) { if (tOpen) closePick(true); else closeAdd(); } else if (!$('paBox').hidden) { if (tOpen) closePick(true); else closePa(); }
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
@@ -5880,10 +5982,196 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   $('aBack').addEventListener('click', function () { if (aStep === 1 || aSent) closeAdd(); else aShow(aStep - 1); });
 
+  /* ---- Program jodein: 1 naam / qism / shehar, 2 kahan, 3 kab, 4 aur jaankari (marzi), 5 kaise bhejein + jaanch ---- */
+  var paBox = $('paBox'), pStep = 1, paOpener = null, pSent = false, pLive = null;
+  var P_TYPES = ['jalsa', 'urs', 'ijtima', 'mehfil', 'naat', 'milad', 'zikr', 'bayan', 'dars', 'other'];
+  var P_NAMES = ['paS1', 'paS2', 'paS3', 'paS4', 'paS5'];
+  var pv = {};   /* chuni hui cheezein: type, city, at ('masjid' / 'venue'), masjid, after, rep, via ('pin' / 'admin') */
+  function pShow(n) {
+    pStep = n;
+    closePick(false);
+    for (var i = 1; i <= 5; i++) $('pStep' + i).hidden = i !== n || pSent;
+    $('pDone').hidden = !pSent;
+    $('pStepT').textContent = pSent ? '' : stepsUI(paBox, n, 5, t(P_NAMES[n - 1]));
+    $('pBack').textContent = n === 1 || pSent ? t('close') : t('back');
+    $('pNext').textContent = n === 5 ? t(pv.via === 'pin' ? 'publish' : 'send') : t('next');
+    $('pNext').hidden = pSent;
+    $('pMsg').textContent = '';
+    if (n === 2) { pMasjidList(); pWhere(pv.at); }
+    if (n === 5 && !pSent) {
+      var atM = pv.at === 'masjid';
+      $('pPinChoice').hidden = !atM;
+      if (!atM) pv.via = 'admin';
+      pVia(pv.via);
+      pReview();
+    }
+    paBox.scrollTop = 0;
+  }
+  function openPa(opener) {
+    paOpener = opener || null; pSent = false; pLive = null;
+    pv = { type: '', city: cityId, at: 'masjid', masjid: '', after: '', rep: 0, via: 'admin' };
+    ['p-title', 'p-mq', 'p-vname', 'p-varea', 'p-vmap', 'p-date', 'p-end', 'p-until', 'p-note', 'p-org', 'p-contact', 'p-msg', 'p-pin', 'p-you', 'p-phone', 'p-email', 'p-anote'].forEach(function (id) { $(id).value = ''; });
+    $('pTypes').innerHTML = chipsHTML(P_TYPES.map(function (x) { return [x, t('pt_' + x)]; }), '', 'data-ptype');
+    $('pCities').innerHTML = chipsHTML(CITIES.map(function (c) { return [c.id, c.label]; }), pv.city, 'data-pcity');
+    $('pAfter').innerHTML = chipsHTML([['', t('pAfterNone')]].concat(['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah'].map(function (x) { return [x, pn(x === 'jumuah' ? 'Jumuah' : NAMES[x])]; })), '', 'data-pafter');
+    $('pRepeat').innerHTML = chipsHTML([['0', t('pRepOnce')], ['7', t('progWeekly')], ['14', t('progWeeks', { n: dg(2) })], ['30', t('pRepMonth')]], '0', 'data-prep');
+    $('pUntilBox').hidden = true;
+    $('pAud').innerHTML = chipsHTML(['everyone', 'men', 'women', 'children'].map(function (x) { return [x, t('aud_' + x)]; }), 'everyone', 'data-paud');
+    Object.keys(tvals).forEach(function (k) { if (k.indexOf('p:') === 0) delete tvals[k]; });
+    tvals['p:prog.start'] = '-'; tvals['p:prog.end'] = '-';
+    $('pTimes').innerHTML = tgRow('p:prog', '', '', [['start', t('pStart')], ['end', t('pEnd')]]);
+    spkFill([]);
+    pShow(1);
+    openOverlay(paBox, $('p-title'));
+    showAllTV();
+  }
+  function closePa() {
+    closePick(false);
+    closeOverlays();
+    if (pLive) { changeCity(pLive.city); goView('programs'); var i = PROGRAMS.map(function (p) { return p.id; }).indexOf(pLive.id); if (i > -1) showProg(i); return; }
+    if (paOpener && document.body.contains(paOpener)) paOpener.focus({ preventScroll: true });
+  }
+  function pWhere(at) {
+    pv.at = at;
+    $('pAtM').setAttribute('aria-pressed', String(at === 'masjid')); $('pAtV').setAttribute('aria-pressed', String(at === 'venue'));
+    $('pMasjidBox').hidden = at !== 'masjid'; $('pVenueBox').hidden = at !== 'venue';
+  }
+  function pVia(via) {
+    pv.via = via;
+    $('pViaPin').setAttribute('aria-pressed', String(via === 'pin')); $('pViaAdmin').setAttribute('aria-pressed', String(via === 'admin'));
+    $('pPinBox').hidden = via !== 'pin'; $('pYouBox').hidden = via !== 'admin';
+    $('pNext').textContent = t(via === 'pin' ? 'publish' : 'send');
+  }
+  function pMasjidList() {   /* chune hue shehar ki masjidein, search ke saath */
+    var q = norm($('p-mq').value), c = cityById(pv.city) || NOCITY;
+    var list = c.list.filter(function (m) { return hasTimes(m) && (!q || norm(m.name + ' ' + m.area).indexOf(q) > -1); });
+    if (pv.masjid && !c.list.some(function (m) { return m.key === pv.masjid; })) pv.masjid = '';
+    $('pMasjids').innerHTML = list.map(function (m) {
+      return '<button type="button" data-pm="' + m.key + '" aria-pressed="' + (m.key === pv.masjid) + '"><span dir="auto">' + esc(m.name) + '</span><span class="ar" dir="auto">' + esc(m.area) + '</span></button>';
+    }).join('') || '<p class="hint">' + esc(t('pickNone')) + '</p>';
+  }
+  $('p-mq').addEventListener('input', pMasjidList);
+  $('pMasjids').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-pm]') : null; if (b) pv.masjid = pickChip($('pMasjids'), 'data-pm', b); });
+  $('pAtM').addEventListener('click', function () { pWhere('masjid'); });
+  $('pAtV').addEventListener('click', function () { pWhere('venue'); });
+  $('pViaPin').addEventListener('click', function () { pVia('pin'); $('p-pin').focus(); });
+  $('pViaAdmin').addEventListener('click', function () { pVia('admin'); });
+  paBox.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-ptype], [data-pcity], [data-pafter], [data-prep], [data-paud]') : null;
+    if (!b) return;
+    var box = b.parentNode;
+    if (b.hasAttribute('data-ptype')) { var on = b.getAttribute('aria-pressed') !== 'true'; pickChip(box, 'data-ptype', b); if (!on) b.setAttribute('aria-pressed', 'false'); pv.type = on ? b.getAttribute('data-ptype') : ''; }
+    else if (b.hasAttribute('data-pcity')) { pv.city = pickChip(box, 'data-pcity', b); }
+    else if (b.hasAttribute('data-pafter')) pv.after = pickChip(box, 'data-pafter', b);
+    else if (b.hasAttribute('data-prep')) { pv.rep = +pickChip(box, 'data-prep', b); $('pUntilBox').hidden = !pv.rep; }
+    else pickChip(box, 'data-paud', b);
+  });
+  /* Bolne wale (speakers): naam aur kahan se */
+  function spkFill(list) {
+    $('pSpeakers').innerHTML = list.map(function (s, i) {
+      var id = 'p-spk' + i;
+      return '<div class="ct-row" data-ct="' + i + '"><div class="f-grid"><div class="f-field"><label for="' + id + '-n">' + esc(t('ctName')) + '</label><input id="' + id + '-n" class="sp-n" type="text" maxlength="120" autocomplete="off" value="' + esc(s.name || '') + '"></div>' +
+        '<div class="f-field"><label for="' + id + '-f"><span>' + esc(t('spkFrom')) + '</span> <span class="opt">' + esc(t('optional')) + '</span></label><input id="' + id + '-f" class="sp-f" type="text" maxlength="80" autocomplete="off" value="' + esc(s.from || '') + '"></div></div>' +
+        '<div class="ct-foot"><span></span><button type="button" class="ct-del" data-spk-del="' + i + '">' + esc(t('remove')) + '</button></div></div>';
+    }).join('');
+  }
+  function spkRead() { return Array.prototype.map.call($('pSpeakers').querySelectorAll('.ct-row'), function (r) { return { name: r.querySelector('.sp-n').value.trim(), from: r.querySelector('.sp-f').value.trim() }; }); }
+  $('pAddSpeaker').addEventListener('click', function () { var l = spkRead(); if (l.length >= 9) return; l.push({}); spkFill(l); $('pSpeakers').querySelector('.ct-row:last-child .sp-n').focus(); });
+  $('pSpeakers').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-spk-del]') : null; if (!b) return; var l = spkRead(); l.splice(+b.getAttribute('data-spk-del'), 1); spkFill(l); $('pAddSpeaker').focus(); });
+  function pFail(msg, el) { $('pMsg').textContent = msg; if (el) el.focus(); return false; }
+  function pValid(n) {
+    var today = ymdStr(istYMD(new Date()));
+    if (n === 1) {
+      if (!$('p-title').value.trim()) return pFail(t('needTitle'), $('p-title'));
+      return pv.city ? true : pFail(t('needCity'), $('pCities').querySelector('button'));
+    }
+    if (n === 2) {
+      if (pv.at === 'masjid') return pv.masjid ? true : pFail(t('needMasjid'), $('p-mq'));
+      if (!$('p-vname').value.trim()) return pFail(t('needPlace'), $('p-vname'));
+      var u = $('p-vmap').value.trim();
+      return !u || /^https:\/\//.test(u) ? true : pFail(t('badLink'), $('p-vmap'));
+    }
+    if (n === 3) {
+      var d = $('p-date').value, end = $('p-end').value, until = $('p-until').value, s = tvals['p:prog.start'], e = tvals['p:prog.end'];
+      if (!DATE_RE.test(d)) return pFail(t('needDate'), $('p-date'));
+      if (d < today) return pFail(t('pastDate'), $('p-date'));
+      if (end && (!DATE_RE.test(end) || end < d)) return pFail(t('badEnd'), $('p-end'));
+      if (pv.rep && until && (!DATE_RE.test(until) || until < d)) return pFail(t('badUntil'), $('p-until'));
+      if (e !== '-' && s === '-') return pFail(t('needStart'), document.querySelector('.tc[data-tk="p:prog.start"]'));
+      if (e !== '-' && s !== '-' && toMin(e) <= toMin(s)) return pFail(t('badEndTime'), document.querySelector('.tc[data-tk="p:prog.end"]'));
+      return true;
+    }
+    if (n === 4) {
+      var c = $('p-contact').value.trim(), sp = spkRead();
+      if (c && !PHONE_RE.test(c)) return pFail(t('badPhone'), $('p-contact'));
+      for (var i = 0; i < sp.length; i++) if (!sp[i].name && sp[i].from) return pFail(t('needName'), $('pSpeakers').querySelectorAll('.sp-n')[i]);
+      return true;
+    }
+    if (pv.via === 'pin') return /^\d{6}$/.test($('p-pin').value.trim()) ? true : pFail(t('needPinCode'), $('p-pin'));
+    if (!$('p-you').value.trim()) return pFail(t('needYou'), $('p-you'));
+    if (!PHONE_RE.test($('p-phone').value.trim())) return pFail(t('badPhone'), $('p-phone'));
+    return EMAIL_RE.test($('p-email').value.trim()) ? true : pFail(t('badEmail'), $('p-email'));
+  }
+  function pRow() {   /* program ki row (programs / pendingPrograms.program) */
+    var r = { title: $('p-title').value.trim(), city: pv.city, date: $('p-date').value };
+    if (pv.type) r.type = pv.type;
+    if (pv.at === 'masjid') r.masjid = pv.masjid;
+    else {
+      r.venue = { name: $('p-vname').value.trim() };
+      if ($('p-varea').value.trim()) r.venue.area = $('p-varea').value.trim();
+      if ($('p-vmap').value.trim()) r.venue.mapUrl = $('p-vmap').value.trim();
+    }
+    if ($('p-end').value && $('p-end').value > r.date) r.endDate = $('p-end').value;
+    if (tvals['p:prog.start'] !== '-') r.startTime = tvals['p:prog.start'];
+    if (tvals['p:prog.end'] !== '-') r.endTime = tvals['p:prog.end'];
+    if (pv.after) r.afterPrayer = pv.after;
+    if (pv.rep) { r.repeat = { everyDays: pv.rep }; if ($('p-until').value) r.repeat.until = $('p-until').value; }
+    var aud = $('pAud').querySelector('[aria-pressed="true"]');
+    if (aud && aud.getAttribute('data-paud') !== 'everyone') r.audience = aud.getAttribute('data-paud');
+    [['note', 'p-note'], ['message', 'p-msg'], ['organiser', 'p-org'], ['contact', 'p-contact']].forEach(function (x) { var v = $(x[1]).value.trim(); if (v) r[x[0]] = v; });
+    var sp = {}, n = 0;
+    spkRead().forEach(function (s) { if (s.name) { sp['s' + (++n)] = s.from ? { name: s.name, from: s.from } : { name: s.name }; } });
+    if (n) r.speakers = sp;
+    return r;
+  }
+  function pReview() {
+    var r = pRow(), m = r.masjid ? findMasjid(r.masjid) : null, p = progOf('', r);
+    var when = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ymdNum(r.date) * 864e5) + (progTime(p) ? DOT + progTime(p) : '');
+    $('pReview').innerHTML = '<dl>' + revRow(t('pTitleLbl'), r.title) + revRow(t('pTypeH'), r.type ? t('pt_' + r.type) : '') + revRow(t('cityH'), cityLabelOf(r.city)) +
+      revRow(t('pWhere'), m ? m.name + ', ' + m.area : (r.venue ? r.venue.name + (r.venue.area ? ', ' + r.venue.area : '') : '')) + revRow(t('pDate'), when) +
+      revRow(t('pRepH'), r.repeat ? everyText(r.repeat.everyDays) : '') + revRow(t('pSpeakersH'), r.speakers ? speakersText(p) : '') + revRow(t('pNote'), r.note) + '</dl>';
+  }
+  function pSend() {
+    var btn = $('pNext'), txt = btn.textContent, r = pRow(), id = newId();
+    btn.disabled = true; btn.textContent = t(pv.via === 'pin' ? 'publishing' : 'sending');
+    var job;
+    if (pv.via === 'pin') {
+      r.status = 'scheduled'; r.createdAt = SV; r.updatedAt = SV;
+      job = withPin(r.masjid, $('p-pin').value.trim(), function () {
+        return dbWrite('PATCH', '/programs/' + id, r).then(function (saved) { mergeRow('programs', id, saved, true); pLive = { id: id, city: r.city }; });
+      });
+    } else {
+      var pp = { program: r, submitter: { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() }, createdAt: SV };
+      if ($('p-anote').value.trim()) pp.note = $('p-anote').value.trim();
+      job = sendCounted(function (tries) { var b = {}; b['pendingPrograms/' + id] = pp; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+    }
+    job.then(function () { pSent = true; }, function (err) { $('pMsg').textContent = errText(err); if (pv.via === 'pin' && err && err.msg) $('p-pin').focus(); }).then(function () {
+      btn.disabled = false; btn.textContent = txt;
+      if (pSent) { $('pDoneT').textContent = t(pv.via === 'pin' ? 'paDoneLive' : 'paDone'); pShow(5); $('pBack').focus(); }
+    });
+  }
+  $('paForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (pSent) return;
+    closePick(false);
+    if (!pValid(pStep)) return;
+    if (pStep < 5) pShow(pStep + 1); else pSend();
+  });
+  $('pBack').addEventListener('click', function () { if (pStep === 1 || pSent) closePa(); else pShow(pStep - 1); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-add]') : null;
     if (!b) return;
-    if (b.getAttribute('data-add') === 'masjid') openAdd(b);
+    if (b.getAttribute('data-add') === 'masjid') openAdd(b); else openPa(b);
   });
 
   /* ---- Shuruaat: data (phone ki copy, ya pehli baar internet se) aate hi page. Internet na mile to "Dobara koshish karein". ---- */

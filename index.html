@@ -5762,16 +5762,21 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   window.addEventListener('offline', function () { toast(t('offline')); });
   if (navigator.onLine === false) setTimeout(function () { toast(t('offline')); }, 800);   /* bina internet ke khula */
+  /* Abhi ke programs ke posters aur fonts pehle se save: bina internet ke bhi dikhein. Page khulne par, aur har baar jab data
+     aaye ya badle (pehli baar data page ke load ke baad aata hai). Jo pehle se save hai, sw.js use chhod deta hai. */
+  var swReg = null;
+  function saveOffline() {
+    if (!swReg || !swReg.active) return;
+    var urls = [];
+    CITIES.forEach(function (c) { upcomingPrograms(c.id).forEach(function (x) { x.p.posters.forEach(function (ph) { urls.push(ph.path); }); }); });
+    if (window.performance && performance.getEntriesByType) performance.getEntriesByType('resource').forEach(function (r) { if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.name)) urls.push(r.name); });
+    try { swReg.active.postMessage({ type: 'save', urls: urls }); } catch (e) { /* agli baar */ }
+  }
   window.addEventListener('load', function () {
     try {
       if (!('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
-        /* abhi ke posters, program ke poore message aur fonts pehle se save: bina internet ke bhi dikhein */
-        var urls = [];
-        CITIES.forEach(function (c) { upcomingPrograms(c.id).forEach(function (x) { x.p.posters.forEach(function (ph) { urls.push(ph.path); }); }); });
-        if (window.performance && performance.getEntriesByType) performance.getEntriesByType('resource').forEach(function (r) { if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.name)) urls.push(r.name); });
-        if (reg.active) reg.active.postMessage({ type: 'save', urls: urls });
-      }).catch(function () { /* service worker nahi: site phir bhi chalti hai */ });
+      navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) { swReg = reg; saveOffline(); })
+        .catch(function () { /* service worker nahi: site phir bhi chalti hai */ });
     } catch (e) { /* sandbox ya purana browser */ }
   });
 
@@ -6196,12 +6201,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function dataChanged() {
     buildModel();
     dataVer++;
-    if (!started) { if (CITIES.length) start(); else if (SNAP) bootWait(); return; }
+    if (!started) { if (CITIES.length) { start(); saveOffline(); } else if (SNAP) bootWait(); return; }
     var keep = cityId;
     fillCities();
     if (cityKnown(keep)) { cityId = keep; $('city').value = $('pvCity').value = keep; } else setCity(loadCity());
     fillAreas();
     render();
+    saveOffline();
   }
   applyLang();
   if (SNAP) dataChanged(); else bootWait();

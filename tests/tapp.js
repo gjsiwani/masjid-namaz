@@ -3,12 +3,13 @@
 // Uses its own small server on a copy of the site, so the page can be changed, slowed down and switched off.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
+const { dbMock, ready, CITY } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const ROOT = path.join(__dirname, '..'), PORT = 8798, BASE = `http://localhost:${PORT}/`, AT = '2026-12-03T10:00:00Z';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const SITE = fs.mkdtempSync(path.join(os.tmpdir(), 'mjt-app-'));
 for (const f of ['index.html', 'sw.js', 'sky.js', 'manifest.webmanifest', 'favicon.ico']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
-for (const d of ['icons', 'posters', 'programs']) fs.cpSync(path.join(ROOT, d), path.join(SITE, d), { recursive: true });
+for (const d of ['icons', 'posters']) fs.cpSync(path.join(ROOT, d), path.join(SITE, d), { recursive: true });
 const INDEX = path.join(SITE, 'index.html'), ORIGINAL = fs.readFileSync(INDEX, 'utf8');
 const version = v => fs.writeFileSync(INDEX, ORIGINAL.replace('<head>\n', `<head>\n<meta name="test-version" content="${v}">\n`));   // a "new deploy"
 let srv = null, delay = 0;
@@ -28,12 +29,13 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   version(1); await start();
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await ctx.addInitScript(() => { try { localStorage.setItem('mjt-lang', 'en'); localStorage.setItem('mjt-city', 'Nanded'); } catch (e) {} });
+  await dbMock(ctx);
+  await ctx.addInitScript(c => { try { localStorage.setItem('mjt-lang', 'en'); localStorage.setItem('mjt-city', c); } catch (e) {} }, CITY.Nanded);
   const errs = [];
   const open = async (hash = '') => {
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.clock.install({ time: new Date(AT) });
-    await pg.goto(BASE + hash); await pg.waitForTimeout(500);
+    await pg.goto(BASE + hash); await ready(pg); await pg.waitForTimeout(300);
     return pg;
   };
   const marker = pg => pg.evaluate(() => (document.querySelector('meta[name="test-version"]') || {}).content);
@@ -67,11 +69,13 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
     saved = await pg.evaluate(async CACHE => {
       const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
       const want = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
-        'posters/halqa-zikr-e-ilahi-2026-12-17.jpg', 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'].map(u => new URL(u, location.href).href).concat(fonts);
+        'posters/halqa-zikr-e-ilahi-2026-12-17.jpg'].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
     }, CACHE);
   }
-  chk('first visit saves what is needed offline: the page, its colours (sky.js), icons, the current posters and program messages, and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
+  chk('first visit saves what is needed offline: the page, its colours (sky.js), icons, the current posters (once the data has come) and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
+  const snap = await pg.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('mjt-db-v1')); return { masjids: Object.keys(s.masjid).length, programs: Object.keys(s.programs).length }; } catch (e) { return null; } });
+  chk('first visit keeps a copy of the data on the phone (masjids, times and programmes)', snap && snap.masjids > 50 && snap.programs > 0, snap);
   await pg.close();
 
   // 3. no internet: the page opens from the saved copy and keeps working
@@ -81,11 +85,12 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   await pg.evaluate(() => { location.hash = '#programs'; }); await pg.waitForTimeout(500);
   await pg.evaluate(() => document.querySelectorAll('#pvList .pc-media img').forEach(i => { i.loading = 'eager'; })); await pg.waitForTimeout(600);   // the images below the fold are lazy
   const offProg = await pg.evaluate(() => ({ cards: document.querySelectorAll('#pvList .pc').length, poster: [...document.querySelectorAll('#pvList .pc-media img')].map(i => i.complete && i.naturalWidth > 0) }));
-  await pg.click('#pvList .pc-link'); await pg.waitForTimeout(700);
-  const offMsg = await pg.evaluate(() => ({ path: location.pathname, h1: (document.querySelector('h1') || {}).textContent }));
+  const msg = pg.locator('#pvList .pc', { hasText: 'Siddiq-e-Akbar' }).locator('.pc-msg');
+  await msg.locator('summary').click(); await pg.waitForTimeout(200);
+  const offMsg = await msg.evaluate(d => ({ open: d.open, text: d.querySelector('.pc-msg-t').textContent.slice(0, 80) })).catch(() => null);
   chk('no internet: the page opens from the saved copy (masjid list, date), Programs shows its poster, and the full message opens',
     off.title === 'Jamat Finder - Nanded' && off.cards > 0 && /2026/.test(off.hero) && offProg.cards > 0 && offProg.poster.length > 0 && offProg.poster.every(Boolean) &&
-    offMsg.path === '/programs/jalsa-siddiq-e-akbar-2026-12-06.html' && offMsg.h1 === 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar', { off, offProg, offMsg });
+    offMsg && offMsg.open && offMsg.text.length > 20, { off, offProg, offMsg });
   await pg.close();
   // the short note: when the internet goes while the page is open, and when the page is opened without internet
   await ctx.setOffline(false); await start();
@@ -97,7 +102,7 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   const pgOff = await ctx.newPage(); pgOff.on('pageerror', e => errs.push(e.message));
   await pgOff.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false }); });   /* a phone opened with no network */
   await pgOff.clock.install({ time: new Date(AT) });
-  await pgOff.goto(BASE); await pgOff.waitForTimeout(1300);
+  await pgOff.goto(BASE); await ready(pgOff); await pgOff.waitForTimeout(1000);
   const noteStart = await pgOff.evaluate(() => !document.getElementById('toast').hidden && document.getElementById('toastMsg').textContent);
   await pgOff.close();
   chk('a short note says there is no internet and the saved timings are shown (when the internet goes, and when opened offline), above the bottom tabs',
@@ -151,9 +156,10 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   // 7. iPhone: Safari never offers installing, so the button explains Share > Add to Home Screen; hidden when opened from the home screen
   const iph = async standalone => {
     const c = await b.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+    await dbMock(c);
     await c.addInitScript(s => { try { localStorage.setItem('mjt-lang', 'en'); } catch (e) {} if (s) Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }); }, standalone);
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE); await p.waitForTimeout(400);
+    await p.goto(BASE); await ready(p);
     const hidden = await p.evaluate(() => document.getElementById('installBtn').hidden);
     let note = '';
     if (!hidden) { await p.click('#installBtn'); await p.waitForTimeout(100); note = await p.evaluate(() => document.getElementById('toastMsg').textContent); }
@@ -168,9 +174,10 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   const langs = [];
   for (const [lang, w] of [['hing', 320], ['ur', 320], ['gu', 360], ['en', 1280]]) {
     const c = await b.newContext({ viewport: { width: w, height: 700 } });
+    await dbMock(c);
     await c.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, lang);
     const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
-    await p.goto(BASE); await p.waitForTimeout(400);
+    await p.goto(BASE); await ready(p);
     langs.push(await p.evaluate(([lang, w]) => {
       document.getElementById('installBtn').hidden = false;   /* the fullest top bar: install, theme and language */
       const bar = document.querySelector('.topbar-in').getBoundingClientRect(), btns = [...document.querySelectorAll('.top-actions > .top-btn')].map(x => x.getBoundingClientRect());

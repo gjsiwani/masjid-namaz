@@ -4,20 +4,21 @@
 // Nanded on Thursday 3 December 2026: Fajr 5:22 AM, sunrise 6:38 AM, Zuhr 12:11 PM, Maghrib 5:42 PM, Isha 7:00 PM.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { serve } = require('./helpers');
+const { serve, dbMock, ready, DATA, CITY } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8800, BASE = `http://localhost:${PORT}/`;
 const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Date.UTC(2026, 11, 3, h, m) - 330 * 60000).toISOString(); };
 
 (async () => {
   const srv = await serve(PORT); const b = await chromium.launch(); const errs = [];
-  const page = async ({ at = IST('23:00'), theme = null, w = 390, lang = 'en' } = {}) => {
+  const page = async ({ at = IST('23:00'), theme = null, w = 390, lang = 'en', city = 'Nanded' } = {}) => {
     const ctx = await b.newContext({ viewport: { width: w, height: 844 }, reducedMotion: 'reduce' });
-    await ctx.addInitScript(([l, t]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
-      localStorage.setItem('mjt-lang', l); localStorage.setItem('mjt-city', 'Nanded'); if (t) localStorage.setItem('mjt-theme', t); }, [lang, theme]);
+    await dbMock(ctx);
+    await ctx.addInitScript(([l, t, c]) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('mjt-lang', l); localStorage.setItem('mjt-city', c); if (t) localStorage.setItem('mjt-theme', t); }, [lang, theme, CITY[city]]);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.clock.install({ time: new Date(at) });
-    await pg.goto(BASE); await pg.waitForTimeout(400);
+    await pg.goto(BASE); await ready(pg);
     pg.done = () => ctx.close();
     return pg;
   };
@@ -137,10 +138,12 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   pg = await page({ theme: 'classic', at: IST('06:15') }); const c4 = await look2(pg); await pg.done();
   chk('an open page keeps its sky in step by itself (no reload), and switching theme shows that theme\'s sky for the moment',
     !same(c2.sky3, c1.sky3) && same(c2.card, c1.card) && near(c3.sky1, c4.sky1) && near(c3.sky3, c4.sky3) && same(c3.card, PAL.classic.night.card) && !same(c3.sky3, PAL.classic.night.sky3), { c1: c1.sky3, c2: c2.sky3, c3: c3.sky3, c4: c4.sky3 });
-  const sky = fs.readFileSync(path.join(__dirname, '..', 'sky.js'), 'utf8'), cityOf = (src, re) => JSON.parse(re.exec(src)[1].replace(/(\w+):/g, '"$1":'));
+  const sky = fs.readFileSync(path.join(__dirname, '..', 'sky.js'), 'utf8');
   const ends = th => { const m = new RegExp(th + ": \\{\\s*night: \\['([^']+)', '([^']+)', '([^']+)'[^\\n]*\\n\\s*day: \\['([^']+)', '([^']+)', '([^']+)'").exec(sky); return m ? m.slice(1) : []; };
-  chk('sky.js knows every city of index.html, and its night and day skies are the ones in the CSS',
-    JSON.stringify(cityOf(sky, /var CITY = (\{[^}]+\})/)) === JSON.stringify(cityOf(html, /var CITY_CENTER = (\{[^}]+\})/)) &&
+  pg = await page({ city: 'Mumbra' }); const ll = await pg.evaluate(() => localStorage.getItem('mjt-city-ll')); await pg.done();
+  const mc = DATA.cities[CITY.Mumbra].location;
+  chk('sky.js colours the page for the chosen city (its place comes from the database, saved by the page), and its night and day skies are the ones in the CSS',
+    ll === mc.lat + ',' + mc.lng && /mjt-city-ll/.test(sky) && !/Mumbra|Palghar/.test(sky) &&
     ['green', 'classic'].every(th => ends(th).join() === [PAL[th].night.sky1, PAL[th].night.sky2, PAL[th].night.sky3, PAL[th].day.sky1, PAL[th].day.sky2, PAL[th].day.sky3].join()), { green: ends('green'), classic: ends('classic') });
 
   chk('no script errors', !errs.length, errs);

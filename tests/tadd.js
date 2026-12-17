@@ -1,0 +1,116 @@
+// "Add a masjid" and "Add a programme" (needs the Firebase emulator, see emu.js): the steps and their checks, the duplicate
+// check (already listed, or already sent and waiting), what is sent (only admins can read it), the daily limit per phone,
+// and a programme at a masjid published at once with that masjid's PIN.
+const { chromium } = require('playwright');
+const { serve, ready, data, setTime, ILAHI, TEST_PIN, pinHash } = require('./helpers');
+const { EMU } = require('./emu');
+let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
+const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);   // a day from today, in India
+(async () => {
+  await EMU.reset();
+  await EMU.owner('PUT', '/', Object.assign(data(), { pins: { [ILAHI]: pinHash(ILAHI, TEST_PIN) } }));
+  const srv = await serve(8818); const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 400, height: 860 } });
+  await EMU.route(ctx);
+  await ctx.route('https://unpkg.com/**', r => r.abort());
+  const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+  await pg.goto('http://localhost:8818/'); await ready(pg);
+  const msg = sel => pg.textContent(sel);
+  const next = async (box, wait) => { await pg.click(box === 'a' ? '#aNext' : '#pNext'); await pg.waitForTimeout(wait || 300); };
+
+  // ---- Add a masjid ----
+  chk('"Add a masjid" sits under the masjid list', await pg.isVisible('#viewNamaz [data-add="masjid"]'));
+  await pg.click('[data-add="masjid"]'); await pg.waitForSelector('#addBox:not([hidden])');
+  chk('step 1 of 5, with the chosen city already picked', /Step 1 of 5/.test(await msg('#aStepT')) && (await pg.getAttribute('#aCities [aria-pressed="true"]', 'data-acity')) === data().masjid[ILAHI].city, await msg('#aStepT'));
+  await next('a');
+  chk('the name is needed', await msg('#aMsg') === 'Write the name.', await msg('#aMsg'));
+  await pg.fill('#a-name', 'Masjid-e-Ilahi'); await pg.fill('#a-area', 'Hyder Bagh, Degloor Naka'); await next('a', 800);
+  chk('a masjid already in the list is caught (any spelling of the same name and area), and it does not go on', /already listed: Masjid-E-Ilahi/.test(await msg('#aDup')) && /Step 1 of 5/.test(await msg('#aStepT')), await msg('#aDup'));
+  await pg.fill('#a-name', 'Masjid Noor E Islam'); await pg.fill('#a-area', 'Station Road'); await next('a', 800);
+  chk('a new name goes on to step 2 (map pin)', /Step 2 of 5/.test(await msg('#aStepT')), await msg('#aStepT'));
+  await next('a');
+  chk('the map pin is needed', /Put the masjid on the map/.test(await msg('#aMsg')), await msg('#aMsg'));
+  await pg.fill('#locPaste', '19.1402, 77.3051'); await next('a');
+  chk('step 3: the namaz times', /Step 3 of 5/.test(await msg('#aStepT')), await msg('#aStepT'));
+  await next('a');
+  chk('Fajr jamat time is needed first', await msg('#aMsg') === 'Add the Fajr jamat time.', await msg('#aMsg'));
+  await setTime(pg, 'a:fajr.j1', '06:15'); await setTime(pg, 'a:zuhr.j1', '13:30'); await setTime(pg, 'a:asr.j1', '16:45'); await setTime(pg, 'a:isha.j1', '20:00');
+  await next('a');
+  chk('Jumuah is needed too, unless "No Jumuah here" is chosen', /Jumuah/.test(await msg('#aMsg')), await msg('#aMsg'));
+  await pg.click('#aNoJum'); await next('a');
+  chk('step 4: more details (all optional)', /Step 4 of 5/.test(await msg('#aStepT')) && !(await msg('#aMsg')), await msg('#aStepT'));
+  await pg.click('[data-fac="wudu"]'); await next('a');
+  chk('step 5: your details, and a summary to check', /Step 5 of 5/.test(await msg('#aStepT')) && /Masjid Noor E Islam/.test(await msg('#aReview')) && /Fajr 6:15 AM/.test(await msg('#aReview')) && /Wudu area/.test(await msg('#aReview')), await msg('#aReview'));
+  await next('a');
+  chk('the sender\'s name is needed', await msg('#aMsg') === 'Write your name.', await msg('#aMsg'));
+  await pg.fill('#a-you', 'Ahmed'); await pg.fill('#a-phone', '12'); await next('a');
+  chk('a wrong phone number is refused', /phone/i.test(await msg('#aMsg')), await msg('#aMsg'));
+  await pg.fill('#a-phone', '98765 43210'); await pg.fill('#a-email', 'ahmed'); await next('a');
+  chk('a wrong email is refused', /email/i.test(await msg('#aMsg')), await msg('#aMsg'));
+  await pg.fill('#a-email', 'ahmed@example.com'); await next('a', 2000);
+  chk('sent: thank-you message, the form can be closed', await pg.isVisible('#aDone') && !(await pg.isVisible('#aNext')) && (await msg('#aBack')) === 'Close', await msg('#aMsg'));
+  const pend = await EMU.owner('GET', '/pendingMasjid'), pid = Object.keys(pend || {})[0], pm = pid && pend[pid];
+  chk('what is sent: the masjid, its times, the map pin and facilities, and the sender (for the admin only)',
+    !!pm && pm.masjid.name === 'Masjid Noor E Islam' && pm.masjid.area === 'Station Road' && pm.masjid.location.lat === 19.1402 && pm.masjid.facilities.wudu === true &&
+    pm.namaz.prayers.fajr.jamaats.j1 === '06:15' && !pm.namaz.prayers.jumuah && pm.submitter.name === 'Ahmed' && pm.submitter.email === 'ahmed@example.com' && typeof pm.createdAt === 'number', pm);
+  chk('a masjid sent for approval is not in the app yet', !(await pg.evaluate(() => /Noor E Islam/.test(document.getElementById('list').textContent))));
+  const anon = await EMU.signUp();
+  chk('nobody but an admin can read what was sent (names, phone numbers, emails)', (await EMU.req('GET', '/pendingMasjid', undefined, anon)).status === 401);
+  await pg.click('#aBack'); await pg.waitForTimeout(300);
+  await pg.click('[data-add="masjid"]'); await pg.waitForTimeout(300);
+  await pg.fill('#a-name', 'Masjid Noor-e-Islam'); await pg.fill('#a-area', 'Station Road'); await next('a', 800);
+  chk('the same masjid again: "already sent and waiting for approval"', /waiting for approval/.test(await msg('#aDup')) && /Step 1 of 5/.test(await msg('#aStepT')), await msg('#aDup'));
+  await pg.click('#aBack'); await pg.waitForTimeout(300);
+
+  // ---- Add a programme ----
+  await pg.click('.tab[data-view="programs"] >> visible=true'); await pg.waitForTimeout(300);
+  chk('"Add a programme" sits on the Programs page', await pg.isVisible('#viewProgs [data-add="prog"]'));
+  await pg.click('[data-add="prog"]'); await pg.waitForSelector('#paBox:not([hidden])');
+  await next('p');
+  chk('the programme needs a name', await msg('#pMsg') === 'Write the programme name.', await msg('#pMsg'));
+  await pg.fill('#p-title', 'Mehfil-e-Naat'); await pg.click('[data-ptype="naat"]'); await next('p');
+  await next('p');
+  chk('at a masjid: the masjid must be chosen', /masjid/i.test(await msg('#pMsg')), await msg('#pMsg'));
+  await pg.click('#pAtV'); await next('p');
+  chk('at another place: its name is needed', /place|name/i.test(await msg('#pMsg')), await msg('#pMsg'));
+  await pg.fill('#p-vname', 'Community Hall'); await pg.fill('#p-vmap', 'http://maps.example.com'); await next('p');
+  chk('a map link must be a full https:// link', /link/i.test(await msg('#pMsg')), await msg('#pMsg'));
+  await pg.fill('#p-vmap', ''); await next('p');
+  await pg.fill('#p-date', ymd(-1)); await next('p');
+  chk('a date in the past is refused', await msg('#pMsg') === 'This date has already passed.', await msg('#pMsg'));
+  await pg.fill('#p-date', ymd(3)); await pg.click('[data-pafter="isha"]'); await setTime(pg, 'p:prog.start', '21:00'); await setTime(pg, 'p:prog.end', '20:00'); await next('p');
+  chk('an end time before the start is refused', /end/i.test(await msg('#pMsg')), await msg('#pMsg'));
+  await setTime(pg, 'p:prog.end', '22:30'); await next('p');
+  await pg.fill('#p-note', 'Everyone is welcome'); await next('p');
+  chk('at another place it can only be sent to the admin (no PIN choice)', await pg.isHidden('#pPinChoice') && /Mehfil-e-Naat/.test(await msg('#pReview')), await msg('#pReview'));
+  await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
+  const pp = Object.values(await EMU.owner('GET', '/pendingPrograms') || {})[0];
+  chk('sent to the admin: the programme with its place, date and times, and the sender', /sent/i.test(await msg('#pDoneT')) && !!pp && pp.program.title === 'Mehfil-e-Naat' && pp.program.type === 'naat' &&
+    pp.program.venue.name === 'Community Hall' && pp.program.date === ymd(3) && pp.program.afterPrayer === 'isha' && pp.program.startTime === '21:00' && pp.program.endTime === '22:30' && pp.submitter.name === 'Bilal', pp);
+  await pg.click('#pBack'); await pg.waitForTimeout(300);
+  // at a masjid, with its PIN: published at once
+  await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
+  await pg.fill('#p-title', 'Dars-e-Quran'); await next('p');
+  await pg.fill('#p-mq', 'ilahi'); await pg.click('#pMasjids [data-pm]'); await next('p');
+  await pg.fill('#p-date', ymd(2)); await next('p'); await next('p');
+  await pg.click('#pViaPin'); await pg.fill('#p-pin', '000000'); await next('p', 2000);
+  chk('publishing with a wrong PIN is refused', /Wrong PIN/.test(await msg('#pMsg')), await msg('#pMsg'));
+  await pg.fill('#p-pin', TEST_PIN); await next('p', 2500);
+  const live = Object.values(await EMU.owner('GET', '/programs') || {}).find(p => p.title === 'Dars-e-Quran');
+  chk('with the masjid\'s PIN the programme is live at once', /now shows on the Programs page/.test(await msg('#pDoneT')) && !!live && live.masjid === ILAHI && live.status === 'scheduled' && live.date === ymd(2), { done: await msg('#pDoneT'), live });
+  await pg.click('#pBack'); await pg.waitForTimeout(800);
+  chk('closing goes to the new programme on the Programs page', await pg.locator('#pvList .pc', { hasText: 'Dars-e-Quran' }).count() === 1);
+
+  // ---- the daily limit: 5 things sent per phone in 24 hours ----
+  const tries = Object.values(await EMU.owner('GET', '/submitTries') || {})[0];
+  chk('the phone\'s count for today went up with each thing sent to the admin (2)', tries && tries.count === 2, tries);
+  await EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: 5 });
+  await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
+  await pg.fill('#p-title', 'One too many'); await next('p'); await pg.click('#pAtV'); await pg.fill('#p-vname', 'Hall'); await next('p');
+  await pg.fill('#p-date', ymd(4)); await next('p'); await next('p');
+  await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
+  chk('the 6th in a day is refused, with a message', /5|limit|tomorrow|today/i.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1, await msg('#pMsg'));
+  chk('no page errors', !errs.length, errs);
+  console.log(`\n${ok} passed, ${bad} failed`);
+  await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

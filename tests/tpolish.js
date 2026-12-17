@@ -1,7 +1,7 @@
 // Finishing details: labels that fit on one line, hints that are not cut off, wording for one masjid, keyboard focus
 // above the phone tab bar, spoken names that match what is shown, and no slow colour fade of the sky.
 const { chromium } = require('playwright');
-const { serve, fbMock } = require('./helpers');
+const { serve, dbMock, ready, CITY } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8799, BASE = `http://localhost:${PORT}/`, AT = '2026-12-03T10:00:00Z';   /* Thursday 3:30 PM IST: Zuhr is over everywhere */
 const LANGS = ['hing', 'en', 'ur', 'gu'];
@@ -26,12 +26,12 @@ const wrapped = sels => {
   const srv = await serve(PORT); const b = await chromium.launch(); const errs = [];
   const page = async ({ lang = 'en', w = 390, h = 844, db = false, acc = 20, motion = 'reduce', at = AT } = {}) => {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: motion, geolocation: { latitude: 19.1383, longitude: 77.321, accuracy: acc }, permissions: ['geolocation'] });
-    await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); localStorage.setItem('mjt-city', 'Nanded'); } catch (e) {} }, lang);
-    if (db) await ctx.route('https://fb.example.com/**', fbMock);
+    await ctx.addInitScript(([l, c]) => { try { localStorage.setItem('mjt-lang', l); localStorage.setItem('mjt-city', c); } catch (e) {} }, [lang, CITY.Nanded]);
+    await dbMock(ctx);
     await ctx.route('https://unpkg.com/**', r => r.fulfill({ path: require('path').join(__dirname, 'leaflet-stub.js'), contentType: 'text/javascript' }));
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(lang + ': ' + e.message));
     await pg.clock.install({ time: new Date(at) });
-    await pg.goto(BASE + (db ? 'fb.html' : '')); await pg.waitForTimeout(500); await pg.evaluate(() => document.fonts.ready);
+    await pg.goto(BASE); await ready(pg); await pg.waitForTimeout(300); await pg.evaluate(() => document.fonts.ready);
     pg.done = () => ctx.close();
     return pg;
   };
@@ -40,7 +40,7 @@ const wrapped = sels => {
   const wraps = [];
   for (const lang of LANGS) for (const w of [360, 375, 390, 414, 768, 1024, 1440]) {
     const pg = await page({ lang, w });
-    const found = await pg.evaluate(wrapped, '#list .actions .btn, #nearBtn' + (w < 768 ? ', #count' : ''));
+    const found = await pg.evaluate(wrapped, '#list .actions .btn:not(.tedit), #nearBtn' + (w < 768 ? ', #count' : ''));   /* the Update label may take two lines (by design) */
     await pg.click('#nearBtn'); await pg.waitForTimeout(500);
     found.push(...await pg.evaluate(wrapped, '#nearBar .nb-btns button'));
     if (found.length) wraps.push(`${lang}/${w}: ${found.join(' | ')}`);
@@ -52,12 +52,12 @@ const wrapped = sels => {
   const tiny = [];
   for (const lang of LANGS) {
     const pg = await page({ lang, w: 320 });
-    const r = await pg.evaluate(wrapped, '#list .actions .btn');
+    const r = await pg.evaluate(wrapped, '#list .actions .btn:not(.tedit)');
     const fit = await pg.evaluate(() => [...document.querySelectorAll('#list .actions .btn')].every(x => { const a = x.getBoundingClientRect(), c = x.closest('.card').getBoundingClientRect(); return a.left >= c.left && a.right <= c.right; }));
     if (r.length || !fit) tiny.push({ lang, r, fit });
     await pg.done();
   }
-  chk('320 px phone: card button labels still on one line and inside the card', !tiny.length, tiny);
+  chk('320 px phone: card button labels still on one line (Update may take two) and every button inside the card', !tiny.length, tiny);
 
   // 3. hints in the search box and the map search are not cut off (phones, all languages)
   const cut = [];
@@ -191,8 +191,8 @@ const wrapped = sels => {
       await pg.done();
     }
     chk('"Jamat Finder" in the header with the tagline under it (no city there), the tab title, the tagline also in the footer, "أَوْقَاتُ الصَّلَاة" (at least 26 px) above the clock and "India Standard Time" on one line under it, inside the dome (all languages, 320 px to laptop)', !bad.length, bad.slice(0, 3));
-    // with the shared database on there is still no edit button in the top bar (Update is on each masjid card), so the name and
-    // tagline stay on small phones; the logo is round like the bar and its buttons (here and on the programme message page)
+    // there is no edit button in the top bar (Update is on each masjid card), so the name and tagline stay on small phones;
+    // the logo is round like the bar and its buttons (here and on the admin page)
     const dbBad = [];
     for (const lang of LANGS) for (const w of [320, 390]) {
       const pg = await page({ lang, w, db: true });
@@ -202,11 +202,11 @@ const wrapped = sels => {
       if (!r.name || !r.tag || r.edit || r.round !== '50%' || !r.cards || !r.fits) dbBad.push({ lang, w, r });
       await pg.done();
     }
-    const pctx = await b.newContext({ viewport: { width: 390, height: 844 } }), ppg = await pctx.newPage();
-    await ppg.goto(BASE + 'programs/jalsa-siddiq-e-akbar-2026-12-06.html'); await ppg.waitForTimeout(300);
-    const progLogo = await ppg.evaluate(() => [...document.querySelectorAll('.brand img')].filter(x => getComputedStyle(x).display !== 'none').map(x => getComputedStyle(x).borderRadius).join());
+    const pctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await dbMock(pctx); const ppg = await pctx.newPage();
+    await ppg.goto(BASE + 'admin'); await ppg.waitForTimeout(300);
+    const adminLogo = await ppg.evaluate(() => getComputedStyle(document.querySelector('.top img')).borderRadius);
     await pctx.close();
-    chk('with the shared database on: no edit button in the top bar, name and tagline still on 320 / 390 px phones; the logo is round (main page and programme page)', !dbBad.length && progLogo === '50%', { dbBad: dbBad.slice(0, 3), progLogo });
+    chk('no edit button in the top bar, name and tagline still on 320 / 390 px phones, an Update button on every card; the logo is round (main page and admin page)', !dbBad.length && adminLogo === '50%', { dbBad: dbBad.slice(0, 3), adminLogo });
     const fs = require('fs'), html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8'), man = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'manifest.webmanifest'), 'utf8'));
     const meta = n => (html.match(new RegExp('<meta (?:name|property)="' + n + '" content="([^"]*)">')) || [])[1];
     chk('link preview, search description and app description carry the name and tagline; previews point to jamatfinder.com',

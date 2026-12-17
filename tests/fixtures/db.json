@@ -1,0 +1,2882 @@
+{
+ "cities": {
+  "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c": {
+   "name": "Nanded",
+   "label": "Nanded",
+   "location": {
+    "lat": 19.1383,
+    "lng": 77.321
+   },
+   "order": 1,
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "9bcc411b-1d84-444a-9377-e4715a076f11": {
+   "name": "Mumbra",
+   "label": "Mumbra, Thane",
+   "location": {
+    "lat": 19.1859,
+    "lng": 73.0205
+   },
+   "order": 2,
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "cec24f78-9766-48ea-841c-776f73a9b608": {
+   "name": "Palghar",
+   "label": "Palghar, Maharashtra",
+   "location": {
+    "lat": 19.6967,
+    "lng": 72.7699
+   },
+   "order": 3,
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  }
+ },
+ "masjid": {
+  "1378b9c7-a6ee-46ab-a0dc-4ece3d370b60": {
+   "name": "Masjid-E-Ilahi",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 1,
+   "area": "Hyder Bagh, Degloor Naka",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "8dcb5683-9260-4623-9127-ed2c22a8e7c3": {
+   "name": "Masjid E Suleman",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 2,
+   "area": "Mafco Road, Sai Nagar",
+   "location": {
+    "lat": 19.14999,
+    "lng": 77.32705
+   },
+   "contacts": {
+    "c1": {
+     "phone": "94234 38113"
+    },
+    "c2": {
+     "phone": "94219 71714"
+    }
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "42d67b21-5e69-4300-a3d8-5ec517ac8e34": {
+   "name": "Masjid E Hazrat Yateem Shah Wali Qadri",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 3,
+   "area": "Hyder Bagh, Tipu Sultan Road",
+   "contacts": {
+    "c1": {
+     "phone": "98221 17932"
+    }
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "4684498b-c4d9-481d-b417-cf72176e33ad": {
+   "name": "Masjid E Aarefeen",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 4,
+   "area": "Degloor Naka, Chuna Bhatti",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "262a25c5-bac2-4b9f-a46b-f717bfd2ce36": {
+   "name": "Masjid E Razavi Jamali",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 5,
+   "area": "Maltekdi, Tipu Sultan Road",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "6810f803-d5fc-409b-8786-acebddd8eec6": {
+   "name": "Sunni Masjid Shaikh Farid Ganj Shakar",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 6,
+   "area": "Harsh Nagar, Hamalpura",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "98cec2af-b548-44eb-945c-e4e5fef1e6ad": {
+   "name": "Shahi Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 7,
+   "area": "Sai Nagar, Shahi Nagar",
+   "location": {
+    "lat": 19.151653,
+    "lng": 77.327191
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "08b46605-4586-49f8-93b1-1ff149baec79": {
+   "name": "Kacchi Madina Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 8,
+   "area": "Old Mondha",
+   "location": {
+    "lat": 19.148392,
+    "lng": 77.321272
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "aa781bc6-df72-4a17-b226-fa9c8fdbda64": {
+   "name": "Masjid E Hazrat Shahensha E Nanded Kamil Shah Wali",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 9,
+   "area": "Ek Khana, Gadipura",
+   "location": {
+    "lat": 19.14686,
+    "lng": 77.32173
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "8832dc93-faaf-4ec0-b14b-d5489b9d1b18": {
+   "name": "Masjid E Younus",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 10,
+   "area": "Opp Nanded Railway Station, Nanded",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "726b9805-60f3-4230-b0e6-c0d9e603e818": {
+   "name": "Masjid-E-Sufi Azam",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 11,
+   "area": "New Eidgah, Waghi Road",
+   "location": {
+    "lat": 19.15211,
+    "lng": 77.29545
+   },
+   "imam": "Hafiz Abdul Qadir Sahab",
+   "contacts": {
+    "c1": {
+     "phone": "88889 19537"
+    }
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "c3ca24a8-f27d-44b5-b3e3-9a5bc9ffb06e": {
+   "name": "Jama Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 12,
+   "area": "Qila Road, Chowk",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "b771b952-c25f-4dd8-9c8c-ba20330ba5e3": {
+   "name": "Masjid E Faizane Maula Ali",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 13,
+   "area": "Iqbal Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "5fbadb51-cd0c-422c-829d-de22cb19313c": {
+   "name": "Masjid E Dargah Hazrat Mastaan Shah Wali",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 14,
+   "area": "Mohammad Ali Road, Chowk",
+   "location": {
+    "lat": 19.147432,
+    "lng": 77.322879
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "ff16bcf4-c51a-4f4f-a95c-3de678a4a263": {
+   "name": "Jama Masjid Barad",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 15,
+   "area": "Nanded",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "13e36f53-89c7-4792-96e9-8b4161f1a060": {
+   "name": "Masjid-E-Ghousiya",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 16,
+   "area": "Waghi Road",
+   "imam": "Hafiz MD Ali Sahab",
+   "contacts": {
+    "c1": {
+     "phone": "90287 86991"
+    }
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "797158fb-09c6-453e-8f07-823060ed40f6": {
+   "name": "Ayesha Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 17,
+   "area": "Sayeed Nagar, Bhokar",
+   "imam": "Mohammad Shahid Hussain Sahab",
+   "contacts": {
+    "c1": {
+     "phone": "74770 74408"
+    }
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "b1bbaa3a-5c3a-4895-a8dc-a3481d123b7d": {
+   "name": "Masjid E Rifaiyya",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 18,
+   "area": "Shri Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "dc31f881-5a92-4d04-952a-615386a3b42b": {
+   "name": "Masjid Khaja Gareeb Nawaz",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 19,
+   "area": "Hyderabad Road, Dhanegaon",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "26c8dbab-8000-4f41-a001-5f86b531b4a2": {
+   "name": "Chand Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 20,
+   "area": "Sai Nagar, Opp Khoja Colony, Raza Chowk",
+   "location": {
+    "lat": 19.152672,
+    "lng": 77.32813
+   },
+   "mapUrl": "https://maps.app.goo.gl/x1ThKd4P7BqYQKZ2A",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "8c2ce2ec-27c6-4e3c-83b9-1ec0ac2ad343": {
+   "name": "Rahmaniya Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 21,
+   "area": "Dule Shah Rahman Nagar, Adam Chowk",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "423936af-6b7d-469e-a24e-696d3f1d80e6": {
+   "name": "Madina Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 22,
+   "area": "Kamtha",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "4d5a986f-c051-4a78-b8b2-df9acebb2d4d": {
+   "name": "Jama Masjid Kamtha",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 23,
+   "area": "Kamtha",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "bc1e9152-f717-451e-8098-75eeb700f797": {
+   "name": "Raza Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 24,
+   "area": "Eidgah Road, Degloor Naka, Raza Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "fb8333a5-1475-47e6-a0b3-bc91c18582ed": {
+   "name": "Habibiya Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 25,
+   "area": "Habibiya Colony",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "5d5fcc92-b01a-42c6-8e40-fd4cf42b89f9": {
+   "name": "Taajul Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 26,
+   "area": "Taj Nagar, Chuna Bhatti",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "97700902-5e7a-4edb-9c45-d9193a2e4561": {
+   "name": "Masjid E Turabuddin",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 27,
+   "area": "Visawa Nagar / VIP Road, Nanded",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "9e386fe1-fc20-4f11-9f95-8c3d74364878": {
+   "name": "Masjid-E-Usman Shahi",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 28,
+   "area": "Mill Gate, Kala Mandir, Shivaji Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "3ac490f0-6c1b-45d0-9f0a-4e3b2560c31c": {
+   "name": "Gausiya Masjid",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 29,
+   "area": "Sai Baba Kaman, Murmura Bhatti, Kautha, Old Mondha",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e41a0314-6b80-48ad-bd20-48e80b982b30": {
+   "name": "Masjid E Noori",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "order": 30,
+   "area": "Ashraf Nagar, Hingoli Gate",
+   "location": {
+    "lat": 19.161437,
+    "lng": 77.318937
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e6708672-9a9a-4227-894a-f50639d1d0a4": {
+   "name": "Sunni Jama Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 1,
+   "area": "Mumbra Station",
+   "location": {
+    "lat": 19.189711,
+    "lng": 73.022556
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "69ae493d-2056-4523-8ae9-a855a9da7ab6": {
+   "name": "Garib Nawaz Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 2,
+   "area": "Bombay Colony, Santosh Nagar",
+   "location": {
+    "lat": 19.187295,
+    "lng": 73.023307
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "75646e52-6532-4324-bd43-f933bcc39995": {
+   "name": "Barkatiya Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 3,
+   "area": "Near Kids Camp, Qadri Colony, Near Kismat Colony, Kausa",
+   "location": {
+    "lat": 19.171603,
+    "lng": 73.024088
+   },
+   "mapUrl": "https://maps.app.goo.gl/YyaScnySRoamBeZQ8",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "46cfa6ed-5e83-4e96-a50c-6e8117014979": {
+   "name": "Taiba Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 4,
+   "area": "Amrut Nagar",
+   "location": {
+    "lat": 19.174232,
+    "lng": 73.023913
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "76236a2a-8145-4b66-ad43-4056f9dd6f42": {
+   "name": "Faizan-e-Attar",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 5,
+   "area": "Dabholkar",
+   "location": {
+    "lat": 19.18653,
+    "lng": 73.022154
+   },
+   "mapUrl": "https://maps.app.goo.gl/FrdkyUDGNPgTM1Ao6",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "78332f5d-b16b-408c-a138-54e2e8279234": {
+   "name": "Gausia Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 6,
+   "area": "Sanjay Nagar",
+   "location": {
+    "lat": 19.1795196,
+    "lng": 73.022265
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "fdf6342c-9bd6-46a0-92b8-0b3c44462451": {
+   "name": "Masjid-o-Qadriya",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 7,
+   "area": "Shailesh Nagar",
+   "location": {
+    "lat": 19.187143,
+    "lng": 73.020895
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "705968a5-e483-4a8d-8816-d4039e500728": {
+   "name": "Dargah Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 8,
+   "area": "Amrut Nagar",
+   "location": {
+    "lat": 19.17439,
+    "lng": 73.02364
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "8fb9ef55-637c-4d20-be65-08d476adc69e": {
+   "name": "Raza-e-Mustafa Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 9,
+   "area": "Chand Nagar, Kausa",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "de5c065c-c213-46cd-91bd-bd9f8c5f6596": {
+   "name": "Noori Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 10,
+   "area": "Narayan Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "11b06e56-5f7f-410c-9641-5c0293f00d36": {
+   "name": "Raza Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 11,
+   "area": "Shareefa Road, Amrut Nagar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "cf23b914-5bc5-4f8f-ab38-9d3fc19ef2e9": {
+   "name": "Sunni Noori Jama Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 12,
+   "area": "Kausa",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "f0ec8525-2c25-47ce-afb1-c4d95b7042de": {
+   "name": "Sunni Muhammediya Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 13,
+   "area": "Amrut Nagar, Dadi Colony",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "3697b79b-6da6-4ad9-ab28-b7e75234f811": {
+   "name": "Masjid-E-Juned",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 14,
+   "area": "Mittal Ground, Opp DZ City",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "1c0da7a6-3993-4ad3-bcb5-965e5c37e4dc": {
+   "name": "Masjid-E-Raza",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 15,
+   "area": "Ammar Garden, Bharat Gears, Near Rose Nagar, Khardi Road, Y Junction, Kausa",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "b903b62e-808b-4887-bd5f-efa69a6422be": {
+   "name": "Noor E Muhammadi Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 16,
+   "area": "Amaan Complex, Mumbra",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "d0fd22a4-35f2-4b50-bc79-dfcdedaff0b4": {
+   "name": "Masjid Sahibul Barkaat",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 17,
+   "area": "Gausiya Complex, Shibli Nagar, Opp Bholenath, Kausa",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "4e21887c-eb2b-4d03-b641-6a26fb22579d": {
+   "name": "Madrasa Ahle Sunnat Wa Gausiya Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 18,
+   "area": "Khan Compound",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "da0b43e1-6311-4200-a24b-e6eb9647bad4": {
+   "name": "Masjid-E-Abu Bakar Siddique رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 19,
+   "area": "The Universe, Kalsekar Hospital, Y Junction, Bharat Gears, Kausa",
+   "location": {
+    "lat": 19.15794,
+    "lng": 73.027588
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "9bf73ede-a704-46cb-bb1c-851981527e6c": {
+   "name": "Ittehad E Ahle Sunnat Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 20,
+   "area": "Rashid Compound, 3 Matka",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "f21a4917-ebab-4b2a-9768-9a3489c2a59d": {
+   "name": "Gausiya Masjid Wa Madarsa",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 21,
+   "area": "Shimla Park, Opposite Talao, Kausa",
+   "location": {
+    "lat": 19.16479,
+    "lng": 73.02886
+   },
+   "mapUrl": "https://maps.app.goo.gl/bop6Zn5Zio4q8ngG9",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "85887916-81ad-441b-a246-e1c610841801": {
+   "name": "Masjid Bahar-E-Madeena",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 22,
+   "area": "Nathani Complex, Millenium, Near Y Junction, Kausa",
+   "location": {
+    "lat": 19.16134,
+    "lng": 73.02895
+   },
+   "mapUrl": "https://maps.app.goo.gl/v3oW1hoSgypPTXgr7",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "3d1ea48d-5841-41d2-a303-ccd07d83151b": {
+   "name": "Hidayat Rasool Masjid",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 23,
+   "area": "Chand Nagar, Near Baba Medical, Kausa",
+   "location": {
+    "lat": 19.16966,
+    "lng": 73.02705
+   },
+   "mapUrl": "https://maps.app.goo.gl/LW4v8SU2WMMDUrg8A",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "3dd630ee-9e94-4161-9634-2495643fb210": {
+   "name": "Masjid-E-Ashrafiya",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "order": 24,
+   "area": "6 Rashid Compound, Kausa",
+   "location": {
+    "lat": 19.161788,
+    "lng": 73.0273
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "9d57d4ef-e83c-414f-b0cb-340f30f5df12": {
+   "name": "Sunni Jama Masjid",
+   "city": "cec24f78-9766-48ea-841c-776f73a9b608",
+   "order": 1,
+   "area": "Palghar",
+   "location": {
+    "lat": 19.694687,
+    "lng": 72.770687
+   },
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "b658d596-eb68-4eb3-a4fd-9d9bd26496d3": {
+   "name": "Idgah Masjid",
+   "city": "cec24f78-9766-48ea-841c-776f73a9b608",
+   "order": 2,
+   "area": "Palghar",
+   "status": "active",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  }
+ },
+ "namaz": {
+  "1378b9c7-a6ee-46ab-a0dc-4ece3d370b60": {
+   "confirmedAt": 1797187373765,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "8dcb5683-9260-4623-9127-ed2c22a8e7c3": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:00"
+     },
+     "azan": "05:40"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "14:15"
+     },
+     "azan": "14:00"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     },
+     "azan": "16:45"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "21:00"
+     },
+     "azan": "20:45"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "14:20"
+     },
+     "azan": "13:40"
+    }
+   }
+  },
+  "42d67b21-5e69-4300-a3d8-5ec517ac8e34": {
+   "confirmedAt": 1797473374305,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:15"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:15"
+     }
+    }
+   }
+  },
+  "4684498b-c4d9-481d-b417-cf72176e33ad": {
+   "confirmedAt": 1797186814456,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:20"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "14:30"
+     }
+    }
+   }
+  },
+  "262a25c5-bac2-4b9f-a46b-f717bfd2ce36": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:15"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "6810f803-d5fc-409b-8786-acebddd8eec6": {
+   "confirmedAt": 1797110390863,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:15"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "98cec2af-b548-44eb-945c-e4e5fef1e6ad": {
+   "confirmedAt": 1795631400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "08b46605-4586-49f8-93b1-1ff149baec79": {
+   "confirmedAt": 1795631400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "aa781bc6-df72-4a17-b226-fa9c8fdbda64": {
+   "confirmedAt": 1795631400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "8832dc93-faaf-4ec0-b14b-d5489b9d1b18": {
+   "confirmedAt": 1797218577143,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:10"
+     }
+    }
+   }
+  },
+  "726b9805-60f3-4230-b0e6-c0d9e603e818": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     },
+     "azan": "05:40"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     },
+     "azan": "19:30"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "12:45"
+    }
+   }
+  },
+  "c3ca24a8-f27d-44b5-b3e3-9a5bc9ffb06e": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "b771b952-c25f-4dd8-9c8c-ba20330ba5e3": {
+   "confirmedAt": 1795631400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "5fbadb51-cd0c-422c-829d-de22cb19313c": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:00"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:00"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:00"
+     }
+    }
+   }
+  },
+  "ff16bcf4-c51a-4f4f-a95c-3de678a4a263": {
+   "confirmedAt": 1795631400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:50"
+     }
+    }
+   }
+  },
+  "13e36f53-89c7-4792-96e9-8b4161f1a060": {
+   "confirmedAt": 1795890600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     },
+     "azan": "05:45"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "797158fb-09c6-453e-8f07-823060ed40f6": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:00"
+     },
+     "azan": "05:30"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     },
+     "azan": "19:45"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "12:40"
+    }
+   }
+  },
+  "b1bbaa3a-5c3a-4895-a8dc-a3481d123b7d": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "14:00"
+     }
+    }
+   }
+  },
+  "dc31f881-5a92-4d04-952a-615386a3b42b": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "26c8dbab-8000-4f41-a001-5f86b531b4a2": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:15"
+     },
+     "azan": "05:35"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "13:30"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     },
+     "azan": "19:15"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "12:45"
+    }
+   }
+  },
+  "8c2ce2ec-27c6-4e3c-83b9-1ec0ac2ad343": {
+   "confirmedAt": 1795717800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     },
+     "azan": "05:40"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:45"
+     },
+     "azan": "16:30"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     },
+     "azan": "19:15"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:50"
+     },
+     "azan": "12:45"
+    }
+   }
+  },
+  "423936af-6b7d-469e-a24e-696d3f1d80e6": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    }
+   }
+  },
+  "4d5a986f-c051-4a78-b8b2-df9acebb2d4d": {
+   "confirmedAt": 1795890600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "13:30"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "12:40"
+    }
+   }
+  },
+  "bc1e9152-f717-451e-8098-75eeb700f797": {
+   "confirmedAt": 1795890600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "fb8333a5-1475-47e6-a0b3-bc91c18582ed": {
+   "confirmedAt": 1795890600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     },
+     "azan": "05:35"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     },
+     "azan": "19:15"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "5d5fcc92-b01a-42c6-8e40-fd4cf42b89f9": {
+   "confirmedAt": 1795890600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "97700902-5e7a-4edb-9c45-d9193a2e4561": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "14:00"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "14:30"
+     }
+    }
+   }
+  },
+  "9e386fe1-fc20-4f11-9f95-8c3d74364878": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:10"
+     },
+     "azan": "05:45"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:15"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     },
+     "azan": "19:15"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:32"
+     },
+     "azan": "12:40"
+    }
+   }
+  },
+  "3ac490f0-6c1b-45d0-9f0a-4e3b2560c31c": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:15"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "e41a0314-6b80-48ad-bd20-48e80b982b30": {
+   "confirmedAt": 1797273000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:15"
+     },
+     "azan": "05:50"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "13:30"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:30"
+     },
+     "azan": "16:15"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:45"
+     },
+     "azan": "19:30"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "12:45"
+    }
+   }
+  },
+  "e6708672-9a9a-4227-894a-f50639d1d0a4": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:55"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30",
+      "j2": "14:40"
+     }
+    }
+   }
+  },
+  "69ae493d-2056-4523-8ae9-a855a9da7ab6": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30",
+      "j2": "14:15"
+     }
+    }
+   }
+  },
+  "75646e52-6532-4324-bd43-f933bcc39995": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:20"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:20"
+     }
+    }
+   }
+  },
+  "46cfa6ed-5e83-4e96-a50c-6e8117014979": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:35"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:10"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:55"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:10"
+     },
+     "azan": "19:50"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "76236a2a-8145-4b66-ad43-4056f9dd6f42": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:00"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:15"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:55"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "21:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    }
+   }
+  },
+  "78332f5d-b16b-408c-a138-54e2e8279234": {
+   "confirmedAt": 1797126587820,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:35"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:10"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "fdf6342c-9bd6-46a0-92b8-0b3c44462451": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:05"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:10"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "705968a5-e483-4a8d-8816-d4039e500728": {
+   "confirmedAt": 1796236200000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:50"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:05"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "8fb9ef55-637c-4d20-be65-08d476adc69e": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "de5c065c-c213-46cd-91bd-bd9f8c5f6596": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "11b06e56-5f7f-410c-9641-5c0293f00d36": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:00"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:35"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "cf23b914-5bc5-4f8f-ab38-9d3fc19ef2e9": {
+   "confirmedAt": 1796063400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:25"
+     },
+     "azan": "05:55"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:10"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "f0ec8525-2c25-47ce-afb1-c4d95b7042de": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:55"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     },
+     "azan": "19:55"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "3697b79b-6da6-4ad9-ab28-b7e75234f811": {
+   "confirmedAt": 1796149800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:20"
+     },
+     "azan": "05:50"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:10"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:45"
+     },
+     "azan": "16:25"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     },
+     "azan": "19:55"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "15:00"
+     },
+     "azan": "14:55"
+    }
+   }
+  },
+  "1c0da7a6-3993-4ad3-bcb5-965e5c37e4dc": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:55"
+     },
+     "azan": "16:35"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:25"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "b903b62e-808b-4887-bd5f-efa69a6422be": {
+   "confirmedAt": 1796236200000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:55"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:50"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    }
+   }
+  },
+  "d0fd22a4-35f2-4b50-bc79-dfcdedaff0b4": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:25"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "4e21887c-eb2b-4d03-b641-6a26fb22579d": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:00"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:10"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:35"
+     }
+    }
+   }
+  },
+  "da0b43e1-6311-4200-a24b-e6eb9647bad4": {
+   "confirmedAt": 1796754600000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:00"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:10"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     },
+     "azan": "16:40"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:40"
+     },
+     "azan": "20:20"
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "9bf73ede-a704-46cb-bb1c-851981527e6c": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:10"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:20"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:45"
+     }
+    }
+   }
+  },
+  "f21a4917-ebab-4b2a-9768-9a3489c2a59d": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:00"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "85887916-81ad-441b-a246-e1c610841801": {
+   "confirmedAt": 1796841000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:10"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:05"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:10"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:40"
+     }
+    }
+   }
+  },
+  "3d1ea48d-5841-41d2-a303-ccd07d83151b": {
+   "confirmedAt": 1796927400000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:25"
+     }
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:15"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:05"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:10"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "3dd630ee-9e94-4161-9634-2495643fb210": {
+   "confirmedAt": 1797013800000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:25"
+     },
+     "azan": "05:55"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "17:00"
+     }
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "19:40"
+     }
+    },
+    "jumuah": {
+     "jamaats": {
+      "j1": "13:30"
+     }
+    }
+   }
+  },
+  "9d57d4ef-e83c-414f-b0cb-340f30f5df12": {
+   "confirmedAt": 1797273000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:40"
+     },
+     "azan": "06:10"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:30"
+     },
+     "azan": "13:10"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:45"
+     },
+     "azan": "16:30"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     },
+     "azan": "20:00"
+    }
+   }
+  },
+  "b658d596-eb68-4eb3-a4fd-9d9bd26496d3": {
+   "confirmedAt": 1797273000000,
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781,
+   "prayers": {
+    "fajr": {
+     "jamaats": {
+      "j1": "06:30"
+     },
+     "azan": "06:00"
+    },
+    "zuhr": {
+     "jamaats": {
+      "j1": "13:45"
+     },
+     "azan": "13:30"
+    },
+    "asr": {
+     "jamaats": {
+      "j1": "16:45"
+     },
+     "azan": "16:30"
+    },
+    "isha": {
+     "jamaats": {
+      "j1": "20:15"
+     },
+     "azan": "20:00"
+    }
+   }
+  }
+ },
+ "programs": {
+  "d093d25e-7df7-4c27-990f-09725b0335a6": {
+   "title": "Halqa-e-Zikr-e-Ilahi",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "zikr",
+   "masjid": "1378b9c7-a6ee-46ab-a0dc-4ece3d370b60",
+   "date": "2026-12-03",
+   "repeat": {
+    "everyDays": 14
+   },
+   "afterPrayer": "isha",
+   "startTime": "19:30",
+   "note": "A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.",
+   "posters": {
+    "p1": {
+     "path": "posters/halqa-zikr-e-ilahi-2026-12-17.jpg",
+     "height": 1498,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "5ea57700-f160-4543-a6ed-8e6565c6ee69": {
+   "title": "Urs Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "urs",
+   "masjid": "1378b9c7-a6ee-46ab-a0dc-4ece3d370b60",
+   "date": "2026-12-13",
+   "afterPrayer": "isha",
+   "startTime": "19:30",
+   "note": "A public jalsa for the Urs of Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ, arranged by Tanzeem Islahul Muslimeen, Masjid-E-Ilahi. Special speaker: Hazrat Allama Maulana Abdul Rasheed Qadri Razvi Jabalpuri Sahab Qibla (Nagpur). Niyaz after the jalsa. Everyone is invited.",
+   "posters": {
+    "p1": {
+     "path": "posters/urs-khwaja-gareeb-nawaz-2026-12-13.jpg",
+     "height": 1501,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e1d9950c-79e0-4a42-bc38-e79ea48e5b3a": {
+   "title": "Pehla Taqreeri Program: Khwaja Ghareeb Nawaz ki Hayat-o-Khidmat",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "bayan",
+   "masjid": "8dcb5683-9260-4623-9127-ed2c22a8e7c3",
+   "date": "2026-12-10",
+   "afterPrayer": "isha",
+   "startTime": "21:00",
+   "note": "First lecture programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Speaker: Hazrat Allama Maulana Mufti Muhammad Rafique Barkati Misbahi Sahab Qibla (Ustad, Darul Uloom Ghareeb Nawaz). Isha jamat will be at 9:00 PM. Niyaz after the programme. Everyone is invited.",
+   "posters": {
+    "p1": {
+     "path": "posters/taqreeri-darul-uloom-2026-12-10.jpg",
+     "height": 1484,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "d8d40607-576f-4cea-a1c9-634b768fe664": {
+   "title": "Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "jalsa",
+   "masjid": "13e36f53-89c7-4792-96e9-8b4161f1a060",
+   "date": "2026-12-06",
+   "afterPrayer": "isha",
+   "note": "A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ. Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.",
+   "message": "*👇JALSA👇*\n\n*🌹KHALEEFA E AWWAL,*\n*🌹AFZALUL BASHAR BAADZ AMBIYA*\n\n*🌹HAZRAT ABU BAKAR SIDDIQ RADIYALLAHU ANHU*\n\nKE YAUME WISAL KE MAUQE PAR\n\nEK AZEEMUSSHAAN JALSA BAUNWAAN\n👇👇👇👇👇👇👇👇\n\n*🕋 FAIZANE HAZRAT SIDDIQE AKBAR رضی اللہ عنہ 🕋*\n\n*🔖BATARIKH--6️⃣ DECEMBER 2026 BAROZ ITWAAR BAAD NAMAZE ISHA*\n\n*🕌 BAMAQAAM--MASJIDE GAUSIYA WAGHI ROAD NANDED*\n\nME Rakha Gaya Hey\n\nJisme Muqarrire Khususi\n👇👇👇👇👇👇👇\n\n*🌹KHATEEBE ZEESHAAN*\n\n*🎤 HAZRAT ALLAMA WA MAULANA HAAFIZ WA QARI AARIF RAZA SAHAB QIBLA مد ظلہ العالی (BARAHLI)*\n\nKa Khitabe Naayaab Hoga\n\nNote__ Baade Jalsa Niyaz Ka Ehtemam Rahega\n\n🖊️ Aap Se Shirkat Ki Guzarish Ki Jati Hey\n\n*🌹منجانب__ انتظامی کمیٹی مسجد غوثیہ واگھی روڈ ناندیڑ*",
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "787aaf93-9732-471f-bcdd-5847839cbcab": {
+   "title": "Urs Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ and Mashaikh-e-Masauli Conference",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "urs",
+   "venue": {
+    "name": "BK Function Hall",
+    "area": "Near Maltekdi Railway Bridge, near Kaka Kushan Company"
+   },
+   "date": "2026-12-14",
+   "afterPrayer": "isha",
+   "note": "Guest of honour: Hazrat Allama Syed Shah Gulzar Ismail Wasti Qadri Razvi Ismaili Zaidi Alhusaini Sahab Qibla (Masauli Sharif). More speakers and naat khwans are on the poster. Arranged by All India Bazm-e-Gulzar-e-Millat, Nanded. Niyaz after the jalsa.",
+   "posters": {
+    "p1": {
+     "path": "posters/urs-masauli-conference-2026-12-14.jpg",
+     "height": 1534,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e6d97614-7c37-48e7-a55e-294eebd2a445": {
+   "title": "5-Day Islahi Programme: Doosra Program (Day 2 of 5)",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "bayan",
+   "masjid": "42d67b21-5e69-4300-a3d8-5ec517ac8e34",
+   "date": "2026-12-11",
+   "afterPrayer": "isha",
+   "startTime": "19:45",
+   "note": "Speaker: Hazrat Allama Maulana Mufti Faizan Amjadi Sahib Qibla (Ustad, Darul Uloom Ghareeb Nawaz, Nanded). Isha prayer at 7:45 PM. Niyaz after the programme. Arranged by Arakieen Committee, Darul Uloom Ghareeb Nawaz, Nanded.",
+   "posters": {
+    "p1": {
+     "path": "posters/doosra-program-2026-12-11.jpg",
+     "height": 1497,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "622ebf43-93f5-48ff-ab3a-0b8b15a77172": {
+   "title": "5-Day Islahi Programme (Day 3 of 5)",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "bayan",
+   "venue": {
+    "name": "Muhammadi Masjid",
+    "area": "Majnu Ganj"
+   },
+   "date": "2026-12-12",
+   "afterPrayer": "isha",
+   "note": "Day 3 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.",
+   "posters": {
+    "p1": {
+     "path": "posters/islahi-program-5-roza.jpg",
+     "height": 1242,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "a519cb97-5866-4cd9-b101-acdf497bde4d": {
+   "title": "5-Day Islahi Programme (Day 4 of 5)",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "bayan",
+   "masjid": "98cec2af-b548-44eb-945c-e4e5fef1e6ad",
+   "date": "2026-12-13",
+   "afterPrayer": "isha",
+   "note": "Day 4 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.",
+   "posters": {
+    "p1": {
+     "path": "posters/islahi-program-5-roza.jpg",
+     "height": 1242,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "64a53ae0-df28-4686-bf61-c218b0129908": {
+   "title": "5-Day Islahi Programme (Day 5 of 5)",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "bayan",
+   "masjid": "26c8dbab-8000-4f41-a001-5f86b531b4a2",
+   "date": "2026-12-14",
+   "afterPrayer": "isha",
+   "note": "Day 5 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.",
+   "posters": {
+    "p1": {
+     "path": "posters/islahi-program-5-roza.jpg",
+     "height": 1242,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "a260c888-d173-4537-b373-354792878a63": {
+   "title": "Takmeel Hifz-e-Quran Mubarakbad",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "venue": {
+    "name": "Darul Uloom Ghareeb Nawaz",
+    "area": "Raza Chowk, Sai Nagar"
+   },
+   "date": "2026-12-10",
+   "note": "Congratulations: by the grace of Allah, three fortunate students of Darul Uloom Ghareeb Nawaz completed the memorisation of the Holy Quran.",
+   "posters": {
+    "p1": {
+     "path": "posters/takmeel-hifz-mubarakbad-2026-12-10.jpg",
+     "height": 1250,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "6a29470e-b3a1-4b4b-a68c-ef0204b45a78": {
+   "title": "Badi 6ti Shareef: Bazme Chishtiya",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "venue": {
+    "name": "E-206 Ammar Colony",
+    "area": "Near Ayaz Bungalow, Rashid Compound"
+   },
+   "date": "2026-12-15",
+   "afterPrayer": "isha",
+   "startTime": "20:45",
+   "note": "Khwaja Gareeb Nawaz ki Badi 6ti Shareef Mubarak Ho! Khatm-e-Khwajgaan, Mehfil-e-Milaad, Zikr-o-Dua and Langar-e-Chishtiya, from 8:45 PM to 10:45 PM after Namaz-e-Isha. Arranged by Fi Sabi Lillah Group (SSD Foundation Official). Everyone is invited.",
+   "posters": {
+    "p1": {
+     "path": "posters/bazme-chishtiya-badi-6ti-2026-12-15.jpg",
+     "height": 1152,
+     "width": 864
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "db66b128-d5e3-478f-906e-f4ef72f6df49": {
+   "title": "Mehfil-e-Naat-e-Mustafa Sallallahu Alaihi Wasallam",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "naat",
+   "venue": {
+    "name": "Dargah Hazrat Yateem Shah Wali Rahmatullah Alaihi",
+    "area": "Chowk Bazar"
+   },
+   "date": "2026-12-15",
+   "afterPrayer": "isha",
+   "timeText": "After Isha (night of 6 Rajab)",
+   "note": "On the occasion of the Urs of Hazrat Khwaja Gareeb Nawaz. Special naat khwan: Maulana Muhammad Anwarullah Noori Sahab Qibla (Khadim of Hazrat Khwaja Burhanuddin Gareeb, Khuldabad and Aurangabad). Arranged by Tanzeem Bazm-e-Qadriya, Nanded. Niyaz of Gausiya after the jalsa.",
+   "posters": {
+    "p1": {
+     "path": "posters/mehfil-e-naat-2026-12-15.jpg",
+     "height": 1502,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "3b802170-acb2-42ba-a4a6-9ff1b29ff1ea": {
+   "title": "Majlis-e-Ayat-e-Kareema",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "masjid": "aa781bc6-df72-4a17-b226-fa9c8fdbda64",
+   "date": "2026-12-14",
+   "afterPrayer": "isha",
+   "startTime": "19:45",
+   "note": "Majlis of Ayat-e-Kareema at Masjid-E-Ekkhana Dargah Hazrat Syed Shah Kamil Dad Auliya Rahmatullah Alaihi, Gadipura, Nanded. After the majlis: Salato Salam, Fateha Khani and Langar-e-Kamil. All devotees of the Auliya are invited to join and earn the reward. Isha jamat will be held sharp at 7:45 PM.",
+   "posters": {
+    "p1": {
+     "path": "posters/ayat-e-kareema-kamil-shah-wali-2026-12-14.jpg",
+     "height": 981,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "a4fa9147-6bfd-4331-b2e1-44e532f230cd": {
+   "title": "Urs Mubarak Khwaja Gareeb Nawaz Rahmatullah Alaihi",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "type": "urs",
+   "masjid": "76236a2a-8145-4b66-ad43-4056f9dd6f42",
+   "date": "2026-12-15",
+   "afterPrayer": "isha",
+   "startTime": "21:30",
+   "note": "Urs Mubarak of Khwaja Gareeb Nawaz Rahmatullah Alaihi, 6 Rajjabul Murajjab. Everyone is invited. Please come and bring others with you.",
+   "posters": {
+    "p1": {
+     "path": "posters/urs-khwaja-gareeb-nawaz-faizan-e-attar-2026-12-15.jpg",
+     "height": 1249,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "b7e5a13a-e53b-4323-9d19-53520f3550a4": {
+   "title": "Dawateislami Sunnaton Bhara Ijtima: Rajab ul Murajjab ke Fazaail",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "type": "ijtima",
+   "masjid": "76236a2a-8145-4b66-ad43-4056f9dd6f42",
+   "date": "2026-12-10",
+   "afterPrayer": "isha",
+   "note": "Dawateislami India gathering with Tilawat, Kalaam, Bayaan, Zikr, Dua and Salaam. Topic: Rajab ul Murajjab ke Fazaail.",
+   "posters": {
+    "p1": {
+     "path": "posters/dawateislami-ijtima-2026-12-10.jpg",
+     "height": 1261,
+     "width": 976
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e3605957-8e5a-4508-a69f-337d503bd39a": {
+   "title": "Jashn-e-Urs-e-Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "type": "urs",
+   "masjid": "3d1ea48d-5841-41d2-a303-ccd07d83151b",
+   "date": "2026-12-15",
+   "startTime": "21:00",
+   "endTime": "22:30",
+   "note": "Ba Faiz-e-Roohani Huzoor Tajushshariah Rahmatullah Alaihi, Ba Faizan-e-Karam Huzoor Qaid-e-Millat Madda Zillahul Aali. Zere Qayadat: Maulana Muhammad Husain Razavi Sahib Qibla (Nashir-e-Maslak-e-Aala Hazrat, Aseer-e-Huzoor Tajushshariah). Zere Sadarat: Qari Muhammad Ghaus Razavi Sahab. Sanakhwan: Mubashshir Razavi and Team JRM Mumbra. Minjanib: Jamat Raza-e-Mustafa, Branch Mumbra, Mumbai.",
+   "posters": {
+    "p1": {
+     "path": "posters/jashn-e-urs-gareeb-nawaz-hidayat-rasool-2026-12-15.jpg",
+     "height": 1250,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "5fbe20e1-c6d7-48c6-9cb8-7a53df2cc9b5": {
+   "title": "Sunni Deeni Nashist",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "masjid": "3d1ea48d-5841-41d2-a303-ccd07d83151b",
+   "date": "2026-12-12",
+   "startTime": "21:00",
+   "endTime": "22:30",
+   "note": "Speaker: Naashir-e-Maslak-e-Aala Hazrat, Hazrat Maulana Muhammad Husain Razvi Sahab Qibla Maddazillahul Aali. Langar-e-Qadri ka ehtemam. Arranged by Jamat Raza-e-Mustafa, Branch Mumbra.",
+   "posters": {
+    "p1": {
+     "path": "posters/sunni-deeni-nashist-2026-12-12.jpg",
+     "height": 1000,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "e85a5161-6e6f-404c-b166-b540022cd122": {
+   "title": "Urs-e-Sultanul Hind رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ and Special Sawal o Jawab Session",
+   "city": "9bcc411b-1d84-444a-9377-e4715a076f11",
+   "type": "urs",
+   "masjid": "fdf6342c-9bd6-46a0-92b8-0b3c44462451",
+   "date": "2026-12-20",
+   "afterPrayer": "isha",
+   "timeText": "After Isha, 8:30 PM to 10:30 PM",
+   "note": "Special speaker: Shehzada-e-Mehmoodul Ulama wa Khalifa-e-Tajushshariah Hazrat Allama Mufti Maqsood Akhtarul Qadri Sahab Qibla (Mumbai). Naat khwan: Janab Arbaz Razavi and Janab Furqan Razavi (Rukn, STM Mumbra). Zere Himayat: Hafiz o Qari Mujibullah Nizami Sahab (Imam, Qadriya Masjid). At Qadriya Masjid, Shailesh Nagar, near Mumbra Station. Arranged by Sunni Tabligi Mission, Branch Mumbra. Mehfil, then Langar-e-Garib Nawaz.",
+   "posters": {
+    "p1": {
+     "path": "posters/urs-sultanul-hind-qadriya-masjid-2026-12-20.jpg",
+     "height": 1501,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  },
+  "18870631-c510-4063-a629-257a41fded99": {
+   "title": "Baunwaan Jashn-e-Sultanul Hind Huzur Khwaja Gareeb Nawaz Rahmatullah Alaihi: Ek Roza Azeemushaan Jalsa",
+   "city": "c5c5ba78-1e27-4bb1-9e11-fdfabeb8421c",
+   "type": "jalsa",
+   "masjid": "726b9805-60f3-4230-b0e6-c0d9e603e818",
+   "date": "2026-12-25",
+   "afterPrayer": "isha",
+   "timeText": "After Isha (Friday)",
+   "note": "The 52nd Jalsa for the Urs Shareef of Ataa-e-Rasul Sultanul Hind Huzur Khwaja Gareeb Nawaz Rahmatullah Alaihi, at Masjid-E-Sufi Azam, Waghi Road. Special speaker: Aale Rasul, Fakhre Dakan Hazrat Allama wa Maulana Sayyad Azeezullaah Shah Qadri Sahab Qibla (Sabiq Shaikhul Aqaaid, Jamia Nizamia Hyderabad). Arranged by Tanzeem Bazme Qadriya wa Intizami Committee, Masjid-E-Sufi Azam, Nanded. Niyaz after the jalsa. All lovers of the Prophet Sallallahu Alaihi Wasallam are invited.",
+   "posters": {
+    "p1": {
+     "path": "posters/jalsa-urs-shareef-sufi-azam-2026-12-25.jpg",
+     "height": 1500,
+     "width": 1000
+    }
+   },
+   "status": "scheduled",
+   "createdAt": 1797457245781,
+   "updatedAt": 1797457245781
+  }
+ },
+ "meta": {
+  "schemaVersion": 1
+ }
+}

@@ -1,0 +1,221 @@
+// Database rules (database.rules.json) on Firebase's local emulator: who can read and write what,
+// the PIN check (5 tries a day per phone), new masjids / programmes waiting for approval, and the data checks.
+// Run from the repository root: npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/trules.js"
+const crypto = require('crypto');
+const { EMU } = require('./emu');
+
+let pass = 0, fail = 0;
+function check(name, ok, info) {
+  if (ok) pass++; else fail++;
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok || info === undefined ? '' : '  -> ' + info));
+}
+const NOW = { '.sv': 'timestamp' };
+const uuid = () => crypto.randomUUID();
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+
+async function expect(name, want, method, path, body, who) {
+  const r = await EMU.req(method, path, body, who);
+  check(name + (want ? ' (allowed)' : ' (refused)'), want ? r.ok : r.status === 401 || r.status === 403, r.status + ' ' + r.text.slice(0, 160));
+  return r;
+}
+
+(async () => {
+  await EMU.reset();
+  const CITY = uuid(), CITY2 = uuid(), A = uuid(), B = uuid(), PA = uuid(), PV = uuid();
+  const day = 864e5, t0 = Date.now() - 10 * day;
+  await EMU.owner('PUT', '/', {
+    cities: {
+      [CITY]: { name: 'Nanded', label: 'Nanded', location: { lat: 19.1383, lng: 77.321 }, order: 1, status: 'active', createdAt: t0, updatedAt: t0 },
+      [CITY2]: { name: 'Mumbra', label: 'Mumbra, Thane', location: { lat: 19.1859, lng: 73.0205 }, order: 2, status: 'active', createdAt: t0, updatedAt: t0 }
+    },
+    masjid: {
+      [A]: { name: 'Masjid A', city: CITY, order: 1, area: 'Area A', location: { lat: 19.14, lng: 77.32 }, status: 'active', createdAt: t0, updatedAt: t0 },
+      [B]: { name: 'Masjid B', city: CITY2, order: 1, area: 'Area B', status: 'active', createdAt: t0, updatedAt: t0 }
+    },
+    namaz: {
+      [A]: { prayers: { fajr: { jamaats: { j1: '06:15' } } }, confirmedAt: t0, createdAt: t0, updatedAt: t0 },
+      [B]: { prayers: { zuhr: { jamaats: { j1: '13:30' } } }, confirmedAt: t0, createdAt: t0, updatedAt: t0 }
+    },
+    programs: {
+      [PA]: { title: 'Jalsa', city: CITY, masjid: A, date: '2026-12-20', status: 'scheduled', posters: { p1: { path: 'posters/a.jpg' } }, createdAt: t0, updatedAt: t0 },
+      [PV]: { title: 'Mehfil', city: CITY, venue: { name: 'Hall', area: 'Chowk' }, date: '2026-12-21', status: 'scheduled', createdAt: t0, updatedAt: t0 }
+    },
+    meta: { schemaVersion: 1 },
+    pins: { [A]: sha(A + ':123456') }
+  });
+  const anon = await EMU.signUp(), d1 = await EMU.signUp(), d2 = await EMU.signUp(), d3 = await EMU.signUp(), admin = await EMU.signUp();
+  await EMU.owner('PUT', '/admins/' + admin.uid, true);
+
+  // ---- 1. Reading ----
+  for (const p of ['/cities', '/masjid', '/namaz', '/programs', '/masjidIndex', '/meta']) await expect('anyone reads ' + p, true, 'GET', p);
+  for (const p of ['/pendingMasjid', '/pendingPrograms', '/requests', '/pins', '/pinTries', '/pinChecks', '/submitTries', '/admins', '/']) await expect('nobody reads ' + p, false, 'GET', p, undefined, anon);
+  await expect('a phone cannot read the PIN hashes even of its own masjid', false, 'GET', '/pins/' + A, undefined, d1);
+  await expect('an admin reads new masjids waiting for approval', true, 'GET', '/pendingMasjid', undefined, admin);
+  await expect('an admin reads requests', true, 'GET', '/requests', undefined, admin);
+  await expect('an admin still cannot read PIN hashes', false, 'GET', '/pins', undefined, admin);
+  await expect('each admin can see their own admin entry', true, 'GET', '/admins/' + admin.uid, undefined, admin);
+  await expect('...but not anyone else\'s', false, 'GET', '/admins/' + admin.uid, undefined, d1);
+
+  // ---- 2. PIN: 5 tries in 24 hours per phone, and a save only with the right PIN ----
+  const goodNamaz = { prayers: { fajr: { azan: '05:45', jamaats: { j1: '06:20', j2: '06:50' } }, maghrib: { jamaatAfterStart: 3 }, jumuah: { azan: '13:00', bayan: '13:05', khutbah: '13:20', jamaats: { j1: '13:30' } } }, confirmedAt: NOW, createdAt: t0, updatedAt: NOW };
+  await expect('times cannot be saved without any PIN try', false, 'PUT', '/namaz/' + A, goodNamaz, d1);
+  await expect('times cannot be saved without signing in', false, 'PUT', '/namaz/' + A, goodNamaz);
+  const wrong = sha(A + ':000000');
+  await expect('try 1 (wrong PIN) is recorded', true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: wrong, count: 1, since: NOW }, d1);
+  await expect('the wrong PIN does not pass the check', false, 'PUT', `/pinChecks/${A}/${d1.uid}`, NOW, d1);
+  await expect('the wrong PIN does not save times', false, 'PUT', '/namaz/' + A, goodNamaz, d1);
+  const since = JSON.parse((await EMU.req('GET', `/pinTries/${A}/${d1.uid}`, undefined, d1)).text).since;
+  await expect('a phone reads its own tries', true, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d1);
+  await expect('...but not another phone\'s', false, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d2);
+  for (let n = 2; n <= 5; n++) await expect('try ' + n, true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':00000' + n), count: n, since }, d1);
+  await expect('try 6 in the same 24 hours', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 6, since }, d1);
+  await expect('starting the count again early', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d1);
+  await expect('deleting its own tries', false, 'DELETE', `/pinTries/${A}/${d1.uid}`, undefined, d1);
+  await expect('skipping a number', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 2, since: NOW }, d2);
+  await expect('writing another phone\'s tries', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d1);
+  await expect('tries for a masjid that does not exist', false, 'PUT', `/pinTries/${uuid()}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d2);
+  await EMU.owner('PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 5, since: Date.now() - day - 1000 });
+  await expect('after 24 hours the count starts again', true, 'PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 1, since: NOW }, d3);
+
+  await expect('right PIN: try 1 recorded', true, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d2);
+  await expect('right PIN passes the check', true, 'PUT', `/pinChecks/${A}/${d2.uid}`, NOW, d2);
+  await expect('right PIN saves times', true, 'PUT', '/namaz/' + A, goodNamaz, d2);
+  await expect('...but not for another masjid', false, 'PUT', '/namaz/' + B, goodNamaz, d2);
+  await expect('...and not with a changed createdAt', false, 'PUT', '/namaz/' + A, Object.assign({}, goodNamaz, { createdAt: 5 }), d2);
+  await expect('...and not with an old updatedAt', false, 'PUT', '/namaz/' + A, Object.assign({}, goodNamaz, { updatedAt: 5 }), d2);
+  await expect('...and not by deleting the times', false, 'DELETE', '/namaz/' + A, undefined, d2);
+  await expect('the PIN holder updates details', true, 'PATCH', '/masjid/' + A, { area: 'New Area', address: 'Road 1', hours: { open: '04:30', close: '22:30', note: 'Closed after Isha' }, facilities: { women: true, wudu: true }, contacts: { c1: { name: 'Haji Sahab', role: 'trustee', phone: '+91 98765 43210' } }, names: { ur: 'مسجد' }, location: { lat: 19.15, lng: 77.33 }, mapUrl: 'https://maps.app.goo.gl/x', updatedAt: NOW }, d2);
+  await expect('...but not without updatedAt', false, 'PATCH', '/masjid/' + A, { area: 'Other' }, d2);
+  await expect('...and not the city', false, 'PATCH', '/masjid/' + A, { city: CITY2, updatedAt: NOW }, d2);
+  await expect('...and not the list number', false, 'PATCH', '/masjid/' + A, { order: 7, updatedAt: NOW }, d2);
+  await expect('...and not the status (closing needs an admin)', false, 'PATCH', '/masjid/' + A, { status: 'deleted', updatedAt: NOW }, d2);
+  await expect('...and not photos (they are files in the repo)', false, 'PATCH', '/masjid/' + A, { photos: { p1: { path: 'photos/a.jpg' } }, updatedAt: NOW }, d2);
+  await expect('...and not by removing the name', false, 'PATCH', '/masjid/' + A, { name: null, updatedAt: NOW }, d2);
+  await expect('...and not a field that does not exist', false, 'PATCH', '/masjid/' + A, { wifi: true, updatedAt: NOW }, d2);
+  await expect('...and not the whole row in one PUT', false, 'PUT', '/masjid/' + A, { name: 'X', city: CITY, order: 1, area: 'Y', status: 'active', createdAt: t0, updatedAt: NOW }, d2);
+  await expect('a phone without the PIN cannot change details', false, 'PATCH', '/masjid/' + A, { area: 'Hacked', updatedAt: NOW }, d1);
+  await expect('a masjid without a PIN cannot be changed by anyone but an admin', false, 'PATCH', '/masjid/' + B, { area: 'X', updatedAt: NOW }, d2);
+
+  // ---- 3. Programmes at the PIN holder's masjid ----
+  const P1 = uuid(), prog = { title: 'Dars', type: 'dars', city: CITY, masjid: A, date: '2026-12-25', afterPrayer: 'isha', startTime: '20:00', speakers: { s1: { name: 'Maulana Sahab', from: 'Nagpur' } }, status: 'scheduled', createdAt: NOW, updatedAt: NOW };
+  await expect('the PIN holder adds a programme at their masjid', true, 'PATCH', '/programs/' + P1, prog, d2);
+  await expect('...edits it', true, 'PATCH', '/programs/' + P1, { title: 'Dars-e-Quran', updatedAt: NOW }, d2);
+  await expect('...edits the older programme at their masjid', true, 'PATCH', '/programs/' + PA, { note: 'Everyone is welcome', updatedAt: NOW }, d2);
+  await expect('...cancels it', true, 'PATCH', '/programs/' + PA, { status: 'cancelled', updatedAt: NOW }, d2);
+  await expect('...but cannot move it to another masjid', false, 'PATCH', '/programs/' + PA, { masjid: B, city: CITY2, updatedAt: NOW }, d2);
+  await expect('...or change its poster', false, 'PATCH', '/programs/' + PA, { posters: { p1: { path: 'posters/b.jpg' } }, updatedAt: NOW }, d2);
+  await expect('...or edit a programme at a venue', false, 'PATCH', '/programs/' + PV, { title: 'X', updatedAt: NOW }, d2);
+  await expect('...or add a programme at a venue', false, 'PATCH', '/programs/' + uuid(), Object.assign({}, prog, { masjid: null, venue: { name: 'Hall' } }), d2);
+  await expect('...or add one at a masjid without their PIN', false, 'PATCH', '/programs/' + uuid(), Object.assign({}, prog, { masjid: B, city: CITY2 }), d2);
+  await expect('...or one whose city is not the masjid\'s', false, 'PATCH', '/programs/' + uuid(), Object.assign({}, prog, { city: CITY2 }), d2);
+  await expect('a phone without the PIN cannot add a programme', false, 'PATCH', '/programs/' + uuid(), prog, d1);
+  await expect('the PIN holder asks to remove the masjid', true, 'PUT', '/requests/' + uuid(), { type: 'removeMasjid', masjid: A, reason: 'The masjid is being rebuilt', createdAt: NOW }, d2);
+  await expect('...but not another masjid', false, 'PUT', '/requests/' + uuid(), { type: 'removeMasjid', masjid: B, reason: 'x', createdAt: NOW }, d2);
+
+  // ---- 4. New masjids and programmes from anyone: waiting for approval, 5 a day per phone ----
+  const pm = (city, extra) => Object.assign({
+    masjid: Object.assign({ name: 'Masjid Noor', area: 'Station Road', location: { lat: 19.13, lng: 77.31 } }, city ? { city } : {}),
+    namaz: { prayers: { fajr: { jamaats: { j1: '06:00' } }, zuhr: { jamaats: { j1: '13:30' } }, asr: { jamaats: { j1: '16:45' } }, isha: { azan: '19:45', jamaats: { j1: '20:00' } }, jumuah: { jamaats: { j1: '13:30' } } } },
+    submitter: { name: 'Ahmed', phone: '9876543210', email: 'ahmed@example.com' },
+    createdAt: NOW
+  }, extra || {});
+  const tries = n => ({ count: n, since: n === 1 ? NOW : undefined, last: NOW });
+  const N1 = uuid(), key1 = 'masjidnoor~stationroad';
+  await expect('a new masjid without counting the phone', false, 'PATCH', '/', { ['pendingMasjid/' + N1]: pm(CITY) }, d3);
+  await expect('a new masjid without signing in', false, 'PATCH', '/', { ['pendingMasjid/' + N1]: pm(CITY), [`masjidIndex/${CITY}/${key1}`]: N1 });
+  await expect('a new masjid (counted, with its name in the index)', true, 'PATCH', '/', { ['pendingMasjid/' + N1]: pm(CITY), [`masjidIndex/${CITY}/${key1}`]: N1, ['submitTries/' + d3.uid]: tries(1) }, d3);
+  const s3 = JSON.parse((await EMU.req('GET', '/submitTries/' + d3.uid, undefined, d3)).text).since;
+  const tries2 = n => ({ count: n, since: s3, last: NOW });
+  await expect('the same masjid again (same name and area)', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(CITY), [`masjidIndex/${CITY}/${key1}`]: uuid(), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('changing a masjid already sent', false, 'PATCH', '/', { ['pendingMasjid/' + N1]: pm(CITY, { note: 'x' }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('an index entry without a new masjid', false, 'PUT', `/masjidIndex/${CITY}/other`, N1, d3);
+  await expect('a new masjid without a map pin', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { masjid: { name: 'X', area: 'Y', city: CITY } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  const noFajr = pm(CITY); delete noFajr.namaz.prayers.fajr;
+  await expect('a new masjid without the Fajr jamaat', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: noFajr, ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('a new masjid without the submitter\'s email', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: Object.assign(pm(CITY), { submitter: { name: 'A', phone: '9876543210' } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('a new masjid with a city and a new city', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(CITY, { newCity: { name: 'Pune' } }), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  await expect('a new masjid in a city that is not listed', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: pm(uuid()), ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  const N2 = uuid();
+  await expect('a new masjid in a new city (request)', true, 'PATCH', '/', { ['pendingMasjid/' + N2]: pm(null, { newCity: { name: 'Pune', state: 'Maharashtra' } }), ['masjidIndex/new-pune/masjidnoor~stationroad']: N2, ['submitTries/' + d3.uid]: tries2(2) }, d3);
+  const NP = uuid(), pp = { program: { title: 'Mehfil-e-Naat', city: CITY, venue: { name: 'Community Hall', area: 'Chowk' }, date: '2026-12-28', timeText: 'After Isha', note: 'Everyone is welcome' }, submitter: { name: 'Bilal', phone: '+91 99999 11111', email: 'bilal@example.com' }, note: 'I will send the poster on WhatsApp', createdAt: NOW };
+  await expect('a new programme at a venue', true, 'PATCH', '/', { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }, d3);
+  await expect('a new programme with a poster from the phone', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }, d3);
+  await expect('submission 4', true, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(4) }, d3);
+  await expect('submission 5', true, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(5) }, d3);
+  await expect('submission 6 in the same 24 hours', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(6) }, d3);
+  await expect('nobody but admins can read what was sent', false, 'GET', '/pendingPrograms/' + NP, undefined, d3);
+
+  // ---- 5. Admins ----
+  const pinHash = sha(N1 + ':482913');
+  await expect('an admin approves a new masjid in one save', true, 'PATCH', '/', {
+    ['masjid/' + N1]: { name: 'Masjid Noor', city: CITY, order: 2, area: 'Station Road', location: { lat: 19.13, lng: 77.31 }, status: 'active', createdAt: NOW, updatedAt: NOW },
+    ['namaz/' + N1]: { prayers: pm(CITY).namaz.prayers, confirmedAt: NOW, createdAt: NOW, updatedAt: NOW },
+    ['pins/' + N1]: pinHash,
+    ['pendingMasjid/' + N1]: null,
+    [`masjidIndex/${CITY}/${key1}`]: null
+  }, admin);
+  const C3 = uuid(), N3 = uuid();
+  await expect('an admin approves a masjid in a new city (the city is made in the same save)', true, 'PATCH', '/', {
+    ['cities/' + C3]: { name: 'Pune', label: 'Pune, Maharashtra', location: { lat: 18.52, lng: 73.85 }, order: 3, status: 'active', createdAt: NOW, updatedAt: NOW },
+    ['masjid/' + N3]: { name: 'Masjid Noor', city: C3, order: 1, area: 'Station Road', location: { lat: 18.52, lng: 73.85 }, status: 'active', createdAt: NOW, updatedAt: NOW },
+    ['namaz/' + N3]: { prayers: pm(CITY).namaz.prayers, confirmedAt: NOW, createdAt: NOW, updatedAt: NOW },
+    ['pendingMasjid/' + N2]: null,
+    ['masjidIndex/new-pune/masjidnoor~stationroad']: null
+  }, admin);
+  await expect('an admin approves a programme with its poster', true, 'PATCH', '/', { ['programs/' + NP]: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/naat.jpg', width: 1080, height: 1350 } }, status: 'scheduled', createdAt: NOW, updatedAt: NOW }), ['pendingPrograms/' + NP]: null }, admin);
+  await expect('an admin closes a masjid', true, 'PATCH', '/masjid/' + B, { status: 'closed', updatedAt: NOW }, admin);
+  await expect('an admin gives a masjid a new PIN', true, 'PUT', '/pins/' + B, sha(B + ':111222'), admin);
+  await expect('an admin clears a phone\'s PIN tries', true, 'DELETE', `/pinTries/${A}/${d1.uid}`, undefined, admin);
+  await expect('an admin sets the schema version', true, 'PUT', '/meta/schemaVersion', 2, admin);
+  await expect('an admin cannot add admins (console only)', false, 'PUT', '/admins/' + d1.uid, true, admin);
+  await expect('a non-admin cannot add a city', false, 'PUT', '/cities/' + uuid(), { name: 'X', label: 'X', location: { lat: 19, lng: 77 }, order: 9, status: 'active', createdAt: NOW, updatedAt: NOW }, d2);
+  await expect('a non-admin cannot set a PIN', false, 'PUT', '/pins/' + A, sha(A + ':999999'), d2);
+  await expect('a non-admin cannot remove a request', false, 'DELETE', '/requests', undefined, d2);
+  await expect('the new masjid\'s PIN works', true, 'PUT', `/pinTries/${N1}/${d1.uid}`, { guess: pinHash, count: 1, since: NOW }, d1);
+  await expect('...and saves its times', true, 'PUT', '/namaz/' + N1, Object.assign({}, goodNamaz, { createdAt: JSON.parse((await EMU.req('GET', '/namaz/' + N1)).text).createdAt }), d1);
+
+  // ---- 6. Data checks (admin writes, so only the shape is tested) ----
+  const base = JSON.parse((await EMU.req('GET', '/namaz/' + A)).text);
+  const row = p => Object.assign({}, base, { prayers: p, confirmedAt: NOW, updatedAt: NOW });
+  await expect('a time like 7:30 (not HH:MM)', false, 'PUT', '/namaz/' + A, row({ fajr: { jamaats: { j1: '7:30' } } }), admin);
+  await expect('jamaat keys 1, 2 instead of j1, j2', false, 'PUT', '/namaz/' + A, row({ fajr: { jamaats: { 1: '07:30' } } }), admin);
+  await expect('an unknown prayer', false, 'PUT', '/namaz/' + A, row({ duha: { jamaats: { j1: '09:00' } } }), admin);
+  await expect('Maghrib more than an hour after it starts', false, 'PUT', '/namaz/' + A, row({ maghrib: { jamaatAfterStart: 70 } }), admin);
+  await expect('Ramzan and Eid times', true, 'PUT', '/namaz/' + A, Object.assign(row({ fajr: { jamaats: { j1: '06:15' } } }), { special: {
+    [uuid()]: { type: 'ramzan', from: '2027-02-08', to: '2027-03-09', prayers: { isha: { jamaats: { j1: '20:15' } }, taraweeh: { jamaats: { j1: '20:45' }, rakats: 20, khatmDate: '2027-03-05' } } },
+    [uuid()]: { type: 'eidUlFitr', from: '2027-03-10', to: '2027-03-10', showFrom: '2027-03-01', prayers: { eid: { jamaats: { j1: '07:30', j2: '08:30' }, khutbah: '07:50', place: 'Eidgah' } } }
+  } }), admin);
+  await expect('a special time that ends before it starts', false, 'PUT', '/namaz/' + A, Object.assign(row({}), { special: { [uuid()]: { type: 'other', from: '2027-03-10', to: '2027-03-01', prayers: { isha: { jamaats: { j1: '20:15' } } } } } }), admin);
+  await expect('Taraweeh outside a special time', false, 'PUT', '/namaz/' + A, row({ taraweeh: { jamaats: { j1: '20:45' } } }), admin);
+  await expect('a date like 10-03-2027', false, 'PUT', '/namaz/' + A, Object.assign(row({}), { special: { [uuid()]: { type: 'other', from: '10-03-2027', to: '10-03-2027', prayers: { isha: { jamaats: { j1: '20:15' } } } } } }), admin);
+  await expect('a contact phone with letters', false, 'PATCH', '/masjid/' + A, { contacts: { c1: { name: 'X', phone: 'call me' } }, updatedAt: NOW }, admin);
+  await expect('a facility that is not on the list', false, 'PATCH', '/masjid/' + A, { facilities: { pool: true }, updatedAt: NOW }, admin);
+  await expect('a photo outside the photos folder', false, 'PATCH', '/masjid/' + A, { photos: { p1: { path: '../index.html' } }, updatedAt: NOW }, admin);
+  await expect('a photo in the photos folder', true, 'PATCH', '/masjid/' + A, { photos: { p1: { path: 'photos/masjid-a-1.jpg', caption: 'Front', width: 1200, height: 800 } }, updatedAt: NOW }, admin);
+  await expect('a map link that is not https', false, 'PATCH', '/masjid/' + A, { mapUrl: 'javascript:alert(1)', updatedAt: NOW }, admin);
+  await expect('a location outside India', false, 'PATCH', '/masjid/' + A, { location: { lat: 51.5, lng: -0.1 }, updatedAt: NOW }, admin);
+  await expect('a masjid whose city does not exist', false, 'PATCH', '/masjid/' + A, { city: uuid(), updatedAt: NOW }, admin);
+  await expect('a programme at both a masjid and a venue', false, 'PATCH', '/programs/' + PA, { venue: { name: 'Hall' }, updatedAt: NOW }, admin);
+  await expect('a programme that ends before it starts', false, 'PATCH', '/programs/' + PA, { endDate: '2026-12-01', updatedAt: NOW }, admin);
+  await expect('a row id that is not a UUID-like id', false, 'PUT', '/cities/x', { name: 'X', label: 'X', location: { lat: 19, lng: 77 }, order: 9, status: 'active', createdAt: NOW, updatedAt: NOW }, admin);
+  await expect('old data paths are closed', false, 'PUT', '/jamaat/x', { a: 1 }, admin);
+
+  // ---- 7. Today's data (tests/fixtures/db.json, the same as the import) fits the rules ----
+  // Loaded as the owner (like the import in the Firebase console), then every row saved once more through the rules.
+  const DATA = require('./fixtures/db.json');
+  await EMU.reset();
+  await EMU.owner('PUT', '/', DATA);
+  const adm2 = await EMU.signUp();
+  await EMU.owner('PUT', '/admins/' + adm2.uid, true);
+  for (const col of ['cities', 'masjid', 'namaz', 'programs']) {
+    const bad = [];
+    for (const id of Object.keys(DATA[col])) {
+      const r = await EMU.req('PATCH', '/' + col + '/' + id, { updatedAt: NOW }, adm2);
+      if (!r.ok) bad.push((DATA[col][id].name || DATA[col][id].title || id) + ' ' + r.status);
+    }
+    check(`every row of ${col} fits the rules (${Object.keys(DATA[col]).length})`, !bad.length, bad.join(', '));
+  }
+
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exitCode = fail ? 1 : 0;
+})().catch(e => { console.error(e); process.exitCode = 1; });

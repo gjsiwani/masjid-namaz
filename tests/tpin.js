@@ -1,75 +1,83 @@
-// The masjid PIN on the Update form (served as /pin.html: only Masjid-E-Ilahi has a PIN, 123456). The PIN guards both
-// the times and the location. No "previous time" button and no "who changed it". Uses a small fake shared database that
-// remembers what it is sent.
+// The masjid PIN on the Update form, checked by Firebase (needs the emulator, see emu.js). Masjid-E-Ilahi has the PIN 123456;
+// one other masjid has none. The PIN guards the times, the location and the details; each phone gets 5 tries a day per masjid;
+// the PIN itself never leaves the phone (only SHA-256 of "<masjid id>:<PIN>" is compared, by the database rules).
 const { chromium } = require('playwright'); const fs = require('fs');
-const { STUB, serve, TEST_PIN_KEY, TEST_PIN, eachPage, pick, setTime } = require('./helpers');
+const { STUB, INDEX, serve, ready, data, setTime, ILAHI, TEST_PIN, pinHash } = require('./helpers');
+const { EMU } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
-  const srv = await serve(8851); const URL = 'http://localhost:8851/pin.html';
-  const b = await chromium.launch();
+  await EMU.reset();
+  await EMU.owner('PUT', '/', Object.assign(data(), { pins: { [ILAHI]: pinHash(ILAHI, TEST_PIN) } }));
+  const srv = await serve(8851); const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
   await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
-  const store = {}, puts = [];
-  await ctx.route('https://fb.example.com/**', r => {
-    const h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' }, m = r.request().method(), path = new globalThis.URL(r.request().url()).pathname;
-    if (m === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
-    if (m === 'PUT') { const body = r.request().postData(); const k = /^\/(jamaat|location)\/(.+)\.json$/.exec(path); if (k) { store[k[1] + '/' + k[2]] = JSON.parse(body); puts.push(k[1] + '/' + k[2]); } return r.fulfill({ headers: h, contentType: 'application/json', body }); }
-    const all = kind => { const o = {}; Object.keys(store).filter(x => x.startsWith(kind + '/')).forEach(x => { o[x.slice(kind.length + 1)] = store[x]; }); return Object.keys(o).length ? JSON.stringify(o) : 'null'; };
-    return r.fulfill({ headers: h, contentType: 'application/json', body: path === '/jamaat.json' ? all('jamaat') : (path === '/location.json' ? all('location') : 'null') });
-  });
+  await EMU.route(ctx);
+  const sent = [];   // everything the page sends to Firebase (address and body)
+  ctx.on('request', r => { if (/firebasedatabase|googleapis/.test(r.url())) sent.push(r.url() + ' ' + (r.postData() || '')); });
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
   await pg.clock.install({ time: new Date('2026-12-02T04:30:00Z') });   // 10 AM IST: the time picker offers that day's times
-  await pg.goto(URL); await pg.waitForTimeout(400);
-  const open = async key => { await pg.click(`#list [data-upd="${key}"]`); await pg.waitForTimeout(150); };
-  const card = () => pg.evaluate(k => (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '', TEST_PIN_KEY);
+  await pg.goto('http://localhost:8851/'); await ready(pg);
+  await pg.fill('#q', 'ilahi'); await pg.waitForTimeout(300);
+  const open = async key => { await pg.click(`#list [data-upd="${key}"]`); await pg.waitForSelector('#updBox:not([hidden])'); };
+  const save = async () => { await pg.click('#uSave'); await pg.waitForFunction(() => !document.getElementById('uSave').disabled, null, { timeout: 15000 }); await pg.waitForTimeout(200); };
+  const nz = () => EMU.owner('GET', '/namaz/' + ILAHI);
+  const before = await nz();
 
-  await open(TEST_PIN_KEY);
-  chk('PIN box shows for a masjid whose PIN is not known on this phone', await pg.isVisible('#pinRow'));
+  await open(ILAHI);
+  chk('PIN box shows for a masjid this phone has not opened yet', await pg.isVisible('#pinRow'));
   chk('no "bring back the previous time" button and no "your name" box', !(await pg.$('#uUndo')) && !(await pg.$('#u-by')));
-  await setTime(pg, 'fajr', '05:55'); await pg.fill('#u-pin', '000000'); await pg.click('#uSave'); await pg.waitForTimeout(300);
-  chk('wrong PIN: message, nothing sent, form stays open', /PIN/.test(await pg.textContent('#uMsg')) && puts.length === 0 && await pg.isVisible('#updBox'), { msg: await pg.textContent('#uMsg'), puts });
-  await pg.fill('#u-pin', ''); await pg.click('#uSave'); await pg.waitForTimeout(300);
-  chk('empty PIN is refused too', puts.length === 0 && /PIN/.test(await pg.textContent('#uMsg')));
-  await pg.fill('#u-pin', TEST_PIN); await pg.click('#uSave'); await pg.waitForTimeout(400);
-  const e = store['jamaat/' + TEST_PIN_KEY] || {};
-  chk('right PIN: saved to the database, without a name or a previous time', puts.length === 1 && e.t && e.t.fajr === '05:55' && !('by' in e) && !('prev' in e), e);
-  chk('the PIN is never sent to the database', !JSON.stringify(e).includes(TEST_PIN), e);
-  const c1 = await card();
-  chk('card shows the new time, and no "changed by"', c1.includes('5:55') && !/changed by|ne badla/i.test(c1), c1.slice(0, 300));
-  chk('form closed after saving', !(await pg.isVisible('#updBox')));
+  await setTime(pg, 'fajr', '05:55');
+  await pg.fill('#u-pin', ''); await save();
+  chk('empty PIN: asked for the 6-digit PIN, nothing saved', /6-digit/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before), await pg.textContent('#uMsg'));
+  await pg.fill('#u-pin', '000000'); await save();
+  chk('wrong PIN: "4 tries left today", nothing saved, form stays open', /Wrong PIN\. 4 tries left today/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before) && await pg.isVisible('#updBox'), await pg.textContent('#uMsg'));
+  await pg.fill('#u-pin', TEST_PIN); await save();
+  const after = await nz();
+  chk('right PIN: the times are saved, with the time they were confirmed', after.prayers.fajr.jamaats.j1 === '05:55' && after.confirmedAt > before.confirmedAt, after.prayers.fajr);
+  chk('form closed after saving, and the card shows the new time', !(await pg.isVisible('#updBox')) && (await pg.textContent(`#list [data-key="${ILAHI}"]`)).includes('5:55'));
+  chk('the PIN itself is never sent anywhere (only its SHA-256 hash)', sent.length > 0 && !sent.some(s => s.includes(TEST_PIN)) && sent.some(s => s.includes(pinHash(ILAHI, TEST_PIN))), sent.filter(s => s.includes(TEST_PIN)));
 
-  await open(TEST_PIN_KEY);
+  await open(ILAHI);
   chk('PIN box is hidden once the right PIN was entered on this phone', !(await pg.isVisible('#pinRow')));
-  await pg.click('#updCancel'); await pg.waitForTimeout(100);
-  await pg.reload(); await pg.waitForTimeout(500);
-  await open(TEST_PIN_KEY);
-  chk('the phone still remembers the PIN after a reload', !(await pg.isVisible('#pinRow')));
-  await pg.click('#updCancel'); await pg.waitForTimeout(100);
+  await pg.click('#updCancel');
+  await pg.reload(); await ready(pg); await pg.fill('#q', 'ilahi'); await pg.waitForTimeout(300);
+  await open(ILAHI);
+  chk('the phone still knows the masjid after a reload', !(await pg.isVisible('#pinRow')));
+  await pg.click('#uTabL'); await pg.fill('#locPaste', '19.14321, 77.30123'); await save();
+  const m = await EMU.owner('GET', '/masjid/' + ILAHI);
+  chk('the location saves without asking again (same phone)', m.location && m.location.lat === 19.14321 && !(await pg.isVisible('#updBox')), m.location);
+  chk('changing only the location keeps the date the times were confirmed', (await nz()).confirmedAt === (await nz()).confirmedAt && (await nz()).confirmedAt === after.confirmedAt);
 
-  // the PIN guards the location too, and one masjid's PIN does not open another
-  const other = await pg.evaluate(k => [...document.querySelectorAll('#list [data-upd]')].map(x => x.getAttribute('data-upd')).filter(v => v !== k)[0], TEST_PIN_KEY);
+  // one masjid's PIN does not open another (this one has no PIN at all)
+  await pg.fill('#q', ''); await pg.waitForTimeout(300);
+  const other = await pg.evaluate(k => [...document.querySelectorAll('#list [data-upd]')].map(x => x.getAttribute('data-upd')).filter(v => v !== k)[0], ILAHI);
+  const otherBefore = await EMU.owner('GET', '/masjid/' + other);
   await open(other);
-  chk('a masjid with no PIN set shows the PIN box', await pg.isVisible('#pinRow'));
-  await pg.click('#uTabL'); await pg.fill('#locPaste', '19.14321, 77.30123'); await pg.click('#uSave'); await pg.waitForTimeout(300);
-  chk('a location change without the PIN is refused (nothing sent)', puts.length === 1 && /PIN/.test(await pg.textContent('#uMsg')) && await pg.isVisible('#updBox'), { puts, msg: await pg.textContent('#uMsg') });
-  await pg.fill('#u-pin', TEST_PIN); await pg.click('#uSave'); await pg.waitForTimeout(300);
-  chk('another masjid cannot be changed with this PIN', puts.length === 1 && /PIN/.test(await pg.textContent('#uMsg')), { puts, msg: await pg.textContent('#uMsg') });
-  await pg.click('#updCancel'); await pg.waitForTimeout(100);
-  await open(TEST_PIN_KEY); await pg.click('#uTabL'); await pg.fill('#locPaste', '19.14321, 77.30123'); await pg.click('#uSave'); await pg.waitForTimeout(400);
-  chk('its own masjid: the location saves (the phone knows the PIN), times untouched', puts.length === 2 && puts[1] === 'location/' + TEST_PIN_KEY && store['location/' + TEST_PIN_KEY].lat === 19.14321, puts);
+  chk('another masjid shows the PIN box', await pg.isVisible('#pinRow'));
+  await pg.click('#uTabL'); await pg.fill('#locPaste', '19.2, 77.4'); await pg.fill('#u-pin', TEST_PIN); await save();
+  chk('another masjid cannot be changed with this PIN (nothing saved)', /Wrong PIN/.test(await pg.textContent('#uMsg')) && JSON.stringify(await EMU.owner('GET', '/masjid/' + other)) === JSON.stringify(otherBefore), await pg.textContent('#uMsg'));
+  for (let i = 0; i < 3; i++) { await pg.fill('#u-pin', '11111' + i); await save(); }
+  chk('the 4th wrong try: "1 try left today"', /Wrong PIN\. 1 try left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  await pg.fill('#u-pin', '111119'); await save();
+  chk('the 5th wrong try: no tries left today', /No tries left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  await pg.fill('#u-pin', '222222'); await save();
+  chk('a 6th try is not even checked: this phone waits until the same time tomorrow', /Too many wrong PINs on this phone\. Try again after/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  await pg.click('#updCancel');
 
-  // every masjid in the list must have a PIN in the code (a renamed masjid or area changes its key and would lose its PIN)
-  const src = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
-  const hashed = [...(/var PIN_HASH = \{([\s\S]*?)\n  \};/.exec(src) || [0, ''])[1].matchAll(/'([^']+)': '[0-9a-f]{64}'/g)].map(m => m[1]);
-  const pinPage = await ctx.newPage(); await pinPage.goto('http://localhost:8851/fb.html'); await pinPage.waitForTimeout(300);
-  const all = [];
-  for (const city of await pinPage.$$eval('#city option', os => os.map(o => o.value))) {
-    await pick(pinPage, 'city', city);
-    (await eachPage(pinPage, p => p.$$eval('#list [data-upd]', xs => xs.map(x => x.getAttribute('data-upd'))))).forEach(ks => all.push(...ks));
-  }
-  chk('every masjid in the list has a PIN in index.html, and no PIN is left over', all.length > 40 && all.every(k => hashed.includes(k)) && hashed.every(k => all.includes(k)), { n: all.length, missing: all.filter(k => !hashed.includes(k)), extra: hashed.filter(k => !all.includes(k)) });
+  // the admin gives the masjid a new PIN: the phone is asked again, and the new PIN works
+  await EMU.owner('PUT', '/pins/' + ILAHI, pinHash(ILAHI, '777777'));
+  await pg.fill('#q', 'ilahi'); await pg.waitForTimeout(300);
+  await open(ILAHI);
+  await setTime(pg, 'fajr', '05:50'); await save();
+  chk('after a new PIN: "the masjid PIN has changed", and the PIN box shows again', /PIN has changed/.test(await pg.textContent('#uMsg')) && await pg.isVisible('#pinRow'), await pg.textContent('#uMsg'));
+  await pg.fill('#u-pin', '777777'); await save();
+  chk('the new PIN saves', (await nz()).prayers.fajr.jamaats.j1 === '05:50' && !(await pg.isVisible('#updBox')));
+
+  // no PIN or PIN hash is in the site's code (they live only in the database, which nobody can read)
+  const src = fs.readFileSync(INDEX, 'utf8') + fs.readFileSync(require('path').join(__dirname, '..', 'admin.html'), 'utf8');
+  chk('no PIN hash in index.html or admin.html', !/\b[0-9a-f]{64}\b/.test(src));
   chk('no page errors', !pg.errs.length, pg.errs);
   console.log(ok + ' passed, ' + bad + ' failed');
-  await b.close(); srv.close && srv.close(); process.exit(bad ? 1 : 0);
-})();
+  await b.close(); srv.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

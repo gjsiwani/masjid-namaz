@@ -1,4 +1,4 @@
-/* Jamat Finder: aasmaan ke rang din bhar suraj ke saath (dono theme, har page). index.html aur har program page ise apne
+/* Jamat Finder: aasmaan ke rang din bhar suraj ke saath (dono theme, har page). index.html ise apne
    <style> ke theek baad, head mein load karte hain, taaki page pehli baar dikhne se pehle hi abhi ke rang mein ho.
 
    - Card, pattiyan, popup aur text hamesha apne saaf rang mein rehte hain: suraj nikalne se Maghrib tak din wale (halke),
@@ -9,13 +9,20 @@
      Rang neeche SKY mein hain; har theme ke raat aur din wale rang CSS jaise hi rakhein (test milata hai).
    - Raat ki taraf aasmaan itna gehra rehta hai ki halka text saaf padha jaaye, din ki taraf itna halka ki gehra text (WCAG AA).
    - Suraj nikalte aur Maghrib par page din / raat ke rang mein badalta hai; khule page par halke se fade hota hai.
-   - <script data-auto> wala page (program page) khud har minute rang badalta hai; index.html apni script se
+   - <script data-auto> wala page khud har minute rang badalta hai; index.html apni script se
      (JF_SKY.paint, shehar ke sahi waqt ke saath). */
 (function (doc) {
   'use strict';
   var root = doc.documentElement;
-  /* Shehar ki jagah [lat, lng], index.html ke CITY_CENTER jaisi (test dono ko milata hai). Na mile to Nanded. */
-  var CITY = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205], Palghar: [19.6967, 72.7699] };
+  /* Chune hue shehar ki jagah: index.html use database se le kar 'mjt-city-ll' mein rakhta hai ("19.1383,77.321"). Na ho to Nanded. */
+  var HOME = [19.1383, 77.3210];
+  function cityLL() {
+    try {
+      var ll = String(localStorage.getItem('mjt-city-ll') || '').split(','), lat = +ll[0], lng = +ll[1];
+      if (ll.length === 2 && lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98) return [lat, lng];   /* Bharat ke andar */
+    } catch (e) { /* Nanded */ }
+    return HOME;
+  }
   /* Har theme ka aasmaan. Qatar: [kab, upar, beech, neeche, roshni [r, g, b, alpha], taare 0-1]. Sirf [kab] = yahan se din ka aasmaan.
      dawn / dusk (raat ki taraf): kab = 0 Fajr / Isha (poori raat) se 1 suraj nikalna / Maghrib.
      morning: suraj nikalne ke kitne minute baad; evening: Maghrib se kitne minute pehle. Narangi sirf suraj nikalne aur doobne
@@ -83,7 +90,7 @@
     root.setAttribute('data-mode', v.day ? 'day' : 'night');
     ['--sky-1', '--sky-2', '--sky-3', '--sky-glow'].forEach(function (k, i) { if (v.sky) st.setProperty(k, v.sky[i]); else st.removeProperty(k); });
     st.setProperty('--night', v.night.toFixed(3));
-    if (!meta) return;   /* phone ke browser ki upar wali patti: page ke upar ka rang (program page: --sky ka pehla rang, warna --sky-1) */
+    if (!meta) return;   /* phone ke browser ki upar wali patti: page ke upar ka rang (page ka apna --sky ho to uska pehla rang, warna --sky-1) */
     var top = /#[0-9a-f]{6}/i.exec(getComputedStyle(root).getPropertyValue('--sky'));
     meta.setAttribute('content', top ? top[0].toLowerCase() : v.bar);
   }
@@ -122,13 +129,12 @@
     return out;
   }
   function paintNow() {   /* chune hue shehar ke aaj ke waqt se abhi ka aasmaan */
-    var c = CITY.Nanded, t = new Date(), n = new Date(t.getTime() + 330 * 6e4);
-    try { c = CITY[localStorage.getItem('mjt-city')] || c; } catch (e) { /* Nanded */ }
+    var c = cityLL(), t = new Date(), n = new Date(t.getTime() + 330 * 6e4);
     return paint(times(c[0], c[1], t), n.getUTCHours() * 60 + n.getUTCMinutes() + n.getUTCSeconds() / 60);
   }
 
   var me = doc.currentScript;
-  window.JF_SKY = { paint: paint, now: paintNow };   /* index.html: paint(waqt, abhi); program page: now() jab theme badle */
+  window.JF_SKY = { paint: paint, now: paintNow };   /* index.html: paint(waqt, abhi); data-auto wala page: now() jab theme badle */
   try { paintNow(); } catch (e) { /* purana browser: CSS ke din / raat ke rang */ }
   if (me && me.hasAttribute('data-auto')) (function loop() { setTimeout(function () { try { paintNow(); } catch (e) { /* agli baar */ } loop(); }, 60500 - Date.now() % 60000); })();
 })(document);

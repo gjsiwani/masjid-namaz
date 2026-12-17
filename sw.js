@@ -1,12 +1,12 @@
 /* Jamat Finder: service worker. Isse site app ki tarah install hoti hai aur bina internet ke bhi khulti hai.
-   - Page (index.html, program ke pages) aur app ka manifest: pehle internet se, taaki naye waqt (aur app ka naya naam /
+   - Page (index.html, admin.html) aur app ka manifest: pehle internet se, taaki naye waqt (aur app ka naya naam /
      icon) turant milein. Internet na ho (ya 4 second mein jawab na aaye) to pichhli saved copy.
-   - App ke icon ka address "?v=2" jaisa: icon badlein to yeh number badha dein (manifest, index.html, program pages aur
+   - App ke icon ka address "?v=2" jaisa: icon badlein to yeh number badha dein (manifest, index.html aur
      neeche CORE mein), taaki har phone nayi tasveer le, purani saved copy nahi.
    - Icons, posters, fonts aur sky.js (page ke rang): saved copy turant, aur peeche se nayi copy le kar save (agli baar ke liye).
    - Database (Firebase), map aur jagah ki search: hamesha internet se, kabhi save nahi hoti.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
-   index.html, posters aur program pages badalne par VERSION badhane ki zaroorat nahi. */
+   index.html aur posters badalne par VERSION badhane ki zaroorat nahi. */
 var VERSION = 'v5';   /* v5: sky.js (rang suraj ke saath). v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
 var CORE = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2'];
@@ -78,7 +78,7 @@ self.addEventListener('fetch', function (e) {
   /* baaki sab (database, map, jagah ki search): browser khud internet se */
 });
 
-/* Page batata hai kaun si files kaam ki hain (posters, program pages, fonts): jo save nahi, unhe abhi save kar lo */
+/* Page batata hai kaun si files kaam ki hain (posters, fonts): jo save nahi, unhe abhi save kar lo */
 self.addEventListener('message', function (e) {
   var d = e.data || {};
   if (d.type !== 'save' || !Array.isArray(d.urls)) return;

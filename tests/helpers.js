@@ -1,8 +1,10 @@
-// Shared paths and a small local server for the Playwright scripts in this folder.
+// Shared paths, a small local server and a stand-in for the database, for the Playwright scripts in this folder.
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const crypto = require('crypto');
 const { pathToFileURL } = require('url');
+const { LIVE_DB } = require('./emu');
 
 const ROOT = path.join(__dirname, '..');
 const INDEX = path.join(ROOT, 'index.html');
@@ -10,40 +12,41 @@ const PAGE_URL = pathToFileURL(INDEX).href;
 const STUB = path.join(__dirname, 'leaflet-stub.js');
 const out = name => path.join(__dirname, 'output', name);   // screenshots (git ignored)
 
-// index.html as served to the tests. Leaflet's integrity hashes are removed so the
-// stub served in place of unpkg can load. fb.html is the same page with FIREBASE_URL set.
-const crypto = require('crypto');
-const TEST_PIN_KEY = 'masjid-e-ilahi-hyder-bagh-degloor-naka', TEST_PIN = '123456';
-// mode: false = no shared database; true = database on, PIN check off; 'pin' = database on, PIN check on
-// (only Masjid-E-Ilahi has a PIN there, 123456).
-function pageHtml(mode) {
+// The data the tests use: today's data in the database's collections (cities, masjid, namaz, programs, ...)
+const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'db.json'), 'utf8'));
+const data = () => JSON.parse(JSON.stringify(DATA));   // a fresh copy, to change in one test
+const CITY = {};   // CITY.Mumbra = that city's id
+Object.keys(DATA.cities).forEach(id => { CITY[DATA.cities[id].name] = id; });
+const masjidId = (name, city) => Object.keys(DATA.masjid).find(id => DATA.masjid[id].name === name && (!city || DATA.masjid[id].city === CITY[city]));
+const ILAHI = masjidId('Masjid-E-Ilahi', 'Nanded');   // the masjid the PIN tests use
+const TEST_PIN = '123456';
+const pinHash = (id, pin) => crypto.createHash('sha256').update(id + ':' + pin).digest('hex');   // as stored in /pins
+// Masjids with an exact location (map pin) in the data, in every city and in Nanded only
+const located = city => Object.keys(DATA.masjid).filter(id => { const m = DATA.masjid[id]; return m.status === 'active' && m.location && (!city || m.city === CITY[city]); }).length;
+const BUNDLED = located(), BUNDLED_NANDED = located('Nanded');
+
+// index.html as served to the tests. Leaflet's integrity hashes are removed so the stub served in place of unpkg can load.
+function pageHtml() {
   let html = fs.readFileSync(INDEX, 'utf8');
   const sri = /(css|js)\.integrity = '[^']*'; /g;
   if ((html.match(sri) || []).length !== 2) throw new Error('Leaflet integrity lines not found in index.html');
-  html = html.replace(sri, '');
-  const fbRe = /var FIREBASE_URL = '[^']*';/, pinRe = /var PIN_HASH = \{[\s\S]*?\n  \};/;
-  if (!fbRe.test(html)) throw new Error('FIREBASE_URL line not found in index.html');
-  if (!pinRe.test(html)) throw new Error('PIN_HASH block not found in index.html');
-  html = html.replace(fbRe, mode ? "var FIREBASE_URL = 'https://fb.example.com';" : "var FIREBASE_URL = '';");
-  const h = crypto.createHash('sha256').update(TEST_PIN_KEY + ':' + TEST_PIN).digest('hex');
-  html = html.replace(pinRe, mode === 'pin' ? "var PIN_HASH = { '" + TEST_PIN_KEY + "': '" + h + "' };" : 'var PIN_HASH = null;');
-  return html;
+  return html.replace(sri, '');
 }
 
 // Files the page links to, served as they are: icons, the app manifest and sky.js (the page colours)
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8' };
 
-// Serves / and /index.html (the page), /fb.html (the page with Firebase on), sky.js and the icon files.
+// Serves / and /index.html (the page), /admin (the admin page), sky.js and the icon and poster files.
 // No other script (so no service worker: these tests always see the page fresh).
 function serve(port) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
-    if (p === '/' || p === '/index.html' || p === '/fb.html' || p === '/pin.html') {
+    if (p === '/' || p === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(pageHtml(p === '/pin.html' ? 'pin' : p === '/fb.html'));
+      return res.end(pageHtml());
     }
     let file;
-    try { file = path.join(ROOT, decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
+    try { file = path.join(ROOT, p === '/admin' ? 'admin.html' : decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
     const type = p === '/sky.js' ? 'text/javascript; charset=utf-8' : TYPES[path.extname(file)];
     if (!type || !file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': type });
@@ -52,20 +55,57 @@ function serve(port) {
   return new Promise(resolve => srv.listen(port, () => resolve(srv)));
 }
 
-// A fake shared database for fb.html: reads return nothing, writes succeed.
-// Use it as: context.route('https://fb.example.com/**', fbMock)
-function fbMock(route) {
-  const h = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
-  const m = route.request().method();
-  if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
-  return route.fulfill({ headers: h, contentType: 'application/json', body: m === 'PUT' ? route.request().postData() : 'null' });
+// A stand-in for the database: answers the page's requests to the live database from memory (the data above, or a test's
+// own copy), the way Firebase does: /<collection>.json, ?orderBy="updatedAt"&startAt=<n> (rows changed since then) and
+// ?shallow=true. By default saving and signing in are refused. With { writes: true } every save is accepted (no rules: a PIN
+// is always right) and kept in memory, with Firebase's server time filled in, and signing in gives a test ID: for checks of
+// what the page does around a save. The rules themselves are tested on the emulator (trules.js, tpin.js).
+// Returns { db, gets, writes }: the data, the paths read and the saves made so far ([method, path, body]).
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
+async function dbMock(ctx, d, opts) {
+  const db = d || data(), gets = [], writes = [], open = !!(opts && opts.writes);
+  const parts = p => p.replace(/\.json$/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const at = path => { let v = db; for (const k of parts(path)) v = v && typeof v === 'object' ? v[k] : undefined; return v; };
+  const sv = v => v && typeof v === 'object' ? (v['.sv'] === 'timestamp' ? Date.now() : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sv(x)]))) : v;
+  const put = (path, v) => {
+    const ks = parts(path); let o = db;
+    if (!ks.length) { Object.keys(db).forEach(k => delete db[k]); Object.assign(db, v || {}); return; }
+    for (const k of ks.slice(0, -1)) o = o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+    if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
+  };
+  await ctx.route(LIVE_DB + '/**', route => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const json = (body, status) => route.fulfill({ status: status || 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body === undefined ? null : body) });
+    if (m !== 'GET') {
+      if (!open) return json({ error: 'Permission denied' }, 401);
+      const body = sv(JSON.parse(req.postData() || 'null'));
+      writes.push([m, u.pathname.replace(/\.json$/, ''), body]);
+      if (m === 'PATCH') Object.keys(body).forEach(k => put(u.pathname.replace(/\.json$/, '') + '/' + k, body[k]));
+      else put(u.pathname, m === 'DELETE' ? null : body);
+      return json(body);
+    }
+    gets.push(u.pathname + u.search);
+    let v = at(u.pathname);
+    if (v && typeof v === 'object' && u.searchParams.get('orderBy') === '"updatedAt"' && u.searchParams.has('startAt')) {
+      const from = Number(u.searchParams.get('startAt'));
+      v = Object.fromEntries(Object.entries(v).filter(([, r]) => r && r.updatedAt >= from));
+    }
+    if (v && typeof v === 'object' && u.searchParams.get('shallow') === 'true') v = Object.fromEntries(Object.keys(v).map(k => [k, true]));
+    return json(v);
+  });
+  const auth = route => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const send = (body, status) => route.fulfill({ status: status || 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(body) });
+    if (!open) return send({ error: { message: 'NOT_IN_TESTS' } }, 400);
+    return /securetoken/.test(req.url()) ? send({ user_id: 'test-uid', id_token: 'test-token', refresh_token: 'test-refresh', expires_in: '3600' })
+      : send({ localId: 'test-uid', idToken: 'test-token', refreshToken: 'test-refresh', expiresIn: '3600' });
+  };
+  await ctx.route('https://identitytoolkit.googleapis.com/**', auth);
+  await ctx.route('https://securetoken.googleapis.com/**', auth);
+  return { db, gets, writes };
 }
-
-// Masjids that have lat/lng written in index.html itself (the tests assume the rest have none).
-const SRC = fs.readFileSync(INDEX, 'utf8');
-const located = s => (s.match(/^\s+lat: \d/gm) || []).length;
-const BUNDLED = located(SRC);   // masjids with a location in the code, all cities
-const BUNDLED_NANDED = located(SRC.slice(SRC.indexOf("C('Nanded'"), SRC.indexOf("C('Mumbra'")));   // the same, Nanded only (these tests run in Nanded)
 
 // The list shows a few masjids at a time. Runs fn(pg) on each page, first to last, returns what each
 // call gave, and leaves the list on its first page again.
@@ -81,18 +121,20 @@ async function eachPage(pg, fn) {
 }
 
 // The page's own dropdowns (city, sort, area, Programs city): the real <select> is hidden, so pick the way a
-// person does: tap the button, then the choice. value = the option value in the hidden <select>.
+// person does: tap the button, then the choice. value = the option value in the hidden <select> (a city's name works too).
 async function pick(pg, id, value) {
+  if ((id === 'city' || id === 'pvCity') && CITY[value]) value = CITY[value];
   await pg.click(`#${id}Pick`);
   await pg.click(`#pickList [data-v="${value}"]`);
   await pg.waitForTimeout(150);
 }
 
-// The update form's time picker: set a jamat ('fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'jumuah2') to "HH:MM" (24 h)
-// or '-' (not known) by tapping: hour, the 5-minute step, then +1 minute as needed, then Done.
+// The forms' time picker: set a time to "HH:MM" (24 h) or '-' (not known) by tapping: hour, the 5-minute step, then +1 minute
+// as needed, then Done. key: 'fajr', 'zuhr', 'asr', 'isha', 'jumuah' (the 1st jamat on the Update form), 'jumuah2' (its 2nd),
+// or a full key like 'u:isha.j2', 'u:fajr.azan', 'a:zuhr.j1' (Add a masjid), 'p:prog.start' (Add a programme).
 async function setTime(pg, key, v) {
-  const pop = `#tpp-${key}`;
-  await pg.click(`#u-${key}`);
+  const k = key.includes(':') ? key : 'u:' + (key === 'jumuah2' ? 'jumuah.j2' : key + '.j1'), pop = '.tp-pop:not([hidden])';
+  await pg.click(`.tc[data-tk="${k}"]`);
   if (v === '-') await pg.click(`${pop} .tp-none`);
   else {
     const [h, m] = v.split(':').map(Number), m5 = m - m % 5;
@@ -103,4 +145,9 @@ async function setTime(pg, key, v) {
   await pg.click(`${pop} .tp-done`);
 }
 
-module.exports = { TEST_PIN_KEY, TEST_PIN, ROOT, INDEX, PAGE_URL, STUB, out, serve, fbMock, BUNDLED, BUNDLED_NANDED, eachPage, pick, setTime };
+// Waits until the page has its data and shows the masjid list (or the Programs view)
+async function ready(pg) {
+  await pg.waitForFunction(() => { const b = document.getElementById('bootLoad'); return b && b.hidden && document.querySelector('#list .card, #pvList .pc, #empty:not([hidden])'); }, null, { timeout: 15000 });
+}
+
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, serve, dbMock, eachPage, pick, setTime, ready };

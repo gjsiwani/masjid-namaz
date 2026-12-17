@@ -2,16 +2,20 @@
 // own city), #m-<masjid> opens that masjid's card. The Share button on a masjid card shares that masjid's jamat times
 // with its link; the Share button on a programme shares the programme with its own link.
 const { chromium } = require('playwright');
-const { serve, fbMock } = require('./helpers');
+const { serve, dbMock, ready, data, CITY, masjidId } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8798, BASE = `http://localhost:${PORT}/`;
 const NOW = '2026-12-14T11:00:00+05:30';
-const FIXED = "  var PROGRAMS = [\n" +
-  "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-17', time: 'After Isha, 7:30 PM', note: 'Remembrance of Allah.' },\n" +
-  "    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Old Jalsa', date: '2026-12-01', time: 'After Isha', note: 'Already over.' },\n" +
-  "    { venue: 'E-206 Ammar Colony', venueArea: 'Near Ayaz Bungalow, Rashid Compound', city: 'Mumbra', title: 'Bazme Chishtiya', date: '2026-12-15', time: 'After Isha, 8:45 PM', note: 'Khatm-e-Khwajgaan.', image: 'posters/halqa-zikr-e-ilahi.jpg' },\n" +
-  "    { venue: 'E-206 Ammar Colony', venueArea: 'Rashid Compound', city: 'Mumbra', title: 'Second the same day', date: '2026-12-15', time: 'After Isha' }\n  ];";
-const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s\S]*?\n  \];/, () => FIXED);
+// The programmes these checks use (the real ones only in part 7), with known ids: a link is #p-<id>
+const P = { halqa: 'aaaaaaaa-0001-4000-8000-000000000001', old: 'aaaaaaaa-0002-4000-8000-000000000002', bazme: 'aaaaaaaa-0003-4000-8000-000000000003', second: 'aaaaaaaa-0004-4000-8000-000000000004' };
+const row = o => Object.assign({ status: 'scheduled', createdAt: 1764547200000, updatedAt: 1764547200000 }, o);
+const FIXED = data();
+FIXED.programs = {
+  [P.halqa]: row({ masjid: masjidId('Masjid-E-Ilahi', 'Nanded'), city: CITY.Nanded, title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-17', afterPrayer: 'isha', startTime: '19:30', note: 'Remembrance of Allah.' }),
+  [P.old]: row({ masjid: masjidId('Masjid-E-Ilahi', 'Nanded'), city: CITY.Nanded, title: 'Old Jalsa', date: '2026-12-01', afterPrayer: 'isha', note: 'Already over.' }),
+  [P.bazme]: row({ venue: { name: 'E-206 Ammar Colony', area: 'Near Ayaz Bungalow, Rashid Compound' }, city: CITY.Mumbra, title: 'Bazme Chishtiya', date: '2026-12-15', afterPrayer: 'isha', startTime: '20:45', note: 'Khatm-e-Khwajgaan.', posters: { p1: { path: 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' } } }),
+  [P.second]: row({ venue: { name: 'E-206 Ammar Colony', area: 'Rashid Compound' }, city: CITY.Mumbra, title: 'Second the same day', date: '2026-12-15', afterPrayer: 'isha' })
+};
 (async () => {
   const srv = await serve(PORT); const b = await chromium.launch();
   async function run(opts = {}) {
@@ -20,13 +24,12 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
       try { localStorage.setItem('mjt-lang', o.lang); localStorage.setItem('mjt-city', o.city); } catch (e) {}
       window.__opened = []; window.open = u => { window.__opened.push(String(u)); return null; };
       try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); } catch (e) {}
-    }, { lang: opts.lang || 'en', city: opts.city || 'Nanded' });
-    if (opts.db) await ctx.route('https://fb.example.com/**', fbMock);
-    await ctx.route(BASE, async route => { const r = await route.fetch(); route.fulfill({ response: r, body: pin(await r.text(), opts.real) }); });
+    }, { lang: opts.lang || 'en', city: CITY[opts.city || 'Nanded'] });
+    await dbMock(ctx, opts.real ? undefined : FIXED);
     const pg = await ctx.newPage(); pg.errs = [];
     pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(NOW) });
-    await pg.goto(BASE + (opts.db ? 'fb.html' : '') + (opts.hash || '')); await pg.waitForTimeout(opts.wait || 1000);
+    await pg.goto(BASE + (opts.hash || '')); await ready(pg); await pg.waitForTimeout(opts.wait || 900);
     return pg;
   }
   const state = pg => pg.evaluate(() => ({
@@ -39,18 +42,18 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   let pg, st;
 
   // 1. a programme link opens that programme, in its own city (the visitor's saved city is Nanded)
-  pg = await run({ hash: '#p-mumbra-2026-12-15-e-206-ammar-colony', city: 'Nanded' }); st = await state(pg);
+  pg = await run({ hash: '#p-' + P.bazme, city: 'Nanded' }); st = await state(pg);
   chk('programme link opens the Programs tab', st.progs && !st.namaz, st);
-  chk('programme link switches to the programme\'s city', st.city === 'Mumbra', st.city);
+  chk('programme link switches to the programme\'s city', st.city === CITY.Mumbra, st.city);
   chk('programme link highlights that programme', st.flashProg.length === 1 && st.flashProg[0] === 'Bazme Chishtiya', st.flashProg);
   chk('programme link: no errors', pg.errs.length === 0, pg.errs);
   // two programmes at one place on one day get different links
-  pg = await run({ hash: '#p-mumbra-2026-12-15-e-206-ammar-colony-2', city: 'Nanded' }); st = await state(pg);
+  pg = await run({ hash: '#p-' + P.second, city: 'Nanded' }); st = await state(pg);
   chk('second programme at the same place and day has its own link', st.flashProg.length === 1 && st.flashProg[0] === 'Second the same day', st.flashProg);
 
   // 2. a programme that is already over: Programs tab of its city and a short message
-  pg = await run({ hash: '#p-nanded-2026-12-01-masjid-e-ilahi', city: 'Mumbra' }); st = await state(pg);
-  chk('past programme link opens the Programs tab in its city', st.progs && st.city === 'Nanded', st);
+  pg = await run({ hash: '#p-' + P.old, city: 'Mumbra' }); st = await state(pg);
+  chk('past programme link opens the Programs tab in its city', st.progs && st.city === CITY.Nanded, st);
   chk('past programme link says it is over', /already taken place/.test(st.toast), st.toast);
   pg = await run({ hash: '#p-no-such-programme' }); st = await state(pg);
   chk('unknown programme link opens the Programs tab without errors', st.progs && pg.errs.length === 0, [st, pg.errs]);
@@ -59,7 +62,7 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   pg = await run({ city: 'Mumbra' });
   const mk = await pg.evaluate(() => { const c = document.querySelectorAll('.card')[1]; return { key: c.getAttribute('data-key'), name: c.querySelector('h2').textContent }; });
   pg = await run({ hash: '#m-' + mk.key, city: 'Nanded' }); st = await state(pg);
-  chk('masjid link opens the Namaz tab in the masjid\'s city', st.namaz && !st.progs && st.city === 'Mumbra', st);
+  chk('masjid link opens the Namaz tab in the masjid\'s city', st.namaz && !st.progs && st.city === CITY.Mumbra, st);
   chk('masjid link highlights that masjid\'s card', st.flashCard.length === 1 && st.flashCard[0] === mk.key, [st.flashCard, mk.key]);
   pg = await run({ hash: '#m-no-such-masjid' }); st = await state(pg);
   chk('unknown masjid link opens the Namaz tab without errors', st.namaz && pg.errs.length === 0, [st, pg.errs]);
@@ -67,16 +70,16 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   // 4. a link pasted while the site is already open
   pg = await run({ city: 'Nanded' });
   await pg.evaluate(k => { location.hash = '#m-' + k; }, mk.key); await pg.waitForTimeout(900); st = await state(pg);
-  chk('link opened inside a running page: right city and card', st.city === 'Mumbra' && st.flashCard[0] === mk.key, st);
-  await pg.evaluate(() => { location.hash = '#p-mumbra-2026-12-15-e-206-ammar-colony'; }); await pg.waitForTimeout(900); st = await state(pg);
+  chk('link opened inside a running page: right city and card', st.city === CITY.Mumbra && st.flashCard[0] === mk.key, st);
+  await pg.evaluate(id => { location.hash = '#p-' + id; }, P.bazme); await pg.waitForTimeout(900); st = await state(pg);
   chk('link opened inside a running page: programme', st.progs && st.flashProg[0] === 'Bazme Chishtiya', st);
 
   // 5. Share on a programme: its own link at the end
   pg = await run({ hash: '#programs', city: 'Mumbra' });
-  await pg.click('.pc[data-prog="2"] .btn.share'); await pg.waitForTimeout(200);
+  await pg.locator('.pc', { hasText: 'Bazme Chishtiya' }).locator('.btn.share').click(); await pg.waitForTimeout(200);
   let o = await opened(pg), txt = o[0] ? decodeURIComponent(o[0].split('text=')[1] || '') : '';
   chk('programme Share opens WhatsApp with the programme', /wa\.me/.test(o[0] || '') && /Bazme Chishtiya/.test(txt), o);
-  chk('programme Share ends with the programme\'s own link', txt.trim().endsWith('https://jamatfinder.com/#p-mumbra-2026-12-15-e-206-ammar-colony'), txt);
+  chk('programme Share ends with the programme\'s own link', txt.trim().endsWith('https://jamatfinder.com/#p-' + P.bazme), txt);
 
   // 6. Share on a masjid card: that masjid's jamat times + its link
   pg = await run({ city: 'Mumbra' });
@@ -109,18 +112,18 @@ const pin = (html, real) => real ? html : html.replace(/  var PROGRAMS = \[\n[\s
   let allOpen = true, bad1 = [];
   for (const l of links.slice(0, 8)) {
     pg = await run({ real: true, hash: l.hash, city: l.city === 'Nanded' ? 'Mumbra' : 'Nanded' }); st = await state(pg);
-    if (!(st.progs && st.city === l.city && st.flashProg.length === 1)) { allOpen = false; bad1.push([l.hash, st]); }
+    if (!(st.progs && st.city === CITY[l.city] && st.flashProg.length === 1)) { allOpen = false; bad1.push([l.hash, st]); }
   }
   chk('real programme links open their programme in the right city', allOpen, bad1);
 
-  // 8. layout: Share and Update sit side by side on a normal phone (on a 320 px phone they may wrap), nothing overflows (320 px and 400 px, with and without the update button)
-  for (const w of [320, 400]) for (const db of [false, true]) {
-    pg = await run({ w, db, city: 'Nanded' });
+  // 8. layout: Share and Update sit side by side on a normal phone (on a 320 px phone they may wrap), nothing overflows (320 px and 400 px)
+  for (const w of [320, 400]) {
+    pg = await run({ w, city: 'Nanded' });
     const r = await pg.evaluate(() => {
       const c = document.querySelector('.card'), s = c.querySelector('.btn.mshare').getBoundingClientRect(), u = c.querySelector('.btn.tedit'), ur = u && u.getBoundingClientRect(), cr = c.getBoundingClientRect();
-      return { over: document.documentElement.scrollWidth > innerWidth, sIn: s.left >= cr.left - 1 && s.right <= cr.right + 1 && s.width > 60, sameRow: !ur || innerWidth < 400 || Math.abs(ur.top - s.top) < 4, uIn: !ur || (ur.left >= cr.left - 1 && ur.right <= cr.right + 1) };
+      return { u: !!u, over: document.documentElement.scrollWidth > innerWidth, sIn: s.left >= cr.left - 1 && s.right <= cr.right + 1 && s.width > 60, sameRow: !ur || innerWidth < 400 || Math.abs(ur.top - s.top) < 4, uIn: !ur || (ur.left >= cr.left - 1 && ur.right <= cr.right + 1) };
     });
-    chk(`card buttons fit at ${w}px ${db ? 'with' : 'without'} the update button`, !r.over && r.sIn && r.sameRow && r.uIn, r);
+    chk(`card buttons fit at ${w}px, with the Update button`, !r.over && r.sIn && r.sameRow && r.uIn && r.u, r);
   }
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

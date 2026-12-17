@@ -1734,6 +1734,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 </header>
 
 <main class="wrap page">
+  <div class="boot-load" id="bootLoad" role="status" hidden>
+    <span class="bl-spin" aria-hidden="true"></span>
+    <p id="bootTxt">Loading masjids...</p>
+    <button type="button" class="ghost" id="bootRetry" data-i="retry" hidden>Try again</button>
+  </div>
   <section class="view" id="viewNamaz" aria-label="Namaz" data-al="tabNamaz">
   <div class="top-grid">
   <div class="hero">
@@ -1895,53 +1900,112 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 </nav>
 
   <div class="overlay" id="updBox" role="dialog" aria-modal="true" aria-labelledby="updTitle" hidden>
-    <form class="dialog" id="updForm" autocomplete="off" novalidate>
-      <h2 id="updTitle" data-i="updTitle">Masjid Update Karo</h2>
+    <form class="dialog dlg-form" id="updForm" autocomplete="off" novalidate>
+      <h2 id="updTitle" data-i="updTitle">Update masjid</h2>
       <p class="loc-name" id="uName" dir="auto"></p>
-      <div class="u-tabs" role="tablist" aria-labelledby="updTitle">
-        <button type="button" class="u-tab" role="tab" id="uTabT" aria-controls="uPaneT" aria-selected="true" data-i="uTimes">Waqt</button>
+      <div class="u-tabs four" role="tablist" aria-labelledby="updTitle" id="uTabs">
+        <button type="button" class="u-tab" role="tab" id="uTabT" aria-controls="uPaneT" aria-selected="true" data-i="uTimes">Times</button>
+        <button type="button" class="u-tab" role="tab" id="uTabS" aria-controls="uPaneS" aria-selected="false" tabindex="-1" data-i="uSpecial">Ramzan &amp; Eid</button>
         <button type="button" class="u-tab" role="tab" id="uTabL" aria-controls="uPaneL" aria-selected="false" tabindex="-1" data-i="uLoc">Location</button>
+        <button type="button" class="u-tab" role="tab" id="uTabD" aria-controls="uPaneD" aria-selected="false" tabindex="-1" data-i="uDetails">Details</button>
       </div>
       <div class="u-pane" id="uPaneT" role="tabpanel" aria-labelledby="uTabT">
-      <div class="tps" id="uTimes">
-        <div class="tp" data-k="fajr"><div class="tp-row"><span class="tp-lbl" id="tpl-fajr" data-i="p_fajr">Fajr</span><button type="button" class="tp-btn" id="u-fajr" aria-labelledby="tpl-fajr u-fajr" aria-expanded="false" aria-controls="tpp-fajr"></button></div><div class="tp-pop" id="tpp-fajr" role="group" aria-labelledby="tpl-fajr" hidden></div></div>
-        <div class="tp" data-k="zuhr"><div class="tp-row"><span class="tp-lbl" id="tpl-zuhr" data-i="p_zuhr">Zuhr</span><button type="button" class="tp-btn" id="u-zuhr" aria-labelledby="tpl-zuhr u-zuhr" aria-expanded="false" aria-controls="tpp-zuhr"></button></div><div class="tp-pop" id="tpp-zuhr" role="group" aria-labelledby="tpl-zuhr" hidden></div></div>
-        <div class="tp" data-k="asr"><div class="tp-row"><span class="tp-lbl" id="tpl-asr" data-i="p_asr">Asr</span><button type="button" class="tp-btn" id="u-asr" aria-labelledby="tpl-asr u-asr" aria-expanded="false" aria-controls="tpp-asr"></button></div><div class="tp-pop" id="tpp-asr" role="group" aria-labelledby="tpl-asr" hidden></div></div>
-        <div class="tp" data-k="isha"><div class="tp-row"><span class="tp-lbl" id="tpl-isha" data-i="p_isha">Isha</span><button type="button" class="tp-btn" id="u-isha" aria-labelledby="tpl-isha u-isha" aria-expanded="false" aria-controls="tpp-isha"></button></div><div class="tp-pop" id="tpp-isha" role="group" aria-labelledby="tpl-isha" hidden></div></div>
-        <div class="tp" data-k="jumuah"><div class="tp-row"><span class="tp-lbl" id="tpl-jumuah" data-i="j1">Jumuah (1st Jamat)</span><button type="button" class="tp-btn" id="u-jumuah" aria-labelledby="tpl-jumuah u-jumuah" aria-expanded="false" aria-controls="tpp-jumuah"></button></div><div class="tp-pop" id="tpp-jumuah" role="group" aria-labelledby="tpl-jumuah" hidden></div></div>
-        <div class="tp" data-k="jumuah2"><div class="tp-row"><span class="tp-lbl" id="tpl-jumuah2" data-i="j2">Jumuah (2nd Jamat)</span><button type="button" class="tp-btn" id="u-jumuah2" aria-labelledby="tpl-jumuah2 u-jumuah2" aria-expanded="false" aria-controls="tpp-jumuah2"></button></div><div class="tp-pop" id="tpp-jumuah2" role="group" aria-labelledby="tpl-jumuah2" hidden></div></div>
+        <div class="tgrid" id="uTimes"></div>
+        <p class="hint" data-i="hint">Tap a time to change it.</p>
       </div>
-      <p class="hint" data-i="hint">Badalne ke liye waqt par tap karein.</p>
+      <div class="u-pane" id="uPaneS" role="tabpanel" aria-labelledby="uTabS" hidden>
+        <p class="hint" data-i="spHint">Times that change for some days, like Ramzan or Eid. They show on the masjid card from a week before.</p>
+        <div class="sp-eds" id="uSpList"></div>
+        <div class="sp-new" id="uSpNew">
+          <p class="f-h" data-i="spAddH">Add special times</p>
+          <div class="chips-row" role="group" aria-labelledby="uSpNew">
+            <button type="button" class="opt-chip" data-sp-add="ramzan" data-i="sp_ramzan">Ramzan</button>
+            <button type="button" class="opt-chip" data-sp-add="eidUlFitr" data-i="sp_eidUlFitr">Eid-ul-Fitr</button>
+            <button type="button" class="opt-chip" data-sp-add="eidUlAdha" data-i="sp_eidUlAdha">Eid-ul-Adha</button>
+            <button type="button" class="opt-chip" data-sp-add="other" data-i="sp_other">Other</button>
+          </div>
+        </div>
+        <div class="sp-ed" id="uSpEd" hidden></div>
       </div>
       <div class="u-pane" id="uPaneL" role="tabpanel" aria-labelledby="uTabL" hidden>
-        <label for="u-area" data-i="areaLbl2">Area / Location</label>
-        <input id="u-area" type="text" placeholder="Jaise: Laxmi Nagar" data-ph="areaPh" autocomplete="off" maxlength="80">
+        <div class="f-grid">
+          <div class="f-field f-wide"><label for="u-area" data-i="areaLbl2">Area / Location</label><input id="u-area" type="text" placeholder="Example: Laxmi Nagar" data-ph="areaPh" autocomplete="off" maxlength="150" required></div>
+          <div class="f-field f-wide"><label for="u-address"><span data-i="addressLbl">Full address</span> <span class="opt" data-i="optional">(optional)</span></label><input id="u-address" type="text" autocomplete="off" maxlength="300"></div>
+          <div class="f-field f-wide"><label for="u-landmark"><span data-i="landmarkLbl">Landmark</span> <span class="opt" data-i="optional">(optional)</span></label><input id="u-landmark" type="text" placeholder="Example: Near the bus stand" data-ph="landmarkPh" autocomplete="off" maxlength="150"></div>
+        </div>
+        <div id="locHome">
+        <div id="locTools">
+        <p class="f-h" data-i="pinH">Map pin</p>
         <p class="loc-cur" id="locCurrent"></p>
-        <button class="ghost" type="button" id="locGpsBtn" data-i="locGps">Main masjid mein hoon: meri location lo</button>
+        <button class="ghost" type="button" id="locGpsBtn" data-i="locGps">I am at the masjid: use my location</button>
         <p class="hint" data-i="locGpsHint"></p>
         <div id="mapTools" hidden>
-          <label for="mapQ" data-i="mapSearchPh">Map par jagah dhoondho</label>
+          <label for="mapQ" data-i="mapSearchPh">Find a place on the map</label>
           <div class="map-search">
             <input id="mapQ" type="text" placeholder="" data-ph="mapSearchEg" autocomplete="off" enterkeyhint="search">
-            <button class="ghost" type="button" id="mapGo" data-i="mapSearchBtn">Dhoondho</button>
+            <button class="ghost" type="button" id="mapGo" data-i="mapSearchBtn">Search</button>
           </div>
           <ul class="map-res" id="mapRes"></ul>
           <div class="map-box"><div id="locMap" role="application" aria-label="Map" data-al="mapAria"></div></div>
-          <button class="ghost map-find" type="button" id="mapFind" data-i="mapFind">Is area ki masjid dikhao</button>
+          <button class="ghost map-find" type="button" id="mapFind" data-i="mapFind">Show masjids in this area</button>
         </div>
         <p class="hint" id="mapHint" role="status"></p>
-        <label for="locPaste" data-i="locPaste">Ya link paste karein</label>
+        <label for="locPaste" data-i="locPaste">Or paste a link</label>
         <input id="locPaste" type="text" placeholder="19.1383, 77.3210" autocomplete="off" inputmode="text">
         <p class="hint" data-i="locPasteHint"></p>
         <div class="loc-res" id="locRes" role="status" hidden></div>
-        <a class="ghost loc-check" id="locCheck" target="_blank" rel="noopener" hidden data-i="locCheck">Maps mein check karo</a>
+        <a class="ghost loc-check" id="locCheck" target="_blank" rel="noopener" hidden data-i="locCheck">Check on Maps</a>
         <div class="err" id="locMsg" role="alert"></div>
+        </div>
+        </div>
       </div>
-      <div id="pinRow"><label for="u-pin" data-i="pinLbl">Masjid ka PIN</label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
-      <div class="err" id="uMsg" role="alert"></div>
-      <div class="btn-row">
-        <button class="save" type="submit" id="uSave" data-i="save">Save Karo</button>
-        <button class="ghost" type="button" id="updCancel" data-i="close">Band Karo</button>
+      <div class="u-pane" id="uPaneD" role="tabpanel" aria-labelledby="uTabD" hidden>
+        <div class="f-sec">
+          <p class="f-h" data-i="aboutH">About the masjid</p>
+          <div class="f-grid">
+            <div class="f-field"><label for="u-name" data-i="nameLbl">Masjid name</label><input id="u-name" type="text" autocomplete="off" maxlength="100" required></div>
+            <div class="f-field"><label for="u-imam"><span data-i="imam">Imam</span> <span class="opt" data-i="optional">(optional)</span></label><input id="u-imam" type="text" autocomplete="off" maxlength="100"></div>
+          </div>
+        </div>
+        <div class="f-sec">
+          <p class="f-h" data-i="hoursH">Open hours</p>
+          <div class="tgrid" id="uHours"></div>
+          <label for="u-hnote"><span data-i="hoursNote">Note on open hours</span> <span class="opt" data-i="optional">(optional)</span></label>
+          <input id="u-hnote" type="text" placeholder="Example: Closed between Zuhr and Asr" data-ph="hoursNotePh" autocomplete="off" maxlength="150">
+        </div>
+        <div class="f-sec">
+          <p class="f-h" id="uFacH" data-i="fac">Facilities</p>
+          <div class="chips-row" id="uFac" role="group" aria-labelledby="uFacH"></div>
+        </div>
+        <div class="f-sec">
+          <p class="f-h" data-i="contactsH">Contact numbers</p>
+          <p class="hint" data-i="contactsHint">Anyone can see these. Add a number only if its owner agrees.</p>
+          <div class="ct-list" id="uContacts"></div>
+          <button type="button" class="ghost add-row" id="uAddContact" data-i="addContact">+ Add a contact</button>
+        </div>
+        <details class="f-more">
+          <summary data-i="namesH">Name in other scripts</summary>
+          <div class="f-grid">
+            <div class="f-field"><label for="u-name-ur" data-i="nameUr">In Urdu</label><input id="u-name-ur" type="text" dir="rtl" lang="ur" autocomplete="off" maxlength="150"></div>
+            <div class="f-field"><label for="u-name-gu" data-i="nameGu">In Gujarati</label><input id="u-name-gu" type="text" lang="gu" autocomplete="off" maxlength="150"></div>
+            <div class="f-field"><label for="u-name-hi" data-i="nameHi">In Hindi</label><input id="u-name-hi" type="text" lang="hi" autocomplete="off" maxlength="150"></div>
+          </div>
+        </details>
+        <details class="f-more danger" id="uRemove">
+          <summary data-i="removeH">Remove this masjid</summary>
+          <p class="hint" data-i="removeHint">Closed or a duplicate? Send a request. An admin will check it before the masjid is removed.</p>
+          <label for="u-reason" data-i="reasonLbl">Why should it be removed?</label>
+          <input id="u-reason" type="text" autocomplete="off" maxlength="300">
+          <button type="button" class="ghost" id="uRemoveSend" data-i="removeSend">Send removal request</button>
+        </details>
+      </div>
+      <div class="df-foot">
+        <div id="pinRow"><label for="u-pin" data-i="pinLbl">Masjid PIN</label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
+        <div class="err" id="uMsg" role="alert"></div>
+        <div class="btn-row two">
+          <button class="ghost" type="button" id="updCancel" data-i="close">Close</button>
+          <button class="save" type="submit" id="uSave" data-i="save">Save</button>
+        </div>
       </div>
     </form>
   </div>
@@ -2052,54 +2116,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   'use strict';
 
   /* =====================================================================
-     MASJID DIRECTORY - saara data yahin hai. Har SHEHAR ka apna block hai.
-
-     NAYA SHEHAR jodna = neeche ke Mumbra wale block ko copy karke paste karein,
-     shehar ka naam badlein, aur masjid ki list apni bharein. Baaki code ko haath nahi lagana:
-
-       C('Shehar Ka Naam', 'Shehar, Zila (maps ke liye)', [
-         M('Masjid Ka Naam', 'Area', { ... }),
-         ...
-       ]);
-
-     NAYI MASJID jodna = apne shehar ke block mein neeche jaisi entry jodein. Jo cheez pata ho
-     sirf wahi likhein: jo nahi likha, woh card par nahi dikhta (koi dummy ya placeholder nahi).
-     Jo waqt na likha ho, us namaz ki jagah card par "Confirm Karein" dikhta hai (Maghrib apne aap aata hai, neeche dekhein).
-
-       M('Naam', 'Area', {
-         times:      ['06:05', '13:30', '16:30', '19:30', '13:30'],   // Fajr, Zuhr, Asr, Isha, Jumuah (Maghrib nahi likhte, neeche dekhein)
-         extras:     [['Zuhr Azan', '1:15 PM'], ['Isha Azan', '7:45 PM']],      // masjid ki azan ke waqt
-         contact:    '98xxxxxxxx',
-         imam:       'Imam Ka Naam',
-         facilities: ['Wudu Khana', 'Parking'],
-         map:        'https://www.google.com/maps/...',                          // khali = naam se search
-         updated:    '2026-11-26'                                               // kis din ka data hai (saal-mahina-din)
-       }),
-
-     WAQT likhne ke tareeke (dono chalte hain):
-       '16:45' ya '4:45 PM'  = normal waqt
-       'Not Available'       = waqt pata nahi (card par "Confirm Karein" dikhta hai)
-       Jumuah ki do jamaat   = ['1:30 PM', '2:40 PM'] (list mein likhein)
-     MAGHRIB kisi masjid ka likha nahi jaata: har masjid mein jamaat shehar ke Maghrib (azaan) ke 2 minute baad
-     (MAGHRIB_GAP), har din ke apne Maghrib ke hisaab se, apne aap.
-     EXTRAS mein sirf masjid ki apni azan (Fajr, Zuhr, Asr, Isha, Jumuah). Suraj ke hisaab wale waqt (Sunrise, Zawal,
-     Gurub, Sahr, Iftar, Makrooh, Ishraq, Chasht, Tahajjud) aur Maghrib azan na likhein: board ka waqt kuch din mein
-     galat ho jata hai, aur app shehar ke waqt khud har din nikalta hai.
-
-     Jis din ka data ho wo 'updated' mein likhein. 30 din baad card par "Purana ho sakta hai" dikhega.
-     Har line ke end mein comma (,) zaroor rakhein.
+     DATA: sab kuch Firebase Realtime Database se aata hai (cities, masjid, namaz, programs). Is file mein koi masjid
+     ya program likha nahi hota. Naya data: app ke "Masjid jodein" / "Program jodein" form (admin manzoor karta hai),
+     masjid ke PIN wala "Masjid update karo" form, ya Firebase console. Database ka naksha aur rules: README aur
+     database.rules.json. Phone par database ki copy (localStorage) rehti hai: page turant khulta hai, bina internet ke bhi.
      ===================================================================== */
-  var DEFAULT_CITY = 'Nanded';   /* page khulte hi pehle yahi shehar dikhta hai */
   var STALE_DAYS = 30;   /* itne din se purana waqt = "Purana ho sakta hai" ki chetavani */
+  var PROGRAM_DAYS_AHEAD = 7;   /* Program tab par aane wale itne din ke program ki ginti */
   /* Islami (Hijri) tareekh Saudi Umm al-Qura calendar se nikalti hai. India mein chand dekh kar tareekh
      aksar 1 din peeche hoti hai, isliye -1. Chand committee ka elaan alag ho to yahan badlein (-2 se +2). */
   var HIJRI_ADJUST = -1;
-  /* Shared database (Firebase Realtime Database). Jab tak yeh khali hai, time sirf isi phone mein save hota hai.
-     Yahan apne database ka link paste karein, jaise:
-     'https://masjid-nanded-default-rtdb.asia-southeast1.firebasedatabase.app' */
   var FIREBASE_URL = 'https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app';
+  /* Firebase ka Web API key (Project settings > General). Isse har phone ki anonymous sign-in hoti hai: PIN ki
+     koshishein (din mein 5) aur naye masjid / program bhejna. Yeh secret nahi hai. */
+  var FIREBASE_API_KEY = 'AIzaSyBi4p_T-DCmex1hZVbJel7Dktstw8SUOX4';
+  var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1', TOKEN_URL = 'https://securetoken.googleapis.com/v1';
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-  /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab (-, Not Available) = null = "waqt nahi hai". */
+  var DATE_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab = null = "waqt nahi hai". */
   function tv(x) {
     if (typeof x !== 'string') return null;
     x = x.trim();
@@ -2111,420 +2145,84 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     h = (h % 12) + (/[Pp]/.test(m[3]) ? 12 : 0);
     return pad(h) + ':' + pad(mi);
   }
-
-  /* Ek masjid. times = [Fajr, Zuhr, Asr, Isha, Jumuah]; Jumuah ek waqt ya do waqt ki list. Maghrib apne aap (slotsOf). */
   /* Masjid ki location: sirf India ke andar ki lat/lng maani jaati hai */
   function okLL(lat, lng) { return typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) && lat >= 6 && lat <= 38 && lng >= 68 && lng <= 98; }
-  function M(name, area, o) {
-    o = o || {};
-    var hasPos = okLL(o.lat, o.lng);   /* M('..','..',{lat: 19.1383, lng: 77.3210}) bhi chalega */
-    var T = o.times || [];
-    var J = T[4];
+
+  /* ---- Phone par database ki copy ---- */
+  var DB_KEY = 'mjt-db-v1', COLS = ['cities', 'masjid', 'namaz', 'programs'];
+  function emptySnap() { return { v: 1, cities: {}, masjid: {}, namaz: {}, programs: {}, seen: {} }; }
+  function loadSnap() {
+    try {
+      var s = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+      if (s && s.v === 1 && s.seen && COLS.every(function (c) { return s[c] && typeof s[c] === 'object'; })) return s;
+    } catch (e) { /* nayi copy aayegi */ }
+    return null;
+  }
+  var SNAP = loadSnap();   /* null = is phone par abhi kuch nahi (pehli baar): internet se aane tak "load ho raha hai" */
+  function saveSnap() { try { localStorage.setItem(DB_KEY, JSON.stringify(SNAP)); } catch (e) { /* storage band: is baar ke liye memory mein */ } }
+
+  /* ---- Database ki rows se page ka data (CITIES, MASJIDS, PROGRAMS) ---- */
+  var CITIES = [], MASJIDS = [], PROGRAMS = [];
+  var FACILITIES = ['women', 'wudu', 'washroom', 'parking', 'wheelchair', 'ac', 'janazah', 'madrasa'];   /* masjid ki suvidhayein (haan / nahi) */
+  /* { j1: x, j2: y } / { c1: .., c2: .. } ki list, number ke hisaab se (Firebase mein list nahi, aisi keys hoti hain) */
+  function listOf(o) {
+    if (!o || typeof o !== 'object') return [];
+    return Object.keys(o).sort(function (a, b) { return (parseInt(a.slice(1), 10) || 0) - (parseInt(b.slice(1), 10) || 0); }).map(function (k) { return o[k]; });
+  }
+  function jams(p) { return p && p.jamaats ? listOf(p.jamaats).filter(function (x) { return TIME_RE.test(x); }) : []; }
+  function midnightIST(ts) { return ts > 0 && (ts + 19800000) % 86400000 === 0; }   /* purana data: sirf tareekh pata thi, waqt nahi */
+  function num(x, d) { return typeof x === 'number' && isFinite(x) ? x : d; }
+  function cityOf(id, r) {
+    return { id: id, name: String(r.name || ''), label: String(r.label || r.name || ''), lat: r.location ? r.location.lat : null, lng: r.location ? r.location.lng : null, order: num(r.order, 999), list: [] };
+  }
+  function masjidOf(id, r, nz, c) {
+    var P = (nz && nz.prayers) || {}, mg = P.maghrib || {}, az = {}, tl = {};
+    ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) {
+      az[p] = P[p] && TIME_RE.test(P[p].azan) ? P[p].azan : null;
+      tl[p] = jams(P[p]);
+    });
+    var loc = r.location && okLL(r.location.lat, r.location.lng) ? r.location : null, fac = r.facilities || {};
     return {
-      no: 0, name: name, area: area, key: slug(name + ' ' + area), label: name, city: '', cityLabel: '',
-      maps: o.map || '', lat: hasPos ? o.lat : null, lng: hasPos ? o.lng : null,
-      updatedAt: o.updated ? new Date(o.updated + 'T00:00:00+05:30').getTime() : 0, updatedDayOnly: !!o.updated,
-      t: { fajr: tv(T[0]), zuhr: tv(T[1]), asr: tv(T[2]), isha: tv(T[3]) },
-      jumuahList: (Array.isArray(J) ? J : [J]).map(tv).filter(Boolean),
-      extras: o.extras || [],
-      contact: o.contact || '',
-      imam: o.imam || '',
-      facilities: o.facilities || []
+      key: id, no: num(r.order, 999), name: String(r.name || ''), label: String(r.name || ''), area: String(r.area || ''), city: r.city, cityLabel: c.label,
+      maps: r.mapUrl || '', lat: loc ? loc.lat : null, lng: loc ? loc.lng : null,
+      address: r.address || '', landmark: r.landmark || '', imam: r.imam || '', hours: r.hours || null,
+      contacts: listOf(r.contacts), facilities: FACILITIES.filter(function (k) { return fac[k] === true; }), names: r.names || {}, photos: listOf(r.photos),
+      t: { fajr: tl.fajr[0] || null, zuhr: tl.zuhr[0] || null, asr: tl.asr[0] || null, isha: tl.isha[0] || null },   /* pehli jamaat */
+      tl: { fajr: tl.fajr, zuhr: tl.zuhr, asr: tl.asr, isha: tl.isha },   /* har namaz ki saari jamaat */
+      jumuahList: tl.jumuah, azan: az, bayan: P.jumuah && TIME_RE.test(P.jumuah.bayan) ? P.jumuah.bayan : null, khutbah: P.jumuah && TIME_RE.test(P.jumuah.khutbah) ? P.jumuah.khutbah : null,
+      mgAzan: num(mg.azanAfterStart, 0), mgJamaat: num(mg.jamaatAfterStart, MAGHRIB_GAP),
+      special: Object.keys((nz && nz.special) || {}).map(function (k) { var s = nz.special[k]; return { id: k, type: s.type, title: s.title || '', from: s.from, to: s.to, showFrom: s.showFrom || '', showUntil: s.showUntil || '', prayers: s.prayers || {}, note: s.note || '' }; })
+        .filter(function (s) { return DATE_RE.test(s.from) && DATE_RE.test(s.to); }).sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); }),
+      updatedAt: num(nz && nz.confirmedAt, 0), updatedDayOnly: midnightIST(nz && nz.confirmedAt),
+      row: r, nz: nz || {}
     };
   }
-
-  /* Ek shehar + uski masjid ki list. Isse zyada kuch likhne ki zaroorat nahi. */
-  var CITIES = [];
-  var MASJID_LIST = [];   /* saare shehar ki saari masjid (C() khud bharta hai) */
-  function C(name, label, list) {
-    var prefix = CITIES.length ? name + ' ' : '';   /* pehle shehar (Nanded) ki key purani hi rehti hai */
-    list.forEach(function (m, i) {
-      m.city = name; m.cityLabel = label; m.no = i + 1;   /* number = shehar ki list mein position */
-      m.key = slug(prefix + m.name + ' ' + m.area);
-      MASJID_LIST.push(m);
-    });
-    CITIES.push({ name: name, label: label, list: list });
+  function progOf(id, r) {
+    var v = r.venue || null, posters = listOf(r.posters).filter(function (x) { return x && x.path; });
+    return {
+      id: id, title: String(r.title || ''), type: r.type || '', city: r.city, masjid: r.masjid || '',
+      venue: v ? String(v.name || '') : '', venueArea: v ? v.area || '' : '', map: v ? v.mapUrl || '' : '',
+      venueLat: v && v.location ? v.location.lat : null, venueLng: v && v.location ? v.location.lng : null,
+      date: r.date, endDate: r.endDate || '', every: r.repeat ? num(r.repeat.everyDays, 0) : 0, until: r.repeat ? r.repeat.until || '' : '',
+      afterPrayer: r.afterPrayer || '', startTime: r.startTime || '', endTime: r.endTime || '', timeText: r.timeText || '',
+      note: r.note || '', message: r.message || '', speakers: listOf(r.speakers), organiser: r.organiser || '', audience: r.audience || '', contact: r.contact || '',
+      posters: posters, image: posters.length ? posters[0].path : '', status: r.status || 'scheduled', row: r
+    };
   }
-
-  /* ============================ SHEHAR 1: NANDED (30 masjid) ============================ */
-  C('Nanded', 'Nanded', [
-    M('Masjid-E-Ilahi', 'Hyder Bagh, Degloor Naka', {
-      times: ['06:15', '13:30', '16:30', '19:30', '13:30'],
-      extras: [['Zuhr Azan', '1:15 PM']],
-      updated: '2026-12-09'
-    }),
-    M('Masjid E Suleman', 'Mafco Road, Sai Nagar', {
-      times: ['06:00', '14:15', '17:00', '21:00', '14:20'],
-      extras: [['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '2:00 PM'], ['Asr Azan', '4:45 PM'], ['Isha Azan', '8:45 PM'], ['Jumuah Azan', '1:40 PM']],
-      contact: '94234 38113 / 94219 71714',
-      lat: 19.14999, lng: 77.32705,   /* Plus Code 48XG+XRV */
-      updated: '2026-12-02'
-    }),
-    M('Masjid E Hazrat Yateem Shah Wali Qadri', 'Hyder Bagh, Tipu Sultan Road', {
-      times: ['06:05', '13:15', '16:30', '19:45', '13:15'],
-      contact: '98221 17932',
-      updated: '2026-11-27'
-    }),
-    M('Masjid E Aarefeen', 'Degloor Naka, Chuna Bhatti', {
-      times: ['06:10', '13:20', '16:30', '19:15', '14:30'],
-      updated: '2026-11-27'
-    }),
-    M('Masjid E Razavi Jamali', 'Maltekdi, Tipu Sultan Road', {
-      times: ['06:15', '13:35', '16:30', '19:45', '13:45'],
-      updated: '2026-12-09'
-    }),
-    M('Sunni Masjid Shaikh Farid Ganj Shakar', 'Harsh Nagar, Hamalpura', {
-      times: ['06:05', '13:30', '16:30', '19:30', '13:45'],
-      updated: '2026-11-29'
-    }),
-    M('Shahi Masjid', 'Sai Nagar, Shahi Nagar', {
-      times: ['06:05', '13:35', '16:30', '19:30', '13:30'],
-      lat: 19.151653, lng: 77.327191,
-      updated: '2026-11-26'
-    }),
-    M('Kacchi Madina Masjid', 'Old Mondha', {
-      times: ['06:05', '13:30', '16:30', '19:45', '13:30'],
-      lat: 19.148392, lng: 77.321272,
-      updated: '2026-11-26'
-    }),
-    M('Masjid E Hazrat Shahensha E Nanded Kamil Shah Wali', 'Ek Khana, Gadipura', {
-      times: ['06:10', '13:30', '16:30', '19:45', '13:30'],
-      lat: 19.14686, lng: 77.32173,   /* Plus Code 48WC+PMX */
-      updated: '2026-11-26'
-    }),
-    M('Masjid E Younus', 'Opp Nanded Railway Station, Nanded', {
-      times: ['06:15', '13:45', '16:30', '19:30', '13:10'],
-      updated: '2026-12-09'
-    }),
-    M('Masjid-E-Sufi Azam', 'New Eidgah, Waghi Road', {
-      times: ['06:10', '13:30', '16:30', '19:45', '13:30'],
-      extras: [['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:30 PM'], ['Jumuah Azan', '12:45 PM']],
-      imam: 'Hafiz Abdul Qadir Sahab', contact: '88889 19537',
-      lat: 19.15211, lng: 77.29545,
-      updated: '2026-11-27'
-    }),
-    M('Jama Masjid', 'Qila Road, Chowk', {
-      times: ['06:05', '13:30', '16:30', '19:30', '13:30'],
-      updated: '2026-11-27'
-    }),
-    M('Masjid E Faizane Maula Ali', 'Iqbal Nagar', {
-      times: ['06:05', '13:30', '16:30', '19:45', '13:30'],
-      updated: '2026-11-26'
-    }),
-    M('Masjid E Dargah Hazrat Mastaan Shah Wali', 'Mohammad Ali Road, Chowk', {
-      times: ['06:00', '13:00', '16:30', '19:30', '13:00'],
-      lat: 19.147432, lng: 77.322879,
-      updated: '2026-12-11'
-    }),
-    M('Jama Masjid Barad', 'Nanded', {
-      times: ['06:05', '13:30', '16:30', '19:45', '13:50'],
-      updated: '2026-11-26'
-    }),
-    M('Masjid-E-Ghousiya', 'Waghi Road', {
-      times: ['06:10', '13:45', '16:30', '19:30', '13:45'],
-      extras: [['Fajr Azan', '5:45 AM']],
-      imam: 'Hafiz MD Ali Sahab', contact: '90287 86991',
-      updated: '2026-11-29'
-    }),
-    M('Ayesha Masjid', 'Sayeed Nagar, Bhokar', {
-      times: ['06:00', '13:30', '16:30', '20:00', '13:30'],
-      extras: [['Fajr Azan', '5:30 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:45 PM'], ['Jumuah Azan', '12:40 PM']],
-      imam: 'Mohammad Shahid Hussain Sahab', contact: '74770 74408',
-      updated: '2026-11-27'
-    }),
-    M('Masjid E Rifaiyya', 'Shri Nagar', {
-      times: ['06:05', '13:45', '16:30', '19:30', '14:00'],
-      updated: '2026-11-27'
-    }),
-    M('Masjid Khaja Gareeb Nawaz', 'Hyderabad Road, Dhanegaon', {
-      times: ['06:10', '13:45', '16:30', '19:30', '13:45'],
-      updated: '2026-11-27'
-    }),
-    M('Chand Masjid', 'Sai Nagar, Opp Khoja Colony, Raza Chowk', {
-      times: ['06:15', '13:45', '16:30', '19:30', '13:45'],
-      extras: [['Fajr Azan', '5:35 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:15 PM'], ['Jumuah Azan', '12:45 PM']],
-      map: 'https://maps.app.goo.gl/x1ThKd4P7BqYQKZ2A',
-      lat: 19.152672, lng: 77.32813,   /* Plus Code 583H+376 */
-      updated: '2026-12-11'
-    }),
-    M('Rahmaniya Masjid', 'Dule Shah Rahman Nagar, Adam Chowk', {
-      times: ['06:10', '13:30', '16:45', '19:30', '13:50'],
-      extras: [['Fajr Azan', '5:40 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '7:15 PM'], ['Jumuah Azan', '12:45 PM']],
-      updated: '2026-11-27'
-    }),
-    M('Madina Masjid', 'Kamtha', {
-      times: ['06:20', '13:30', '16:30', '19:30'],
-      updated: '2026-12-02'
-    }),
-    M('Jama Masjid Kamtha', 'Kamtha', {
-      times: ['06:10', '13:45', '16:30', '19:30', '13:45'],
-      extras: [['Zuhr Azan', '1:30 PM'], ['Jumuah Azan', '12:40 PM']],
-      updated: '2026-11-29'
-    }),
-    M('Raza Masjid', 'Eidgah Road, Degloor Naka, Raza Nagar', {
-      times: ['06:10', '13:30', '16:30', '19:30', '13:45'],
-      updated: '2026-11-29'
-    }),
-    M('Habibiya Masjid', 'Habibiya Colony', {
-      times: ['06:05', '13:30', '16:30', '19:30', '13:45'],
-      extras: [['Fajr Azan', '5:35 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:15 PM']],
-      updated: '2026-11-29'
-    }),
-    M('Taajul Masjid', 'Taj Nagar, Chuna Bhatti', {
-      times: ['06:05', '13:30', '16:30', '19:30', '13:45'],
-      updated: '2026-11-29'
-    }),
-    M('Masjid E Turabuddin', 'Visawa Nagar / VIP Road, Nanded', {
-      times: ['06:10', '14:00', '16:30', '19:45', '14:30'],
-      updated: '2026-12-02'
-    }),
-    M('Masjid-E-Usman Shahi', 'Mill Gate, Kala Mandir, Shivaji Nagar', {
-      times: ['06:10', '13:30', '16:30', '19:30', '13:32'],
-      extras: [['Fajr Azan', '5:45 AM'], ['Zuhr Azan', '1:15 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:15 PM'], ['Jumuah Azan', '12:40 PM']],
-      updated: '2026-12-09'
-    }),
-    M('Gausiya Masjid', 'Sai Baba Kaman, Murmura Bhatti, Kautha, Old Mondha', {
-      times: ['06:15', '13:30', '16:30', '19:30', '13:30'],
-      updated: '2026-12-11'
-    }),
-    M('Masjid E Noori', 'Ashraf Nagar, Hingoli Gate', {
-      times: ['06:15', '13:45', '16:30', '19:45', '13:45'],
-      extras: [['Fajr Azan', '5:50 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:15 PM'], ['Isha Azan', '7:30 PM'], ['Jumuah Azan', '12:45 PM']],
-      lat: 19.161437, lng: 77.318937,   /* Plus Code 5869+HH3 */
-      updated: '2026-12-15'
-    })
-  ]);
-
-  /* ============================ SHEHAR 2: MUMBRA, THANE (24 masjid) ============================ */
-  C('Mumbra', 'Mumbra, Thane', [
-    M('Sunni Jama Masjid', 'Mumbra Station', {
-      times: ['6:30 AM', '1:30 PM', '5:00 PM', '7:55 PM', ['1:30 PM', '2:40 PM']],
-      lat: 19.189711, lng: 73.022556,
-      updated: '2026-12-02'
-    }),
-    M('Garib Nawaz Masjid', 'Bombay Colony, Santosh Nagar', {
-      times: ['6:30 AM', '1:30 PM', '5:00 PM', '8:30 PM', ['1:30 PM', '2:15 PM']],
-      lat: 19.187295, lng: 73.023307,
-      updated: '2026-12-11'
-    }),
-    M('Barkatiya Masjid', 'Near Kids Camp, Qadri Colony, Near Kismat Colony, Kausa', {
-      times: ['6:30 AM', '1:20 PM', '5:00 PM', '8:15 PM', '1:20 PM'],
-      map: 'https://maps.app.goo.gl/YyaScnySRoamBeZQ8',
-      lat: 19.171603, lng: 73.024088,
-      updated: '2026-12-11'
-    }),
-    M('Taiba Masjid', 'Amrut Nagar', {
-      times: ['6:35 AM', '1:30 PM', '4:55 PM', '8:10 PM', '1:40 PM'],
-      extras: [['Zuhr Azan', '1:10 PM'], ['Isha Azan', '7:50 PM']],
-      lat: 19.174232, lng: 73.023913,   /* Plus Code 52FF+JGP */
-      updated: '2026-12-10'
-    }),
-    M('Faizan-e-Attar', 'Dabholkar', {
-      times: ['6:30 AM', '1:15 PM', '4:55 PM', '9:00 PM', '1:35 PM'],
-      extras: [['Fajr Azan', '6:00 AM']],
-      map: 'https://maps.app.goo.gl/FrdkyUDGNPgTM1Ao6',
-      lat: 19.18653, lng: 73.022154,
-      updated: '2026-12-10'
-    }),
-    M('Gausia Masjid', 'Sanjay Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'Not Available', '1:30 PM'],
-      lat: 19.1795196, lng: 73.022265,   /* Plus Code 52HC+RW2 */
-      updated: '2026-12-02'
-    }),
-    M('Masjid-o-Qadriya', 'Shailesh Nagar', {
-      times: ['6:05 AM', '1:30 PM', '5:10 PM', '8:15 PM', '1:40 PM'],
-      lat: 19.187143, lng: 73.020895,
-      updated: '2026-12-02'
-    }),
-    M('Dargah Masjid', 'Amrut Nagar', {
-      times: ['6:30 AM', '1:30 PM', '4:50 PM', '8:05 PM', '1:30 PM'],
-      lat: 19.17439, lng: 73.02364,   /* Plus Code 52FF+QF2 */
-      updated: '2026-12-03'
-    }),
-    M('Raza-e-Mustafa Masjid', 'Chand Nagar, Kausa', {
-      times: ['Not Available', '1:30 PM', 'Not Available', 'Not Available', '1:30 PM'], updated: '2026-12-02'
-    }),
-    M('Noori Masjid', 'Narayan Nagar', {
-      times: ['Not Available', '1:30 PM', 'Not Available', '8:00 PM', '1:30 PM'], updated: '2026-12-02'
-    }),
-    M('Raza Masjid', 'Shareefa Road, Amrut Nagar', {
-      times: ['6:30 AM', '1:30 PM', '5:00 PM', '8:35 PM', '1:40 PM'],
-      extras: [['Fajr Azan', '6:00 AM']],
-      updated: '2026-12-10'
-    }),
-    M('Sunni Noori Jama Masjid', 'Kausa', {
-      times: ['6:25 AM', '1:30 PM', '5:00 PM', '8:10 PM', '1:45 PM'],
-      extras: [['Fajr Azan', '5:55 AM']],
-      updated: '2026-12-01'
-    }),
-    M('Sunni Muhammediya Masjid', 'Amrut Nagar, Dadi Colony', {
-      times: ['6:20 AM', '1:30 PM', '4:55 PM', '8:15 PM', '1:30 PM'],
-      extras: [['Isha Azan', '7:55 PM']],
-      updated: '2026-12-10'
-    }),
-    M('Masjid-E-Juned', 'Mittal Ground, Opp DZ City', {
-      times: ['6:20 AM', '1:30 PM', '4:45 PM', '8:15 PM', '3:00 PM'],
-      extras: [['Fajr Azan', '5:50 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:25 PM'], ['Isha Azan', '7:55 PM'], ['Jumuah Azan', '2:55 PM']],
-      updated: '2026-12-02'
-    }),
-    M('Masjid-E-Raza', 'Ammar Garden, Bharat Gears, Near Rose Nagar, Khardi Road, Y Junction, Kausa', {
-      times: ['6:30 AM', '1:35 PM', '4:55 PM', '8:25 PM', '1:30 PM'],
-      extras: [['Asr Azan', '4:35 PM']],
-      updated: '2026-12-09'
-    }),
-    M('Noor E Muhammadi Masjid', 'Amaan Complex, Mumbra', {
-      times: ['6:30 AM', '1:30 PM', '4:55 PM', '7:50 PM', '1:35 PM'],
-      updated: '2026-12-03'
-    }),
-    M('Masjid Sahibul Barkaat', 'Gausiya Complex, Shibli Nagar, Opp Bholenath, Kausa', {
-      times: ['6:25 AM', '1:30 PM', '5:00 PM', '8:00 PM', '1:40 PM'],
-      updated: '2026-12-09'
-    }),
-    M('Madrasa Ahle Sunnat Wa Gausiya Masjid', 'Khan Compound', {
-      times: ['6:30 AM', '1:30 PM', '5:10 PM', '8:00 PM', '1:35 PM'],
-      extras: [['Fajr Azan', '6:00 AM']],
-      updated: '2026-12-09'
-    }),
-    M('Masjid-E-Abu Bakar Siddique رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ', 'The Universe, Kalsekar Hospital, Y Junction, Bharat Gears, Kausa', {
-      times: ['6:30 AM', '1:30 PM', '5:00 PM', '8:40 PM', '1:40 PM'],
-      extras: [['Fajr Azan', '6:00 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:40 PM'], ['Isha Azan', '8:20 PM']],
-      lat: 19.15794, lng: 73.027588,
-      updated: '2026-12-09'
-    }),
-    M('Ittehad E Ahle Sunnat Masjid', 'Rashid Compound, 3 Matka', {
-      times: ['6:30 AM', '1:30 PM', '5:10 PM', '8:20 PM', '1:45 PM'],
-      updated: '2026-12-10'
-    }),
-    M('Gausiya Masjid Wa Madarsa', 'Shimla Park, Opposite Talao, Kausa', {
-      times: ['6:30 AM', '1:30 PM', '5:00 PM', '8:00 PM', '1:30 PM'],
-      map: 'https://maps.app.goo.gl/bop6Zn5Zio4q8ngG9',
-      lat: 19.16479, lng: 73.02886,   /* Plus Code 527H+WG9 */
-      updated: '2026-12-10'
-    }),
-    M('Masjid Bahar-E-Madeena', 'Nathani Complex, Millenium, Near Y Junction, Kausa', {
-      times: ['6:30 AM', '1:30 PM', '5:05 PM', '8:10 PM', '1:40 PM'],
-      extras: [['Fajr Azan', '6:10 AM']],
-      map: 'https://maps.app.goo.gl/v3oW1hoSgypPTXgr7',
-      lat: 19.16134, lng: 73.02895,   /* Plus Code 526H+GHP */
-      updated: '2026-12-10'
-    }),
-    M('Hidayat Rasool Masjid', 'Chand Nagar, Near Baba Medical, Kausa', {
-      times: ['6:25 AM', '1:15 PM', '5:05 PM', '8:10 PM', '1:30 PM'],
-      map: 'https://maps.app.goo.gl/LW4v8SU2WMMDUrg8A',
-      lat: 19.16966, lng: 73.02705,   /* Plus Code 529G+VR7 */
-      updated: '2026-12-11'
-    }),
-    M('Masjid-E-Ashrafiya', '6 Rashid Compound, Kausa', {
-      times: ['6:25 AM', '1:30 PM', '5:00 PM', '7:40 PM', '1:30 PM'],
-      extras: [['Fajr Azan', '5:55 AM']],
-      lat: 19.161788, lng: 73.0273,   /* Google Maps pin 19.161788,73.027300 */
-      updated: '2026-12-12'
-    })
-  ]);
-
-  /* ============================ SHEHAR 3: PALGHAR (2 masjid) ============================ */
-  C('Palghar', 'Palghar, Maharashtra', [
-    M('Sunni Jama Masjid', 'Palghar', {
-      times: ['6:40 AM', '1:30 PM', '4:45 PM', '8:15 PM', 'Not Available'],
-      lat: 19.694687, lng: 72.770687,   /* Plus Code MQVC+V78 */
-      extras: [['Fajr Azan', '6:10 AM'], ['Zuhr Azan', '1:10 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '8:00 PM']],
-      updated: '2026-12-15'
-    }),
-    M('Idgah Masjid', 'Palghar', {
-      times: ['6:30 AM', '1:45 PM', '4:45 PM', '8:15 PM', 'Not Available'],
-      extras: [['Fajr Azan', '6:00 AM'], ['Zuhr Azan', '1:30 PM'], ['Asr Azan', '4:30 PM'], ['Isha Azan', '8:00 PM']],
-      updated: '2026-12-15'
-    })
-  ]);
-
-  /* =====================================================================
-     PROGRAMS - masjid mein hone wale khaas program (zikr ki mehfil, bayan, ijtima...).
-     Jodne ke liye ek line badhayein. Ye apne alag hisse "Program" (tab) mein tareekh ke hisaab se dikhte hain,
-     aur beet jaane par apne aap hat jaate hain. Tab par aane wale PROGRAM_DAYS_AHEAD din ke program ki ginti dikhti hai.
-     Program sirf unhi masjidon ka dikhta hai jo upar list mein hain aur jinke namaz ke waqt add hain.
-       masjid + city : masjid ka naam aur shehar, bilkul waise jaise upar M(...) / C(...) mein hai
-       venue (+ city): masjid ke bahar ka program (function hall, dargah, madrasa): masjid ki jagah 'venue' (jagah ka naam), optional 'venueArea' (pata) aur 'map' (Google Maps link). Coordinates kabhi nahi banate.
-       date          : 'YYYY-MM-DD' (pehli tareekh)
-       every         : (optional) har kitne din baad dobara hota hai, jaise 14 = ek hafte chhod kar
-       until         : (optional) 'YYYY-MM-DD' - is tareekh ke baad nahi dikhega
-       time, note    : seedha text (jaisa likhenge waisa dikhega)
-       image         : (optional) poster ki file, jaise 'posters/naam.jpg' (posters folder mein rakhein); tap karne par poori khulti hai
-       full          : (optional) lamba message jaise bheja gaya waise hi, ek page ki tarah: 'programs/naam.html' (programs folder mein rakhein)
-     ===================================================================== */
-  var PROGRAM_DAYS_AHEAD = 7;
-  var PROGRAMS = [
-    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Halqa-e-Zikr-e-Ilahi',
-      date: '2026-12-03', every: 14, time: 'After Isha, 7:30 PM',
-      note: 'A gathering of remembrance of Allah. Held every other Thursday. Everyone is welcome.',
-      image: 'posters/halqa-zikr-e-ilahi.jpg' },
-    { masjid: 'Masjid-E-Ilahi', city: 'Nanded', title: 'Urs Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ',
-      date: '2026-12-13', time: 'After Isha, 7:30 PM',
-      note: 'A public jalsa for the Urs of Hazrat Khwaja Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ, arranged by Tanzeem Islahul Muslimeen, Masjid-E-Ilahi. Special speaker: Hazrat Allama Maulana Abdul Rasheed Qadri Razvi Jabalpuri Sahab Qibla (Nagpur). Niyaz after the jalsa. Everyone is invited.',
-      image: 'posters/urs-khwaja-gareeb-nawaz-2026-12-13.jpg' },
-    { masjid: 'Masjid E Suleman', city: 'Nanded', title: 'Pehla Taqreeri Program: Khwaja Ghareeb Nawaz ki Hayat-o-Khidmat',
-      date: '2026-12-10', time: 'After Isha, 9:00 PM',
-      note: 'First lecture programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Speaker: Hazrat Allama Maulana Mufti Muhammad Rafique Barkati Misbahi Sahab Qibla (Ustad, Darul Uloom Ghareeb Nawaz). Isha jamat will be at 9:00 PM. Niyaz after the programme. Everyone is invited.',
-      image: 'posters/taqreeri-darul-uloom-2026-12-10.jpg' },
-    { masjid: 'Masjid-E-Ghousiya', city: 'Nanded', title: 'Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar',
-      date: '2026-12-06', time: 'After Isha',
-      note: 'A grand jalsa on the Yaum-e-Wisal of Hazrat Abu Bakr Siddiq رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ. Speaker: Hazrat Allama Maulana Hafiz Qari Aarif Raza Sahab (Barahli). Niyaz after the jalsa. Everyone is invited.',
-      full: 'programs/jalsa-siddiq-e-akbar-2026-12-06.html' },
-    { venue: 'BK Function Hall', venueArea: 'Near Maltekdi Railway Bridge, near Kaka Kushan Company', city: 'Nanded', title: 'Urs Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ and Mashaikh-e-Masauli Conference',
-      date: '2026-12-14', time: 'After Isha',
-      note: 'Guest of honour: Hazrat Allama Syed Shah Gulzar Ismail Wasti Qadri Razvi Ismaili Zaidi Alhusaini Sahab Qibla (Masauli Sharif). More speakers and naat khwans are on the poster. Arranged by All India Bazm-e-Gulzar-e-Millat, Nanded. Niyaz after the jalsa.',
-      image: 'posters/urs-masauli-conference-2026-12-14.jpg' },
-    { masjid: 'Masjid E Hazrat Yateem Shah Wali Qadri', city: 'Nanded', title: '5-Day Islahi Programme: Doosra Program (Day 2 of 5)',
-      date: '2026-12-11', time: 'After Isha, 7:45 PM',
-      note: 'Speaker: Hazrat Allama Maulana Mufti Faizan Amjadi Sahib Qibla (Ustad, Darul Uloom Ghareeb Nawaz, Nanded). Isha prayer at 7:45 PM. Niyaz after the programme. Arranged by Arakieen Committee, Darul Uloom Ghareeb Nawaz, Nanded.',
-      image: 'posters/doosra-program-2026-12-11.jpg' },
-    { venue: 'Muhammadi Masjid', venueArea: 'Majnu Ganj', city: 'Nanded', title: '5-Day Islahi Programme (Day 3 of 5)',
-      date: '2026-12-12', time: 'After Isha',
-      note: 'Day 3 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
-      image: 'posters/islahi-program-5-roza.jpg' },
-    { masjid: 'Shahi Masjid', city: 'Nanded', title: '5-Day Islahi Programme (Day 4 of 5)',
-      date: '2026-12-13', time: 'After Isha',
-      note: 'Day 4 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
-      image: 'posters/islahi-program-5-roza.jpg' },
-    { masjid: 'Chand Masjid', city: 'Nanded', title: '5-Day Islahi Programme (Day 5 of 5)',
-      date: '2026-12-14', time: 'After Isha',
-      note: 'Day 5 of the 5-day Islahi programme, arranged by Darul Uloom Ghareeb Nawaz, Nanded. Ulama of Darul Uloom Ghareeb Nawaz speak at five masjids on five nights; see the poster for the speakers. Niyaz after the programme.',
-      image: 'posters/islahi-program-5-roza.jpg' },
-    { venue: 'Darul Uloom Ghareeb Nawaz', venueArea: 'Raza Chowk, Sai Nagar', city: 'Nanded', title: 'Takmeel Hifz-e-Quran Mubarakbad',
-      date: '2026-12-10',
-      note: 'Congratulations: by the grace of Allah, three fortunate students of Darul Uloom Ghareeb Nawaz completed the memorisation of the Holy Quran.',
-      image: 'posters/takmeel-hifz-mubarakbad-2026-12-10.jpg' },
-    { venue: 'E-206 Ammar Colony', venueArea: 'Near Ayaz Bungalow, Rashid Compound', city: 'Mumbra', title: 'Badi 6ti Shareef: Bazme Chishtiya',
-      date: '2026-12-15', time: 'After Isha, 8:45 PM',
-      note: 'Khwaja Gareeb Nawaz ki Badi 6ti Shareef Mubarak Ho! Khatm-e-Khwajgaan, Mehfil-e-Milaad, Zikr-o-Dua and Langar-e-Chishtiya, from 8:45 PM to 10:45 PM after Namaz-e-Isha. Arranged by Fi Sabi Lillah Group (SSD Foundation Official). Everyone is invited.',
-      image: 'posters/bazme-chishtiya-badi-6ti-2026-12-15.jpg' },
-    { venue: 'Dargah Hazrat Yateem Shah Wali Rahmatullah Alaihi', venueArea: 'Chowk Bazar', city: 'Nanded', title: 'Mehfil-e-Naat-e-Mustafa Sallallahu Alaihi Wasallam',
-      date: '2026-12-15', time: 'After Isha (night of 6 Rajab)',
-      note: 'On the occasion of the Urs of Hazrat Khwaja Gareeb Nawaz. Special naat khwan: Maulana Muhammad Anwarullah Noori Sahab Qibla (Khadim of Hazrat Khwaja Burhanuddin Gareeb, Khuldabad and Aurangabad). Arranged by Tanzeem Bazm-e-Qadriya, Nanded. Niyaz of Gausiya after the jalsa.',
-      image: 'posters/mehfil-e-naat-2026-12-15.jpg' },
-    { masjid: 'Masjid E Hazrat Shahensha E Nanded Kamil Shah Wali', city: 'Nanded', title: 'Majlis-e-Ayat-e-Kareema',
-      date: '2026-12-14', time: 'After Isha, 7:45 PM',
-      note: 'Majlis of Ayat-e-Kareema at Masjid-E-Ekkhana Dargah Hazrat Syed Shah Kamil Dad Auliya Rahmatullah Alaihi, Gadipura, Nanded. After the majlis: Salato Salam, Fateha Khani and Langar-e-Kamil. All devotees of the Auliya are invited to join and earn the reward. Isha jamat will be held sharp at 7:45 PM.',
-      image: 'posters/ayat-e-kareema-kamil-shah-wali-2026-12-14.jpg' },
-    { masjid: 'Faizan-e-Attar', city: 'Mumbra', title: 'Urs Mubarak Khwaja Gareeb Nawaz Rahmatullah Alaihi',
-      date: '2026-12-15', time: 'After Isha, 9:30 PM',
-      note: 'Urs Mubarak of Khwaja Gareeb Nawaz Rahmatullah Alaihi, 6 Rajjabul Murajjab. Everyone is invited. Please come and bring others with you.',
-      image: 'posters/urs-khwaja-gareeb-nawaz-faizan-e-attar-2026-12-15.jpg' },
-    { masjid: 'Faizan-e-Attar', city: 'Mumbra', title: 'Dawateislami Sunnaton Bhara Ijtima: Rajab ul Murajjab ke Fazaail',
-      date: '2026-12-10', time: 'After Isha',
-      note: 'Dawateislami India gathering with Tilawat, Kalaam, Bayaan, Zikr, Dua and Salaam. Topic: Rajab ul Murajjab ke Fazaail.',
-      image: 'posters/dawateislami-ijtima-2026-12-10.jpg' },
-    { masjid: 'Hidayat Rasool Masjid', city: 'Mumbra', title: 'Jashn-e-Urs-e-Gareeb Nawaz رَضِيَ اللّٰهُ تَعَالَىٰ عَنْهُ',
-      date: '2026-12-15', time: '9:00 PM to 10:30 PM',
-      note: 'Ba Faiz-e-Roohani Huzoor Tajushshariah Rahmatullah Alaihi, Ba Faizan-e-Karam Huzoor Qaid-e-Millat Madda Zillahul Aali. Zere Qayadat: Maulana Muhammad Husain Razavi Sahib Qibla (Nashir-e-Maslak-e-Aala Hazrat, Aseer-e-Huzoor Tajushshariah). Zere Sadarat: Qari Muhammad Ghaus Razavi Sahab. Sanakhwan: Mubashshir Razavi and Team JRM Mumbra. Minjanib: Jamat Raza-e-Mustafa, Branch Mumbra, Mumbai.',
-      image: 'posters/jashn-e-urs-gareeb-nawaz-hidayat-rasool-2026-12-15.jpg' },
-    { masjid: 'Hidayat Rasool Masjid', city: 'Mumbra', title: 'Sunni Deeni Nashist',
-      date: '2026-12-12', time: '9:00 PM to 10:30 PM',
-      note: 'Speaker: Naashir-e-Maslak-e-Aala Hazrat, Hazrat Maulana Muhammad Husain Razvi Sahab Qibla Maddazillahul Aali. Langar-e-Qadri ka ehtemam. Arranged by Jamat Raza-e-Mustafa, Branch Mumbra.',
-      image: 'posters/sunni-deeni-nashist-2026-12-12.jpg' }
-  ];
-
-  /* NAYA SHEHAR yahan jodein: upar ka Mumbra block copy karke yahan paste karein aur naam/list badlein. */
-  /* ================= list yahan khatam ================================= */
+  function buildModel() {
+    var cr = SNAP ? SNAP.cities : {}, mr = SNAP ? SNAP.masjid : {}, nr = SNAP ? SNAP.namaz : {}, pr = SNAP ? SNAP.programs : {}, byId = {};
+    CITIES = Object.keys(cr).filter(function (id) { return cr[id] && cr[id].status === 'active'; }).map(function (id) { return cityOf(id, cr[id]); })
+      .sort(function (a, b) { return a.order - b.order || a.name.localeCompare(b.name); });
+    CITIES.forEach(function (c) { byId[c.id] = c; });
+    MASJIDS = Object.keys(mr).filter(function (id) { return mr[id] && mr[id].status === 'active' && byId[mr[id].city]; })
+      .map(function (id) { return masjidOf(id, mr[id], nr[id], byId[mr[id].city]); })
+      .sort(function (a, b) { return byId[a.city].order - byId[b.city].order || a.no - b.no || a.name.localeCompare(b.name); });
+    MASJIDS.forEach(function (m) { byId[m.city].list.push(m); });
+    PROGRAMS = Object.keys(pr).filter(function (id) { var p = pr[id]; return p && p.status !== 'deleted' && byId[p.city] && DATE_RE.test(p.date); })
+      .map(function (id) { return progOf(id, pr[id]); })
+      .sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : a.title.localeCompare(b.title)); });
+    maghribMemo = {}; specialMemo = {};
+  }
 
   /* =====================================================================
      BHASHA (LANGUAGE) - saara text yahin hai.
@@ -3260,27 +2958,52 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Kisi namaz ki jamaat ke saare waqt. Juma ko Zuhr ki jagah Jumuah ki jamaat (1 ya 2) aati hai. */
   /* Maghrib ki jamaat har masjid mein ek hi: shehar ke us din ke Maghrib (azaan) ke MAGHRIB_GAP minute baad
      (2 minute azaan, phir jamaat). Kisi masjid ka Maghrib likha ya save nahi hota. */
-  var MAGHRIB_GAP = 2;
+  var MAGHRIB_GAP = 2;   /* masjid ne apna farq na diya ho to (namaz.prayers.maghrib.jamaatAfterStart) */
   var maghribMemo = {};
-  function maghribTime(m, ymd) {   /* "HH:MM", ya null jab shehar ki jagah (CITY_CENTER) pata na ho */
-    var key = m.city + ' ' + ymd.y + '-' + ymd.m + '-' + ymd.d;
+  function maghribTime(m, ymd) {   /* "HH:MM", ya null jab shehar ki jagah pata na ho */
+    var sp = specialFor(m, ymd), gap = sp.maghrib ? num(sp.maghrib.jamaatAfterStart, m.mgJamaat) : m.mgJamaat;
+    var key = m.city + ' ' + gap + ' ' + ymd.y + '-' + ymd.m + '-' + ymd.d;
     if (!(key in maghribMemo)) {
       var tm = cityTimes(ymd.y, ymd.m, ymd.d, m.city);
-      maghribMemo[key] = tm ? hm(tm.maghrib + MAGHRIB_GAP) : null;
+      maghribMemo[key] = tm ? hm(tm.maghrib + gap) : null;
     }
     return maghribMemo[key];
   }
-  /* Ek namaz ki us din ki jamaat(ein): [{ time: 'HH:MM', label }]. Jumme ko Zuhr ki jagah Jumuah.
-     ymd = kaunsa din (na diya to aaj): Maghrib ke waqt ke liye. */
-  function slotsOf(m, p, dow, ymd) {
-    if (p === 'zuhr' && dow === 5 && m.jumuahList.length) {
-      return m.jumuahList.map(function (t, i) { return { time: t, label: i ? 'Jumuah (2nd)' : 'Jumuah' }; });
+  /* Ramzan, Eid, naya timetable: masjid ke "special" waqt jo us din lagte hain { isha: {...}, taraweeh: {...} } (baad wala aage) */
+  var specialMemo = {}, NOSPEC = {};
+  function ymdStr(ymd) { return ymd.y + '-' + pad(ymd.m) + '-' + pad(ymd.d); }
+  function specialFor(m, ymd) {
+    if (!m.special.length) return NOSPEC;
+    var d = ymdStr(ymd), k = m.key + d;
+    if (!(k in specialMemo)) {
+      var o = {};
+      m.special.forEach(function (s) { if (s.from <= d && d <= s.to) Object.keys(s.prayers).forEach(function (p) { o[p] = s.prayers[p]; }); });
+      specialMemo[k] = o;
     }
+    return specialMemo[k];
+  }
+  /* Us din ke jamaat ke waqt (special waqt samet): { fajr: ['06:15', '06:45'], ..., jumuah: [...] } */
+  function effTimes(m, ymd) {
+    var sp = specialFor(m, ymd), o = {};
+    STORED.forEach(function (p) { o[p] = sp[p] ? jams(sp[p]) : m.tl[p]; });
+    o.jumuah = sp.jumuah ? jams(sp.jumuah) : m.jumuahList;
+    return o;
+  }
+  var tYmd = null, tYmdAt = 0;
+  function todayYMD() { var n = Date.now(); if (!tYmd || n - tYmdAt > 1000) { tYmd = istYMD(new Date(n)); tYmdAt = n; } return tYmd; }
+  /* Ek namaz ki us din ki jamaat(ein): [{ time: 'HH:MM', label }]. Jumme ko Zuhr ki jagah Jumuah.
+     ymd = kaunsa din (na diya to aaj). Doosri jamaat ka label "Fajr (2)", Jumuah ka "Jumuah (2nd)". */
+  function slotsOf(m, p, dow, ymd) {
+    ymd = ymd || todayYMD();
     if (p === 'maghrib') {
-      var mt = maghribTime(m, ymd || istYMD(new Date()));
+      var mt = maghribTime(m, ymd);
       return mt ? [{ time: mt, label: NAMES[p] }] : [];
     }
-    return m.t[p] ? [{ time: m.t[p], label: NAMES[p] }] : [];
+    var et = effTimes(m, ymd);
+    if (p === 'zuhr' && dow === 5 && et.jumuah.length) {
+      return et.jumuah.map(function (x, i) { return { time: x, label: i ? (i === 1 ? 'Jumuah (2nd)' : 'Jumuah (' + (i + 1) + ')') : 'Jumuah' }; });
+    }
+    return et[p].map(function (x, i) { return { time: x, label: i ? NAMES[p] + ' (' + (i + 1) + ')' : NAMES[p] }; });
   }
   /* Jamaat ka waqt (HTML) */
   var DOT = '\u00a0· ';   /* beech ka bindu pichhle shabd ke saath rahe: nayi line kabhi bindu se shuru na ho */
@@ -3364,15 +3087,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var nowSec = secOf(now);
     var friday = now.dow === 5;
     var nl = n ? n.label : '';
-    var jl = m.jumuahList;
+    var et = effTimes(m, todayYMD());   /* aaj ke waqt (Ramzan jaise special waqt samet) */
+    var jl = et.jumuah;
     var out = [];
     var list = mode === 'all' ? PRAYERS : [mode];
     list.forEach(function (p) {
       var mg = p === 'maghrib' ? slotsOf(m, p, now.dow)[0] : null;   /* Maghrib likha nahi hota: shehar ke Maghrib se (slotsOf) */
-      var time = p === 'maghrib' ? (mg ? mg.time : null) : m.t[p], label = NAMES[p], cls = '', note = '';
-      if (time && nl === label) cls = 'next';
+      var all = p === 'maghrib' ? (mg ? [mg.time] : []) : et[p], label = NAMES[p], cls = '', note = '';
+      var time = all.length > 1 ? all : (all[0] || null), last = all[all.length - 1];
+      if (all.length && (nl === label || nl.indexOf(label + ' (') === 0)) cls = 'next';
       else if (p === 'zuhr' && friday && jl.length) { cls = 'skip'; note = t('todayJ'); }
-      else if (time && toMin(time) * 60 <= nowSec) cls = 'done';
+      else if (all.length && toMin(last) * 60 <= nowSec) cls = 'done';
       if (cls === 'next' && n.tomorrow) { note = t('tomN'); if (mg) time = n.time; }   /* kal ki Maghrib: kal ka waqt */
       out.push(cell(label, time, cls, note));
       if (p === 'zuhr') {
@@ -3400,14 +3125,30 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function dRow(k, v) {
     return '<div class="r"><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
   }
+  function dRowH(k, html) { return '<div class="r"><dt>' + k + '</dt><dd>' + html + '</dd></div>'; }
+  function hoursText(h) {   /* "4:30 AM – 10:30 PM", ya sirf ek */
+    var a = h.open ? text12(h.open) : '', b = h.close ? text12(h.close) : '';
+    return a && b ? a + ' – ' + b : (a ? t('hrOpens', { t: a }) : (b ? t('hrCloses', { t: b }) : ''));
+  }
+  function telHref(ph) { return 'tel:' + String(ph).replace(/[^+0-9]/g, ''); }
   function moreHTML(m, open) {
     var h = '<details class="more"' + (open ? ' open' : '') + '><summary>' + esc(t('more')) + '</summary><dl class="info">';
     h += dRow(t('cityK'), m.cityLabel);
-    h += dRow(t('areaAddr'), m.area);
-    if (m.contact) h += dRow(t('contact'), m.contact);   /* jo pata nahi, woh row nahi dikhti */
+    h += dRow(t('areaAddr'), [m.area, m.address].filter(Boolean).join(', '));   /* jo pata nahi, woh row nahi dikhti */
+    if (m.landmark) h += dRow(t('landmarkK'), m.landmark);
+    if (m.hours && (m.hours.open || m.hours.close || m.hours.note)) h += dRowH(t('hoursK'), '<bdi dir="ltr">' + esc(hoursText(m.hours)) + '</bdi>' + (m.hours.note ? '<span class="i-note" dir="auto">' + esc(m.hours.note) + '</span>' : ''));
+    ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) { if (m.azan[p]) h += dRow(t('azanOf', { p: pn(p === 'jumuah' ? 'Jumuah' : NAMES[p]) }), text12(m.azan[p])); });
+    if (m.bayan) h += dRow(t('bayanK'), text12(m.bayan));
+    if (m.khutbah) h += dRow(t('khutbahK'), text12(m.khutbah));
     if (m.imam) h += dRow(t('imam'), m.imam);
-    m.extras.forEach(function (x) { h += dRow(x[0], x[1]); });
-    if (m.facilities.length) h += dRow(t('fac'), m.facilities.join(', '));
+    m.contacts.forEach(function (c) {
+      var who = [c.name || '', c.role ? t('role_' + c.role) : ''].filter(Boolean).join(DOT);
+      h += dRowH(t('contact'), (who ? '<span dir="auto">' + esc(who) + '</span> ' : '') + (c.phone ? '<a href="' + esc(telHref(c.phone)) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' : ''));
+    });
+    if (m.facilities.length) h += dRowH(t('fac'), '<span class="facs">' + m.facilities.map(function (f) { return '<span class="fac">' + esc(t('f_' + f)) + '</span>'; }).join('') + '</span>');
+    if (m.photos.length) h += dRowH(t('photosK'), '<span class="m-photos">' + m.photos.map(function (ph) {
+      return '<a href="' + esc(ph.path) + '" target="_blank" rel="noopener"><img src="' + esc(ph.path) + '" alt="' + esc(ph.caption || m.name) + '" loading="lazy" decoding="async"' + (ph.width ? ' width="' + ph.width + '" height="' + ph.height + '"' : '') + '></a>';
+    }).join('') + '</span>');
     return h + '</dl></details>';
   }
 
@@ -3438,77 +3179,33 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
         '<button type="button" class="btn share mshare" data-mshare="' + esc(m.key) + '" aria-label="' + esc(t('progShare') + ': ' + m.label) + '">' + ICO_SHARE + '<span>' + esc(t('progShare')) + '</span></button>' +
-        (DB ? '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' : '') +   /* waqt aur location, dono yahin se (bina database ke edit sirf usi phone mein rehta, isliye tab button nahi) */
+        '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' +   /* waqt, Ramzan / Eid, jagah aur jaankari: sab yahin se (masjid ke PIN ke saath) */
       '</div>' +
       footHTML(m) +
     '</article>';
   }
 
-  /* ---- Saved updates: browser ke localStorage mein, refresh par bhi rehte hain ---- */
-  var STORE_KEY = 'mjt-nanded-updates-v2';
-  function loadUpdates() {
-    try { localStorage.removeItem('mjt-nanded-updates-v1'); } catch (e0) { /* purani 11 wali list ka data hata do */ }
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      var o = raw ? JSON.parse(raw) : {};
-      return o && typeof o === 'object' ? o : {};
-    } catch (e) { return {}; }
-  }
-  var UPDATES = loadUpdates();
-  function saveUpdates() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(UPDATES)); } catch (e) { /* storage band ho to bhi database se waqt aate rehte hain */ }
-  }
-  /* ---- Masjid ki exact location (namazi / foot soldier map se bhar sakte hain) ---- */
-  var LOC_KEY = 'mjt-locations-v1';
-  function okLoc(o) { return !!o && typeof o === 'object' && okLL(o.lat, o.lng); }
-  function loadLocs() {
-    try {
-      var o = JSON.parse(localStorage.getItem(LOC_KEY) || '{}'), r = {};
-      if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (okLoc(o[k])) r[k] = { lat: o[k].lat, lng: o[k].lng, at: +o[k].at || 0 }; });
-      return r;
-    } catch (e) { return {}; }
-  }
-  var LOCS = loadLocs();
-  function saveLocs() { try { localStorage.setItem(LOC_KEY, JSON.stringify(LOCS)); } catch (e) { /* chalega */ } }
-  function okTime(x) { return x === '-' || TIME_RE.test(x); }
-  function validUpdate(u) {
-    if (!u || !u.t || !okTime(u.jumuah) || (u.jumuah2 !== undefined && !okTime(u.jumuah2))) return false;
-    return STORED.every(function (p) { return okTime(u.t[p]); });
-  }
-  /* MASJID_LIST ka data + saved updates = jo page par dikhta hai */
-  function build() {
-    return MASJID_LIST.map(function (b) {
-      var m = {};
-      Object.keys(b).forEach(function (k) { m[k] = b[k]; });
-      m.t = { fajr: b.t.fajr, zuhr: b.t.zuhr, asr: b.t.asr, isha: b.t.isha };
-      m.jumuahList = b.jumuahList.slice();
-      m.updatedAt = b.updatedAt || 0;
-      m.updatedDayOnly = !!b.updatedDayOnly;
-      var lc = LOCS[b.key];
-      if (okLoc(lc) && !okLL(b.lat, b.lng)) { m.lat = lc.lat; m.lng = lc.lng; }
-      var u = UPDATES[b.key];
-      if (validUpdate(u)) {
-        STORED.forEach(function (p) { m.t[p] = tv(u.t[p]); });
-        m.jumuahList = [tv(u.jumuah), tv(u.jumuah2)].filter(Boolean);
-        if (u.area) m.area = String(u.area);
-        m.updatedAt = +u.at || 0;
-        m.updatedDayOnly = false;
-      }
-      return m;
-    });
-  }
-    var MASJIDS = build();
+  /* Pehle ke version ki phone par saved cheezein (waqt, location, PIN): ab sab database mein */
+  ['mjt-nanded-updates-v1', 'mjt-nanded-updates-v2', 'mjt-locations-v1', 'mjt-pin-ok-v1'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* chalega */ } });
 
   /* ---- Shehar: kaun sa shehar dikh raha hai ---- */
-  var CITY_KEY = 'mjt-city';
-  function cityKnown(n) { return CITIES.some(function (c) { return c.name === n; }); }
-  function loadCity() {
-    try { var c = localStorage.getItem(CITY_KEY); if (c && cityKnown(c)) return c; } catch (e) { /* default */ }
-    return DEFAULT_CITY;
+  var CITY_KEY = 'mjt-city', CITY_LL_KEY = 'mjt-city-ll';   /* chuna hua shehar (id), aur uski jagah (sky.js ke rang ke liye) */
+  var NOCITY = { id: '', name: '', label: '', lat: null, lng: null, list: [] };
+  function cityById(id) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i].id === id) return CITIES[i]; return null; }
+  function cityKnown(id) { return !!cityById(id); }
+  function loadCity() {   /* pehle ke version mein shehar ka naam save hota tha ("Nanded") */
+    try {
+      var c = localStorage.getItem(CITY_KEY);
+      if (c && cityKnown(c)) return c;
+      var byName = CITIES.filter(function (x) { return x.name === c; })[0];
+      if (byName) return byName.id;
+    } catch (e) { /* default */ }
+    return CITIES.length ? CITIES[0].id : '';
   }
-  var cityName = loadCity();
-  function cityObj() { return CITIES.filter(function (c) { return c.name === cityName; })[0] || CITIES[0]; }
-  function cityMasjids() { return MASJIDS.filter(function (m) { return m.city === cityName; }); }
+  var cityId = '';
+  function cityObj() { return cityById(cityId) || CITIES[0] || NOCITY; }
+  function cityMasjids() { var c = cityById(cityId); return c ? c.list : []; }
+  function cityCenter(id) { var c = cityById(id); return c && okLL(c.lat, c.lng) ? [c.lat, c.lng] : null; }
 
   /* ---- Card ke neeche: Last Updated ---- */
   var dayKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -3555,7 +3252,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* =====================================================================
      NAMAZ KE WAQT (shuru hone ka waqt), chune hue shehar ke liye.
-     Suraj ki jagah ke hisaab se nikalte hain (internet ki zaroorat nahi). Shehar ki jagah CITY_CENTER se.
+     Suraj ki jagah ke hisaab se nikalte hain (internet ki zaroorat nahi). Shehar ki jagah database mein (cities.location).
      Tareeqa: University of Islamic Sciences, Karachi (Fajr aur Isha 18°), Asr Hanafi (saya do guna).
      Ehtiyaat: shuru ka waqt agle minute tak upar, aur Sunrise (Fajr ka aakhri waqt) neeche round hota hai.
      ===================================================================== */
@@ -3598,7 +3295,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     WAQT.forEach(function (k) { var v = (w[k] + shift) * 60; out[k] = k === 'sunrise' ? Math.floor(v) : Math.ceil(v); });
     return out;
   }
-  function cityTimes(y, m, d, city) { var c = CITY_CENTER[city || cityName]; return c ? namazTimes(y, m, d, c[0], c[1]) : null; }
+  function cityTimes(y, m, d, city) { var c = cityCenter(city || cityId); return c ? namazTimes(y, m, d, c[0], c[1]) : null; }
   function hm(min) { return pad(Math.floor(min / 60) % 24) + ':' + pad(min % 60); }   /* 318 -> "05:18" */
   function istYMD(date) { var a = dayKey.format(date).split('-'); return { y: +a[0], m: +a[1], d: +a[2] }; }
   /* 6 waqt ke tile; next = agla waqt (uske neeche note). nowMin diya ho to beete hue waqt halke,
@@ -3826,35 +3523,34 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var ICO_CAL = svgIcon('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>');
   var ICO_SHARE = svgIcon('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>');
   var SITE_URL = 'https://jamatfinder.com';
-  /* Share ke link: #p-<program> aur #m-<masjid>. Link kholne par seedha wahi program ya masjid. Key shehar + pehli tareekh + jagah se banti hai. */
-  var PROG_KEYS = (function () {
-    var seen = {};
-    return PROGRAMS.map(function (p) {
-      var k = slug(p.city + ' ' + p.date + ' ' + (p.masjid || p.venue || ''));
-      seen[k] = (seen[k] || 0) + 1;
-      return seen[k] > 1 ? k + '-' + seen[k] : k;
-    });
-  })();
-  function progLink(i) { return SITE_URL + '/#p-' + PROG_KEYS[i]; }
+  /* Share ke link: #p-<program id> aur #m-<masjid id>. Link kholne par seedha wahi program ya masjid. */
+  function progLink(i) { return SITE_URL + '/#p-' + PROGRAMS[i].id; }
   function masjidLink(key) { return SITE_URL + '/#m-' + key; }
   function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
   function ymdNum(str) { var a = String(str || '').split('-'); return a.length === 3 ? dayNum(+a[0], +a[1], +a[2]) : NaN; }
   function hasTimes(m) { return STORED.some(function (p) { return !!m.t[p]; }) || m.jumuahList.length > 0; }
-  function cityLabelOf(name) { for (var i = 0; i < CITIES.length; i++) if (CITIES[i].name === name) return CITIES[i].label; return name; }
+  function cityLabelOf(id) { var c = cityById(id); return c ? c.label : ''; }
   function progMasjid(p) {   /* program ki masjid; null jab woh list mein nahi, ya uske namaz ke waqt nahi */
-    if (!p.masjid) {   /* masjid ke bahar ka program (function hall, dargah, madrasa): venue + venueArea (+ map link). Coordinates kabhi nahi banate. */
-      return p.venue ? { name: p.venue, area: p.venueArea || '', key: '', label: p.venue, city: p.city, cityLabel: cityLabelOf(p.city), maps: p.map || '', lat: null, lng: null, venue: true } : null;
+    if (!p.masjid) {   /* masjid ke bahar ka program (function hall, dargah, madrasa): venue (+ area, map link, jagah) */
+      var ll = okLL(p.venueLat, p.venueLng);
+      return p.venue ? { name: p.venue, area: p.venueArea || '', key: '', label: p.venue, city: p.city, cityLabel: cityLabelOf(p.city), maps: p.map || '', lat: ll ? p.venueLat : null, lng: ll ? p.venueLng : null, venue: true } : null;
     }
-    for (var i = 0; i < MASJIDS.length; i++) {
-      if (MASJIDS[i].name === p.masjid && MASJIDS[i].city === p.city) return hasTimes(MASJIDS[i]) ? MASJIDS[i] : null;
-    }
-    return null;
+    var m = findMasjid(p.masjid);
+    return m && m.city === p.city && hasTimes(m) ? m : null;
+  }
+  /* Program ka waqt, chuni hui bhasha mein: "Isha ke baad, 7:30 PM", "9:00 PM – 10:30 PM", ya jaisa organiser ne likha (timeText) */
+  function progTime(p) {
+    if (p.timeText) return p.timeText;
+    var a = p.afterPrayer ? t('progAfter', { p: pn(p.afterPrayer === 'jumuah' ? 'Jumuah' : NAMES[p.afterPrayer]) }) : '';
+    var b = p.startTime ? text12(p.startTime) + (p.endTime ? ' – ' + text12(p.endTime) : '') : '';
+    return a && b ? a + ', ' + b : (a || b);
   }
   /* Ek program kin dinon par hai (din number), from se to tak, zyada se zyada max baariyan. List aur calendar dono yahi use karte hain.
-     every = har kitne din mein; until = aakhri din. Tareekh galat ho to koi din nahi. */
+     every = har kitne din mein; until = aakhri din; endDate = kai din ka program (har din). Tareekh galat ho to koi din nahi. */
   function progRuns(p, from, to, max) {
     var first = ymdNum(p.date), step = Math.round(+p.every) || 0, until = p.until ? ymdNum(p.until) : Infinity, out = [], day = first;
     if (isNaN(first)) return out;
+    if (!step && p.endDate && ymdNum(p.endDate) > first) { step = 1; until = ymdNum(p.endDate); }
     if (day < from) {
       if (step <= 0) return out;
       day = first + Math.ceil((from - first) / step) * step;   /* agli baari */
@@ -3877,12 +3573,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     out.sort(function (a, b) { return a.day - b.day || a.i - b.i; });
     return out;
   }
-  /* PROGRAMS mein galti ho (masjid ya shehar ka naam list se alag, masjid ke waqt nahi, tareekh galat) to woh program nahi dikhta: console mein batate hain */
-  PROGRAMS.forEach(function (p) {
-    if ((!progMasjid(p) || isNaN(ymdNum(p.date))) && window.console && console.warn) {
-      console.warn('PROGRAMS: "' + p.title + '" is not shown. Its masjid and city must match a masjid in the list that has namaz times, and its date must be YYYY-MM-DD.');
-    }
-  });
   function everyText(n) { return n === 1 ? t('progDaily') : (n % 7 ? t('progDays', { n: dg(n) }) : (n === 7 ? t('progWeekly') : t('progWeeks', { n: dg(n / 7) }))); }
   function dayText(x) {   /* { when: Aaj / Kal / din ka naam, full: poori tareekh } */
     var at = Date.UTC(x.y, x.mo - 1, x.d);
@@ -3892,18 +3582,27 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       full: dayFmt(x.days < 2 ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }).format(at)
     };
   }
+  /* WhatsApp jaisa message: *bold* moti likhai, nayi line wahi */
+  function msgHTML(s) { return esc(s).replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+  function speakersText(p) { return p.speakers.map(function (x) { return x.name + (x.from ? ' (' + x.from + ')' : ''); }).join(', '); }
   function progCard(x) {
-    var p = x.p, m = x.m;
-    return '<article class="pc' + (x.days === 0 ? ' now' : '') + (p.image ? ' has-poster' : '') + '" data-prog="' + x.i + '">' +
+    var p = x.p, m = x.m, tm = progTime(p), st = p.status === 'cancelled' || p.status === 'postponed' ? p.status : '';
+    return '<article class="pc' + (x.days === 0 ? ' now' : '') + (p.image ? ' has-poster' : '') + (st ? ' st-' + st : '') + '" data-prog="' + x.i + '">' +
       (p.image ? '<button type="button" class="pc-media" data-poster="' + x.i + '" aria-label="' + esc(t('progPoster') + ': ' + p.title) + '">' +
-        '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"><span class="pc-zoom" aria-hidden="true">' + ICO_ZOOM + '<span>' + esc(t('progPoster')) + '</span></span></button>' : '') +
+        '<img src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async"' + (p.posters[0].width ? ' width="' + p.posters[0].width + '" height="' + p.posters[0].height + '"' : '') + '><span class="pc-zoom" aria-hidden="true">' + ICO_ZOOM + '<span>' + esc(t('progPoster')) + (p.posters.length > 1 ? ' (' + dg(p.posters.length) + ')' : '') + '</span></span></button>' : '') +
       '<div class="pc-body">' +
-        (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
+        (st ? '<p class="pc-status">' + esc(t(st === 'cancelled' ? 'progCancelled' : 'progPostponed')) + '</p>' : '') +
+        (tm ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(tm) + '</span></p>' : '') +
         '<h3 class="pc-title" dir="auto">' + esc(p.title) + '</h3>' +
         '<p class="pc-place">' + (m.venue ? PIN : ICON.jumuah) + '<span><span dir="auto">' + esc(m.name) + '</span>' + (m.area ? '<span class="ar" dir="auto">' + esc(m.area) + '</span>' : '') + '</span></p>' +
+        (p.endDate && p.endDate > p.date ? '<p class="pc-rep">' + ICO_CAL + '<span>' + esc(t('progUntil', { d: dayFmt({ day: 'numeric', month: 'long' }).format(ymdNum(p.endDate) * 864e5) })) + '</span></p>' : '') +
+        (p.speakers.length ? '<p class="pc-who"><span class="k">' + esc(t('progSpeakers')) + '</span> <span dir="auto">' + esc(speakersText(p)) + '</span></p>' : '') +
         (p.note ? '<p class="pc-note" dir="auto">' + esc(p.note) + '</p>' : '') +
+        (p.organiser ? '<p class="pc-who"><span class="k">' + esc(t('progBy')) + '</span> <span dir="auto">' + esc(p.organiser) + '</span></p>' : '') +
+        (p.audience && p.audience !== 'everyone' ? '<p class="pc-who"><span class="k">' + esc(t('progFor')) + '</span> ' + esc(t('aud_' + p.audience)) + '</p>' : '') +
+        (p.contact ? '<p class="pc-who"><span class="k">' + esc(t('contact')) + '</span> <a href="' + esc(telHref(p.contact)) + '"><bdi dir="ltr">' + esc(p.contact) + '</bdi></a></p>' : '') +
         (p.every > 0 ? '<p class="pc-rep">' + ICO_REP + '<span>' + esc(everyText(p.every)) + '</span></p>' : '') +
-        (p.full ? '<a class="pc-link" href="' + esc(p.full) + '">' + esc(t('progFull')) + ICO_GO + '</a>' : '') +
+        (p.message ? '<details class="pc-msg"><summary>' + esc(t('progFull')) + '</summary><div class="pc-msg-t" dir="auto">' + msgHTML(p.message) + '</div></details>' : '') +
         '<div class="pc-actions">' +
           '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
           (m.venue ? '' : '<button type="button" class="btn map" data-go="' + esc(m.key) + '">' + ICON.clock + '<span>' + esc(t('progShow')) + '</span></button>') +
@@ -3914,8 +3613,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Program wala hissa + tab par aane wale 7 din (PROGRAM_DAYS_AHEAD) ke program ki ginti.
      Har minute bulaya jata hai, par sirf tab dobara banta hai jab kuch badle (din, shehar, bhasha), taaki focus wahi rahe. */
   function renderProgView() {
-    var list = upcomingPrograms(cityName), now = istYMD(new Date()), c = cityObj(), sep = langObj().rtl ? '، ' : ', ';   /* sep: sirf padhne wale ke liye ruk-ne ki jagah */
-    var key = [cityName, curLang, now.y, now.m, now.d, list.map(function (x) { return x.i + '@' + x.day + '@' + x.m.area; }).join(',')].join('|');
+    var list = upcomingPrograms(cityId), now = istYMD(new Date()), c = cityObj(), sep = langObj().rtl ? '، ' : ', ';   /* sep: sirf padhne wale ke liye ruk-ne ki jagah */
+    var key = [cityId, curLang, dataVer, now.y, now.m, now.d, list.map(function (x) { return x.i + '@' + x.day + '@' + x.m.area; }).join(',')].join('|');
     if (key === pvKey) return;
     pvKey = key;
     var soon = list.filter(function (x) { return x.days <= PROGRAM_DAYS_AHEAD; }).length;
@@ -3943,11 +3642,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }).join('');
     pvListEl.hidden = !list.length;
     pvEmptyEl.hidden = !!list.length;
-    var others = list.length ? [] : CITIES.filter(function (o) { return o.name !== cityName; })
-      .map(function (o) { return { c: o, n: upcomingPrograms(o.name).length }; }).filter(function (o) { return o.n; });
+    var others = list.length ? [] : CITIES.filter(function (o) { return o.id !== cityId; })
+      .map(function (o) { return { c: o, n: upcomingPrograms(o.id).length }; }).filter(function (o) { return o.n; });
     pvEmptyEl.innerHTML = list.length ? '' : '<h2>' + esc(t('progEmpty', { c: c.name })) + '</h2><p>' + esc(t('progEmptySub')) + '</p>' +
       (others.length ? '<div class="pv-other"><h3>' + esc(t('progOther')) + '</h3><div class="pv-other-list">' + others.map(function (o) {
-        return '<button type="button" data-city="' + esc(o.c.name) + '" aria-label="' + esc(o.c.label + sep + tn('progCount', o.n, { n: o.n })) + '">' + esc(o.c.label) +
+        return '<button type="button" data-city="' + esc(o.c.id) + '" aria-label="' + esc(o.c.label + sep + tn('progCount', o.n, { n: o.n })) + '">' + esc(o.c.label) +
           '<span class="n" aria-hidden="true">' + o.n + '</span></button>';
       }).join('') + '</div></div>' : '');
     document.getElementById('pvCalBtn').hidden = !list.length;   /* calendar tabhi jab koi program ho */
@@ -3962,10 +3661,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Share: phone ka share (poster ki photo ke saath, jahan chale), warna WhatsApp. Neeche hamesha site ka naam aur link. */
   function shareText(x) {
     var p = x.p, m = x.m, dt = dayText(x), place = m.name + (m.area ? ', ' + m.area : '');
-    return p.title + '\n' + dt.full + (p.time ? ' - ' + p.time : '') + '\n' + place + '\n\n' + t('progShareMore') + ': Jamat Finder\n' + progLink(x.i);
+    var tm = progTime(p);
+    return p.title + '\n' + dt.full + (tm ? ' - ' + tm : '') + '\n' + place + '\n\n' + t('progShareMore') + ': Jamat Finder\n' + progLink(x.i);
   }
   function shareProg(i) {
-    var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
+    var x = upcomingPrograms(cityId).filter(function (o) { return o.i === i; })[0];
     if (!x) return;
     var msg = shareText(x), data = { title: x.p.title, text: msg };
     function wa() { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }
@@ -3980,11 +3680,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   /* Masjid card ka Share: us masjid ke jamat ke waqt + us masjid ka link */
   function masjidShareText(m) {
-    var now = istNow(), lines = [m.name, m.area ? m.area + ', ' + m.cityLabel : m.cityLabel, '', t('shareNamaz') + ':'];
+    var now = istNow(), et = effTimes(m, todayYMD()), lines = [m.name, m.area ? m.area + ', ' + m.cityLabel : m.cityLabel, '', t('shareNamaz') + ':'];
     PRAYERS.forEach(function (p) {
-      var sl = p === 'maghrib' ? slotsOf(m, p, now.dow)[0] : null, time = p === 'maghrib' ? (sl ? sl.time : null) : m.t[p];
-      if (time) lines.push(pn(NAMES[p]) + ': ' + text12(time));
-      if (p === 'zuhr' && m.jumuahList.length) lines.push(pn('Jumuah') + ': ' + m.jumuahList.map(text12).join(', '));
+      var sl = p === 'maghrib' ? slotsOf(m, p, now.dow)[0] : null, all = p === 'maghrib' ? (sl ? [sl.time] : []) : et[p];
+      if (all.length) lines.push(pn(NAMES[p]) + ': ' + all.map(text12).join(', '));
+      if (p === 'zuhr' && et.jumuah.length) lines.push(pn('Jumuah') + ': ' + et.jumuah.map(text12).join(', '));
     });
     lines.push('', t('progShareMore') + ': Jamat Finder', masjidLink(m.key));
     return lines.join('\n');
@@ -4004,7 +3704,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function progBadgeMap() {
     var out = {};
     CITIES.forEach(function (c) {
-      upcomingPrograms(c.name).forEach(function (x) {
+      upcomingPrograms(c.id).forEach(function (x) {
         if (x.m.venue || x.days > PROGRAM_DAYS_AHEAD) return;
         if (!out[x.m.key] || x.day < out[x.m.key].day) out[x.m.key] = x;
       });
@@ -4013,7 +3713,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function progStrip(x) {   /* masjid card ke neeche: "Program aaj · Isha ke baad" + program ka naam */
     var when = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
-    if (x.p.time) when += DOT + x.p.time;
+    var tm = progTime(x.p);
+    if (tm) when += DOT + tm;
     return '<button type="button" class="prog-strip' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '">' +
       '<span class="ps-ico">' + ICO_CAL + '</span>' +
       '<span class="ps-txt"><span class="ps-when">' + esc(when) + '</span><span class="ps-title" dir="auto">' + esc(x.p.title) + '</span></span>' +
@@ -4023,7 +3724,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var b = e.target.closest ? e.target.closest('[data-pgo]') : null;
     if (!b) return;
     var i = +b.getAttribute('data-pgo'), pr = PROGRAMS[i];
-    if (pr && pr.city !== cityName) changeCity(pr.city);
+    if (pr && pr.city !== cityId) changeCity(pr.city);
     goView('programs');
     showProg(i);
   });
@@ -4063,7 +3764,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     try { h = decodeURIComponent(h); } catch (e) { /* jaisa hai waisa */ }
     var m = /^#p-(.+)$/.exec(h), i, mm;
     if (m) {
-      i = PROG_KEYS.indexOf(m[1]);
+      i = PROGRAMS.map(function (p) { return p.id; }).indexOf(m[1]);
       return i < 0 ? { view: 'programs' } : { view: 'programs', prog: i, city: PROGRAMS[i].city };
     }
     m = /^#m-(.+)$/.exec(h);
@@ -4075,7 +3776,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function hashView() { return routeOf().view; }
   function setTitle() {
-    try { document.title = (view === 'programs' ? t('progHead') + ' - ' : '') + 'Jamat Finder - ' + cityObj().name; } catch (e) { /* chalega */ }
+    try { document.title = (view === 'programs' ? t('progHead') + ' - ' : '') + 'Jamat Finder' + (cityObj().name ? ' - ' + cityObj().name : ''); } catch (e) { /* chalega */ }
   }
   function applyView() {   /* chuna hua hissa dikhe, baaki chhupe; tab par "abhi yahan" */
     Object.keys(VIEWS).forEach(function (k) { VIEWS[k].hidden = k !== view; });
@@ -4113,13 +3814,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
   });
   function openRoute(rt) {   /* share link: sahi shehar, sahi hissa, phir wahi program ya masjid */
-    if (rt.city && rt.city !== cityName && cityKnown(rt.city)) { if (near) { near = false; userPos = null; } setCity(rt.city); }
+    if (rt.city && rt.city !== cityId && cityKnown(rt.city)) { if (near) { near = false; userPos = null; } setCity(rt.city); }
     if (view !== rt.view) showView(rt.view); else render();
     if (rt.prog !== undefined) {
-      if (upcomingPrograms(cityName).some(function (x) { return x.i === rt.prog; })) showProg(rt.prog); else toast(t('progPast'));
+      if (upcomingPrograms(cityId).some(function (x) { return x.i === rt.prog; })) showProg(rt.prog); else toast(t('progPast'));
     } else if (rt.masjid) revealMasjid(rt.masjid);
   }
   function onRoute() {   /* Back / Forward, ya address mein khud #programs ya share link likha */
+    if (!started) return;
     var rt = routeOf();
     if (rt.prog !== undefined || rt.masjid) { openRoute(rt); return; }
     var v = rt.view;
@@ -4184,6 +3886,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
 
   function render() {
+    if (!started) return;   /* data abhi nahi aaya */
     var now = istNow();
     var q = qEl.value.trim().toLowerCase();
     var area = areaEl.value, sort = sortEl.value;
@@ -4212,7 +3915,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ? alternatives(p, now, pool.map(function (m) { return { m: m, d: distKm(userPos, m) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 10).map(function (x) { return x.m; }))
       : alternatives(p, now);
     ctx.rows = rows; showTotal();
-    var sig = [cityName, mode, q, area, sort, on ? 'near' : ''].join('|');
+    var sig = [cityId, mode, q, area, sort, on ? 'near' : ''].join('|');
     if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
     var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
     pageSizeNow = size; ctx.first = page * size;
@@ -4311,19 +4014,18 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Timings Update Karo: form (koi bhi bhar sakta hai) ---- */
   var $ = function (id) { return document.getElementById(id); };
-  var TKEYS = ['fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'jumuah2'];   /* form ke waqt (Maghrib nahi: apne aap) */
   var updBox = $('updBox'), toastTimer = 0;
   /* Jamaat ka sahi waqt-khana (minute) har namaz ke liye, masjid ke shehar ke aaj ke namaz ke waqt w se.
      Thodi chhoot: hisaab ka farq (5 min), pehle waqt par Asr padhne wali masjidein (90 min), pehle Isha (30 min). */
   function jamaatWindow(key, w) {
     if (key === 'fajr') return [w.fajr - 5, w.sunrise];
-    if (key === 'zuhr' || key === 'jumuah' || key === 'jumuah2') return [w.zuhr - 5, w.asr];
+    if (key === 'zuhr' || key === 'jumuah') return [w.zuhr - 5, w.asr];
     if (key === 'asr') return [w.asr - 90, w.maghrib];
-    return [w.isha - 30, 24 * 60 - 1];   /* isha: aadhi raat se pehle */
+    if (key === 'eid') return [w.sunrise + 10, w.zuhr - 10];   /* Eid ki namaz: suraj nikalne ke baad, zawaal se pehle */
+    return [w.isha - 30, 24 * 60 - 1];   /* isha, taraweeh: aadhi raat se pehle */
   }
   /* Urdu (right to left) ke text mein "5:16 AM" ulta na dikhe: waqt ko left-to-right mein band kar do */
   function ltrText(x) { return langObj().rtl ? '\u2066' + x + '\u2069' : x; }
-  function fieldName(key) { return key === 'jumuah2' ? t('j2') : (key === 'jumuah' ? t('j1') : t('p_' + key)); }
   function findMasjid(name) {
     for (var i = 0; i < MASJIDS.length; i++) if (MASJIDS[i].key === name) return MASJIDS[i];
     return null;
@@ -4339,68 +4041,97 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var langBox = $('langBox'), themeBox = $('themeBox'), pickBox = $('pickBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
   function closeOverlays() { updBox.hidden = true; langBox.hidden = true; themeBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   var updKey = '';   /* jis masjid ka form khula hai */
-  function fillForm() {
-    var m = findMasjid(updKey);
-    if (!m) return;
-    var day = istYMD(new Date());
-    tw = cityTimes(day.y, day.m, day.d, m.city);   /* aaj ke namaz ke waqt (masjid ka shehar): har jamaat ka sahi waqt-khana */
-    STORED.forEach(function (p) { tvals[p] = m.t[p] || '-'; });
-    tvals.jumuah = m.jumuahList[0] || '-'; tvals.jumuah2 = m.jumuahList[1] || '-';
-    closePick(false);
-    TKEYS.forEach(showTV);
-    $('u-area').value = m.area;
-    $('uMsg').textContent = '';
-    $('u-pin').value = '';
-    $('pinRow').hidden = pinKnown(m.key);
-  }
-  /* ---- Jamaat ka waqt chunna: ghanta aur minute (5-5 minute) ke button, 1 minute aage / peeche, "Pata nahi" ('-').
-     Sirf us namaz ke waqt-khane (jamaatWindow) ke andar ke waqt chun sakte hain. tvals = { fajr: '06:15' ya '-', ... } ---- */
+
+  /* ---- Waqt chunna (har form mein): har waqt ek button (.tc); dabane par us qatar ke neeche ghanta aur minute (5-5) ke
+     button, 1 minute aage / peeche, "Pata nahi". Sirf us namaz ke waqt-khane ke andar ka waqt chun sakte hain.
+     Key: "<form>:<namaz>.<hissa>", jaise "u:fajr.j1" (Fajr ki 1st jamaat), "u:isha.azan", "s:taraweeh.j1", "u:hours.open".
+     tvals[key] = 'HH:MM' ya '-' (nahi pata / nahi hai) ---- */
   var tvals = {}, tw = null, tOpen = '';
   var CHEV = svgIcon('<path d="M6 9l6 6 6-6"/>');
-  function winOf(k) { return tw ? jamaatWindow(k, tw) : (k === 'fajr' ? [180, 719] : [720, 1439]); }   /* shehar ke waqt na hon: AM / PM ka aadha din */
-  function pickDefault(k) {   /* khali ('-') waqt par yahan se shuru: waqt-khane ki shuruaat; 2nd Jumuah = 1st ke aadhe ghante baad */
-    var r = winOf(k), x = r[0];
-    if (k === 'jumuah2' && tvals.jumuah !== '-') x = Math.max(x, toMin(tvals.jumuah) + 30);
+  function tkBase(k) { return k.split(':')[1].split('.')[0]; }   /* "u:fajr.j1" -> "fajr" */
+  function tkPart(k) { return k.split('.')[1] || ''; }   /* "u:fajr.j1" -> "j1" */
+  function tkStem(k) { return k.split('.')[0]; }   /* "u:fajr.j1" -> "u:fajr" */
+  function winOf(k) {
+    var b = tkBase(k), w = k.charAt(0) === 's' ? spTw || tw : tw;   /* Ramzan / Eid: us din ke shehar ke waqt */
+    if (b === 'hours' || b === 'prog') return [0, 24 * 60 - 1];
+    return w ? jamaatWindow(b, w) : (b === 'fajr' ? [180, 719] : (b === 'eid' ? [300, 719] : [720, 1439]));   /* shehar ke waqt na hon: AM / PM ka aadha din */
+  }
+  function pickDefault(k) {   /* khali waqt par yahan se: waqt-khane ki shuruaat; doosri jamaat = pehli ke aadhe ghante baad; azan = jamaat se 15 min pehle */
+    var r = winOf(k), x = r[0], part = tkPart(k), stem = tkStem(k) + '.', jm = /^j(\d)$/.exec(part), prev = jm && +jm[1] > 1 ? tvals[stem + 'j' + (jm[1] - 1)] : '';
+    if (prev && prev !== '-') x = Math.max(x, toMin(prev) + 30);
+    if (part === 'azan' && tvals[stem + 'j1'] && tvals[stem + 'j1'] !== '-') x = Math.max(r[0], toMin(tvals[stem + 'j1']) - 15);
+    if (tkBase(k) === 'hours') x = part === 'open' ? 270 : 1350;   /* 4:30 AM, 10:30 PM */
+    if (tkBase(k) === 'prog') x = 1200;   /* 8:00 PM */
     return Math.min(Math.ceil(x / 5) * 5, r[1]);
   }
-  function showTV(k) {
-    var v = tvals[k], b = $('u-' + k);
-    b.classList.toggle('none', v === '-');
-    b.innerHTML = (v === '-' ? '<span class="tp-v">' + esc(t('tpNone')) : '<span class="tp-v" dir="ltr">' + esc(text12(v))) + '</span>' + CHEV;
+  /* Waqt ka naam (galti ke sandesh aur screen reader ke liye): "Fajr jamat", "Isha azan", "Jumuah (2nd jamat)" */
+  function tkName(k) {
+    var b = tkBase(k), part = tkPart(k), p = b === 'hours' ? t('hoursH') : pn(b === 'jumuah' ? 'Jumuah' : (NAMES[b] || (b === 'taraweeh' ? 'Taraweeh' : (b === 'eid' ? 'Eid' : b))));
+    if (b === 'hours') return t(part === 'open' ? 'hOpen' : 'hClose');
+    if (b === 'prog') return t(part === 'start' ? 'pStart' : 'pEnd');
+    return p + ' ' + (part === 'azan' ? t('cAzan') : (part === 'bayan' ? t('cBayan') : (part === 'khutbah' ? t('cKhutbah') : (part === 'j1' ? t('cJamat') : t('cJamatN', { n: t('o' + part.slice(1)) })))));
   }
+  function tcHTML(k, cap) {
+    return '<button type="button" class="tc" data-tk="' + k + '" aria-expanded="false" aria-controls="tpp-' + tkStem(k).replace(':', '-') + '"><span class="tc-k">' +
+      '<span class="vh">' + esc(tkName(k)) + ': </span><span aria-hidden="true">' + esc(cap) + '</span></span><span class="tc-v"></span>' + CHEV + '</button>';
+  }
+  /* Ek namaz ki qatar: naam, phir uske waqt ke button; neeche us qatar ka waqt chunne wala hissa */
+  function tgRow(stem, name, ico, cells, more) {
+    return '<div class="tg-row" data-row="' + stem + '">' + (name ? '<div class="tg-name">' + (ico || '') + '<span>' + esc(name) + '</span></div>' : '') +
+      '<div class="tg-cells c' + cells.length + '">' + cells.map(function (c) { return tcHTML(stem + '.' + c[0], c[1]); }).join('') + '</div>' +
+      (more ? '<div class="tg-cells c' + more.length + ' tg-more">' + more.map(function (c) { return tcHTML(stem + '.' + c[0], c[1]); }).join('') + '</div>' : '') +
+      '<div class="tp-pop" id="tpp-' + stem.replace(':', '-') + '" role="group" aria-label="' + esc(name || '') + '" hidden></div></div>';
+  }
+  function showTV(k) {
+    var v = tvals[k], b = document.querySelector('.tc[data-tk="' + k + '"]');
+    if (!b) return;
+    var none = !v || v === '-';
+    b.classList.toggle('none', none);
+    b.querySelector('.tc-v').innerHTML = none ? esc(t(tkPart(k) === 'j1' ? 'tpNone' : 'tpAdd')) : '<bdi dir="ltr">' + esc(text12(v)) + '</bdi>';
+  }
+  function showAllTV() { Object.keys(tvals).forEach(showTV); }
+  function popOf(k) { var b = document.querySelector('.tc[data-tk="' + k + '"]'); return b ? b.closest('.tg-row').querySelector('.tp-pop') : null; }
   function openPick(k) {
     closePick(false);
+    var pop = popOf(k);
+    if (!pop) return;
     var r = winOf(k), hrs = [], h;
     for (h = Math.floor(r[0] / 60); h <= Math.floor(r[1] / 60); h++) hrs.push(h);
     var ap = function (x) { return x < 12 ? 'AM' : 'PM'; }, one = hrs.every(function (x) { return ap(x) === ap(hrs[0]); }), mins = [];
     for (h = 0; h < 60; h += 5) mins.push(h);
-    var pop = $('tpp-' + k);
+    var id = pop.id;
+    pop.setAttribute('aria-label', tkName(k));
     pop.innerHTML = '<div class="tp-now-row"><button type="button" class="tp-fine" data-d="-1" aria-label="' + esc(t('tpEarly')) + '"><bdi dir="ltr">−1</bdi> ' + esc(t('min')) + '</button>' +
-      '<output class="tp-now" id="tpn-' + k + '" aria-live="polite"></output>' +
+      '<output class="tp-now" aria-live="polite"></output>' +
       '<button type="button" class="tp-fine" data-d="1" aria-label="' + esc(t('tpLate')) + '"><bdi dir="ltr">+1</bdi> ' + esc(t('min')) + '</button></div>' +
-      '<span class="tp-h" id="tph-' + k + '">' + esc(t('tpHour')) + (one ? ' (' + ap(hrs[0]) + ')' : '') + '</span>' +
-      '<div class="tp-chips" role="group" aria-labelledby="tph-' + k + '">' + hrs.map(function (x) { return '<button type="button" data-h="' + x + '">' + ((x % 12) || 12) + (one ? '' : ' ' + ap(x)) + '</button>'; }).join('') + '</div>' +
-      '<span class="tp-h" id="tpm-' + k + '">' + esc(t('tpMin')) + '</span>' +
-      '<div class="tp-chips" role="group" aria-labelledby="tpm-' + k + '">' + mins.map(function (x) { return '<button type="button" data-m="' + x + '">' + pad(x) + '</button>'; }).join('') + '</div>' +
-      '<div class="tp-foot"><button type="button" class="tp-none">' + esc(t('tpNone')) + '</button><button type="button" class="tp-done">' + esc(t('tpDone')) + '</button></div>';
+      '<span class="tp-h" id="' + id + '-h">' + esc(t('tpHour')) + (one ? ' (' + ap(hrs[0]) + ')' : '') + '</span>' +
+      '<div class="tp-chips" role="group" aria-labelledby="' + id + '-h">' + hrs.map(function (x) { return '<button type="button" data-h="' + x + '">' + ((x % 12) || 12) + (one ? '' : ' ' + ap(x)) + '</button>'; }).join('') + '</div>' +
+      '<span class="tp-h" id="' + id + '-m">' + esc(t('tpMin')) + '</span>' +
+      '<div class="tp-chips" role="group" aria-labelledby="' + id + '-m">' + mins.map(function (x) { return '<button type="button" data-m="' + x + '">' + pad(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="tp-foot"><button type="button" class="tp-none">' + esc(t(tkPart(k) === 'j1' ? 'tpNone' : 'tpClear')) + '</button><button type="button" class="tp-done">' + esc(t('tpDone')) + '</button></div>';
     pop.hidden = false;
     tOpen = k;
-    $('u-' + k).setAttribute('aria-expanded', 'true');
+    document.querySelector('.tc[data-tk="' + k + '"]').setAttribute('aria-expanded', 'true');
     syncPick();
     pop.scrollIntoView({ block: 'nearest' });
+    /* Neeche chipki Save wali patti ke peeche na chhupe: zarurat ho to thoda aur upar (namaz ki qatar dikhti rahe) */
+    var sc = pop.closest('.overlay'), foot = sc && sc.querySelector('.df-foot');
+    if (foot && foot.offsetParent) {
+      var row = pop.closest('.tg-row').getBoundingClientRect(), over = Math.min(pop.getBoundingClientRect().bottom + 8 - foot.getBoundingClientRect().top, row.top - sc.getBoundingClientRect().top - 8);
+      if (over > 0) sc.scrollTop += over;
+    }
   }
   function closePick(focus) {
     if (!tOpen) return;
-    var k = tOpen;
+    var k = tOpen, pop = popOf(k), b = document.querySelector('.tc[data-tk="' + k + '"]');
     tOpen = '';
-    $('tpp-' + k).hidden = true; $('tpp-' + k).innerHTML = '';
-    $('u-' + k).setAttribute('aria-expanded', 'false');
-    if (focus) $('u-' + k).focus();
+    if (pop) { pop.hidden = true; pop.innerHTML = ''; }
+    if (b) { b.setAttribute('aria-expanded', 'false'); if (focus) b.focus(); }
   }
-  function syncPick() {   /* khula picker: kaunsa button chuna hua / band, upar bada waqt, aur qatar ka waqt */
-    var k = tOpen;
-    if (!k) return;
-    var r = winOf(k), v = tvals[k] === '-' ? null : toMin(tvals[k]), base = v === null ? pickDefault(k) : v, bh = Math.floor(base / 60), pop = $('tpp-' + k);
+  function syncPick() {   /* khula picker: kaunsa button chuna hua / band, upar bada waqt, aur button par waqt */
+    var k = tOpen, pop = k && popOf(k);
+    if (!pop) return;
+    var r = winOf(k), v = !tvals[k] || tvals[k] === '-' ? null : toMin(tvals[k]), base = v === null ? pickDefault(k) : v, bh = Math.floor(base / 60);
     Array.prototype.forEach.call(pop.querySelectorAll('[data-h]'), function (b) { b.setAttribute('aria-pressed', String(v !== null && +b.getAttribute('data-h') === Math.floor(v / 60))); });
     Array.prototype.forEach.call(pop.querySelectorAll('[data-m]'), function (b) {
       var x = bh * 60 + +b.getAttribute('data-m');
@@ -4409,15 +4140,17 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     });
     pop.querySelector('[data-d="-1"]').disabled = v !== null && v <= r[0];
     pop.querySelector('[data-d="1"]').disabled = v !== null && v >= r[1];
-    $('tpn-' + k).textContent = v === null ? t('tpNone') : text12(hm(v));
-    $('tpn-' + k).setAttribute('dir', v === null ? 'auto' : 'ltr');
+    var out = pop.querySelector('.tp-now');
+    out.textContent = v === null ? t('tpNone') : text12(hm(v));
+    out.setAttribute('dir', v === null ? 'auto' : 'ltr');
     showTV(k);
   }
-  $('uTimes').addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('button') : null, tp = el && el.closest('.tp'), k = tp ? tp.getAttribute('data-k') : '';
-    if (!k) return;
-    if (el.classList.contains('tp-btn')) { if (tOpen === k) closePick(true); else openPick(k); return; }
-    var r = winOf(k), v = tvals[k] === '-' ? null : toMin(tvals[k]), base = v === null ? pickDefault(k) : v;
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('button') : null;
+    if (!el) return;
+    if (el.classList.contains('tc')) { var tk = el.getAttribute('data-tk'); if (tOpen === tk) closePick(true); else openPick(tk); return; }
+    if (!tOpen || !el.closest('.tp-pop')) return;
+    var k = tOpen, r = winOf(k), v = !tvals[k] || tvals[k] === '-' ? null : toMin(tvals[k]), base = v === null ? pickDefault(k) : v;
     var clamp = function (x) { return Math.max(r[0], Math.min(r[1], x)); };
     if (el.hasAttribute('data-h')) tvals[k] = hm(clamp(+el.getAttribute('data-h') * 60 + base % 60));
     else if (el.hasAttribute('data-m')) tvals[k] = hm(clamp(Math.floor(base / 60) * 60 + +el.getAttribute('data-m')));
@@ -4427,6 +4160,35 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     else return;
     syncPick();
   });
+  /* Waqt sahi hain? Har waqt apne waqt-khane mein, aur doosri jamaat pehli ke baad. Galti ho to { k, msg } */
+  function checkTimes(prefix) {
+    var bad = null;
+    Object.keys(tvals).some(function (k) {
+      if (k.indexOf(prefix + ':') !== 0 || !tvals[k] || tvals[k] === '-' || !document.querySelector('.tc[data-tk="' + k + '"]')) return false;
+      var r = winOf(k), mins = toMin(tvals[k]), part = tkPart(k), stem = tkStem(k) + '.', jm = /^j(\d)$/.exec(part);
+      if (mins < r[0] || mins > r[1]) bad = { k: k, msg: t('badRange', { f: tkName(k), a: ltrText(text12(hm(r[0]))), b: ltrText(text12(hm(r[1]))) }) };
+      else if (jm && +jm[1] > 1) {
+        var prev = tvals[stem + 'j' + (jm[1] - 1)];
+        if (!prev || prev === '-') bad = { k: k, msg: t('badGap', { f: tkName(k) }) };
+        else if (mins <= toMin(prev)) bad = { k: k, msg: t('badOrderN', { f: tkName(k) }) };
+      }
+      return !!bad;
+    });
+    return bad;
+  }
+  /* Form ke waqt se ek namaz: { azan, jamaats: { j1, j2 }, ... }; kuch na ho to null. keep: pehle ki j3 jaisi jamaat jo form mein nahi */
+  function prayerFrom(stem, parts, keep) {
+    var o = {}, j = {}, n = 0;
+    parts.forEach(function (part) {
+      var v = tvals[stem + '.' + part];
+      if (!v || v === '-') return;
+      if (/^j\d$/.test(part)) { j['j' + (++n)] = v; } else o[part] = v;
+    });
+    if (keep && keep.jamaats) Object.keys(keep.jamaats).forEach(function (x) { if (+x.slice(1) > parts.filter(function (p) { return /^j\d$/.test(p); }).length && TIME_RE.test(keep.jamaats[x])) j['j' + (++n)] = keep.jamaats[x]; });
+    if (n) o.jamaats = j;
+    if (keep) ['place', 'note', 'rakats', 'khatmDate'].forEach(function (f) { if (keep[f] !== undefined && o[f] === undefined) o[f] = keep[f]; });
+    return Object.keys(o).length ? o : null;
+  }
   function toast(msg) {
     $('toastMsg').textContent = msg;
     $('toast').hidden = false;
@@ -4452,25 +4214,31 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
 
   /* ---- Shehar chunne ka selector ---- */
-  function setCity(name) {
-    if (!cityKnown(name)) name = DEFAULT_CITY;
-    cityName = name;
-    try { localStorage.setItem(CITY_KEY, name); } catch (e) { /* chalega */ }
-    var sel = $('city'); if (sel) sel.value = name;
-    var pv = $('pvCity'); if (pv) pv.value = name;
+  function setCity(id) {
+    if (!cityKnown(id)) id = CITIES.length ? CITIES[0].id : '';
+    cityId = id;
+    var c = cityObj();
+    try {
+      localStorage.setItem(CITY_KEY, id);
+      if (okLL(c.lat, c.lng)) localStorage.setItem(CITY_LL_KEY, c.lat + ',' + c.lng);   /* sky.js agli baar isi shehar ke suraj se rang banata hai */
+    } catch (e) { /* chalega */ }
+    var sel = $('city'); if (sel) sel.value = id;
+    var pv = $('pvCity'); if (pv) pv.value = id;
     setTitle();
     areaEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area na rahe */
     fillAreas();
   }
-  $('city').innerHTML = $('pvCity').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.name) + '">' + esc(c.label) + '</option>'; }).join('');
-  function changeCity(name) {   /* Namaz ya Program, kisi bhi hisse se shehar badlo */
+  function fillCities() {   /* shehar ki list (database ke cities): dono hisson ke dropdown */
+    $('city').innerHTML = $('pvCity').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>'; }).join('');
+    $('city').value = $('pvCity').value = cityId;
+  }
+  function changeCity(id) {   /* Namaz ya Program, kisi bhi hisse se shehar badlo */
     if (near) { near = false; userPos = null; }
-    setCity(name); render();
+    setCity(id); render();
     if (view === 'programs') animateProgs(); else animateList();
   }
   $('city').addEventListener('change', function () { changeCity($('city').value); });
   $('pvCity').addEventListener('change', function () { changeCity($('pvCity').value); });
-  setCity(cityName);
 
   /* ---- Apna dropdown (shehar, sort, area, Program wala shehar): browser ki list ki jagah app jaisa popup, dono theme mein.
      Asli <select> chhupa rehta hai aur value / 'change' wahi rakhta hai, isliye baaki code waisa hi chalta hai. ---- */
@@ -4537,22 +4305,393 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (back) back.focus({ preventScroll: true });
   }
   $('updCancel').addEventListener('click', cancel);
-  /* Form ke do hisse: Waqt aur Location (tab). Teer (arrow) / Home / End se bhi badalte hain */
-  function showUTab(loc, focus) {
-    $('uTabT').setAttribute('aria-selected', String(!loc)); $('uTabL').setAttribute('aria-selected', String(loc));
-    $('uTabT').tabIndex = loc ? -1 : 0; $('uTabL').tabIndex = loc ? 0 : -1;
-    $('uPaneT').hidden = loc; $('uPaneL').hidden = !loc;
-    if (focus) (loc ? $('uTabL') : $('uTabT')).focus();
-    if (loc) prepMap();
+  /* ---- Masjid update form: chaar hisse (Waqt | Ramzan & Eid | Location | Jaankari). Save par sab ek saath, masjid ke PIN se.
+     Kuch na badla ho to Save = "aaj bhi yahi waqt hain" (card par "Last Updated" aaj ki). ---- */
+  var U_TABS = ['T', 'S', 'L', 'D'], uTab = 'T', mgv = { u: MAGHRIB_GAP, a: MAGHRIB_GAP }, spRows = {}, spEdit = null, spTw = null;
+  var ROLES = ['imam', 'muezzin', 'trustee', 'other'];
+  /* Kisi object ka JSON, keys ke kram ke bina (database ki keys abc-kram mein aati hain) */
+  function stable(o) {
+    if (!o || typeof o !== 'object') return JSON.stringify(o === undefined ? null : o);
+    return '{' + Object.keys(o).sort().filter(function (k) { return o[k] !== undefined && o[k] !== null; }).map(function (k) { return JSON.stringify(k) + ':' + stable(o[k]); }).join(',') + '}';
   }
-  $('uTabT').addEventListener('click', function () { showUTab(false, false); });
-  $('uTabL').addEventListener('click', function () { showUTab(true, false); });
-  $('uTabT').parentNode.addEventListener('keydown', function (e) {
-    var k = e.key, loc = $('uTabL').getAttribute('aria-selected') === 'true';
-    if (k === 'ArrowRight' || k === 'ArrowLeft') showUTab(!loc, true);
-    else if (k === 'Home' || k === 'End') showUTab(k === 'End', true);
+  function timesHTML(f) {   /* Fajr..Isha (azan, jamaat, 2nd jamaat), Maghrib (apne aap), Jumuah (+ bayan, khutbah) */
+    var cols = [['azan', t('cAzan')], ['j1', t('cJamat')], ['j2', t('cJamat2')]];
+    return tgRow(f + ':fajr', pn('Fajr'), ICON.fajr, cols) + tgRow(f + ':zuhr', pn('Zuhr'), ICON.zuhr, cols) + tgRow(f + ':asr', pn('Asr'), ICON.asr, cols) +
+      '<div class="tg-row mg-row"><div class="tg-name">' + ICON.maghrib + '<span>' + esc(pn('Maghrib')) + '</span></div>' +
+        '<div class="mg-auto"><span class="mg-txt" id="' + f + 'MgTxt" aria-live="polite"></span><span class="stepper">' +
+        '<button type="button" data-mg="-1" data-f="' + f + '" aria-label="' + esc(t('mgLess')) + '">−</button><output id="' + f + 'MgN"></output>' +
+        '<button type="button" data-mg="1" data-f="' + f + '" aria-label="' + esc(t('mgMore')) + '">+</button></span></div></div>' +
+      tgRow(f + ':isha', pn('Isha'), ICON.isha, cols) +
+      tgRow(f + ':jumuah', pn('Jumuah'), ICON.jumuah, cols, [['bayan', t('cBayan')], ['khutbah', t('cKhutbah')]]);
+  }
+  function showMg(f) {
+    if (!$(f + 'MgN')) return;
+    $(f + 'MgN').textContent = dg(mgv[f]);
+    $(f + 'MgTxt').textContent = t('mgAuto', { n: dg(mgv[f]) });
+    $(f + 'MgN').parentNode.querySelector('[data-mg="-1"]').disabled = mgv[f] <= 0;
+    $(f + 'MgN').parentNode.querySelector('[data-mg="1"]').disabled = mgv[f] >= 15;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-mg]') : null;
+    if (!b) return;
+    var f = b.getAttribute('data-f');
+    mgv[f] = Math.max(0, Math.min(15, mgv[f] + +b.getAttribute('data-mg')));
+    showMg(f);
+  });
+  function setTimes(f, prayers) {   /* database ki namaz.prayers se form ke waqt */
+    ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) {
+      var o = prayers[p] || {}, js = jams(o);
+      tvals[f + ':' + p + '.azan'] = TIME_RE.test(o.azan) ? o.azan : '-';
+      tvals[f + ':' + p + '.j1'] = js[0] || '-';
+      tvals[f + ':' + p + '.j2'] = js[1] || '-';
+    });
+    tvals[f + ':jumuah.bayan'] = prayers.jumuah && TIME_RE.test(prayers.jumuah.bayan) ? prayers.jumuah.bayan : '-';
+    tvals[f + ':jumuah.khutbah'] = prayers.jumuah && TIME_RE.test(prayers.jumuah.khutbah) ? prayers.jumuah.khutbah : '-';
+    mgv[f] = prayers.maghrib ? num(prayers.maghrib.jamaatAfterStart, MAGHRIB_GAP) : MAGHRIB_GAP;
+  }
+  function prayersFrom(f, old) {   /* form ke waqt se namaz.prayers (pehle ki aisi cheezein jo form mein nahi, rehti hain) */
+    old = old || {};
+    var out = {};
+    ['fajr', 'zuhr', 'asr', 'isha'].forEach(function (p) { var o = prayerFrom(f + ':' + p, ['azan', 'j1', 'j2'], old[p]); if (o) out[p] = o; });
+    var j = prayerFrom(f + ':jumuah', ['azan', 'j1', 'j2', 'bayan', 'khutbah'], old.jumuah);
+    if (j) out.jumuah = j;
+    var mg = {};
+    if (old.maghrib && typeof old.maghrib.azanAfterStart === 'number') mg.azanAfterStart = old.maghrib.azanAfterStart;
+    if (mgv[f] !== MAGHRIB_GAP) mg.jamaatAfterStart = mgv[f];
+    if (Object.keys(mg).length) out.maghrib = mg;
+    return out;
+  }
+  /* Suvidhayein: dabane wale chips (haan / nahi) */
+  function facHTML(on) {
+    return FACILITIES.map(function (k) { return '<button type="button" class="opt-chip" data-fac="' + k + '" aria-pressed="' + (on.indexOf(k) > -1) + '">' + esc(t('f_' + k)) + '</button>'; }).join('');
+  }
+  function facFrom(box) {
+    var o = {};
+    Array.prototype.forEach.call(box.querySelectorAll('[data-fac][aria-pressed="true"]'), function (b) { o[b.getAttribute('data-fac')] = true; });
+    return Object.keys(o).length ? o : null;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-fac], [data-role]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-fac')) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); return; }
+    var on = b.getAttribute('aria-pressed') !== 'true';   /* kaam: ek hi chuna ja sakta hai, dobara dabane par hat jata hai */
+    Array.prototype.forEach.call(b.parentNode.querySelectorAll('[data-role]'), function (x) { x.setAttribute('aria-pressed', 'false'); });
+    b.setAttribute('aria-pressed', String(on));
+  });
+  /* Rabta (contact): naam, number aur kaam (Imam, Muezzin, Trustee, Doosra) */
+  function ctRowHTML(f, c, i) {
+    var id = f + '-ct' + i;
+    return '<div class="ct-row" data-ct="' + i + '"><div class="f-grid">' +
+      '<div class="f-field"><label for="' + id + '-n" data-i="ctName">' + esc(t('ctName')) + '</label><input id="' + id + '-n" class="ct-n" type="text" autocomplete="off" maxlength="80" value="' + esc(c.name || '') + '"></div>' +
+      '<div class="f-field"><label for="' + id + '-p">' + esc(t('ctPhone')) + '</label><input id="' + id + '-p" class="ct-p" type="tel" inputmode="tel" autocomplete="off" maxlength="20" dir="ltr" value="' + esc(c.phone || '') + '"></div></div>' +
+      '<div class="ct-foot"><div class="chips-row" role="group" aria-label="' + esc(t('ctRole')) + '">' + ROLES.map(function (r) {
+        return '<button type="button" class="opt-chip sm" data-role="' + r + '" aria-pressed="' + (c.role === r) + '">' + esc(t('role_' + r)) + '</button>';
+      }).join('') + '</div><button type="button" class="ct-del" data-ct-del="' + i + '">' + esc(t('remove')) + '</button></div></div>';
+  }
+  function ctRead(box) {   /* form se rabte ki list (khali qatar chhod kar) */
+    return Array.prototype.map.call(box.querySelectorAll('.ct-row'), function (r) {
+      var c = { name: r.querySelector('.ct-n').value.trim(), phone: r.querySelector('.ct-p').value.trim() }, role = r.querySelector('[data-role][aria-pressed="true"]');
+      if (role) c.role = role.getAttribute('data-role');
+      return c;
+    });
+  }
+  function ctFill(f, box, list) { box.innerHTML = list.map(function (c, i) { return ctRowHTML(f, c, i); }).join(''); }
+  function ctObj(list) {   /* { c1: {...}, c2: {...} }, ya null */
+    var o = {}, n = 0;
+    list.forEach(function (c) {
+      if (!c.name && !c.phone) return;
+      var x = {};
+      if (c.name) x.name = c.name;
+      if (c.phone) x.phone = c.phone;
+      if (c.role) x.role = c.role;
+      o['c' + (++n)] = x;
+    });
+    return n ? o : null;
+  }
+  var PHONE_RE = /^[+0-9][0-9 -]{5,18}[0-9]$/;
+  function ctBad(list) { for (var i = 0; i < list.length; i++) if (list[i].phone && !PHONE_RE.test(list[i].phone)) return i; return -1; }
+  function wireContacts(f, box, addBtn) {
+    addBtn.addEventListener('click', function () {
+      var list = ctRead(box);
+      if (list.length >= 9) return;
+      list.push({});
+      ctFill(f, box, list);
+      box.querySelector('.ct-row:last-child .ct-n').focus();
+    });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ct-del]') : null;
+      if (!b) return;
+      var list = ctRead(box);
+      list.splice(+b.getAttribute('data-ct-del'), 1);
+      ctFill(f, box, list);
+      addBtn.focus();
+    });
+  }
+  wireContacts('u', $('uContacts'), $('uAddContact'));
+
+  /* ---- Ramzan / Eid / doosre khaas waqt (namaz.special): list, jodna, badalna, hatana. Save form ke Save se. ---- */
+  function addDays(str, n) { var x = new Date((ymdNum(str) + n) * 864e5); return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); }
+  function shortDate(str) { return dayFmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(ymdNum(str) * 864e5); }
+  function spRange(s) { return s.from === s.to ? shortDate(s.from) : shortDate(s.from) + ' – ' + shortDate(s.to); }
+  function spTitle(s) { return s.type === 'other' ? (s.title || t('sp_other')) : t('sp_' + s.type) + (s.title ? DOT + s.title : ''); }
+  var SP_ROWS = { ramzan: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'taraweeh'], eidUlFitr: ['eid'], eidUlAdha: ['eid'], timetable: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'], other: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'] };
+  function spPName(p) { return pn(p === 'jumuah' ? 'Jumuah' : (p === 'taraweeh' ? 'Taraweeh' : (p === 'eid' ? 'Eid' : NAMES[p]))); }
+  /* Ek khaas waqt ki lines: [{ k: 'Isha', v: '8:15 PM' }, { k: 'Taraweeh', v: '8:45 PM · 20 rakat · Khatm: 5 Mar' }] */
+  function spLines(s) {
+    return ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah', 'taraweeh', 'eid'].filter(function (p) { return s.prayers[p]; }).map(function (p) {
+      var o = s.prayers[p], bits = [];
+      if (p === 'maghrib') { if (typeof o.jamaatAfterStart === 'number') bits.push(t('mgAuto', { n: dg(o.jamaatAfterStart) })); }
+      else {
+        var js = jams(o);
+        if (js.length) bits.push(js.map(text12).join(', '));
+        if (o.azan) bits.push(t('cAzan') + ' ' + text12(o.azan));
+        if (o.khutbah) bits.push(t('cKhutbah') + ' ' + text12(o.khutbah));
+        if (o.rakats) bits.push(t('spRakats', { n: dg(o.rakats) }));
+        if (o.khatmDate && DATE_RE.test(o.khatmDate)) bits.push(t('spKhatm', { d: shortDate(o.khatmDate) }));
+        if (o.place) bits.push(o.place);
+      }
+      return { k: p === 'maghrib' ? pn('Maghrib') : spPName(p), v: bits.join(DOT) };
+    }).filter(function (l) { return l.v; });
+  }
+  function spListHTML() {
+    var ids = Object.keys(spRows).sort(function (a, b) { return spRows[a].from < spRows[b].from ? -1 : 1; });
+    if (!ids.length) return '<p class="sp-none">' + esc(t('spNone')) + '</p>';
+    return ids.map(function (id) {
+      var s = spRows[id];
+      return '<div class="sp-card"><div class="sp-card-h"><span class="sp-card-t" dir="auto">' + esc(spTitle(s)) + '</span><span class="sp-card-d">' + esc(spRange(s)) + '</span></div>' +
+        '<ul class="sp-lines">' + spLines(s).map(function (l) { return '<li><span class="k">' + esc(l.k) + '</span> <span dir="auto">' + esc(l.v) + '</span></li>'; }).join('') + '</ul>' +
+        '<div class="sp-card-b"><button type="button" class="ghost sm" data-sp-edit="' + id + '">' + esc(t('edit')) + '</button><button type="button" class="ghost sm" data-sp-del="' + id + '">' + esc(t('remove')) + '</button></div></div>';
+    }).join('');
+  }
+  function spShowList() { $('uSpList').innerHTML = spListHTML(); $('uSpList').hidden = false; $('uSpNew').hidden = false; $('uSpEd').hidden = true; $('uSpEd').innerHTML = ''; spEdit = null; }
+  function spSetTw() {   /* khaas waqt ke din ke shehar ke waqt: unhi se har namaz ka waqt-khana */
+    var m = findMasjid(updKey), from = $('s-from') && $('s-from').value, d = DATE_RE.test(from) ? from.split('-') : null;
+    var day = d ? { y: +d[0], m: +d[1], d: +d[2] } : istYMD(new Date());
+    spTw = m ? cityTimes(day.y, day.m, day.d, m.city) : null;
+  }
+  function spOpen(s, isNew) {
+    spEdit = { id: s.id, isNew: isNew, type: s.type };
+    Object.keys(tvals).forEach(function (k) { if (k.indexOf('s:') === 0) delete tvals[k]; });
+    var rows = SP_ROWS[s.type] || SP_ROWS.other, single = s.type === 'eidUlFitr' || s.type === 'eidUlAdha', cols = [['azan', t('cAzan')], ['j1', t('cJamat')], ['j2', t('cJamat2')]];
+    var tr = s.prayers.taraweeh || {}, eid = s.prayers.eid || {};
+    rows.forEach(function (p) {
+      var o = s.prayers[p] || {}, js = jams(o);
+      ['azan'].concat(['j1', 'j2', 'j3']).forEach(function (part, i) { tvals['s:' + p + '.' + part] = part === 'azan' ? (TIME_RE.test(o.azan) ? o.azan : '-') : (js[i - 1] || '-'); });
+      if (p === 'eid') tvals['s:eid.khutbah'] = TIME_RE.test(o.khutbah) ? o.khutbah : '-';
+    });
+    var h = '<p class="f-h sp-ed-h">' + esc(t('sp_' + s.type)) + '</p>' +
+      (s.type === 'other' || !single ? '<label for="s-title"><span>' + esc(t(s.type === 'other' ? 'spTitleLbl' : 'spTitleOpt')) + '</span>' + (s.type === 'other' ? '' : ' <span class="opt">' + esc(t('optional')) + '</span>') + '</label><input id="s-title" type="text" maxlength="80" autocomplete="off" value="' + esc(s.title || '') + '">' : '') +
+      '<div class="f-grid">' +
+        '<div class="f-field"><label for="s-from">' + esc(t(single ? 'spDate' : 'spFrom')) + '</label><input id="s-from" type="date" value="' + esc(s.from || '') + '"></div>' +
+        (single ? '' : '<div class="f-field"><label for="s-to">' + esc(t('spTo')) + '</label><input id="s-to" type="date" value="' + esc(s.to || '') + '"></div>') +
+      '</div>' +
+      '<p class="hint">' + esc(t(single ? 'spEidHint' : 'spSameHint')) + '</p><div class="tgrid">' +
+      rows.map(function (p) {
+        if (p === 'eid') return tgRow('s:eid', spPName('eid'), ICON.zuhr, [['j1', t('cJamat')], ['j2', t('cJamat2')], ['j3', t('cJamat3')]], [['khutbah', t('cKhutbah')]]);
+        if (p === 'taraweeh') return tgRow('s:taraweeh', spPName('taraweeh'), ICON.isha, [['j1', t('cJamat')], ['j2', t('cJamat2')]]);
+        return tgRow('s:' + p, spPName(p), ICON[p] || ICON.jumuah, cols);
+      }).join('') + '</div>' +
+      (s.type === 'ramzan' ? '<div class="f-grid"><div class="f-field"><label for="s-rakats">' + esc(t('spRakatsLbl')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-rakats" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="' + esc(tr.rakats || '') + '"></div>' +
+        '<div class="f-field"><label for="s-khatm">' + esc(t('spKhatmLbl')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-khatm" type="date" value="' + esc(tr.khatmDate || '') + '"></div></div>' : '') +
+      (single ? '<label for="s-place">' + esc(t('spPlace')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-place" type="text" maxlength="150" autocomplete="off" placeholder="' + esc(t('spPlacePh')) + '" value="' + esc(eid.place || '') + '">' : '') +
+      '<label for="s-note">' + esc(t('spNote')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-note" type="text" maxlength="200" autocomplete="off" value="' + esc(s.note || '') + '">' +
+      '<details class="f-more"><summary>' + esc(t('spShowH')) + '</summary><p class="hint">' + esc(t(s.type === 'ramzan' ? 'spShowRamzan' : (single ? 'spShowEid' : 'spShowOther'))) + '</p><div class="f-grid">' +
+        '<div class="f-field"><label for="s-show-from">' + esc(t('spShowFrom')) + '</label><input id="s-show-from" type="date" value="' + esc(s.showFrom || '') + '"></div>' +
+        '<div class="f-field"><label for="s-show-until">' + esc(t('spShowUntil')) + '</label><input id="s-show-until" type="date" value="' + esc(s.showUntil || '') + '"></div></div></details>' +
+      '<div class="err" id="sMsg" role="alert"></div>' +
+      '<div class="btn-row two"><button type="button" class="ghost" id="sCancel">' + esc(t('cancel')) + '</button><button type="button" class="save" id="sDone">' + esc(t('spDone')) + '</button></div>';
+    $('uSpEd').innerHTML = h;
+    $('uSpEd').hidden = false; $('uSpList').hidden = true; $('uSpNew').hidden = true;
+    spSetTw();
+    showAllTV();
+    $('s-from').addEventListener('change', spSetTw);
+    $('sCancel').addEventListener('click', function () { closePick(false); spShowList(); $('uTabS').focus(); });
+    $('sDone').addEventListener('click', spSave);
+    ($('s-title') || $('s-from')).focus();
+  }
+  function spSave() {   /* editor se spRows mein (database mein form ke Save par) */
+    closePick(false);
+    var type = spEdit.type, single = type === 'eidUlFitr' || type === 'eidUlAdha', msg = $('sMsg');
+    var from = $('s-from').value, to = single ? from : $('s-to').value, title = $('s-title') ? $('s-title').value.trim() : '';
+    msg.textContent = '';
+    if (type === 'other' && !title) { msg.textContent = t('spNeedTitle'); $('s-title').focus(); return; }
+    if (!DATE_RE.test(from) || !DATE_RE.test(to)) { msg.textContent = t('spNeedDates'); $('s-from').focus(); return; }
+    if (to < from) { msg.textContent = t('spBadDates'); $('s-to').focus(); return; }
+    var bad = checkTimes('s');
+    if (bad) { msg.textContent = bad.msg; document.querySelector('.tc[data-tk="' + bad.k + '"]').focus(); return; }
+    var prayers = {};
+    (SP_ROWS[type] || SP_ROWS.other).forEach(function (p) {
+      var o = prayerFrom('s:' + p, p === 'eid' ? ['j1', 'j2', 'j3', 'khutbah'] : (p === 'taraweeh' ? ['j1', 'j2'] : ['azan', 'j1', 'j2']));
+      if (p === 'taraweeh') {
+        var rk = $('s-rakats').value.trim(), km = $('s-khatm').value;
+        if (rk) { if (!/^\d{1,2}$/.test(rk) || +rk < 1 || +rk > 40) { msg.textContent = t('spBadRakats'); $('s-rakats').focus(); return; } o = o || {}; o.rakats = +rk; }
+        if (km) { if (!DATE_RE.test(km)) return; o = o || {}; o.khatmDate = km; }
+      }
+      if (p === 'eid') { var pl = $('s-place').value.trim(); if (pl) { o = o || {}; o.place = pl; } }
+      if (o) prayers[p] = o;
+    });
+    if (bad === null && Object.keys(prayers).length === 0) { msg.textContent = t('spNeedTime'); return; }
+    var s = { type: type, from: from, to: to, prayers: prayers }, note = $('s-note').value.trim(), sf = $('s-show-from').value, su = $('s-show-until').value;
+    if (title) s.title = title;
+    if (note) s.note = note;
+    if (DATE_RE.test(sf)) s.showFrom = sf;
+    if (DATE_RE.test(su)) s.showUntil = su;
+    spRows[spEdit.id] = s;
+    spShowList();
+    $('uTabS').focus();
+  }
+  $('uSpNew').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-sp-add]') : null;
+    if (b) spOpen({ id: newId(), type: b.getAttribute('data-sp-add'), prayers: {} }, true);
+  });
+  $('uSpList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-sp-edit], [data-sp-del]') : null;
+    if (!b) return;
+    if (b.hasAttribute('data-sp-edit')) { var id = b.getAttribute('data-sp-edit'), s = spRows[id]; spOpen({ id: id, type: s.type, title: s.title, from: s.from, to: s.to, showFrom: s.showFrom, showUntil: s.showUntil, note: s.note, prayers: s.prayers }, false); }
+    else { delete spRows[b.getAttribute('data-sp-del')]; spShowList(); $('uTabS').focus(); }
+  });
+
+  /* ---- Form bharna (masjid ka abhi ka data) ---- */
+  function fillUpd(m) {
+    closePick(false);
+    var day = istYMD(new Date());
+    tw = cityTimes(day.y, day.m, day.d, m.city);   /* aaj ke namaz ke waqt (masjid ka shehar): har jamaat ka sahi waqt-khana */
+    tvals = {};
+    setTimes('u', m.nz.prayers || {});
+    var r = m.row, h = r.hours || {};
+    tvals['u:hours.open'] = TIME_RE.test(h.open) ? h.open : '-';
+    tvals['u:hours.close'] = TIME_RE.test(h.close) ? h.close : '-';
+    $('uTimes').innerHTML = timesHTML('u');
+    $('uHours').innerHTML = tgRow('u:hours', '', '', [['open', t('hOpen')], ['close', t('hClose')]]);
+    showAllTV(); showMg('u');
+    $('u-area').value = r.area || ''; $('u-address').value = r.address || ''; $('u-landmark').value = r.landmark || '';
+    $('u-name').value = r.name || ''; $('u-imam').value = r.imam || ''; $('u-hnote').value = h.note || '';
+    var nm = r.names || {};
+    $('u-name-ur').value = nm.ur || ''; $('u-name-gu').value = nm.gu || ''; $('u-name-hi').value = nm.hi || '';
+    $('uFac').innerHTML = facHTML(m.facilities);
+    ctFill('u', $('uContacts'), listOf(r.contacts).map(function (c) { return { name: c.name || '', phone: c.phone || '', role: c.role || '' }; }));
+    spRows = {};
+    Object.keys(m.nz.special || {}).forEach(function (k) { spRows[k] = JSON.parse(JSON.stringify(m.nz.special[k])); });
+    spShowList();
+    $('uRemove').open = false; $('u-reason').value = '';
+    $('uMsg').textContent = '';
+    $('u-pin').value = '';
+    $('pinRow').hidden = isUnlocked(m.key);
+  }
+  function updPatch(m) {   /* masjid ki jaankari mein jo badla (null = hata diya) */
+    var r = m.row, p = {};
+    function set(k, v, cur) {
+      v = v === '' || v === undefined ? null : v;
+      cur = cur === '' || cur === undefined ? null : cur;
+      if (stable(v) !== stable(cur)) p[k] = v;
+    }
+    set('name', $('u-name').value.trim(), r.name);
+    set('area', $('u-area').value.trim(), r.area);
+    set('address', $('u-address').value.trim(), r.address);
+    set('landmark', $('u-landmark').value.trim(), r.landmark);
+    set('imam', $('u-imam').value.trim(), r.imam);
+    var h = {};
+    if (tvals['u:hours.open'] && tvals['u:hours.open'] !== '-') h.open = tvals['u:hours.open'];
+    if (tvals['u:hours.close'] && tvals['u:hours.close'] !== '-') h.close = tvals['u:hours.close'];
+    if ($('u-hnote').value.trim()) h.note = $('u-hnote').value.trim();
+    set('hours', Object.keys(h).length ? h : null, r.hours);
+    set('facilities', facFrom($('uFac')), r.facilities);
+    set('contacts', ctObj(ctRead($('uContacts'))), r.contacts);
+    var nm = {};
+    [['ur', 'u-name-ur'], ['gu', 'u-name-gu'], ['hi', 'u-name-hi']].forEach(function (x) { var v = $(x[1]).value.trim(); if (v) nm[x[0]] = v; });
+    set('names', Object.keys(nm).length ? nm : null, r.names);
+    if (draft) set('location', { lat: draft.lat, lng: draft.lng }, r.location);
+    return p;
+  }
+  /* ---- Tabs: Waqt | Ramzan & Eid | Location | Jaankari. Teer (arrow) / Home / End se bhi ---- */
+  function showUTab(id, focus) {
+    uTab = id;
+    closePick(false);
+    U_TABS.forEach(function (x) {
+      var b = $('uTab' + x), on = x === id;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      $('uPane' + x).hidden = !on;
+    });
+    if (focus) $('uTab' + id).focus();
+    if (id === 'L') prepMap();
+  }
+  U_TABS.forEach(function (x) { $('uTab' + x).addEventListener('click', function () { showUTab(x, false); }); });
+  $('uTabs').addEventListener('keydown', function (e) {
+    var k = e.key, i = U_TABS.indexOf(uTab), rtl = document.documentElement.dir === 'rtl';
+    if (k === 'ArrowRight' || k === 'ArrowLeft') i = (i + ((k === 'ArrowRight') !== rtl ? 1 : -1) + U_TABS.length) % U_TABS.length;
+    else if (k === 'Home') i = 0;
+    else if (k === 'End') i = U_TABS.length - 1;
     else return;
     e.preventDefault();
+    showUTab(U_TABS[i], true);
+  });
+  /* Galti dikhao: sahi hisse par jao aur us cheez par focus */
+  function uFail(tab, msg, el) { showUTab(tab, false); $('uMsg').textContent = msg; if (el) el.focus(); }
+
+  $('updForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('uMsg').textContent = '';
+    var m = findMasjid(updKey);
+    if (!m) return;
+    closePick(false);
+    if (spEdit) { uFail('S', t('spOpenMsg'), $('sDone')); return; }
+    var bad = checkTimes('u');
+    if (bad) { uFail(tkBase(bad.k) === 'hours' ? 'D' : 'T', bad.msg, document.querySelector('.tc[data-tk="' + bad.k + '"]')); return; }
+    if (!$('u-name').value.trim()) { uFail('D', t('needName'), $('u-name')); return; }
+    if (!$('u-area').value.trim()) { uFail('L', t('needArea'), $('u-area')); return; }
+    var cts = ctRead($('uContacts')), cb = ctBad(cts);
+    if (cb > -1) { uFail('D', t('badPhone'), $('uContacts').querySelectorAll('.ct-p')[cb]); return; }
+    var oldNz = m.nz || {}, prayers = prayersFrom('u', oldNz.prayers), special = {};
+    Object.keys(spRows).forEach(function (k) { special[k] = spRows[k]; });
+    var timesChanged = stable(prayers) !== stable(oldNz.prayers || {}), spChanged = stable(special) !== stable(oldNz.special || {}), patch = updPatch(m);
+    var confirmOnly = !timesChanged && !spChanged && !Object.keys(patch).length;   /* kuch nahi badla: "aaj bhi yahi waqt hain" */
+    var nzRow = null;
+    if (timesChanged || spChanged || confirmOnly) {
+      nzRow = { confirmedAt: timesChanged || confirmOnly ? SV : num(oldNz.confirmedAt, 0), createdAt: oldNz.createdAt, updatedAt: SV };
+      if (Object.keys(prayers).length) nzRow.prayers = prayers;
+      if (Object.keys(special).length) nzRow.special = special;
+    }
+    var btn = $('uSave'), txt = btn.textContent, id = m.key;
+    btn.disabled = true; btn.textContent = t('saving');
+    withPin(id, $('u-pin').value.trim(), function () {
+      var jobs = [];
+      if (nzRow) jobs.push(dbWrite('PUT', '/namaz/' + id, nzRow).then(function (r) { mergeRow('namaz', id, r); }));
+      if (Object.keys(patch).length) { patch.updatedAt = SV; jobs.push(dbWrite('PATCH', '/masjid/' + id, patch).then(function (r) { mergeRow('masjid', id, r, true); draft = null; })); }
+      return Promise.all(jobs);
+    }).then(function () {
+      var upd = findMasjid(id), q = qEl.value.trim().toLowerCase();
+      if (!upd) { closeOverlays(); return; }
+      if (upd.city !== cityId) setCity(upd.city);
+      fillAreas();
+      if (areaEl.value !== 'all' && areaTokens(upd.area).indexOf(areaEl.value) < 0) areaEl.value = 'all';
+      if (q && upd.name.toLowerCase().indexOf(q) < 0 && upd.area.toLowerCase().indexOf(q) < 0) qEl.value = '';
+      render();
+      closeOverlays();
+      if (view !== 'namaz') goView('namaz');
+      flashCard(id, true);   /* badla hua card chamakta hai aur focus usi par */
+      toast(t('toastOk', { m: upd.label }) + t('toastLive'));
+    }, function (err) {
+      $('uMsg').textContent = errText(err);
+      if (err && err.msg && err.msg !== 'noKey') { $('pinRow').hidden = false; $('u-pin').focus(); }
+    }).then(function () { btn.disabled = false; btn.textContent = txt; });
+  });
+  /* Masjid hatane ki darkhwast: admin dekh kar hataata hai */
+  $('uRemoveSend').addEventListener('click', function () {
+    var m = findMasjid(updKey), reason = $('u-reason').value.trim(), btn = this;
+    $('uMsg').textContent = '';
+    if (!m) return;
+    if (!reason) { $('uMsg').textContent = t('needReason'); $('u-reason').focus(); return; }
+    btn.disabled = true;
+    withPin(m.key, $('u-pin').value.trim(), function () {
+      return dbWrite('PUT', '/requests/' + newId(), { type: 'removeMasjid', masjid: m.key, reason: reason, createdAt: SV });
+    }).then(function () {
+      $('u-reason').value = ''; $('uRemove').open = false; $('pinRow').hidden = isUnlocked(m.key);
+      toast(t('removeSent'));
+    }, function (err) {
+      $('uMsg').textContent = errText(err);
+      if (err && err.msg && err.msg !== 'noKey') { $('pinRow').hidden = false; $('u-pin').focus(); }
+    }).then(function () { btn.disabled = false; });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -4562,7 +4701,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
   var posterOpener = null;
   function openPoster(i, opener) {
-    var x = upcomingPrograms(cityName).filter(function (o) { return o.i === i; })[0];
+    var x = upcomingPrograms(cityId).filter(function (o) { return o.i === i; })[0];
     if (!x || !x.p.image) return;
     $('posterTitle').textContent = x.p.title;
     $('posterWhere').textContent = x.m.label + DOT + dayText(x).full;
@@ -4602,7 +4741,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function pcalMap(ym) {   /* us mahine ke program din ke hisaab se: { 6: [x, ...], 17: [...] } (aaj se aage) */
     var today = pcalToday(), map = {}, from = Math.max(today, dayNum(ym.y, ym.m, 1)), to = dayNum(ym.y, ym.m, daysIn(ym.y, ym.m));
     PROGRAMS.forEach(function (p, i) {
-      var m = p.city === cityName ? progMasjid(p) : null;
+      var m = p.city === cityId ? progMasjid(p) : null;
       if (m) progRuns(p, from, to, 31).forEach(function (day) { var x = progAt(p, i, m, day, today); (map[x.d] = map[x.d] || []).push(x); });
     });
     return map;
@@ -4610,7 +4749,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function pcalNextDay(after) {   /* is din ke baad pehla program wala din (calendar ki hadd ke andar), ya 0 */
     var best = 0, hi = pcalLast();
     PROGRAMS.forEach(function (p) {
-      var d = p.city === cityName && progMasjid(p) ? progRuns(p, after + 1, hi, 1)[0] : undefined;
+      var d = p.city === cityId && progMasjid(p) ? progRuns(p, after + 1, hi, 1)[0] : undefined;
       if (d !== undefined && (!best || d < best)) best = d;
     });
     return best;
@@ -4618,7 +4757,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function pcalItem(x) {
     var p = x.p, m = x.m;
     return '<article class="pcal-item' + (p.image ? ' has-thumb' : '') + '"><div class="pcal-txt">' +
-      (p.time ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(p.time) + '</span></p>' : '') +
+      (progTime(p) ? '<p class="pc-time">' + ICON.clock + '<span dir="auto">' + esc(progTime(p)) + '</span></p>' : '') +
       '<h3 class="pcal-title" dir="auto">' + esc(p.title) + '</h3>' +
       '<p class="pc-place">' + (m.venue ? PIN : ICON.jumuah) + '<span><span dir="auto">' + esc(m.name) + '</span>' + (m.area ? '<span class="ar" dir="auto">' + esc(m.area) + '</span>' : '') + '</span></p></div>' +
       (p.image ? '<img class="pcal-thumb" src="' + esc(p.image) + '" alt="" decoding="async">' : '') +
@@ -4669,7 +4808,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function pcalDayBtn() { return $('pcalGrid').querySelector('[aria-pressed="true"]'); }
   function openPcal() {   /* khulte hi agla program wala din chuna hua */
-    var list = upcomingPrograms(cityName);
+    var list = upcomingPrograms(cityId);
     if (!list.length) return;
     pcalRange(list); pcalSet(list[0].day); renderPcal();
     openOverlay(pcalBox, pcalDayBtn());
@@ -4726,144 +4865,6 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pcalSet(+b.getAttribute('data-day')); renderPcal(); pcalDayBtn().focus(); pcalReveal();
   });
 
-  /* Masjid ka PIN: yahan PIN nahi, sirf uska SHA-256 hash (kunji + ':' + PIN) hai. Naya masjid jodne par uska PIN bhi banana hai. */
-  var PIN_HASH = {
-    'masjid-e-ilahi-hyder-bagh-degloor-naka': '90419569ad3c3c1a0f837dd9afd7ad85998f6b794cd3ecc067617b80a434925c',
-    'masjid-e-suleman-mafco-road-sai-nagar': '7049c9e49de380d14fa9d4c5363eff22efa864a8a134537ac35eef82fbe80f66',
-    'masjid-e-hazrat-yateem-shah-wali-qadri-hyder-bagh-tipu-sultan-road': '1d058ea6f3a8fcc1e43c562ceec9aa7c937a76ec5d409f0a2ce6ce9ad7691236',
-    'masjid-e-aarefeen-degloor-naka-chuna-bhatti': 'd8ec325a2a926cfb3352c365b4ef055d375c6a0dcea39d66e7ca55145c395415',
-    'masjid-e-razavi-jamali-maltekdi-tipu-sultan-road': 'e29e8ea3d04f93ba4646fb6de3ea780300f4c72f0cdfdae7cf4640c2c4caa542',
-    'sunni-masjid-shaikh-farid-ganj-shakar-harsh-nagar-hamalpura': 'd1ebbe0cb5115f6cf5b91aad6c1c0a436e4bb84bfd6d98c9b1b4a653a6006b0f',
-    'shahi-masjid-sai-nagar-shahi-nagar': 'af4f7fa98824cc2c36593e8b98e2148f78536a137030888610bde1d6d1334543',
-    'kacchi-madina-masjid-old-mondha': '039f5c41020052e0fe4f50dcfef38547b9538e926b51d6461e00b55a7a4dc306',
-    'masjid-e-hazrat-shahensha-e-nanded-kamil-shah-wali-ek-khana-gadipura': 'bd34087a621048baeb6ad2896a6336ad4ee946d24c0b10ffcded8b1ca83b4627',
-    'masjid-e-younus-opp-nanded-railway-station-nanded': '87413df1f4bb7cfe430edadf7687e188f6e5b9ca4868ac2fa30a295b4e200a65',
-    'masjid-e-sufi-azam-new-eidgah-waghi-road': 'b866e8fe39c864a087c505cf8cf0a72803f090e29ffabf7114edc6be6c6b5029',
-    'jama-masjid-qila-road-chowk': 'edb2d38bb143c4784ecde8cb648cd56e676c638dc13d1619724bc154b92be99a',
-    'masjid-e-faizane-maula-ali-iqbal-nagar': '9d3b3925f38df7af4b53238821de16b6d858140078862075ad542c6344af9b8f',
-    'masjid-e-dargah-hazrat-mastaan-shah-wali-mohammad-ali-road-chowk': 'e39b21147c1f8dfac9df406cd3b7eea1bc6b27ebdf0adeb9ba25dd670b02940d',
-    'jama-masjid-barad-nanded': '38e208c3645af80a7eac8a672e4fe120e8293b6408aa25aed43056927981e7b9',
-    'masjid-e-ghousiya-waghi-road': '2cd6cdc0a14dc79d47b7ec744388425a7a26ea5317cfa9b651395288b696fb40',
-    'ayesha-masjid-sayeed-nagar-bhokar': 'fffbc2bc011b246d0ae116ba7e90903e9bf8ddf9589359f1957073badccf7e53',
-    'masjid-e-rifaiyya-shri-nagar': 'd5e9c4157d079c25819974ce76440e90cc5df0bdfbdbd8a93a0ff44925fb250d',
-    'masjid-khaja-gareeb-nawaz-hyderabad-road-dhanegaon': 'a8b241173480c6f66aaba0ad16c652beed813ffee91a8bc4e169a3785d066e57',
-    'chand-masjid-sai-nagar-opp-khoja-colony-raza-chowk': '33c906e0aed4da49e305165eb09b0523baacab6bb083eabc08494f0d04fe5392',
-    'rahmaniya-masjid-dule-shah-rahman-nagar-adam-chowk': '47d0c757ba821b90e6810d2c9253141e0d1d75974f13feb841682f7d0c5651e2',
-    'madina-masjid-kamtha': 'e92544ca22510888a075c8f061f030ecfd348916e625716a4b1686872be42c1b',
-    'jama-masjid-kamtha-kamtha': 'cc6395820f1d9cdde62ba557f9d912261eb73c06d0f6dc6ac89202374ed6ca80',
-    'raza-masjid-eidgah-road-degloor-naka-raza-nagar': '6b6b670eb8723d04b5e9e20b1bfa3462fe90b52aa01a36de5ef60a63da71fed9',
-    'habibiya-masjid-habibiya-colony': 'fd45c4809d5ddc8672ca84a48259d8b7b92612a82df9d9b892b631b335587ff6',
-    'taajul-masjid-taj-nagar-chuna-bhatti': '8e11c0e07e05e425ea8bf1f8304700721d48eeb854d34d2eba572e51572f64e0',
-    'masjid-e-turabuddin-visawa-nagar-vip-road-nanded': 'af96eed635e2d30aa9a28e5db7dcd1020811682699c6e348ed57c31182c12e99',
-    'masjid-e-usman-shahi-mill-gate-kala-mandir-shivaji-nagar': '8efbaf2fc68ff6114791b0d0c1fae8c7feabef45d7dac0e0bdd6dab582281e67',
-    'gausiya-masjid-sai-baba-kaman-murmura-bhatti-kautha-old-mondha': 'f520055152b79d61e674829abbdfd008aab921e670d2f719a73540a811ffe528',
-    'mumbra-sunni-jama-masjid-mumbra-station': '5c1d64e95a6e56dc6f36e7610369f4b786c3ef2e26840c21a07edf333c2c2d1c',
-    'mumbra-garib-nawaz-masjid-bombay-colony-santosh-nagar': '62becc308d7ea1d6c7c54b6fbabf2f7707ad88c2dbf8709a2f7495e08cb2e06e',
-    'mumbra-barkatiya-masjid-near-kids-camp-qadri-colony-near-kismat-colony-kausa': 'c16ff762a801c73df7c8b18d94155790fe7b74a9e2b65d87eeb92dfc25afaf62',
-    'mumbra-taiba-masjid-amrut-nagar': 'bd1bf03224a5060d033fe76f173442db280d692e14a1a4fb2b31f6781ec3429f',
-    'mumbra-faizan-e-attar-dabholkar': '10945751c9fd9e2ab5806184c1286fa911abe102140c580688cb023bb76652d9',
-    'mumbra-gausia-masjid-sanjay-nagar': 'fe62cc727ad70d53f243215141d3e7addcf1cba49e3ac6a28767e017e9758116',
-    'mumbra-masjid-o-qadriya-shailesh-nagar': '513c78bfe9a1c2435654fb6a47a33ce651f21e76fc9f51f64cce409455100eea',
-    'mumbra-dargah-masjid-amrut-nagar': '137a5271df6e71e971602c92d89918e4efd6cff49c5cc0c32664177ccb55f92b',
-    'mumbra-raza-e-mustafa-masjid-chand-nagar-kausa': '6ff2014a8bd868119e69badc2c9040aab18524eb18a0d4c3d35b507d328e9a41',
-    'mumbra-noori-masjid-narayan-nagar': '9458950b4af9ce10ad8c33073b21db551600a690bee6d6cadfc7de8b62dea2d9',
-    'mumbra-raza-masjid-shareefa-road-amrut-nagar': 'f71e78ff5851b3d561a3db438b6d29cf2082db23a82599a92857a3be8acf033b',
-    'mumbra-sunni-noori-jama-masjid-kausa': '9544ac6ccb2ee1096c8bd4c4baa8a1ffbb425b11cac88c935cfe0a01375b97d0',
-    'mumbra-sunni-muhammediya-masjid-amrut-nagar-dadi-colony': '94054c0e0ee635c5367aaace491ba01c37a66ab1d768f76cce2947e398d1824f',
-    'mumbra-masjid-e-juned-mittal-ground-opp-dz-city': 'baded9e0b756761e64ccc6433ad5cf3e0d9803ae60b6cfd8e3b2d37537a05502',
-    'mumbra-masjid-e-raza-ammar-garden-bharat-gears-near-rose-nagar-khardi-road-y-junction-kausa': '98572c248b31abde346d6a621f13e833d26ae2179324e96a6ebf2ba1c24370d6',
-    'mumbra-noor-e-muhammadi-masjid-amaan-complex-mumbra': '783e29ae6c7f90222a95007e5142f2d3648db3a3f3845ad7d8f5a7f34fafc68a',
-    'mumbra-masjid-sahibul-barkaat-gausiya-complex-shibli-nagar-opp-bholenath-kausa': 'ec1e9c1a1d8993d01d6af9d533606bdfb859adcd046819adb3ff62052dc3f862',
-    'mumbra-madrasa-ahle-sunnat-wa-gausiya-masjid-khan-compound': '5243d794d786436450bf82ced4a05991f8dfb2bf915bee11bb4963ae09caed99',
-    'mumbra-masjid-e-abu-bakar-siddique-the-universe-kalsekar-hospital-y-junction-bharat-gears-kausa': 'b7dafb8cba44c475c8247bc704ae5d29bff6f7a59d6b04484ce499841a0a5fd8',
-    'mumbra-ittehad-e-ahle-sunnat-masjid-rashid-compound-3-matka': '594c4d483e20a90470be801001126f14277602fc81f12b2adefdc7b1ffa66658',
-    'mumbra-gausiya-masjid-wa-madarsa-shimla-park-opposite-talao-kausa': 'e2e01c9ad0748f3049c708e60a88772e4d003708efdb726797048a6ae2f313af',
-    'mumbra-masjid-bahar-e-madeena-nathani-complex-millenium-near-y-junction-kausa': '0c15689bc7bdb664a0d7495ac3a335bbe15000ca58a2da940e8066ea6632336b',
-    'mumbra-hidayat-rasool-masjid-chand-nagar-near-baba-medical-kausa': '8d1fb58a63daf5e99c04414a2ea40e4de221067eca7541967d0311e308af360d',
-    'mumbra-masjid-e-ashrafiya-6-rashid-compound-kausa': '39f216deb71f7a7cdb875414218fcf9e5af463efbe5359cba19c438db440ccba',
-    'palghar-sunni-jama-masjid-palghar': '2cdccab51eb9def45cfd495271093e78cc1e6ecd6a809434063a861908fe5876',
-    'palghar-idgah-masjid-palghar': '5c5b578df5cc829468d9cdb2bd99d9e86b6967aaa9993a7df24c9460f059b0b9',
-    'masjid-e-noori-ashraf-nagar-hingoli-gate': '84e5269e3cbf38a19334335e179004ea439c9ae0e259dc260566cd065882344f'
-  };
-  var PIN_KEY = 'mjt-pin-ok-v1', pinOk = {};
-  try { pinOk = JSON.parse(localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (ePin) { pinOk = {}; }
-  /* Is phone par is masjid ka sahi PIN pehle daala ja chuka hai (PIN badla gaya ho to dobara poochega) */
-  function pinKnown(key) { return !PIN_HASH || (!!PIN_HASH[key] && pinOk[key] === PIN_HASH[key]); }
-  function gatePin(key, pin) {
-    if (pinKnown(key)) return Promise.resolve();
-    if (!PIN_HASH[key] || !/^\d{6}$/.test(pin)) return Promise.reject({ pin: 'badPin' });
-    if (!(window.crypto && crypto.subtle && typeof TextEncoder === 'function')) return Promise.reject({ pin: 'pinNoCheck' });
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(key + ':' + pin)).then(function (buf) {
-      var h = Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-      if (h !== PIN_HASH[key]) throw { pin: 'badPin' };
-      pinOk[key] = h;
-      try { localStorage.setItem(PIN_KEY, JSON.stringify(pinOk)); } catch (e2) { /* theek hai */ }
-    });
-  }
-
-  $('updForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    $('uMsg').textContent = '';
-    var name = updKey;
-    if (!findMasjid(name)) return;
-    closePick(false);
-    var tt = {}, jum = tvals.jumuah, j2 = tvals.jumuah2;
-    STORED.forEach(function (p) { tt[p] = tvals[p]; });
-    var base = MASJID_LIST.filter(function (b) { return b.key === name; })[0];
-    /* Har waqt us namaz ke waqt ke andar ho (masjid ka shehar, aaj), aur Jumuah ki 2nd jamaat 1st ke baad */
-    var day = istYMD(new Date()), w = cityTimes(day.y, day.m, day.d, base.city), vals = { jumuah: jum, jumuah2: j2 }, wrong = null;
-    Object.keys(tt).forEach(function (k) { vals[k] = tt[k]; });
-    if (w) TKEYS.some(function (k) {
-      if (vals[k] === '-') return false;
-      var r = jamaatWindow(k, w), mins = toMin(vals[k]);
-      if (mins < r[0] || mins > r[1]) wrong = { k: k, msg: t('badRange', { f: fieldName(k), a: ltrText(text12(hm(r[0]))), b: ltrText(text12(hm(r[1]))) }) };
-      return !!wrong;
-    });
-    if (!wrong && jum !== '-' && j2 !== '-' && toMin(j2) <= toMin(jum)) wrong = { k: 'jumuah2', msg: t('badOrder') };
-    if (wrong) {
-      showUTab(false, false);
-      $('uMsg').textContent = wrong.msg;
-      $('u-' + wrong.k).focus();
-      return;
-    }
-    /* Waqt / area tab save hote hain jab badle hon, ya location na badli ho (tab Save = "aaj bhi yahi waqt hain").
-       Sirf location badli ho to masjid ke waqt ki "Last Updated" tareekh nahi badalti. */
-    var cur = findMasjid(name), area = $('u-area').value.trim() || base.area;
-    var same = STORED.every(function (p) { return tt[p] === (cur.t[p] || '-'); }) && jum === (cur.jumuahList[0] || '-') && j2 === (cur.jumuahList[1] || '-') && area === cur.area;
-    var loc = draft ? { lat: draft.lat, lng: draft.lng, at: Date.now() } : null;
-    var entry = same && loc ? null : { name: base.label, t: tt, jumuah: jum, jumuah2: j2, area: area, at: Date.now() };
-    saveAll(name, entry, loc);
-  });
-
-  /* PIN pehle, phir shared database mein: waqt (entry) aur / ya location (loc). Jo save hua wahi card par dikhta hai;
-     kuch fail ho to form khula rehta hai aur dobara Save kar sakte hain. */
-  function saveAll(name, entry, loc) {
-    var btn = $('uSave'), txt = btn.textContent;
-    btn.disabled = true; btn.textContent = t('saving');
-    gatePin(name, $('u-pin').value.trim()).then(function () {
-      return entry ? remoteSave(name, entry).then(function () { UPDATES[name] = entry; saveUpdates(); }) : null;
-    }).then(function () {
-      return loc ? remoteSaveLoc(name, loc).then(function () { LOCS[name] = loc; saveLocs(); draft = null; }) : null;
-    }).then(function () {
-      MASJIDS = build();
-      var upd = findMasjid(name), q = qEl.value.trim().toLowerCase();
-      if (upd.city !== cityName) setCity(upd.city);
-      fillAreas();
-      if (areaEl.value !== 'all' && areaTokens(upd.area).indexOf(areaEl.value) < 0) areaEl.value = 'all';
-      if (q && upd.name.toLowerCase().indexOf(q) < 0 && upd.area.toLowerCase().indexOf(q) < 0) qEl.value = '';
-      render();
-      closeOverlays();
-      if (view !== 'namaz') goView('namaz');
-      flashCard(name, true);   /* badla hua card chamakta hai aur focus usi par */
-      toast(t('toastOk', { m: upd.label }) + (DB ? t('toastLive') : t('toastLocal')));
-    }, function (e) {
-      MASJIDS = build(); render();   /* jo hissa save ho chuka, woh card par dikhe */
-      $('uMsg').textContent = e && e.pin ? t(e.pin) : t('saveFail');
-      if (e && e.pin && !$('pinRow').hidden) $('u-pin').focus();
-    }).then(function () { btn.disabled = false; btn.textContent = txt; });
-  }
-
-
   /* ---- "Mere paas ki masjid" (geolocation) ---- */
   function getPos() {
     return new Promise(function (res, rej) {
@@ -4899,8 +4900,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- Masjid ki exact location: GPS / map par tap / link paste ----
      Map = OpenStreetMap + Leaflet (free, bina key ya email ke). Search = Nominatim, masjid dhoondhna = Overpass. */
   var LF_BASE = 'https://unpkg.com/leaflet@1.9.4/dist/';
-  var CITY_CENTER = { Nanded: [19.1383, 77.3210], Mumbra: [19.1859, 73.0205], Palghar: [19.6967, 72.7699] };   /* shehar ki jagah: map ka shuruaati view aur shehar ke namaz ke waqt (masjid ki location nahi) */
   var lfPromise = null, lmap = null, lmark = null, lfound = null, locKey = '', draft = null, tileOk = 0, tileBad = 0, mapFor = '';
+  var locFor = null;   /* kis form ke liye jagah chun rahe hain: { id, m: () => masjid (ya { city }), box } */
+  function locActive() { return !!(locFor && !locFor.box.hidden); }
   function round5(x) { return Math.round(x * 1e5) / 1e5; }
 
   /* Google Maps / OSM link ya "19.1383, 77.3210" se lat,lng nikalta hai. Mila nahi = null, India ke bahar = 'out'. */
@@ -4970,8 +4972,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* Chuni hui jagah ko "draft" banata hai (abhi save nahi) */
   function setDraft(lat, lng, acc, pan) {
     lat = +lat; lng = +lng;
-    var m = findMasjid(locKey);
-    if (!m) return false;
+    if (!locActive()) return false;
     if (!okLL(lat, lng)) { locMsg(t('locOut')); return false; }
     draft = { lat: round5(lat), lng: round5(lng) };
     var txt = t('locGot', { c: draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) });
@@ -4986,47 +4987,56 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return true;
   }
   function initMap(m) {
-    var has = hasLL(m), c = has ? [m.lat, m.lng] : (CITY_CENTER[m.city] || CITY_CENTER.Nanded);
+    var has = hasLL(m), cc = cityCenter(m.city) || cityCenter(cityId), c = has ? [m.lat, m.lng] : (cc || [20.6, 78.96]);   /* shehar ki jagah na ho to poora India */
     if (!lmap) {
-      lmap = L.map('locMap').setView(c, has ? 17 : 13);
+      lmap = L.map('locMap').setView(c, has ? 17 : (cc ? 13 : 5));
       var tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' });
       tl.on('tileload', function () { tileOk++; });
       tl.on('tileerror', function () { tileBad++; if (!tileOk && tileBad >= 3) $('mapHint').textContent = t('mapFail'); });
       tl.addTo(lmap);
       lmap.on('click', function (e) { setDraft(e.latlng.lat, e.latlng.lng, 0, false); });
       lfound = L.layerGroup().addTo(lmap);
-    } else { lmap.setView(c, has ? 17 : 13); lfound.clearLayers(); }
+    } else { lmap.setView(c, has ? 17 : (cc ? 13 : 5)); lfound.clearLayers(); }
     if (lmark) { lmap.removeLayer(lmark); lmark = null; }
     if (has) placeMarker(m.lat, m.lng);
     setTimeout(function () { if (lmap) lmap.invalidateSize(); }, 60);
   }
-  /* Masjid card ka "Masjid update karo": ek form, do hisse (Waqt pehle khulta hai, Location dabane par) */
-  function openUpd(key, opener) {
-    var m = findMasjid(key);
-    if (!m) return;
-    updKey = key; locKey = key; draft = null; mapFor = ''; updOpener = opener || null;
-    $('uName').textContent = m.name + ' - ' + m.area;
-    fillForm();
-    $('locCurrent').textContent = t('locRow') + ': ' + (hasLL(m) ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : t('locNone'));
+  /* Location ke aujaar (GPS, map, link) ek hi hain: jis form mein chahiye wahan rakh dete hain ("Masjid jodein" bhi) */
+  function locToolsTo(box) { if ($('locTools').parentNode !== box) box.appendChild($('locTools')); }
+  function locReset(m) {
+    draft = null; mapFor = '';
+    $('locCurrent').textContent = t('locRow') + ': ' + (m && hasLL(m) ? m.lat.toFixed(5) + ', ' + m.lng.toFixed(5) : t('locNone'));
     $('locPaste').value = ''; $('mapQ').value = ''; $('mapRes').innerHTML = ''; locMsg('');
     $('locRes').hidden = true; $('locCheck').hidden = true;
     $('mapTools').hidden = true; $('mapHint').textContent = t('mapLoading');
-    showUTab(false, false);
+  }
+  /* Masjid card ka "Masjid update karo": ek form, chaar hisse (Waqt pehle khulta hai) */
+  function openUpd(key, opener) {
+    var m = findMasjid(key);
+    if (!m) return;
+    updKey = key; locKey = key; updOpener = opener || null;
+    locFor = { id: key, m: function () { return findMasjid(key); }, box: updBox };
+    $('uName').textContent = m.name + ' - ' + m.area;
+    locToolsTo($('locHome'));
+    fillUpd(m);
+    locReset(m);
+    showUTab('T', false);
     openOverlay(updBox, $('uTabT'));
   }
   /* Map (Leaflet) sirf Location wala hissa khulne par, har masjid ke liye ek baar */
   function prepMap() {
-    var key = updKey;
-    if (mapFor === key) { if (lmap) setTimeout(function () { lmap.invalidateSize(); }, 60); return; }
-    mapFor = key;
+    var lf = locFor;
+    if (!lf) return;
+    if (mapFor === lf.id) { if (lmap) setTimeout(function () { lmap.invalidateSize(); }, 60); return; }
+    mapFor = lf.id;
     loadLeaflet().then(function () {
-      if (updKey !== key || updBox.hidden) return;
+      if (locFor !== lf || lf.box.hidden) return;
       $('mapTools').hidden = false;
-      initMap(findMasjid(key));
+      initMap(lf.m());
       if (draft) { placeMarker(draft.lat, draft.lng); lmap.setView([draft.lat, draft.lng], 17); }   /* map se pehle GPS / link se chuni jagah */
       $('mapHint').textContent = t('mapTap');
     }, function () {
-      if (updKey !== key || updBox.hidden) return;
+      if (locFor !== lf || lf.box.hidden) return;
       mapFor = '';   /* agli baar phir koshish */
       $('mapTools').hidden = true; $('mapHint').textContent = t('mapFail');   /* GPS aur paste wale tareeke chalte rehte hain */
     });
@@ -5108,29 +5118,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   $('mapFind').addEventListener('click', findMosques);
 
-  function remoteSaveLoc(key, entry) {
-    if (!DB) return Promise.resolve();
-    return dbFetch('/location/' + key + '.json', { method: 'PUT', body: JSON.stringify(entry) })
-      .then(function () { setSync('live'); }, function (e) { setSync('offline'); throw e; });
-  }
-  /* Shared database se sabki bhari hui locations (local wali bhi bani rehti hain) */
-  function pullLocs() {
-    return dbFetch('/location.json').then(function (data) {
-      var next = {};
-      Object.keys(LOCS).forEach(function (k) { next[k] = LOCS[k]; });
-      MASJID_LIST.forEach(function (b) {
-        var u = data && typeof data === 'object' ? data[b.key] : null;
-        if (okLoc(u)) next[b.key] = { lat: u.lat, lng: u.lng, at: +u.at || 0 };
-      });
-      if (JSON.stringify(next) !== JSON.stringify(LOCS)) { LOCS = next; saveLocs(); MASJIDS = build(); render(); }
-    }, function () { /* sync ki halat jamaat wale pull se hi dikhti hai */ });
-  }
-
   /* ---- Shared database: Firebase Realtime Database (REST, bina kisi library ke) ----
-     Data /jamaat/<masjid-ka-slug> mein rehta hai. Page khulte hi wahan se padhta hai,
-     aur local backup (localStorage) se pehle turant dikha deta hai. */
+     Padhna: cities, masjid, namaz, programs (sab ke liye khule). Pehli baar poori copy, phir har 2 minute sirf badli hui rows
+     (updatedAt ke hisaab se), aur din mein ek baar poori copy. Likhna: phone ki anonymous sign-in ke saath; rules
+     (database.rules.json) masjid ka PIN, din ki hadd aur data ki shakal Firebase par hi jaanchte hain. */
   var DB = String(FIREBASE_URL || '').trim().replace(/\/+$/, '');
-  /* Bina shared database ke har edit sirf usi phone mein rehta hai: tab tak masjid card par update ke button chhupe rehte hain */
   var lastPull = 0;
   /* Database ka haal: 'local' (database nahi), 'checking', 'live' ya 'offline'. Sab theek ho to kuch nahi dikhta;
      sirf jab internet / server na mile ('offline') tab ek chhota sandesh, taaki log jaanein ki waqt purane ho sakte hain */
@@ -5141,45 +5133,173 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('syncTxt').textContent = state === 'offline' ? t('syncOffline') : '';
   }
   function slug(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
-  function dbFetch(path, opts) {
+  function dbFetch(path, opts, ms) {
     if (typeof fetch !== 'function') return Promise.reject(new Error('fetch nahi hai'));
     opts = opts || {};
     opts.cache = 'no-store';
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
     if (ctl) opts.signal = ctl.signal;
     return fetch(DB + path, opts).then(function (r) {
       clearTimeout(timer);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* khali */ }
+        if (!r.ok) { var err = new Error('HTTP ' + r.status); err.status = r.status; err.denied = r.status === 401 || r.status === 403; throw err; }
+        return j;
+      });
     }, function (e) { clearTimeout(timer); throw e; });
   }
-  function remoteSave(name, entry) {
+
+  /* ---- Padhna: phone ki copy ko database ke saath barabar rakhna ---- */
+  var FULL_EVERY = 86400000;   /* din mein ek baar poori copy: console mein seedhe hataayi gayi rows bhi phone se hat jaayein */
+  function maxUpdated(rows) {
+    var mx = 0;
+    Object.keys(rows).forEach(function (id) { var u = rows[id] && rows[id].updatedAt; if (typeof u === 'number' && u > mx) mx = u; });
+    return mx;
+  }
+  function pullCol(col, full) {
+    var q = full ? '' : '?orderBy=' + encodeURIComponent('"updatedAt"') + '&startAt=' + SNAP.seen[col];
+    return dbFetch('/' + col + '.json' + q).then(function (d) { return { col: col, full: full, data: d && typeof d === 'object' ? d : {} }; });
+  }
+  var syncing = null;
+  function syncData() {
     if (!DB) return Promise.resolve();
-    return dbFetch('/jamaat/' + name + '.json', { method: 'PUT', body: JSON.stringify(entry) })
-      .then(function () { setSync('live'); }, function (e) { setSync('offline'); throw e; });
-  }
-  function pull() {
-    if (!DB) { setSync('local'); return Promise.resolve(); }
+    if (syncing) return syncing;
     lastPull = Date.now();
-    return dbFetch('/jamaat.json').then(function (data) {
-      var next = {};
-      MASJID_LIST.forEach(function (b) {
-        var u = data && typeof data === 'object' ? data[b.key] : null;
-        if (validUpdate(u)) next[b.key] = u;
+    var full = !SNAP || !SNAP.full || Date.now() - SNAP.full > FULL_EVERY;
+    syncing = Promise.all(COLS.map(function (c) { return pullCol(c, full || !SNAP.seen[c]); })).then(function (res) {
+      var snap = SNAP || emptySnap(), changed = !SNAP;
+      res.forEach(function (r) {
+        if (r.full) {
+          if (JSON.stringify(snap[r.col]) !== JSON.stringify(r.data)) { snap[r.col] = r.data; changed = true; }
+        } else {
+          Object.keys(r.data).forEach(function (id) {
+            if (JSON.stringify(snap[r.col][id]) !== JSON.stringify(r.data[id])) { snap[r.col][id] = r.data[id]; changed = true; }
+          });
+        }
+        snap.seen[r.col] = maxUpdated(snap[r.col]);
       });
-      if (JSON.stringify(next) !== JSON.stringify(UPDATES)) {
-        UPDATES = next; saveUpdates(); MASJIDS = build(); fillAreas(); render();
-      }
+      if (full) snap.full = Date.now();
+      SNAP = snap;
+      saveSnap();
       setSync('live');
-      pullLocs();
-    }, function () { setSync('offline'); });
+      if (changed) dataChanged();
+    }, function () {
+      setSync('offline');
+      if (!SNAP) bootFailed();
+    }).then(function () { syncing = null; });
+    return syncing;
   }
-  setSync(DB ? 'checking' : 'local');
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && Date.now() - lastPull > 20000) pull();
-  });
-  setInterval(function () { if (!document.hidden) pull(); }, 120000);
+  /* Apna save: server ka jawab (Firebase ke waqt ke saath) turant phone ki copy mein */
+  function mergeRow(col, id, row, patch) {
+    if (!SNAP) return;
+    if (patch) {
+      var cur = SNAP[col][id] || {};
+      Object.keys(row || {}).forEach(function (k) { if (row[k] === null) delete cur[k]; else cur[k] = row[k]; });
+      SNAP[col][id] = cur;
+    } else if (row === null) delete SNAP[col][id];
+    else SNAP[col][id] = row;
+    SNAP.seen[col] = Math.max(SNAP.seen[col] || 0, maxUpdated(SNAP[col]));
+    saveSnap();
+    dataChanged();
+  }
+
+  /* ---- Likhna: is phone ki anonymous sign-in (Firebase). Koi naam, email ya account nahi: bas ek ID jise Firebase
+     pehchanta hai, taaki PIN ki koshishein aur naye masjid / program har phone ke hisaab se gine ja sakein. ---- */
+  var AUTH_KEY = 'mjt-auth-v1', auth = null, SV = { '.sv': 'timestamp' };   /* SV: waqt Firebase khud bharta hai */
+  try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
+  function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (e) { /* is baar ke liye memory mein */ } }
+  function postJSON(url, body, form) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }, body: form ? body : JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); });
+  }
+  var signing = null;
+  function signIn() {
+    if (!FIREBASE_API_KEY) return Promise.reject({ msg: 'noKey' });
+    if (auth && auth.token && auth.exp - Date.now() > 120000) return Promise.resolve(auth);
+    if (signing) return signing;
+    var key = encodeURIComponent(FIREBASE_API_KEY);
+    var refresh = auth && auth.refresh
+      ? postJSON(TOKEN_URL + '/token?key=' + key, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refresh), true)
+          .then(function (j) { return { uid: j.user_id, token: j.id_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; })
+      : Promise.reject(null);
+    signing = refresh.catch(function () {
+      return postJSON(AUTH_URL + '/accounts:signUp?key=' + key, { returnSecureToken: true })
+        .then(function (j) { return { uid: j.localId, token: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; });
+    }).then(function (a) { auth = a; saveAuth(); signing = null; return a; }, function (e) { signing = null; throw e; });
+    return signing;
+  }
+  function dbWrite(method, path, body) {
+    return signIn().then(function (a) { return dbFetch(path + '.json?auth=' + encodeURIComponent(a.token), { method: method, body: JSON.stringify(body) }, 15000); });
+  }
+  function dbRead(path) {
+    return signIn().then(function (a) { return dbFetch(path + '.json?auth=' + encodeURIComponent(a.token)); });
+  }
+  function newId() {   /* nayi row ki id (UUID) */
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function sha256(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  /* ---- Masjid ka PIN: Firebase par jaancha jata hai (phone mein PIN ya uska hash kabhi nahi aata).
+     Har koshish pehle darj hoti hai (pinTries: is phone ki, 24 ghante mein 5 tak), phir "sahi tha?" (pinChecks).
+     Sahi PIN ke baad yeh phone us masjid ke liye khula rehta hai (PIN badla jaaye to dobara poochta hai). ---- */
+  var UNLOCK_KEY = 'mjt-unlock-v1', unlocked = {}, TRIES = 5;
+  try { unlocked = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}') || {}; } catch (e) { unlocked = {}; }
+  function isUnlocked(id) { return !!(auth && unlocked[id] && unlocked[id] === auth.uid); }
+  function setUnlocked(id, on) {
+    if (on && auth) unlocked[id] = auth.uid; else delete unlocked[id];
+    try { localStorage.setItem(UNLOCK_KEY, JSON.stringify(unlocked)); } catch (e) { /* chalega */ }
+  }
+  function lockedUntil(since) {   /* "kal, 5:30 PM" */
+    var d = new Date(since + 86400000), p = istParts(d);
+    var day = dayKey.format(d) === dayKey.format(new Date()) ? t('today') : dg(dayShort.format(d));
+    return day + ', ' + (p.h % 12 || 12) + ':' + pad(p.m) + ' ' + (p.h >= 12 ? 'PM' : 'AM');
+  }
+  function tryPin(id, pin) {
+    if (!/^\d{6}$/.test(pin)) return Promise.reject({ msg: 'needPinCode' });
+    if (!(window.crypto && crypto.subtle && typeof TextEncoder === 'function')) return Promise.reject({ msg: 'pinNoCheck' });
+    var guess, cur = null;
+    function put(body) {
+      return dbWrite('PUT', '/pinTries/' + id + '/' + auth.uid, body).then(function () { return true; }, function (e) { if (e && e.denied) return false; throw e; });
+    }
+    return signIn().then(function () { return sha256(id + ':' + pin); }).then(function (h) { guess = h; return dbRead('/pinTries/' + id + '/' + auth.uid); })
+      .then(function (c) {
+        cur = c && typeof c.count === 'number' ? c : null;
+        function fresh() { return put({ guess: guess, count: 1, since: SV }).then(function (ok) { return ok ? 1 : 0; }); }
+        if (cur && cur.count < TRIES) return put({ guess: guess, count: cur.count + 1, since: cur.since }).then(function (ok) { return ok ? cur.count + 1 : fresh(); });
+        return fresh();
+      })
+      .then(function (n) {
+        if (!n) throw { msg: 'pinLocked', until: cur ? lockedUntil(cur.since) : '' };
+        return dbWrite('PUT', '/pinChecks/' + id + '/' + auth.uid, SV).then(function () { setUnlocked(id, true); }, function (e) {
+          if (e && e.denied) throw { msg: n >= TRIES ? 'pinWrongLast' : 'pinWrong', left: TRIES - n };
+          throw e;
+        });
+      });
+  }
+  /* PIN wala save: phone khula na ho to pehle PIN. Save mana ho jaaye (PIN badal gaya) to phone band, PIN dobara. */
+  function withPin(id, pin, save) {
+    var first = isUnlocked(id) ? Promise.resolve() : tryPin(id, pin);
+    return first.then(save).catch(function (e) {
+      if (e && e.denied) { setUnlocked(id, false); throw { msg: 'pinAgain' }; }
+      throw e;
+    });
+  }
+  /* Jo galti dikhani hai: { msg: key } ya internet / server */
+  function errText(e) {
+    if (e && e.msg) return t(e.msg, { n: dg(e.left || 0), t: e.until || '' });
+    return t('saveFail');
+  }
 
   /* ---- Bhasha badalna ---- */
   function applyLang() {
@@ -5313,7 +5433,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function yearGo(ym) { yearYM = ym; renderYear(); yearScroll(); }
   function closeYear() { closeOverlays(); $('yearBtn').focus({ preventScroll: true }); }
   $('yearBtn').addEventListener('click', function () {
-    if (!CITY_CENTER[cityName]) return;
+    if (!cityCenter(cityId)) return;
     yearYM = thisMonth(); renderYear();
     openOverlay(yearBox, $('yearTable'));
     yearScroll();
@@ -5454,24 +5574,52 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
         /* abhi ke posters, program ke poore message aur fonts pehle se save: bina internet ke bhi dikhein */
         var urls = [];
-        CITIES.forEach(function (c) { upcomingPrograms(c.name).forEach(function (x) { if (x.p.image) urls.push(x.p.image); if (x.p.full) urls.push(x.p.full); }); });
+        CITIES.forEach(function (c) { upcomingPrograms(c.id).forEach(function (x) { x.p.posters.forEach(function (ph) { urls.push(ph.path); }); }); });
         if (window.performance && performance.getEntriesByType) performance.getEntriesByType('resource').forEach(function (r) { if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(r.name)) urls.push(r.name); });
         if (reg.active) reg.active.postMessage({ type: 'save', urls: urls });
       }).catch(function () { /* service worker nahi: site phir bhi chalti hai */ });
     } catch (e) { /* sandbox ya purana browser */ }
   });
 
-  var bootRoute = routeOf();   /* share link se khula ho to pehle uska shehar */
-  if (bootRoute.city && bootRoute.city !== cityName && cityKnown(bootRoute.city)) setCity(bootRoute.city);
-  view = bootRoute.view;   /* address mein #programs ho to Program wala hissa */
-  applyView();
-  animateList();   /* pehli baar page khulne par */
+  /* ---- Shuruaat: data (phone ki copy, ya pehli baar internet se) aate hi page. Internet na mile to "Dobara koshish karein". ---- */
+  var started = false, dataVer = 0;
+  function bootWait() { VIEWS.namaz.hidden = true; VIEWS.programs.hidden = true; $('bootLoad').hidden = false; $('bootTxt').textContent = t('loading'); $('bootRetry').hidden = true; }
+  function bootFailed() { if (started) return; bootWait(); $('bootTxt').textContent = t('loadFail'); $('bootRetry').hidden = false; }
+  $('bootRetry').addEventListener('click', function () { bootWait(); syncData(); });
+  function start() {
+    started = true;
+    $('bootLoad').hidden = true;
+    fillCities();
+    setCity(loadCity());
+    var bootRoute = routeOf();   /* share link se khula ho to pehle uska shehar */
+    if (bootRoute.city && bootRoute.city !== cityId && cityKnown(bootRoute.city)) setCity(bootRoute.city);
+    view = bootRoute.view;   /* address mein #programs ho to Program wala hissa */
+    applyView();
+    animateList();   /* pehli baar page khulne par */
+    applyLang();
+    if (bootRoute.prog !== undefined || bootRoute.masjid) setTimeout(function () { openRoute(bootRoute); }, 500);
+  }
+  /* Nayi rows aayin (pehli baar, sync mein kuch badla, ya apna save): page dobara */
+  function dataChanged() {
+    buildModel();
+    dataVer++;
+    if (!started) { if (CITIES.length) start(); else if (SNAP) bootWait(); return; }
+    var keep = cityId;
+    fillCities();
+    if (cityKnown(keep)) { cityId = keep; $('city').value = $('pvCity').value = keep; } else setCity(loadCity());
+    fillAreas();
+    render();
+  }
   applyLang();
-
+  if (SNAP) dataChanged(); else bootWait();
+  setSync(DB ? 'checking' : 'local');
+  syncData();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastPull > 20000) syncData();
+  });
+  setInterval(function () { if (!document.hidden) syncData(); }, 120000);
   tick();
-  pull();
   setInterval(tick, 1000);
-  if (bootRoute.prog !== undefined || bootRoute.masjid) setTimeout(function () { openRoute(bootRoute); }, 500);
 })();
 </script>
 </body>

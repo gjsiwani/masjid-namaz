@@ -31,7 +31,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const locs = await eachPage(pg, p => p.evaluate(() => ({ upd: document.querySelectorAll('#list [data-upd]').length, loc: document.querySelectorAll('#list [data-loc]').length, cards: document.querySelectorAll('#list .card').length,
     exact: [...document.querySelectorAll('#list .card .btn.dir')].filter(a => /destination=\d+\.\d+,\d+\.\d+/.test(a.href)).length })));
   const total = k => locs.reduce((n, x) => n + x[k], 0);
-  chk('every card has one Update button (times, Ramzan & Eid, location and details in one form)', allCards > 0 && locs.length > 1 && total('upd') === total('cards') && total('loc') === 0, locs);
+  chk('every card has one Update button (times, special namaz, location and details in one form)', allCards > 0 && locs.length > 1 && total('upd') === total('cards') && total('loc') === 0, locs);
   chk('the masjids with a map pin in the database (and only they) get directions to it', total('exact') === BUNDLED_NANDED, { exact: total('exact'), want: BUNDLED_NANDED });
   const suleman = Object.keys(DATA.masjid).find(k => DATA.masjid[k].name === 'Masjid E Suleman');
   chk('a card\'s map and directions links use its pin', (await eachPage(pg, p => p.evaluate(k => { const c = document.querySelector(`#list [data-key="${k}"]`); return c ? [c.querySelector('.btn.map').href, c.querySelector('.btn.dir').href].join(' ') : ''; }, suleman))).join('').includes('19.14999,77.32705'));

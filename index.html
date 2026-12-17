@@ -1192,7 +1192,7 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .list.multi .card h2 { min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
 .list.multi .card > .more { margin-top: auto; }
 
-/* ---- Pages: list ek baar mein 10 masjid ---- */
+/* ---- Pages: list ek baar mein 10 masjid (teen column wale computer par 9) ---- */
 .pager { margin: 36px 0 0; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .pager ol { display: flex; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pager button { min-width: 48px; height: 48px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(var(--surf2-rgb) / .8); color: var(--text); font: 700 1rem var(--font-body); cursor: pointer; }
@@ -1224,6 +1224,9 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 }
 .tagline { margin: -6px auto 0; max-width: 30ch; text-align: center; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.2rem, 4.6vw, 1.5rem); line-height: 1.3; color: var(--accent-2); text-wrap: balance; }   /* site ki tagline */
 .foot { margin: 14px auto 0; max-width: 62ch; text-align: center; color: var(--text-2); font-size: .95rem; text-wrap: balance; }
+.rc-note { margin-top: 6px; font-size: .82rem; }   /* reCAPTCHA (App Check) ki zaroori soochna */
+.rc-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.grecaptcha-badge { visibility: hidden; }   /* reCAPTCHA ka tairta badge phone par neeche ke tabs dhak deta: uski jagah upar wali soochna */
 
 /* ---- Popups: phone par neeche se sheet, badi screen par beech mein; upar mehraab jaisa, page jaise raat ke rang ---- */
 .overlay {
@@ -1335,6 +1338,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
 /* ---- Poore saal ke waqt (timetable popup) ---- */
 .btn-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.btn-row.two:has(> [hidden]) { grid-template-columns: minmax(0, calc(50% - 5px)); justify-content: center; }   /* ek hi button bacha (jaise bhejne ke baad "Close"): beech mein, utna hi chauda */
 .dialog .dlg-title { margin-bottom: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .dlg-city { color: var(--accent-2); font-size: 1.05rem; }
 .dlg-wide { max-width: 760px; padding-inline: 14px; }
@@ -1679,6 +1683,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .steps { display: flex; gap: 6px; margin: 6px 0 2px; }
 .steps i { flex: 1; height: 5px; border-radius: 999px; background: rgb(var(--fg-rgb) / .12); }
 .steps i.on { background: var(--accent-grad); }
+.done-t { margin: 22px 0 6px; text-align: center; text-wrap: balance; font-size: 1.05rem; line-height: 1.5; }   /* bhejne ke baad "Shukriya": beech mein */
 .step-t { margin: 6px 0 0; color: var(--text-3); font-weight: 700; font-size: .9rem; }
 .dup-box { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .08); }
 .dup-box p { margin: 0; font-weight: 700; }
@@ -1902,6 +1907,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <div class="callig" lang="ar" dir="rtl" aria-hidden="true" data-reveal="up">حَيَّ عَلَى الصَّلَاةِ</div>
   <p class="tagline" data-i="tagline">Namaz jamat ke saath padhein</p>
   <p class="foot" data-i="foot">Namaz se pehle masjid se waqt confirm karein.</p>
+  <p class="foot rc-note" id="rcNote">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
 </main>
 
 <nav class="tabs tabs-bottom" aria-label="Hisse" data-al="tabNav">
@@ -2315,6 +2321,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      koshishein (din mein 5) aur naye masjid / program bhejna. Yeh secret nahi hai. */
   var FIREBASE_API_KEY = 'AIzaSyBi4p_T-DCmex1hZVbJel7Dktstw8SUOX4';
   var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1', TOKEN_URL = 'https://securetoken.googleapis.com/v1';
+  /* App Check: database sirf isi site se aayi requests ka jawab de (Firebase console > App Check). reCAPTCHA Enterprise ki
+     site key (Google Cloud > Security > reCAPTCHA; domains jamatfinder.com, www.jamatfinder.com) aur Firebase web app ki ID
+     (Project settings > General > Your apps). Teeno secret nahi. */
+  var APP_CHECK_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJuAuQD0';
+  var FIREBASE_PROJECT_ID = 'jamat-finder-001', FIREBASE_APP_ID = '1:144927432598:web:108d9a52ad03e7f08c87b7';
   var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
   var DATE_RE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
   /* Waqt ko "16:45" bana deta hai. "4:45 PM" bhi chalta hai. Baaki sab = null = "waqt nahi hai". */
@@ -2435,6 +2446,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Rang ka matlab', legG: 'Hara: 15 min ke andar jamat', legY: 'Peela: 30 min ke andar jamat', legX: 'Grey: jamat ho gayi',
       emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur Area saaf karein',
       foot: 'Namaz se pehle masjid se waqt confirm karein.', tagline: 'Namaz jamat ke saath padhein',
+      rcNote: 'Yeh site reCAPTCHA se mehfooz hai, aur Google ki {p} aur {t} laagu hoti hain.', rcPrivacy: 'Privacy Policy', rcTerms: 'Terms of Service',
       total: 'Total Masjids: {n}',
       count: '{n} masjid dikh rahe hain', count1: '{n} masjid dikh rahi hai', countP: '\u00a0· {p} jamat',
       syncOffline: 'Internet ya server nahi mil raha. Aakhri save kiya hua time dikha rahe hain.',
@@ -2485,6 +2497,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Colour meaning', legG: 'Green: jamat within 15 min', legY: 'Yellow: jamat within 30 min', legX: 'Grey: jamat is over',
       emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and area',
       foot: 'Please confirm the time with the masjid before prayer.', tagline: 'Pray namaz with jamat',
+      rcNote: 'This site is protected by reCAPTCHA and the Google {p} and {t} apply.', rcPrivacy: 'Privacy Policy', rcTerms: 'Terms of Service',
       total: 'Total Masjids: {n}',
       count: 'Showing {n} masjids', count1: 'Showing {n} masjid', countP: '\u00a0· {p} jamat',
       syncOffline: 'Cannot reach the internet or server. Showing the last saved times.',
@@ -2535,6 +2548,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       areaLbl: 'علاقہ', allAreas: 'تمام علاقے', legAria: 'رنگوں کا مطلب', legG: 'سبز: 15 منٹ کے اندر جماعت', legY: 'پیلا: 30 منٹ کے اندر جماعت', legX: 'گرے: جماعت ہو چکی',
       emptyTxt: 'کوئی مسجد نہیں ملی۔ کوئی دوسرا نام یا علاقہ آزمائیں۔', clear: 'تلاش اور علاقہ صاف کریں',
       foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔', tagline: 'نماز باجماعت ادا کریں',
+      rcNote: 'یہ سائٹ reCAPTCHA سے محفوظ ہے، اور Google کی {p} اور {t} لاگو ہوتی ہیں۔', rcPrivacy: 'پرائیویسی پالیسی', rcTerms: 'سروس کی شرائط',
       total: 'کل مساجد: {n}',
       count: '{n} مساجد نظر آ رہی ہیں', count1: '{n} مسجد نظر آ رہی ہے', countP: '\u00a0· {p} کی جماعت',
       syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔',
@@ -2585,6 +2599,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       areaLbl: 'વિસ્તાર', allAreas: 'બધા વિસ્તાર', legAria: 'રંગનો અર્થ', legG: 'લીલો: 15 મિનિટમાં જમાત', legY: 'પીળો: 30 મિનિટમાં જમાત', legX: 'રાખોડી: જમાત થઈ ગઈ',
       emptyTxt: 'કોઈ મસ્જિદ મળી નથી. બીજું નામ અથવા વિસ્તાર અજમાવો.', clear: 'શોધ અને વિસ્તાર સાફ કરો',
       foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો.', tagline: 'નમાજ જમાત સાથે પઢો',
+      rcNote: 'આ સાઇટ reCAPTCHA થી સુરક્ષિત છે, અને Google ની {p} અને {t} લાગુ પડે છે.', rcPrivacy: 'ગોપનીયતા નીતિ', rcTerms: 'સેવાની શરતો',
       total: 'કુલ મસ્જિદ: {n}',
       count: '{n} મસ્જિદ દેખાય છે', count1: '{n} મસ્જિદ દેખાય છે', countP: '\u00a0· {p} જમાત',
       syncOffline: 'ઇન્ટરનેટ અથવા સર્વર મળતું નથી. છેલ્લે સેવ કરેલો સમય બતાવીએ છીએ.',
@@ -4020,15 +4035,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     flashCard(key, true);
   }
 
-  /* ---- Pages: list ek baar mein 10 masjid (phone, tablet aur computer par ek jaise).
+  /* ---- Pages: list ek baar mein 10 masjid; teen column (computer) par 9, taaki aakhri qatar mein ek card akela na rahe.
      Search / filter / sort / area / shehar / "mere paas" badle to pehla page; har minute wala naya render wahi page rakhta hai. ---- */
-  var pagerEl = document.getElementById('pager'), pageSig = '', pageFirst = 0, pageKeys = [], pagerKey = '', colsNow = 0;
+  var pagerEl = document.getElementById('pager'), pageSig = '', pageFirst = 0, pageKeys = [], pagerKey = '', colsNow = 0, pageSizeNow = 10;
   var ARROW_PREV = svgIcon('<path d="m15 18-6-6 6-6"/>'), ARROW_NEXT = svgIcon('<path d="m9 18 6-6-6-6"/>');
   function listCols() {   /* list mein kitne column hain ('(' = abhi layout nahi hua, tab 1) */
     var tpl = String(getComputedStyle(listEl).gridTemplateColumns || '');
     return tpl.indexOf('(') > -1 ? 1 : (tpl.split(' ').filter(Boolean).length || 1);
   }
-  var PAGE_SIZE = 10;   /* ek page par itni masjid: phone, tablet aur computer, sab par */
+  function pageSize(cols) { return cols >= 3 ? cols * 3 : 10; }   /* poori qataarein: 1 ya 2 column mein 10, teen column mein 9 */
   function pageSlots(cur, total, max) {   /* dikhane wale page (0 se), '…' = beech ke chhode hue; pehla aur aakhri hamesha */
     var out = [], i;
     if (total <= max) { for (i = 0; i < total; i++) out.push(i); return out; }
@@ -4091,8 +4106,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     ctx.rows = rows; showTotal();
     var sig = [cityId, mode, q, area, sort, on ? 'near' : ''].join('|');
     if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
-    var cols = listCols(), size = PAGE_SIZE, pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
-    colsNow = cols; ctx.first = page * size;
+    var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
+    colsNow = cols; pageSizeNow = size; ctx.first = page * size;
     listEl.classList.toggle('multi', cols > 1);
     pageKeys = rows.map(function (r) { return r.m.key; });
     var keep = listState();
@@ -4154,7 +4169,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   /* Page badalna: naye card halke se aate hain, list ke upar scroll, focus ginti par (padhne wale ko "11–20 of 27" sunai deta hai) */
   function goPage(p) {
-    pageFirst = Math.max(0, p) * PAGE_SIZE;
+    pageFirst = Math.max(0, p) * pageSizeNow;
     render(); animateList();
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     countEl.focus({ preventScroll: true });
@@ -4165,7 +4180,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (b && !b.disabled) goPage(+b.getAttribute('data-page'));
   });
   var resizeRaf = 0;
-  window.addEventListener('resize', function () {   /* phone ghumane par column badle to cards ka layout bhi (.multi) */
+  window.addEventListener('resize', function () {   /* column badle to page ka size aur cards ka layout bhi (pehla dikhta card wahi rehta hai) */
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(function () {
       if (listCols() !== colsNow) render();
@@ -5276,22 +5291,69 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('syncTxt').textContent = state === 'offline' ? t('syncOffline') : '';
   }
   function slug(n) { return String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  /* ---- App Check: har database request ke saath ek "pass" (header X-Firebase-AppCheck). Google ka reCAPTCHA chupke se dekhta
+     hai ki yeh asli site par asli browser hai (koi puzzle nahi), aur Firebase uske badle pass deta hai. Pass phone par uski muddat
+     tak rakha jaata hai: is beech reCAPTCHA dobara load nahi hota. Pass na mile (internet, blocker) to request bina pass ke jaati
+     hai aur ek minute tak dobara koshish nahi. Jab tak console mein App Check "Enforce" nahi, bina pass ki request bhi chalti hai. ---- */
+  var AC_STORE = 'mjt-appcheck-v1', AC_WAIT = 5000, AC_RETRY = 60000, acPass = null, acBusy = null, acSkip = 0, rcLoad = null;
+  try { acPass = JSON.parse(localStorage.getItem(AC_STORE) || 'null'); } catch (e) { acPass = null; }
+  function acFresh() { return !!acPass && typeof acPass.token === 'string' && typeof acPass.exp === 'number' && acPass.exp - Date.now() > 300000; }   /* 5 minute se zyada baaki */
+  function loadRecaptcha() {
+    if (!rcLoad) rcLoad = new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      s.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(APP_CHECK_KEY);
+      s.async = true;
+      s.onload = function () { var g = window.grecaptcha && window.grecaptcha.enterprise; if (g && g.ready) g.ready(function () { ok(g); }); else fail(new Error('reCAPTCHA')); };
+      s.onerror = function () { fail(new Error('reCAPTCHA')); };
+      document.head.appendChild(s);
+    }).catch(function (e) { rcLoad = null; throw e; });   /* load na hua to agli baar phir se */
+    return rcLoad;
+  }
+  function acMint() {   /* naya pass: reCAPTCHA ka token Firebase ko de kar */
+    return loadRecaptcha().then(function (g) { return g.execute(APP_CHECK_KEY, { action: 'fire_app_check' }); })
+      .then(function (rt) {
+        return postJSON('https://content-firebaseappcheck.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/apps/' + FIREBASE_APP_ID +
+          ':exchangeRecaptchaEnterpriseToken?key=' + encodeURIComponent(FIREBASE_API_KEY), { recaptcha_enterprise_token: rt });
+      })
+      .then(function (j) {
+        if (!j || typeof j.token !== 'string' || !j.token) throw new Error('App Check');
+        acPass = { token: j.token, exp: Date.now() + (parseFloat(j.ttl) || 3600) * 1000 };   /* ttl jaise "86400s" */
+        try { localStorage.setItem(AC_STORE, JSON.stringify(acPass)); } catch (e) { /* sirf is baar */ }
+        return j.token;
+      })
+      .catch(function () { acSkip = Date.now() + AC_RETRY; return ''; })
+      .then(function (tk) { acBusy = null; return tk; });
+  }
+  function appCheck() {   /* pass, ya '' jab na mil sake. Kabhi reject nahi hota, aur AC_WAIT se zyada intezar nahi */
+    if (!APP_CHECK_KEY || !FIREBASE_APP_ID || !FIREBASE_API_KEY) return Promise.resolve('');
+    if (acFresh()) return Promise.resolve(acPass.token);
+    if (Date.now() < acSkip) return Promise.resolve('');
+    if (!acBusy) acBusy = acMint();
+    var busy = acBusy;
+    return new Promise(function (done) {
+      var timer = setTimeout(function () { acSkip = Date.now() + AC_RETRY; done(''); }, AC_WAIT);
+      busy.then(function (tk) { clearTimeout(timer); done(tk); });
+    });
+  }
   function dbFetch(path, opts, ms) {
     if (typeof fetch !== 'function') return Promise.reject(new Error('fetch nahi hai'));
-    opts = opts || {};
-    opts.cache = 'no-store';
-    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
-    if (ctl) opts.signal = ctl.signal;
-    return fetch(DB + path, opts).then(function (r) {
-      clearTimeout(timer);
-      return r.text().then(function (txt) {
-        var j = null;
-        try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* khali */ }
-        if (!r.ok) { var err = new Error('HTTP ' + r.status); err.status = r.status; err.denied = r.status === 401 || r.status === 403; throw err; }
-        return j;
-      });
-    }, function (e) { clearTimeout(timer); throw e; });
+    return appCheck().then(function (pass) {
+      opts = opts || {};
+      opts.cache = 'no-store';
+      if (pass) { opts.headers = opts.headers || {}; opts.headers['X-Firebase-AppCheck'] = pass; }
+      var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 10000);
+      if (ctl) opts.signal = ctl.signal;
+      return fetch(DB + path, opts).then(function (r) {
+        clearTimeout(timer);
+        return r.text().then(function (txt) {
+          var j = null;
+          try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* khali */ }
+          if (!r.ok) { var err = new Error('HTTP ' + r.status); err.status = r.status; err.denied = r.status === 401 || r.status === 403; throw err; }
+          return j;
+        });
+      }, function (e) { clearTimeout(timer); throw e; });
+    });
   }
 
   /* ---- Padhna: phone ki copy ko database ke saath barabar rakhna ---- */
@@ -5445,12 +5507,28 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
 
   /* ---- Bhasha badalna ---- */
+  /* reCAPTCHA ki soochna, us bhasha mein: {p} = Google ki Privacy Policy, {t} = Terms of Service (dono link) */
+  function fillRcNote() {
+    var el = $('rcNote');
+    if (!el) return;
+    el.textContent = '';
+    t('rcNote').split(/(\{[pt]\})/).forEach(function (part) {
+      if (part === '{p}' || part === '{t}') {
+        var a = document.createElement('a');
+        a.href = part === '{p}' ? 'https://policies.google.com/privacy' : 'https://policies.google.com/terms';
+        a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = t(part === '{p}' ? 'rcPrivacy' : 'rcTerms');
+        el.appendChild(a);
+      } else if (part) el.appendChild(document.createTextNode(part));
+    });
+  }
   function applyLang() {
     var L = langObj();
     var root = document.documentElement;
     root.setAttribute('lang', L.id === 'hing' ? 'hi-Latn' : L.id);
     root.setAttribute('dir', L.rtl ? 'rtl' : 'ltr');
     Array.prototype.forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.textContent = t(el.getAttribute('data-i'), { g: MAGHRIB_GAP }); });   /* {g}: form ka hint */
+    fillRcNote();
     dressH1();
     dressPvTitle();
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });

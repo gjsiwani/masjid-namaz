@@ -1,10 +1,11 @@
-// The admin page at /admin (needs the Firebase emulator, see emu.js). A device is an admin only when its ID is under /admins
-// (set in the Firebase console). It approves or rejects new masjids (a new PIN is made and shown once; a new city is made when
+// The admin page at /admin (needs the Firebase emulator, see emu.js). Admins sign in with Google (a pretend Google account from
+// the emulator; Firebase's sign-in library is a stand-in, see firebaseAuthMock), and an account is an admin only when its ID is
+// under /admins (set in the Firebase console). It approves or rejects new masjids (a new PIN is made and shown once; a new city is made when
 // asked for), new programmes and removal requests, makes a new PIN for a masjid, and brings a removed masjid back.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
 const { serve, ready, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash } = require('./helpers');
-const { EMU } = require('./emu');
+const { EMU, firebaseAuthMock } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);
 (async () => {
@@ -30,24 +31,39 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   }));
   const srv = await serve(8819); const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 420, height: 900 } });
-  await EMU.route(ctx);
+  const ac = await EMU.route(ctx);
+  const G = await EMU.google('admin@example.com'), fbm = await firebaseAuthMock(ctx, G);
   await ctx.route('https://unpkg.com/**', r => r.abort());
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8819' });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   const yes = async () => { await pg.waitForSelector('#askDlg[open]'); await pg.click('#askYes'); };
   const pinShown = async () => { await pg.waitForSelector('#pinDlg[open]'); const pin = (await pg.textContent('#pinV')).replace(/\s/g, ''); return pin; };
 
-  // 1. not an admin yet: the device's ID and how to add it; nothing private is read
-  await pg.goto('http://localhost:8819/admin'); await pg.waitForSelector('#gate:not([hidden])');
-  const uid = await pg.textContent('#uid');
-  chk('a new device: "not an admin yet", its ID to add under admins in the Firebase console, nothing else shown', uid.length > 10 && await pg.isHidden('#panel') && /admins/.test(await pg.textContent('#gate')) &&
-    (await pg.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow', uid);
+  // 1. signed out: only "Sign in with Google", nothing is read; then signed in but not an admin yet: the account's ID and how to add it
+  await pg.goto('http://localhost:8819/admin'); await pg.waitForSelector('#signin:not([hidden])');
+  chk('signed out: only "Sign in with Google" (Firebase\'s sign-in library, the pinned version), nothing read from the database; kept out of search engines',
+    await pg.isHidden('#panel') && await pg.isHidden('#gate') && /Not signed in/.test(await pg.textContent('#who')) && await pg.isHidden('#signOut') &&
+    fbm.urls.length === 2 && fbm.urls.every(u => u.includes('/firebasejs/12.19.0/')) && !ac.passes.length && (await pg.getAttribute('meta[name="robots"]', 'content')) === 'noindex, nofollow',
+    { urls: fbm.urls, reads: ac.passes });
+  await pg.evaluate(() => { window.__authMock.popup = 'blocked'; }); await pg.click('#google'); await pg.waitForTimeout(200);
+  chk('a blocked sign-in window: a message says to allow pop-ups', /Allow pop-ups/.test(await pg.textContent('#msg')), await pg.textContent('#msg'));
+  await pg.evaluate(() => { window.__authMock.popup = 'closed'; }); await pg.click('#google'); await pg.waitForTimeout(200);
+  chk('the sign-in window closed without choosing: no message, still "Sign in"', !(await pg.textContent('#msg')) && await pg.isVisible('#signin'), await pg.textContent('#msg'));
+  await pg.evaluate(() => { window.__authMock.popup = 'ok'; }); await pg.click('#google'); await pg.waitForSelector('#gate:not([hidden])');
+  const uid = await pg.textContent('#uid'), cfg = await pg.evaluate(() => ({ o: window.__authMock.options, params: window.__authMock.params, provider: window.__authMock.provider }));
+  chk('signed in with Google (the account is chosen each time): "not an admin yet", with the account\'s email and ID to add under admins in the Firebase console',
+    uid === G.uid && /admin@example\.com/.test(await pg.textContent('#gate')) && /admins/.test(await pg.textContent('#gate')) && await pg.isHidden('#panel') &&
+    /Signed in as admin@example\.com/.test(await pg.textContent('#who')) && await pg.isVisible('#signOut') && cfg.provider === 'google.com' && cfg.params.prompt === 'select_account' &&
+    cfg.o.authDomain === 'jamat-finder-001.firebaseapp.com' && cfg.o.projectId === 'jamat-finder-001' && /^1:\d+:web:[0-9a-f]+$/.test(cfg.o.appId) && cfg.o.apiKey.startsWith('AIza'), { uid, cfg });
   chk('the app has no link to the admin page', !(await pg.evaluate(async () => /\/admin|admin\.html/.test(await (await fetch('/')).text()))));
   await pg.click('#copyUid'); chk('Copy ID copies it', await pg.evaluate(() => navigator.clipboard.readText()) === uid);
   await EMU.owner('PUT', '/admins/' + uid, true);
   await pg.click('#check'); await pg.waitForSelector('#panel:not([hidden])');
   chk('once added: the panel with what is waiting (3 masjids, 2 programmes, 1 removal request)', [await pg.textContent('#n-m'), await pg.textContent('#n-p'), await pg.textContent('#n-r')].join() === '3,2,1');
-  chk('an admin cannot make other devices admins from the page (admins are set only in the console)', (await EMU.req('PUT', '/admins/someone', true, { token: await pg.evaluate(() => JSON.parse(localStorage.getItem('mjt-admin-auth-v1')).token) })).status === 401);
+  chk('an admin cannot make other accounts admins from the page (admins are set only in the console)', (await EMU.req('PUT', '/admins/someone', true, G)).status === 401);
+  await pg.reload(); await pg.waitForSelector('#panel:not([hidden])');
+  chk('opening the page again: still signed in, straight to the panel', /Signed in as admin@example\.com/.test(await pg.textContent('#who')), await pg.textContent('#who'));
+  chk('every database request of the admin page carries the App Check pass', ac.passes.length > 5 && ac.passes.every(p => p[2] === 'test-app-check'), ac.passes.slice(0, 4));
 
   // 2. a new masjid: approve, with a new PIN shown once
   const cardA = pg.locator(`[data-pm="${A}"]`);
@@ -98,6 +114,10 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const pinI = await pinShown(); await pg.click('#pinDone');
   chk('"New PIN": a new 6-digit PIN is saved (its hash only), the old one no longer matches', /^\d{6}$/.test(pinI) && (await EMU.owner('GET', '/pins/' + ILAHI)) === pinHash(ILAHI, pinI) && pinI !== TEST_PIN);
   chk('no PIN is ever written in clear (only SHA-256 hashes under /pins)', Object.values(await EMU.owner('GET', '/pins')).every(h => /^[0-9a-f]{64}$/.test(h)));
+  await pg.click('#signOut'); await pg.waitForSelector('#signin:not([hidden])');
+  chk('Sign out: back to "Sign in with Google", and none of the admin data is left on the page',
+    await pg.isHidden('#panel') && /Not signed in/.test(await pg.textContent('#who')) && await pg.isHidden('#signOut') &&
+    !(await pg.evaluate(() => /Taiba|Noor E Islam|Mehfil|Ilahi|ahmed@example/.test(document.getElementById('panel').textContent))));
   chk('no errors on the admin page', !errs.length, errs);
 
   // 6. in the app: the new masjid with its PIN, the new city, the approved programme

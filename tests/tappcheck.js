@@ -3,7 +3,7 @@
 // language and the admin page. reCAPTCHA and Firebase's pass exchange are stand-ins (appCheckMock in emu.js).
 const { chromium } = require('playwright');
 const { serve, dbMock, ready, data, ILAHI, TEST_PIN, setTime } = require('./helpers');
-const { APP_CHECK } = require('./emu');
+const { APP_CHECK, firebaseAuthMock } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const STORE = 'mjt-appcheck-v1', SITE_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJuAuQD0';
 (async () => {
@@ -101,9 +101,10 @@ const STORE = 'mjt-appcheck-v1', SITE_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJu
 
   // 7. the admin page: its database requests carry the pass too, and it shows the notice
   const d = data(); d.admins = { 'test-uid': true };
-  ctx = await phone({ data: d, writes: true }); pg = await open(ctx, '/admin');
-  await pg.waitForFunction(() => !/Signing in/.test(document.getElementById('who').textContent), null, { timeout: 15000 }).catch(() => {});
-  await pg.waitForTimeout(500);
+  ctx = await phone({ data: d });
+  await firebaseAuthMock(ctx, { uid: 'test-uid', email: 'admin@example.com', token: 'test-token' });
+  pg = await open(ctx, '/admin');
+  await pg.waitForSelector('#signin:not([hidden])'); await pg.click('#google'); await pg.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
   const adm = await pg.evaluate(() => ({ note: (document.querySelector('.rc-note') || {}).textContent || '', who: document.getElementById('who').textContent }));
   chk('admin page: every database request carries the pass, and the reCAPTCHA notice is shown',
     passes(ctx).length >= 2 && all(passes(ctx), APP_CHECK) && /protected by reCAPTCHA/.test(adm.note) && !pg.errs.length, { passes: passes(ctx).slice(0, 6), adm, errs: pg.errs });

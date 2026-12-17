@@ -1549,19 +1549,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 @keyframes bl-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .bl-spin { animation-duration: 2.4s; } }
 
-/* ---- Card: Ramzan / Eid jaise khaas waqt (pehle se dikhte hain) ---- */
-.sp-strip { margin-top: 12px; padding: 10px 12px 12px; border-radius: 18px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); }
+/* ---- Card: khaas namaz (Taraweeh, Eid ki namaz, nafil ...), uska din khatam hone tak ---- */
+.sp-strip { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .05); }
 .sp-strip.now { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / .12); }
-.sp-head { display: flex; align-items: center; gap: 12px; }
 .sp-ico { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--accent-rgb) / .16); color: var(--accent-2); }
 .sp-strip.now .sp-ico { background: var(--accent-grad); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
 .sp-ico svg { width: 20px; height: 20px; }
 .sp-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .sp-when { color: var(--accent-2); font-weight: 700; font-size: .82rem; line-height: 1.25; }
 .sp-t { font-weight: 700; font-size: .98rem; line-height: 1.3; overflow-wrap: anywhere; }
-.sp-lines { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: .95rem; line-height: 1.4; }
-.sp-lines .k { color: var(--text-3); font-weight: 700; }
-.sp-note { margin: 8px 0 0; color: var(--text-2); font-size: .92rem; line-height: 1.45; }
+.sp-note { color: var(--text-2); font-size: .92rem; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* ---- Poori jaankari: suvidhayein, khulne ka waqt, photo ---- */
 .facs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -1659,13 +1656,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .ct-row label { margin-top: 12px; }
 .ct-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .ct-del { min-height: 40px; padding: 0 12px; margin-top: 8px; border: 0; background: transparent; color: var(--err); font: 700 .92rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-/* Ramzan / Eid: list aur badalne ka hissa */
+/* Khaas namaz: list aur badalne ka hissa */
 .sp-eds { display: grid; gap: 10px; margin-top: 12px; }
 .sp-none { margin: 0; padding: 18px; border-radius: 16px; border: 1.5px dashed var(--line-2); color: var(--text-3); text-align: center; }
 .sp-card { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: rgb(var(--accent-rgb) / .07); }
 .sp-card-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .sp-card-t { font-weight: 800; font-size: 1.05rem; }
 .sp-card-d { color: var(--accent-2); font-weight: 700; font-size: .9rem; }
+.sp-card-l { margin: 6px 0 0; color: var(--text-2); font-size: .95rem; line-height: 1.4; overflow-wrap: anywhere; }
 .sp-card-b { display: flex; gap: 8px; margin-top: 10px; }
 .sp-new .chips-row { margin-top: 6px; }
 .sp-ed { margin-top: 4px; }
@@ -1907,7 +1905,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <p class="loc-name" id="uName" dir="auto"></p>
       <div class="u-tabs four" role="tablist" aria-labelledby="updTitle" id="uTabs">
         <button type="button" class="u-tab" role="tab" id="uTabT" aria-controls="uPaneT" aria-selected="true" data-i="uTimes">Times</button>
-        <button type="button" class="u-tab" role="tab" id="uTabS" aria-controls="uPaneS" aria-selected="false" tabindex="-1" data-i="uSpecial">Ramzan &amp; Eid</button>
+        <button type="button" class="u-tab" role="tab" id="uTabS" aria-controls="uPaneS" aria-selected="false" tabindex="-1" data-i="uSpecial">Special namaz</button>
         <button type="button" class="u-tab" role="tab" id="uTabL" aria-controls="uPaneL" aria-selected="false" tabindex="-1" data-i="uLoc">Location</button>
         <button type="button" class="u-tab" role="tab" id="uTabD" aria-controls="uPaneD" aria-selected="false" tabindex="-1" data-i="uDetails">Details</button>
       </div>
@@ -1916,14 +1914,15 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <p class="hint" data-i="hint">Tap a time to change it.</p>
       </div>
       <div class="u-pane" id="uPaneS" role="tabpanel" aria-labelledby="uTabS" hidden>
-        <p class="hint" data-i="spHint">Times that change for some days, like Ramzan or Eid. They show on the masjid card from a week before.</p>
+        <p class="hint" data-i="spHint">A namaz on a particular day, like Taraweeh in Ramzan, the Eid namaz or nafil on Shab-e-Barat. It shows on the masjid card until its day is over.</p>
         <div class="sp-eds" id="uSpList"></div>
         <div class="sp-new" id="uSpNew">
-          <p class="f-h" data-i="spAddH">Add special times</p>
-          <div class="chips-row" role="group" aria-labelledby="uSpNew">
-            <button type="button" class="opt-chip" data-sp-add="ramzan" data-i="sp_ramzan">Ramzan</button>
-            <button type="button" class="opt-chip" data-sp-add="eidUlFitr" data-i="sp_eidUlFitr">Eid-ul-Fitr</button>
-            <button type="button" class="opt-chip" data-sp-add="eidUlAdha" data-i="sp_eidUlAdha">Eid-ul-Adha</button>
+          <p class="f-h" id="uSpNewH" data-i="spAddH">Add a special namaz</p>
+          <div class="chips-row" role="group" aria-labelledby="uSpNewH">
+            <button type="button" class="opt-chip" data-sp-add="taraweeh" data-i="sp_taraweeh">Taraweeh</button>
+            <button type="button" class="opt-chip" data-sp-add="eidUlFitr" data-i="sp_eidUlFitr">Eid-ul-Fitr namaz</button>
+            <button type="button" class="opt-chip" data-sp-add="eidUlAdha" data-i="sp_eidUlAdha">Eid-ul-Adha namaz</button>
+            <button type="button" class="opt-chip" data-sp-add="nafil" data-i="sp_nafil">Nafil namaz</button>
             <button type="button" class="opt-chip" data-sp-add="other" data-i="sp_other">Other</button>
           </div>
         </div>
@@ -2350,6 +2349,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function cityOf(id, r) {
     return { id: id, name: String(r.name || ''), label: String(r.label || r.name || ''), lat: r.location ? r.location.lat : null, lng: r.location ? r.location.lng : null, order: num(r.order, 999), list: [] };
   }
+  /* Khaas namaz (namaz.special) ki qisme: Taraweeh, Eid ki namaz, nafil (jaise Shab-e-Barat), koi aur (naam ke saath) */
+  var SP_TYPES = ['taraweeh', 'eidUlFitr', 'eidUlAdha', 'nafil', 'other'];
   function masjidOf(id, r, nz, c) {
     var P = (nz && nz.prayers) || {}, mg = P.maghrib || {}, az = {}, tl = {};
     ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) {
@@ -2366,8 +2367,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       tl: { fajr: tl.fajr, zuhr: tl.zuhr, asr: tl.asr, isha: tl.isha },   /* har namaz ki saari jamaat */
       jumuahList: tl.jumuah, azan: az, bayan: P.jumuah && TIME_RE.test(P.jumuah.bayan) ? P.jumuah.bayan : null, khutbah: P.jumuah && TIME_RE.test(P.jumuah.khutbah) ? P.jumuah.khutbah : null,
       mgAzan: num(mg.azanAfterStart, 0), mgJamaat: num(mg.jamaatAfterStart, MAGHRIB_GAP),
-      special: Object.keys((nz && nz.special) || {}).map(function (k) { var s = nz.special[k]; return { id: k, type: s.type, title: s.title || '', from: s.from, to: s.to, showFrom: s.showFrom || '', showUntil: s.showUntil || '', prayers: s.prayers || {}, note: s.note || '' }; })
-        .filter(function (s) { return DATE_RE.test(s.from) && DATE_RE.test(s.to); }).sort(function (a, b) { return a.from < b.from ? -1 : (a.from > b.from ? 1 : 0); }),
+      special: Object.keys((nz && nz.special) || {}).map(function (k) { var s = nz.special[k] || {}; return { id: k, type: s.type, title: s.title || '', date: s.date, until: s.until || '', jamaats: s.jamaats || {}, note: s.note || '' }; })
+        .filter(function (s) { return SP_TYPES.indexOf(s.type) > -1 && DATE_RE.test(s.date) && (!s.until || DATE_RE.test(s.until)) && jams(s).length > 0; }).sort(spOrder),
       updatedAt: num(nz && nz.confirmedAt, 0), updatedDayOnly: midnightIST(nz && nz.confirmedAt),
       row: r, nz: nz || {}
     };
@@ -2396,7 +2397,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     PROGRAMS = Object.keys(pr).filter(function (id) { var p = pr[id]; return p && p.status !== 'deleted' && byId[p.city] && DATE_RE.test(p.date); })
       .map(function (id) { return progOf(id, pr[id]); })
       .sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : a.title.localeCompare(b.title)); });
-    maghribMemo = {}; specialMemo = {};
+    maghribMemo = {};
   }
 
   /* =====================================================================
@@ -2771,8 +2772,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       loading: 'Loading masjids...', loadFail: 'Could not load the masjids. Check the internet and try again.', retry: 'Try again',
       optional: '(optional)', next: 'Next', back: 'Back', send: 'Send', sending: 'Sending...', publish: 'Publish', publishing: 'Publishing...',
       cancel: 'Cancel', edit: 'Edit', remove: 'Remove', stepOf: 'Step {n} of {t}',
-      hint: 'Tap a time to change it.', uSpecial: 'Ramzan & Eid', uDetails: 'Details',
-      cAzan: 'Azan', cJamat: 'Jamat', cJamat2: '2nd jamat', cJamat3: '3rd jamat', cJamatN: '{n} jamat', cBayan: 'Bayan', cKhutbah: 'Khutbah',
+      hint: 'Tap a time to change it.', uSpecial: 'Special namaz', uDetails: 'Details',
+      cAzan: 'Azan', cJamat: 'Jamat', cJamat2: '2nd jamat', cJamatN: '{n} jamat', cBayan: 'Bayan', cKhutbah: 'Khutbah',
       tpAdd: 'Add', tpClear: 'Clear',
       mgAuto: 'Jamat {n} min after Maghrib starts', mgLess: '1 minute earlier', mgMore: '1 minute later',
       badGap: '{f}: add the jamat before it first.', badOrderN: '{f} should be after the jamat before it.',
@@ -2795,16 +2796,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       noKey: 'Saving is not switched on yet.', pinLocked: 'Too many wrong PINs on this phone. Try again after {t}.', pinWrong: 'Wrong PIN. {n} tries left today.', pinWrong1: 'Wrong PIN. {n} try left today.',
       pinWrongLast: 'Wrong PIN. No tries left today.', pinAgain: 'The masjid PIN has changed. Enter the PIN again.',
       sendLimit: 'This phone has already sent 5 today. Please try again tomorrow.', sendFail: 'Could not send. Check the details and the internet and try again.',
-      spHint: 'Times that change for some days, like Ramzan or Eid. They show on the masjid card from a week before.', spAddH: 'Add special times',
-      sp_ramzan: 'Ramzan', sp_eidUlFitr: 'Eid-ul-Fitr', sp_eidUlAdha: 'Eid-ul-Adha', sp_timetable: 'New timings', sp_other: 'Other',
-      spNone: 'No special times yet.', spTitleLbl: 'Name', spTitleOpt: 'Extra title', spDate: 'Date', spFrom: 'From', spTo: 'To',
-      spEidHint: 'Add the Eid jamat times and where the namaz is held.', spSameHint: 'Fill only the times that change. Empty times stay as usual.',
-      spRakatsLbl: 'Taraweeh rakats', spKhatmLbl: 'Khatm-e-Quran date', spPlace: 'Where is the Eid namaz?', spPlacePh: 'Example: Eidgah, Degloor Naka', spNote: 'Note',
-      spShowH: 'When to show it on the card', spShowRamzan: 'Normally from a week before Ramzan until a week after it.', spShowEid: 'Normally from a week before Eid until the Eid day.',
-      spShowOther: 'Normally from a week before until the last day.', spShowFrom: 'Show from', spShowUntil: 'Show until', spDone: 'Done',
-      spNeedTitle: 'Write a name for these times.', spNeedDates: 'Choose the dates.', spBadDates: 'The last day should be after the first day.',
-      spBadRakats: 'Write the rakats as a number, like 20.', spNeedTime: 'Add at least one time.', spOpenMsg: 'Finish the special times first: press Done or Cancel.',
-      spNow: 'Special times now', spSoon: 'Special times: {d}', spRakats: '{n} rakat', spKhatm: 'Khatm: {d}', p_taraweeh: 'Taraweeh', p_eid: 'Eid namaz',
+      spHint: 'A namaz on a particular day, like Taraweeh in Ramzan, the Eid namaz or nafil on Shab-e-Barat. It shows on the masjid card until its day is over.', spAddH: 'Add a special namaz',
+      sp_taraweeh: 'Taraweeh', sp_eidUlFitr: 'Eid-ul-Fitr namaz', sp_eidUlAdha: 'Eid-ul-Adha namaz', sp_nafil: 'Nafil namaz', sp_other: 'Other',
+      spNone: 'No special namaz yet.', spTitleLbl: 'Name of the namaz', spTitleOpt: 'Name or occasion', spTitlePh: 'Example: Shab-e-Barat', spDate: 'Date', spUntil: 'Every day till',
+      spTimeH: 'Time', spNote: 'Note', spNotePh: 'Example: 20 rakat', spDone: 'Done',
+      spNeedTitle: 'Write the name of the namaz.', spBadUntil: 'The last day should be after the first day.', spNeedTime: 'Add the jamat time.',
+      spOpenMsg: 'Finish the special namaz first: press Done or Cancel.', spTill: 'every day till {d}', spFromTo: '{a} to {b}', p_taraweeh: 'Taraweeh', p_eid: 'Eid namaz',
       hoursK: 'Open hours', hrOpens: 'Opens {t}', hrCloses: 'Closes {t}', landmarkK: 'Landmark', azanOf: '{p} Azan', bayanK: 'Jumuah bayan', khutbahK: 'Jumuah khutbah', photosK: 'Photos',
       progAfter: 'After {p}', progCancelled: 'Cancelled', progPostponed: 'Postponed', progUntil: 'Until {d}', progSpeakers: 'Speakers:', progBy: 'Organised by:', progFor: 'For:',
       aud_everyone: 'Everyone', aud_men: 'Men', aud_women: 'Women', aud_children: 'Children',
@@ -2834,8 +2831,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       loading: 'Masjid load ho rahi hain...', loadFail: 'Masjid load nahi ho paayi. Internet check karke dobara koshish karein.', retry: 'Dobara koshish karein',
       optional: '(zaroori nahi)', next: 'Aage', back: 'Peeche', send: 'Bhejo', sending: 'Bhej rahe hain...', publish: 'Abhi dikhao', publishing: 'Daal rahe hain...',
       cancel: 'Rehne do', edit: 'Badlo', remove: 'Hatao', stepOf: 'Kadam {n} / {t}',
-      hint: 'Badalne ke liye waqt par tap karein.', uSpecial: 'Ramzan aur Eid', uDetails: 'Jaankari',
-      cAzan: 'Azan', cJamat: 'Jamat', cJamat2: '2nd jamat', cJamat3: '3rd jamat', cJamatN: '{n} jamat', cBayan: 'Bayan', cKhutbah: 'Khutba',
+      hint: 'Badalne ke liye waqt par tap karein.', uSpecial: 'Khaas namaz', uDetails: 'Jaankari',
+      cAzan: 'Azan', cJamat: 'Jamat', cJamat2: '2nd jamat', cJamatN: '{n} jamat', cBayan: 'Bayan', cKhutbah: 'Khutba',
       tpAdd: 'Jodo', tpClear: 'Hatao',
       mgAuto: 'Maghrib shuru hone ke {n} minute baad jamat', mgLess: '1 minute pehle', mgMore: '1 minute baad',
       badGap: '{f}: pehle usse pehle wali jamat daalein.', badOrderN: '{f} usse pehle wali jamat ke baad honi chahiye.',
@@ -2858,16 +2855,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       noKey: 'Save karna abhi chalu nahi hai.', pinLocked: 'Is phone se bahut baar galat PIN. {t} ke baad koshish karein.', pinWrong: 'PIN galat hai. Aaj {n} koshish baaki.', pinWrong1: 'PIN galat hai. Aaj {n} koshish baaki.',
       pinWrongLast: 'PIN galat hai. Aaj koi koshish baaki nahi.', pinAgain: 'Masjid ka PIN badal gaya hai. PIN dobara daalein.',
       sendLimit: 'Is phone se aaj 5 cheezein bheji ja chuki hain. Kal koshish karein.', sendFail: 'Bheja nahi ja saka. Jaankari aur internet check karke dobara koshish karein.',
-      spHint: 'Kuch dino ke liye badalne wale waqt, jaise Ramzan ya Eid. Yeh masjid ke card par ek hafte pehle se dikhte hain.', spAddH: 'Khaas waqt jodo',
-      sp_ramzan: 'Ramzan', sp_eidUlFitr: 'Eid-ul-Fitr', sp_eidUlAdha: 'Eid-ul-Adha', sp_timetable: 'Naye waqt', sp_other: 'Doosra',
-      spNone: 'Abhi koi khaas waqt nahi.', spTitleLbl: 'Naam', spTitleOpt: 'Aur naam', spDate: 'Tareekh', spFrom: 'Kab se', spTo: 'Kab tak',
-      spEidHint: 'Eid ki jamat ke waqt aur namaz kahan hogi, likhein.', spSameHint: 'Sirf badalne wale waqt bharein. Khaali waqt roz jaise hi rahenge.',
-      spRakatsLbl: 'Taraweeh ki rakat', spKhatmLbl: 'Khatm-e-Quran ki tareekh', spPlace: 'Eid ki namaz kahan?', spPlacePh: 'Jaise: Eidgah, Degloor Naka', spNote: 'Note',
-      spShowH: 'Card par kab dikhe', spShowRamzan: 'Aam taur par Ramzan se ek hafte pehle se uske ek hafte baad tak.', spShowEid: 'Aam taur par Eid se ek hafte pehle se Eid ke din tak.',
-      spShowOther: 'Aam taur par ek hafte pehle se aakhri din tak.', spShowFrom: 'Kab se dikhe', spShowUntil: 'Kab tak dikhe', spDone: 'Theek hai',
-      spNeedTitle: 'In waqton ka naam likhein.', spNeedDates: 'Tareekhein chunein.', spBadDates: 'Aakhri din pehle din ke baad hona chahiye.',
-      spBadRakats: 'Rakat number mein likhein, jaise 20.', spNeedTime: 'Kam se kam ek waqt daalein.', spOpenMsg: 'Pehle khaas waqt poore karein: Theek hai ya Rehne do dabayein.',
-      spNow: 'Abhi khaas waqt', spSoon: 'Khaas waqt: {d}', spRakats: '{n} rakat', spKhatm: 'Khatm: {d}', p_taraweeh: 'Taraweeh', p_eid: 'Eid ki namaz',
+      spHint: 'Kisi khaas din ki namaz, jaise Ramzan mein Taraweeh, Eid ki namaz ya Shab-e-Barat ki nafil. Masjid ke card par uska din khatam hone tak dikhti hai.', spAddH: 'Khaas namaz jodo',
+      sp_taraweeh: 'Taraweeh', sp_eidUlFitr: 'Eid-ul-Fitr ki namaz', sp_eidUlAdha: 'Eid-ul-Adha ki namaz', sp_nafil: 'Nafil namaz', sp_other: 'Koi aur',
+      spNone: 'Abhi koi khaas namaz nahi.', spTitleLbl: 'Namaz ka naam', spTitleOpt: 'Naam ya mauqa', spTitlePh: 'Jaise: Shab-e-Barat', spDate: 'Tareekh', spUntil: 'Roz kis din tak',
+      spTimeH: 'Waqt', spNote: 'Note', spNotePh: 'Jaise: 20 rakat', spDone: 'Theek hai',
+      spNeedTitle: 'Namaz ka naam likhein.', spBadUntil: 'Aakhri din pehle din ke baad hona chahiye.', spNeedTime: 'Jamat ka waqt daalein.',
+      spOpenMsg: 'Pehle khaas namaz poori karein: Theek hai ya Rehne do dabayein.', spTill: 'roz {d} tak', spFromTo: '{a} se {b} tak', p_taraweeh: 'Taraweeh', p_eid: 'Eid ki namaz',
       hoursK: 'Khulne ka waqt', hrOpens: '{t} se khuli', hrCloses: '{t} tak khuli', landmarkK: 'Pehchaan', azanOf: '{p} ki Azan', bayanK: 'Jumuah ka bayan', khutbahK: 'Jumuah ka khutba', photosK: 'Photo',
       progAfter: '{p} ke baad', progCancelled: 'Radd ho gaya', progPostponed: 'Aage badha diya', progUntil: '{d} tak', progSpeakers: 'Bayan:', progBy: 'Intezam:', progFor: 'Kiske liye:',
       aud_everyone: 'Sab ke liye', aud_men: 'Mard', aud_women: 'Auratein', aud_children: 'Bachche',
@@ -2897,8 +2890,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       loading: 'مساجد لوڈ ہو رہی ہیں...', loadFail: 'مساجد لوڈ نہیں ہو سکیں۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', retry: 'دوبارہ کوشش کریں',
       optional: '(ضروری نہیں)', next: 'آگے', back: 'پیچھے', send: 'بھیجیں', sending: 'بھیج رہے ہیں...', publish: 'ابھی دکھائیں', publishing: 'شامل کر رہے ہیں...',
       cancel: 'رہنے دیں', edit: 'بدلیں', remove: 'ہٹائیں', stepOf: 'مرحلہ {n} از {t}',
-      hint: 'بدلنے کے لیے وقت پر ٹیپ کریں۔', uSpecial: 'رمضان اور عید', uDetails: 'معلومات',
-      cAzan: 'اذان', cJamat: 'جماعت', cJamat2: 'دوسری جماعت', cJamat3: 'تیسری جماعت', cJamatN: '{n} جماعت', cBayan: 'بیان', cKhutbah: 'خطبہ',
+      hint: 'بدلنے کے لیے وقت پر ٹیپ کریں۔', uSpecial: 'خاص نماز', uDetails: 'معلومات',
+      cAzan: 'اذان', cJamat: 'جماعت', cJamat2: 'دوسری جماعت', cJamatN: '{n} جماعت', cBayan: 'بیان', cKhutbah: 'خطبہ',
       tpAdd: 'شامل کریں', tpClear: 'ہٹائیں',
       mgAuto: 'مغرب شروع ہونے کے {n} منٹ بعد جماعت', mgLess: '1 منٹ پہلے', mgMore: '1 منٹ بعد',
       badGap: '{f}: پہلے اس سے پہلے والی جماعت لکھیں۔', badOrderN: '{f} اس سے پہلے والی جماعت کے بعد ہونی چاہیے۔',
@@ -2921,16 +2914,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       noKey: 'محفوظ کرنا ابھی شروع نہیں ہوا۔', pinLocked: 'اس فون سے کئی بار غلط پن۔ {t} کے بعد کوشش کریں۔', pinWrong: 'پن غلط ہے۔ آج {n} کوششیں باقی۔', pinWrong1: 'پن غلط ہے۔ آج {n} کوشش باقی۔',
       pinWrongLast: 'پن غلط ہے۔ آج کوئی کوشش باقی نہیں۔', pinAgain: 'مسجد کا پن بدل گیا ہے۔ پن دوبارہ لکھیں۔',
       sendLimit: 'اس فون سے آج 5 چیزیں بھیجی جا چکی ہیں۔ کل کوشش کریں۔', sendFail: 'بھیجا نہیں جا سکا۔ معلومات اور انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
-      spHint: 'کچھ دنوں کے لیے بدلنے والے اوقات، جیسے رمضان یا عید۔ یہ مسجد کے کارڈ پر ایک ہفتہ پہلے سے نظر آتے ہیں۔', spAddH: 'خاص اوقات شامل کریں',
-      sp_ramzan: 'رمضان', sp_eidUlFitr: 'عید الفطر', sp_eidUlAdha: 'عید الاضحیٰ', sp_timetable: 'نئے اوقات', sp_other: 'دیگر',
-      spNone: 'ابھی کوئی خاص اوقات نہیں۔', spTitleLbl: 'نام', spTitleOpt: 'مزید نام', spDate: 'تاریخ', spFrom: 'کب سے', spTo: 'کب تک',
-      spEidHint: 'عید کی جماعت کے اوقات اور نماز کی جگہ لکھیں۔', spSameHint: 'صرف بدلنے والے اوقات بھریں۔ خالی اوقات روز کی طرح رہیں گے۔',
-      spRakatsLbl: 'تراویح کی رکعتیں', spKhatmLbl: 'ختمِ قرآن کی تاریخ', spPlace: 'عید کی نماز کہاں؟', spPlacePh: 'مثلاً: عیدگاہ، دیگلور ناکہ', spNote: 'نوٹ',
-      spShowH: 'کارڈ پر کب نظر آئے', spShowRamzan: 'عام طور پر رمضان سے ایک ہفتہ پہلے سے اس کے ایک ہفتہ بعد تک۔', spShowEid: 'عام طور پر عید سے ایک ہفتہ پہلے سے عید کے دن تک۔',
-      spShowOther: 'عام طور پر ایک ہفتہ پہلے سے آخری دن تک۔', spShowFrom: 'کب سے نظر آئے', spShowUntil: 'کب تک نظر آئے', spDone: 'ٹھیک ہے',
-      spNeedTitle: 'ان اوقات کا نام لکھیں۔', spNeedDates: 'تاریخیں منتخب کریں۔', spBadDates: 'آخری دن پہلے دن کے بعد ہونا چاہیے۔',
-      spBadRakats: 'رکعتیں ہندسوں میں لکھیں، جیسے 20۔', spNeedTime: 'کم از کم ایک وقت لکھیں۔', spOpenMsg: 'پہلے خاص اوقات مکمل کریں: ٹھیک ہے یا رہنے دیں دبائیں۔',
-      spNow: 'ابھی خاص اوقات', spSoon: 'خاص اوقات: {d}', spRakats: '{n} رکعت', spKhatm: 'ختم: {d}', p_taraweeh: 'تراویح', p_eid: 'عید کی نماز',
+      spHint: 'کسی خاص دن کی نماز، جیسے رمضان میں تراویح، عید کی نماز یا شبِ برات کے نوافل۔ مسجد کے کارڈ پر اس کا دن ختم ہونے تک نظر آتی ہے۔', spAddH: 'خاص نماز شامل کریں',
+      sp_taraweeh: 'تراویح', sp_eidUlFitr: 'عید الفطر کی نماز', sp_eidUlAdha: 'عید الاضحیٰ کی نماز', sp_nafil: 'نفل نماز', sp_other: 'دیگر',
+      spNone: 'ابھی کوئی خاص نماز نہیں۔', spTitleLbl: 'نماز کا نام', spTitleOpt: 'نام یا موقع', spTitlePh: 'مثلاً: شبِ برات', spDate: 'تاریخ', spUntil: 'روزانہ کس دن تک',
+      spTimeH: 'وقت', spNote: 'نوٹ', spNotePh: 'مثلاً: 20 رکعت', spDone: 'ٹھیک ہے',
+      spNeedTitle: 'نماز کا نام لکھیں۔', spBadUntil: 'آخری دن پہلے دن کے بعد ہونا چاہیے۔', spNeedTime: 'جماعت کا وقت لکھیں۔',
+      spOpenMsg: 'پہلے خاص نماز مکمل کریں: ٹھیک ہے یا رہنے دیں دبائیں۔', spTill: 'روزانہ {d} تک', spFromTo: '{a} سے {b} تک', p_taraweeh: 'تراویح', p_eid: 'عید کی نماز',
       hoursK: 'کھلنے کا وقت', hrOpens: '{t} سے کھلی', hrCloses: '{t} تک کھلی', landmarkK: 'نشانی', azanOf: '{p} کی اذان', bayanK: 'جمعہ کا بیان', khutbahK: 'جمعہ کا خطبہ', photosK: 'تصاویر',
       progAfter: '{p} کے بعد', progCancelled: 'منسوخ', progPostponed: 'ملتوی', progUntil: '{d} تک', progSpeakers: 'بیان:', progBy: 'انتظام:', progFor: 'کس کے لیے:',
       aud_everyone: 'سب کے لیے', aud_men: 'مرد', aud_women: 'خواتین', aud_children: 'بچے',
@@ -2960,8 +2949,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       loading: 'મસ્જિદો લોડ થઈ રહી છે...', loadFail: 'મસ્જિદો લોડ ન થઈ. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.', retry: 'ફરી પ્રયત્ન કરો',
       optional: '(જરૂરી નથી)', next: 'આગળ', back: 'પાછળ', send: 'મોકલો', sending: 'મોકલી રહ્યા છીએ...', publish: 'હમણાં બતાવો', publishing: 'ઉમેરી રહ્યા છીએ...',
       cancel: 'રહેવા દો', edit: 'બદલો', remove: 'કાઢો', stepOf: 'પગલું {n} / {t}',
-      hint: 'બદલવા માટે સમય પર ટેપ કરો.', uSpecial: 'રમઝાન અને ઈદ', uDetails: 'માહિતી',
-      cAzan: 'અઝાન', cJamat: 'જમાત', cJamat2: 'બીજી જમાત', cJamat3: 'ત્રીજી જમાત', cJamatN: '{n} જમાત', cBayan: 'બયાન', cKhutbah: 'ખુત્બો',
+      hint: 'બદલવા માટે સમય પર ટેપ કરો.', uSpecial: 'ખાસ નમાજ', uDetails: 'માહિતી',
+      cAzan: 'અઝાન', cJamat: 'જમાત', cJamat2: 'બીજી જમાત', cJamatN: '{n} જમાત', cBayan: 'બયાન', cKhutbah: 'ખુત્બો',
       tpAdd: 'ઉમેરો', tpClear: 'કાઢો',
       mgAuto: 'મગરિબ શરૂ થયાના {n} મિનિટ પછી જમાત', mgLess: '1 મિનિટ વહેલા', mgMore: '1 મિનિટ મોડા',
       badGap: '{f}: પહેલાં તેની પહેલાંની જમાત લખો.', badOrderN: '{f} તેની પહેલાંની જમાત પછી હોવી જોઈએ.',
@@ -2984,16 +2973,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       noKey: 'સેવ કરવાનું હજુ ચાલુ નથી.', pinLocked: 'આ ફોનથી ઘણી વાર ખોટો PIN. {t} પછી પ્રયત્ન કરો.', pinWrong: 'PIN ખોટો છે. આજે {n} પ્રયત્ન બાકી.', pinWrong1: 'PIN ખોટો છે. આજે {n} પ્રયત્ન બાકી.',
       pinWrongLast: 'PIN ખોટો છે. આજે કોઈ પ્રયત્ન બાકી નથી.', pinAgain: 'મસ્જિદનો PIN બદલાઈ ગયો છે. PIN ફરી લખો.',
       sendLimit: 'આ ફોનથી આજે 5 વસ્તુ મોકલાઈ ચૂકી છે. કાલે પ્રયત્ન કરો.', sendFail: 'મોકલી ન શકાયું. માહિતી અને ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.',
-      spHint: 'થોડા દિવસ માટે બદલાતા સમય, જેમ કે રમઝાન કે ઈદ. આ મસ્જિદના કાર્ડ પર એક અઠવાડિયું પહેલાંથી દેખાય છે.', spAddH: 'ખાસ સમય ઉમેરો',
-      sp_ramzan: 'રમઝાન', sp_eidUlFitr: 'ઈદુલ ફિત્ર', sp_eidUlAdha: 'ઈદુલ અઝહા', sp_timetable: 'નવા સમય', sp_other: 'બીજું',
-      spNone: 'હજુ કોઈ ખાસ સમય નથી.', spTitleLbl: 'નામ', spTitleOpt: 'વધારાનું નામ', spDate: 'તારીખ', spFrom: 'ક્યારથી', spTo: 'ક્યાં સુધી',
-      spEidHint: 'ઈદની જમાતના સમય અને નમાજ ક્યાં થશે તે લખો.', spSameHint: 'ફક્ત બદલાતા સમય ભરો. ખાલી સમય રોજની જેમ જ રહેશે.',
-      spRakatsLbl: 'તરાવીહની રકાત', spKhatmLbl: 'ખત્મે કુરઆનની તારીખ', spPlace: 'ઈદની નમાજ ક્યાં?', spPlacePh: 'જેમ કે: ઈદગાહ, દેગલૂર નાકા', spNote: 'નોંધ',
-      spShowH: 'કાર્ડ પર ક્યારે દેખાય', spShowRamzan: 'સામાન્ય રીતે રમઝાનના એક અઠવાડિયા પહેલાંથી તેના એક અઠવાડિયા પછી સુધી.', spShowEid: 'સામાન્ય રીતે ઈદના એક અઠવાડિયા પહેલાંથી ઈદના દિવસ સુધી.',
-      spShowOther: 'સામાન્ય રીતે એક અઠવાડિયા પહેલાંથી છેલ્લા દિવસ સુધી.', spShowFrom: 'ક્યારથી દેખાય', spShowUntil: 'ક્યાં સુધી દેખાય', spDone: 'થઈ ગયું',
-      spNeedTitle: 'આ સમયનું નામ લખો.', spNeedDates: 'તારીખો પસંદ કરો.', spBadDates: 'છેલ્લો દિવસ પહેલા દિવસ પછી હોવો જોઈએ.',
-      spBadRakats: 'રકાત આંકડામાં લખો, જેમ કે 20.', spNeedTime: 'ઓછામાં ઓછો એક સમય લખો.', spOpenMsg: 'પહેલાં ખાસ સમય પૂરા કરો: થઈ ગયું કે રહેવા દો દબાવો.',
-      spNow: 'હમણાં ખાસ સમય', spSoon: 'ખાસ સમય: {d}', spRakats: '{n} રકાત', spKhatm: 'ખત્મ: {d}', p_taraweeh: 'તરાવીહ', p_eid: 'ઈદની નમાજ',
+      spHint: 'કોઈ ખાસ દિવસની નમાજ, જેમ કે રમઝાનમાં તરાવીહ, ઈદની નમાજ કે શબે બરાતની નફિલ. મસ્જિદના કાર્ડ પર તેનો દિવસ પૂરો થાય ત્યાં સુધી દેખાય છે.', spAddH: 'ખાસ નમાજ ઉમેરો',
+      sp_taraweeh: 'તરાવીહ', sp_eidUlFitr: 'ઈદુલ ફિત્રની નમાજ', sp_eidUlAdha: 'ઈદુલ અઝહાની નમાજ', sp_nafil: 'નફિલ નમાજ', sp_other: 'બીજી',
+      spNone: 'હજુ કોઈ ખાસ નમાજ નથી.', spTitleLbl: 'નમાજનું નામ', spTitleOpt: 'નામ કે પ્રસંગ', spTitlePh: 'જેમ કે: શબે બરાત', spDate: 'તારીખ', spUntil: 'દરરોજ કઈ તારીખ સુધી',
+      spTimeH: 'સમય', spNote: 'નોંધ', spNotePh: 'જેમ કે: 20 રકાત', spDone: 'થઈ ગયું',
+      spNeedTitle: 'નમાજનું નામ લખો.', spBadUntil: 'છેલ્લો દિવસ પહેલા દિવસ પછી હોવો જોઈએ.', spNeedTime: 'જમાતનો સમય લખો.',
+      spOpenMsg: 'પહેલાં ખાસ નમાજ પૂરી કરો: થઈ ગયું કે રહેવા દો દબાવો.', spTill: 'દરરોજ {d} સુધી', spFromTo: '{a} થી {b} સુધી', p_taraweeh: 'તરાવીહ', p_eid: 'ઈદની નમાજ',
       hoursK: 'ખૂલવાનો સમય', hrOpens: '{t}થી ખુલ્લી', hrCloses: '{t} સુધી ખુલ્લી', landmarkK: 'ઓળખ', azanOf: '{p}ની અઝાન', bayanK: 'જુમ્આનું બયાન', khutbahK: 'જુમ્આનો ખુત્બો', photosK: 'ફોટા',
       progAfter: '{p} પછી', progCancelled: 'રદ થયો', progPostponed: 'મુલતવી', progUntil: '{d} સુધી', progSpeakers: 'બયાન:', progBy: 'આયોજન:', progFor: 'કોના માટે:',
       aud_everyone: 'બધા માટે', aud_men: 'પુરુષો', aud_women: 'સ્ત્રીઓ', aud_children: 'બાળકો',
@@ -3136,7 +3121,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var MAGHRIB_GAP = 2;   /* masjid ne apna farq na diya ho to (namaz.prayers.maghrib.jamaatAfterStart) */
   var maghribMemo = {};
   function maghribTime(m, ymd) {   /* "HH:MM", ya null jab shehar ki jagah pata na ho */
-    var sp = specialFor(m, ymd), gap = sp.maghrib ? num(sp.maghrib.jamaatAfterStart, m.mgJamaat) : m.mgJamaat;
+    var gap = m.mgJamaat;
     var key = m.city + ' ' + gap + ' ' + ymd.y + '-' + ymd.m + '-' + ymd.d;
     if (!(key in maghribMemo)) {
       var tm = cityTimes(ymd.y, ymd.m, ymd.d, m.city);
@@ -3144,24 +3129,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }
     return maghribMemo[key];
   }
-  /* Ramzan, Eid, naya timetable: masjid ke "special" waqt jo us din lagte hain { isha: {...}, taraweeh: {...} } (baad wala aage) */
-  var specialMemo = {}, NOSPEC = {};
   function ymdStr(ymd) { return ymd.y + '-' + pad(ymd.m) + '-' + pad(ymd.d); }
-  function specialFor(m, ymd) {
-    if (!m.special.length) return NOSPEC;
-    var d = ymdStr(ymd), k = m.key + d;
-    if (!(k in specialMemo)) {
-      var o = {};
-      m.special.forEach(function (s) { if (s.from <= d && d <= s.to) Object.keys(s.prayers).forEach(function (p) { o[p] = s.prayers[p]; }); });
-      specialMemo[k] = o;
-    }
-    return specialMemo[k];
-  }
-  /* Us din ke jamaat ke waqt (special waqt samet): { fajr: ['06:15', '06:45'], ..., jumuah: [...] } */
-  function effTimes(m, ymd) {
-    var sp = specialFor(m, ymd), o = {};
-    STORED.forEach(function (p) { o[p] = sp[p] ? jams(sp[p]) : m.tl[p]; });
-    o.jumuah = sp.jumuah ? jams(sp.jumuah) : m.jumuahList;
+  /* Masjid ki jamaat ke waqt: { fajr: ['06:15', '06:45'], ..., jumuah: [...] }. Ramzan jaise dinon mein waqt badle to masjid unhe
+     "Waqt" mein hi badalti hai; Taraweeh, Eid ki namaz jaisi khaas namaz alag dikhti hai (specialStrip). */
+  function effTimes(m) {
+    var o = {};
+    STORED.forEach(function (p) { o[p] = m.tl[p]; });
+    o.jumuah = m.jumuahList;
     return o;
   }
   var tYmd = null, tYmdAt = 0;
@@ -3174,7 +3148,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       var mt = maghribTime(m, ymd);
       return mt ? [{ time: mt, label: NAMES[p] }] : [];
     }
-    var et = effTimes(m, ymd);
+    var et = effTimes(m);
     if (p === 'zuhr' && dow === 5 && et.jumuah.length) {
       return et.jumuah.map(function (x, i) { return { time: x, label: i ? (i === 1 ? 'Jumuah (2nd)' : 'Jumuah (' + (i + 1) + ')') : 'Jumuah' }; });
     }
@@ -3262,7 +3236,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var nowSec = secOf(now);
     var friday = now.dow === 5;
     var nl = n ? n.label : '';
-    var et = effTimes(m, todayYMD());   /* aaj ke waqt (Ramzan jaise special waqt samet) */
+    var et = effTimes(m);
     var jl = et.jumuah;
     var out = [];
     var list = mode === 'all' ? PRAYERS : [mode];
@@ -3354,7 +3328,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         '<a class="btn map" href="' + esc(mapsLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('maps') + ': ' + m.label) + '">' + ICON.map + '<span>' + esc(t('maps')) + '</span></a>' +
         '<a class="btn dir" href="' + esc(dirLink(m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a>' +
         '<button type="button" class="btn share mshare" data-mshare="' + esc(m.key) + '" aria-label="' + esc(t('progShare') + ': ' + m.label) + '">' + ICO_SHARE + '<span>' + esc(t('progShare')) + '</span></button>' +
-        '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' +   /* waqt, Ramzan / Eid, jagah aur jaankari: sab yahin se (masjid ke PIN ke saath) */
+        '<button type="button" class="btn tedit" data-upd="' + esc(m.key) + '">' + ICON.upd + '<span>' + esc(t('updBtn')) + '</span></button>' +   /* waqt, khaas namaz, jagah aur jaankari: sab yahin se (masjid ke PIN ke saath) */
       '</div>' +
       footHTML(m) +
     '</article>';
@@ -3855,7 +3829,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   /* Masjid card ka Share: us masjid ke jamat ke waqt + us masjid ka link */
   function masjidShareText(m) {
-    var now = istNow(), et = effTimes(m, todayYMD()), lines = [m.name, m.area ? m.area + ', ' + m.cityLabel : m.cityLabel, '', t('shareNamaz') + ':'];
+    var now = istNow(), et = effTimes(m), lines = [m.name, m.area ? m.area + ', ' + m.cityLabel : m.cityLabel, '', t('shareNamaz') + ':'];
     PRAYERS.forEach(function (p) {
       var sl = p === 'maghrib' ? slotsOf(m, p, now.dow)[0] : null, all = p === 'maghrib' ? (sl ? [sl.time] : []) : et[p];
       if (all.length) lines.push(pn(NAMES[p]) + ': ' + all.map(text12).join(', '));
@@ -3895,22 +3869,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       '<span class="ps-txt"><span class="ps-when">' + esc(when) + '</span><span class="ps-title" dir="auto">' + esc(x.p.title) + '</span></span>' +
       '<span class="ps-go">' + ICO_GO + '</span></button>';
   }
-  /* Ramzan / Eid / doosre khaas waqt: card par pehle se. Ramzan: 7 din pehle se khatam hone ke 7 din baad tak; Eid aur baaki:
-     7 din pehle se aakhri din tak; naya timetable: 7 din pehle se shuru hone tak (phir wahi roz ke waqt). showFrom / showUntil se badle. */
-  function showWindow(s) {
-    var from = s.showFrom || addDays(s.from, -7);
-    var until = s.showUntil || (s.type === 'ramzan' ? addDays(s.to, 7) : (s.type === 'timetable' ? addDays(s.from, -1) : s.to));
-    return [from, until];
+  /* Khaas namaz card par: judne se uske (aakhri) din ke khatam hone tak. Jis din hai (ya roz wali shuru ho chuki), us din chamakti hai.
+     "Khaas namaz · Aaj · 9:30 PM", "Khaas namaz · Kal · 7:30 AM", "Khaas namaz · roz 20 Mar tak · 8:45 PM", phir naam aur note. */
+  function spDay(str, today) {
+    return str === today ? t('today') : (str === addDays(today, 1) ? t('tomN') : dayFmt({ weekday: 'short', day: 'numeric', month: 'short' }).format(ymdNum(str) * 864e5));
   }
   function specialStrip(m) {
-    if (!m.special.length) return '';
     var d = ymdStr(todayYMD());
-    return m.special.filter(function (s) { var w = showWindow(s); return w[0] <= d && d <= w[1]; }).map(function (s) {
-      var on = s.from <= d && d <= s.to, lines = spLines(s);
-      return '<div class="sp-strip' + (on ? ' now' : '') + '"><div class="sp-head"><span class="sp-ico">' + ICON.isha + '</span><span class="sp-txt"><span class="sp-when">' +
-        esc(on ? t('spNow') : t('spSoon', { d: spRange(s) })) + '</span><span class="sp-t" dir="auto">' + esc(spTitle(s)) + '</span></span></div>' +
-        (lines.length ? '<ul class="sp-lines">' + lines.map(function (l) { return '<li><span class="k">' + esc(l.k) + '</span> <span dir="auto">' + esc(l.v) + '</span></li>'; }).join('') + '</ul>' : '') +
-        (s.note ? '<p class="sp-note" dir="auto">' + esc(s.note) + '</p>' : '') + '</div>';
+    return m.special.filter(function (s) { return spLast(s) >= d; }).map(function (s) {
+      var on = s.date <= d, last = spLast(s);
+      var when = last === s.date ? spDay(s.date, d) : (on ? t('spTill', { d: spDay(last, d) }) : t('spFromTo', { a: spDay(s.date, d), b: spDay(last, d) }));
+      return '<div class="sp-strip' + (on ? ' now' : '') + '"><span class="sp-ico">' + (spKey(s.type) === 'eid' ? ICON.zuhr : ICON.isha) + '</span>' +
+        '<span class="sp-txt"><span class="sp-when">' + esc(t('uSpecial') + DOT + when + DOT) + '<bdi dir="ltr">' + esc(spTimes(s)) + '</bdi></span>' +
+        '<span class="sp-t" dir="auto">' + esc(spTitle(s)) + '</span>' + (s.note ? '<span class="sp-note" dir="auto">' + esc(s.note) + '</span>' : '') + '</span></div>';
     }).join('');
   }
   listEl.addEventListener('click', function (e) {   /* masjid card ki program patti: Program wale hisse mein wahi program */
@@ -4245,8 +4216,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function tkPart(k) { return k.split('.')[1] || ''; }   /* "u:fajr.j1" -> "j1" */
   function tkStem(k) { return k.split('.')[0]; }   /* "u:fajr.j1" -> "u:fajr" */
   function winOf(k) {
-    var b = tkBase(k), w = k.charAt(0) === 's' ? spTw || tw : tw;   /* Ramzan / Eid: us din ke shehar ke waqt */
-    if (b === 'hours' || b === 'prog') return [0, 24 * 60 - 1];
+    var b = tkBase(k), w = k.charAt(0) === 's' ? spTw || tw : tw;   /* khaas namaz: us din ke shehar ke waqt */
+    if (b === 'hours' || b === 'prog' || b === 'nafil' || b === 'other') return [0, 24 * 60 - 1];   /* nafil / koi aur khaas namaz: kisi bhi waqt */
     return w ? jamaatWindow(b, w) : (b === 'fajr' ? [180, 719] : (b === 'eid' ? [300, 719] : [720, 1439]));   /* shehar ke waqt na hon: AM / PM ka aadha din */
   }
   function pickDefault(k) {   /* khali waqt par yahan se: waqt-khane ki shuruaat; doosri jamaat = pehli ke aadhe ghante baad; azan = jamaat se 15 min pehle */
@@ -4255,11 +4226,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (part === 'azan' && tvals[stem + 'j1'] && tvals[stem + 'j1'] !== '-') x = Math.max(r[0], toMin(tvals[stem + 'j1']) - 15);
     if (tkBase(k) === 'hours') x = part === 'open' ? 270 : 1350;   /* 4:30 AM, 10:30 PM */
     if (tkBase(k) === 'prog') x = 1200;   /* 8:00 PM */
+    if (tkBase(k) === 'nafil' || tkBase(k) === 'other') x = Math.max(x, (spTw || tw) ? (spTw || tw).isha + 30 : 1260);   /* aksar Isha ke baad */
     return Math.min(Math.ceil(x / 5) * 5, r[1]);
   }
   /* Waqt ka naam (galti ke sandesh aur screen reader ke liye): "Fajr jamat", "Isha azan", "Jumuah (2nd jamat)" */
   function tkName(k) {
-    var b = tkBase(k), part = tkPart(k), p = b === 'hours' ? t('hoursH') : pn(b === 'jumuah' ? 'Jumuah' : (NAMES[b] || (b === 'taraweeh' ? 'Taraweeh' : (b === 'eid' ? 'Eid' : b))));
+    var b = tkBase(k), part = tkPart(k), p = b === 'hours' ? t('hoursH') : (b === 'nafil' ? t('sp_nafil') : (b === 'other' ? t('uSpecial') : pn(b === 'jumuah' ? 'Jumuah' : (NAMES[b] || (b === 'taraweeh' ? 'Taraweeh' : (b === 'eid' ? 'Eid' : b))))));
     if (b === 'hours') return t(part === 'open' ? 'hOpen' : 'hClose');
     if (b === 'prog') return t(part === 'start' ? 'pStart' : 'pEnd');
     return p + ' ' + (part === 'azan' ? t('cAzan') : (part === 'bayan' ? t('cBayan') : (part === 'khutbah' ? t('cKhutbah') : (part === 'j1' ? t('cJamat') : t('cJamatN', { n: t('o' + part.slice(1)) })))));
@@ -4498,7 +4470,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (back) back.focus({ preventScroll: true });
   }
   $('updCancel').addEventListener('click', cancel);
-  /* ---- Masjid update form: chaar hisse (Waqt | Ramzan & Eid | Location | Jaankari). Save par sab ek saath, masjid ke PIN se.
+  /* ---- Masjid update form: chaar hisse (Waqt | Khaas namaz | Location | Jaankari). Save par sab ek saath, masjid ke PIN se.
      Kuch na badla ho to Save = "aaj bhi yahi waqt hain" (card par "Last Updated" aaj ki). ---- */
   var U_TABS = ['T', 'S', 'L', 'D'], uTab = 'T', mgv = { u: MAGHRIB_GAP, a: MAGHRIB_GAP }, spRows = {}, spEdit = null, spTw = null;
   var ROLES = ['imam', 'muezzin', 'trustee', 'other'];
@@ -4622,125 +4594,88 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   wireContacts('u', $('uContacts'), $('uAddContact'));
 
-  /* ---- Ramzan / Eid / doosre khaas waqt (namaz.special): list, jodna, badalna, hatana. Save form ke Save se. ---- */
+  /* ---- Khaas namaz (namaz.special): kisi khaas din ki namaz, jaise Ramzan mein Taraweeh, Eid ki namaz ya Shab-e-Barat ki nafil.
+     Ek din, ya pehle din se aakhri din (until) tak roz. List, jodna, badalna, hatana; database mein form ke Save se. ---- */
   function addDays(str, n) { var x = new Date((ymdNum(str) + n) * 864e5); return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); }
   function shortDate(str) { return dayFmt({ day: 'numeric', month: 'short', year: 'numeric' }).format(ymdNum(str) * 864e5); }
-  function spRange(s) { return s.from === s.to ? shortDate(s.from) : shortDate(s.from) + ' – ' + shortDate(s.to); }
+  function spLast(s) { return s.until && s.until > s.date ? s.until : s.date; }   /* aakhri din */
+  function spRange(s) { return spLast(s) === s.date ? shortDate(s.date) : shortDate(s.date) + ' – ' + shortDate(s.until); }
   function spTitle(s) { return s.type === 'other' ? (s.title || t('sp_other')) : t('sp_' + s.type) + (s.title ? DOT + s.title : ''); }
-  var SP_ROWS = { ramzan: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah', 'taraweeh'], eidUlFitr: ['eid'], eidUlAdha: ['eid'], timetable: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'], other: ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'] };
-  function spPName(p) { return pn(p === 'jumuah' ? 'Jumuah' : (p === 'taraweeh' ? 'Taraweeh' : (p === 'eid' ? 'Eid' : NAMES[p]))); }
-  /* Ek khaas waqt ki lines: [{ k: 'Isha', v: '8:15 PM' }, { k: 'Taraweeh', v: '8:45 PM · 20 rakat · Khatm: 5 Mar' }] */
-  function spLines(s) {
-    return ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah', 'taraweeh', 'eid'].filter(function (p) { return s.prayers[p]; }).map(function (p) {
-      var o = s.prayers[p], bits = [];
-      if (p === 'maghrib') { if (typeof o.jamaatAfterStart === 'number') bits.push(t('mgAuto', { n: dg(o.jamaatAfterStart) })); }
-      else {
-        var js = jams(o);
-        if (js.length) bits.push(js.map(text12).join(', '));
-        if (o.azan) bits.push(t('cAzan') + ' ' + text12(o.azan));
-        if (o.khutbah) bits.push(t('cKhutbah') + ' ' + text12(o.khutbah));
-        if (o.rakats) bits.push(t('spRakats', { n: dg(o.rakats) }));
-        if (o.khatmDate && DATE_RE.test(o.khatmDate)) bits.push(t('spKhatm', { d: shortDate(o.khatmDate) }));
-        if (o.place) bits.push(o.place);
-      }
-      return { k: p === 'maghrib' ? pn('Maghrib') : spPName(p), v: bits.join(DOT) };
-    }).filter(function (l) { return l.v; });
-  }
+  function spKey(type) { return type === 'eidUlFitr' || type === 'eidUlAdha' ? 'eid' : type; }   /* waqt-khana: Eid suraj nikalne ke baad, Taraweeh Isha ke baad */
+  function spTimes(s) { return jams(s).map(text12).join(', '); }
+  function spOrder(a, b) { var x = a.date + (jams(a)[0] || ''), y = b.date + (jams(b)[0] || ''); return x < y ? -1 : (x > y ? 1 : 0); }
   function spListHTML() {
-    var ids = Object.keys(spRows).sort(function (a, b) { return spRows[a].from < spRows[b].from ? -1 : 1; });
+    var ids = Object.keys(spRows).sort(function (a, b) { return spOrder(spRows[a], spRows[b]); });
     if (!ids.length) return '<p class="sp-none">' + esc(t('spNone')) + '</p>';
     return ids.map(function (id) {
       var s = spRows[id];
       return '<div class="sp-card"><div class="sp-card-h"><span class="sp-card-t" dir="auto">' + esc(spTitle(s)) + '</span><span class="sp-card-d">' + esc(spRange(s)) + '</span></div>' +
-        '<ul class="sp-lines">' + spLines(s).map(function (l) { return '<li><span class="k">' + esc(l.k) + '</span> <span dir="auto">' + esc(l.v) + '</span></li>'; }).join('') + '</ul>' +
+        '<p class="sp-card-l"><bdi dir="ltr">' + esc(spTimes(s)) + '</bdi>' + (s.note ? DOT + '<span dir="auto">' + esc(s.note) + '</span>' : '') + '</p>' +
         '<div class="sp-card-b"><button type="button" class="ghost sm" data-sp-edit="' + id + '">' + esc(t('edit')) + '</button><button type="button" class="ghost sm" data-sp-del="' + id + '">' + esc(t('remove')) + '</button></div></div>';
     }).join('');
   }
   function spShowList() { $('uSpList').innerHTML = spListHTML(); $('uSpList').hidden = false; $('uSpNew').hidden = false; $('uSpEd').hidden = true; $('uSpEd').innerHTML = ''; spEdit = null; }
-  function spSetTw() {   /* khaas waqt ke din ke shehar ke waqt: unhi se har namaz ka waqt-khana */
-    var m = findMasjid(updKey), from = $('s-from') && $('s-from').value, d = DATE_RE.test(from) ? from.split('-') : null;
+  function spSetTw() {   /* us din ke shehar ke waqt: unhi se waqt-khana */
+    var m = findMasjid(updKey), v = $('s-date') && $('s-date').value, d = DATE_RE.test(v) ? v.split('-') : null;
     var day = d ? { y: +d[0], m: +d[1], d: +d[2] } : istYMD(new Date());
     spTw = m ? cityTimes(day.y, day.m, day.d, m.city) : null;
   }
   function spOpen(s, isNew) {
     spEdit = { id: s.id, isNew: isNew, type: s.type };
     Object.keys(tvals).forEach(function (k) { if (k.indexOf('s:') === 0) delete tvals[k]; });
-    var rows = SP_ROWS[s.type] || SP_ROWS.other, single = s.type === 'eidUlFitr' || s.type === 'eidUlAdha', cols = [['azan', t('cAzan')], ['j1', t('cJamat')], ['j2', t('cJamat2')]];
-    var tr = s.prayers.taraweeh || {}, eid = s.prayers.eid || {};
-    rows.forEach(function (p) {
-      var o = s.prayers[p] || {}, js = jams(o);
-      ['azan'].concat(['j1', 'j2', 'j3']).forEach(function (part, i) { tvals['s:' + p + '.' + part] = part === 'azan' ? (TIME_RE.test(o.azan) ? o.azan : '-') : (js[i - 1] || '-'); });
-      if (p === 'eid') tvals['s:eid.khutbah'] = TIME_RE.test(o.khutbah) ? o.khutbah : '-';
-    });
-    var h = '<p class="f-h sp-ed-h">' + esc(t('sp_' + s.type)) + '</p>' +
-      (s.type === 'other' || !single ? '<label for="s-title"><span>' + esc(t(s.type === 'other' ? 'spTitleLbl' : 'spTitleOpt')) + '</span>' + (s.type === 'other' ? '' : ' <span class="opt">' + esc(t('optional')) + '</span>') + '</label><input id="s-title" type="text" maxlength="80" autocomplete="off" value="' + esc(s.title || '') + '">' : '') +
+    var pk = spKey(s.type), js = jams(s), days = pk !== 'eid', other = s.type === 'other', opt = ' <span class="opt">' + esc(t('optional')) + '</span>';
+    tvals['s:' + pk + '.j1'] = js[0] || '-';
+    tvals['s:' + pk + '.j2'] = js[1] || '-';
+    $('uSpEd').innerHTML = '<p class="f-h sp-ed-h">' + esc(t('sp_' + s.type)) + '</p>' +
+      '<label for="s-title"><span>' + esc(t(other ? 'spTitleLbl' : 'spTitleOpt')) + '</span>' + (other ? '' : opt) + '</label>' +
+      '<input id="s-title" type="text" maxlength="80" autocomplete="off" placeholder="' + esc(t('spTitlePh')) + '" value="' + esc(s.title || '') + '">' +
       '<div class="f-grid">' +
-        '<div class="f-field"><label for="s-from">' + esc(t(single ? 'spDate' : 'spFrom')) + '</label><input id="s-from" type="date" value="' + esc(s.from || '') + '"></div>' +
-        (single ? '' : '<div class="f-field"><label for="s-to">' + esc(t('spTo')) + '</label><input id="s-to" type="date" value="' + esc(s.to || '') + '"></div>') +
+        '<div class="f-field"><label for="s-date">' + esc(t('spDate')) + '</label><input id="s-date" type="date" value="' + esc(s.date || '') + '"></div>' +
+        (days ? '<div class="f-field"><label for="s-until"><span>' + esc(t('spUntil')) + '</span>' + opt + '</label><input id="s-until" type="date" value="' + esc(s.until || '') + '"></div>' : '') +
       '</div>' +
-      '<p class="hint">' + esc(t(single ? 'spEidHint' : 'spSameHint')) + '</p><div class="tgrid">' +
-      rows.map(function (p) {
-        if (p === 'eid') return tgRow('s:eid', spPName('eid'), ICON.zuhr, [['j1', t('cJamat')], ['j2', t('cJamat2')], ['j3', t('cJamat3')]], [['khutbah', t('cKhutbah')]]);
-        if (p === 'taraweeh') return tgRow('s:taraweeh', spPName('taraweeh'), ICON.isha, [['j1', t('cJamat')], ['j2', t('cJamat2')]]);
-        return tgRow('s:' + p, spPName(p), ICON[p] || ICON.jumuah, cols);
-      }).join('') + '</div>' +
-      (s.type === 'ramzan' ? '<div class="f-grid"><div class="f-field"><label for="s-rakats">' + esc(t('spRakatsLbl')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-rakats" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="' + esc(tr.rakats || '') + '"></div>' +
-        '<div class="f-field"><label for="s-khatm">' + esc(t('spKhatmLbl')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-khatm" type="date" value="' + esc(tr.khatmDate || '') + '"></div></div>' : '') +
-      (single ? '<label for="s-place">' + esc(t('spPlace')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-place" type="text" maxlength="150" autocomplete="off" placeholder="' + esc(t('spPlacePh')) + '" value="' + esc(eid.place || '') + '">' : '') +
-      '<label for="s-note">' + esc(t('spNote')) + ' <span class="opt">' + esc(t('optional')) + '</span></label><input id="s-note" type="text" maxlength="200" autocomplete="off" value="' + esc(s.note || '') + '">' +
-      '<details class="f-more"><summary>' + esc(t('spShowH')) + '</summary><p class="hint">' + esc(t(s.type === 'ramzan' ? 'spShowRamzan' : (single ? 'spShowEid' : 'spShowOther'))) + '</p><div class="f-grid">' +
-        '<div class="f-field"><label for="s-show-from">' + esc(t('spShowFrom')) + '</label><input id="s-show-from" type="date" value="' + esc(s.showFrom || '') + '"></div>' +
-        '<div class="f-field"><label for="s-show-until">' + esc(t('spShowUntil')) + '</label><input id="s-show-until" type="date" value="' + esc(s.showUntil || '') + '"></div></div></details>' +
+      '<div class="tgrid">' + tgRow('s:' + pk, t('spTimeH'), pk === 'eid' ? ICON.zuhr : ICON.isha, [['j1', t('cJamat')], ['j2', t('cJamat2')]]) + '</div>' +
+      '<label for="s-note"><span>' + esc(t('spNote')) + '</span>' + opt + '</label>' +
+      '<input id="s-note" type="text" maxlength="200" autocomplete="off" placeholder="' + esc(t('spNotePh')) + '" value="' + esc(s.note || '') + '">' +
       '<div class="err" id="sMsg" role="alert"></div>' +
       '<div class="btn-row two"><button type="button" class="ghost" id="sCancel">' + esc(t('cancel')) + '</button><button type="button" class="save" id="sDone">' + esc(t('spDone')) + '</button></div>';
-    $('uSpEd').innerHTML = h;
     $('uSpEd').hidden = false; $('uSpList').hidden = true; $('uSpNew').hidden = true;
     spSetTw();
     showAllTV();
-    $('s-from').addEventListener('change', spSetTw);
+    $('s-date').addEventListener('change', spSetTw);
     $('sCancel').addEventListener('click', function () { closePick(false); spShowList(); $('uTabS').focus(); });
     $('sDone').addEventListener('click', spSave);
-    ($('s-title') || $('s-from')).focus();
+    $(other ? 's-title' : 's-date').focus();
   }
   function spSave() {   /* editor se spRows mein (database mein form ke Save par) */
     closePick(false);
-    var type = spEdit.type, single = type === 'eidUlFitr' || type === 'eidUlAdha', msg = $('sMsg');
-    var from = $('s-from').value, to = single ? from : $('s-to').value, title = $('s-title') ? $('s-title').value.trim() : '';
+    var type = spEdit.type, pk = spKey(type), msg = $('sMsg'), title = $('s-title').value.trim(), date = $('s-date').value, until = $('s-until') ? $('s-until').value : '';
+    var j1 = tvals['s:' + pk + '.j1'], j2 = tvals['s:' + pk + '.j2'];
+    function fail(key, el) { msg.textContent = t(key); if (el) el.focus(); }
     msg.textContent = '';
-    if (type === 'other' && !title) { msg.textContent = t('spNeedTitle'); $('s-title').focus(); return; }
-    if (!DATE_RE.test(from) || !DATE_RE.test(to)) { msg.textContent = t('spNeedDates'); $('s-from').focus(); return; }
-    if (to < from) { msg.textContent = t('spBadDates'); $('s-to').focus(); return; }
+    if (type === 'other' && !title) return fail('spNeedTitle', $('s-title'));
+    if (!DATE_RE.test(date)) return fail('needDate', $('s-date'));
+    if (until && (!DATE_RE.test(until) || until < date)) return fail('spBadUntil', $('s-until'));
+    if ((until > date ? until : date) < ymdStr(todayYMD())) return fail('pastDate', until ? $('s-until') : $('s-date'));
+    if (!j1 || j1 === '-') return fail('spNeedTime', document.querySelector('.tc[data-tk="s:' + pk + '.j1"]'));
     var bad = checkTimes('s');
     if (bad) { msg.textContent = bad.msg; document.querySelector('.tc[data-tk="' + bad.k + '"]').focus(); return; }
-    var prayers = {};
-    (SP_ROWS[type] || SP_ROWS.other).forEach(function (p) {
-      var o = prayerFrom('s:' + p, p === 'eid' ? ['j1', 'j2', 'j3', 'khutbah'] : (p === 'taraweeh' ? ['j1', 'j2'] : ['azan', 'j1', 'j2']));
-      if (p === 'taraweeh') {
-        var rk = $('s-rakats').value.trim(), km = $('s-khatm').value;
-        if (rk) { if (!/^\d{1,2}$/.test(rk) || +rk < 1 || +rk > 40) { msg.textContent = t('spBadRakats'); $('s-rakats').focus(); return; } o = o || {}; o.rakats = +rk; }
-        if (km) { if (!DATE_RE.test(km)) return; o = o || {}; o.khatmDate = km; }
-      }
-      if (p === 'eid') { var pl = $('s-place').value.trim(); if (pl) { o = o || {}; o.place = pl; } }
-      if (o) prayers[p] = o;
-    });
-    if (bad === null && Object.keys(prayers).length === 0) { msg.textContent = t('spNeedTime'); return; }
-    var s = { type: type, from: from, to: to, prayers: prayers }, note = $('s-note').value.trim(), sf = $('s-show-from').value, su = $('s-show-until').value;
+    var s = { type: type, date: date, jamaats: { j1: j1 } }, note = $('s-note').value.trim();
+    if (j2 && j2 !== '-') s.jamaats.j2 = j2;
+    if (until > date) s.until = until;
     if (title) s.title = title;
     if (note) s.note = note;
-    if (DATE_RE.test(sf)) s.showFrom = sf;
-    if (DATE_RE.test(su)) s.showUntil = su;
     spRows[spEdit.id] = s;
     spShowList();
     $('uTabS').focus();
   }
   $('uSpNew').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-sp-add]') : null;
-    if (b) spOpen({ id: newId(), type: b.getAttribute('data-sp-add'), prayers: {} }, true);
+    if (b) spOpen({ id: newId(), type: b.getAttribute('data-sp-add') }, true);
   });
   $('uSpList').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-sp-edit], [data-sp-del]') : null;
     if (!b) return;
-    if (b.hasAttribute('data-sp-edit')) { var id = b.getAttribute('data-sp-edit'), s = spRows[id]; spOpen({ id: id, type: s.type, title: s.title, from: s.from, to: s.to, showFrom: s.showFrom, showUntil: s.showUntil, note: s.note, prayers: s.prayers }, false); }
+    if (b.hasAttribute('data-sp-edit')) { var id = b.getAttribute('data-sp-edit'), s = spRows[id]; spOpen({ id: id, type: s.type, title: s.title, date: s.date, until: s.until, jamaats: s.jamaats, note: s.note }, false); }
     else { delete spRows[b.getAttribute('data-sp-del')]; spShowList(); $('uTabS').focus(); }
   });
 
@@ -4764,7 +4699,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uFac').innerHTML = facHTML(m.facilities);
     ctFill('u', $('uContacts'), listOf(r.contacts).map(function (c) { return { name: c.name || '', phone: c.phone || '', role: c.role || '' }; }));
     spRows = {};
-    Object.keys(m.nz.special || {}).forEach(function (k) { spRows[k] = JSON.parse(JSON.stringify(m.nz.special[k])); });
+    var today = ymdStr(todayYMD());
+    Object.keys(m.nz.special || {}).forEach(function (k) {   /* jo khaas namaz guzar chuki (ya purani shakl ki hai), form mein nahi: Save par hat jaati hai */
+      var x = m.nz.special[k];
+      if (x && SP_TYPES.indexOf(x.type) > -1 && DATE_RE.test(x.date) && (!x.until || DATE_RE.test(x.until)) && jams(x).length && spLast(x) >= today) spRows[k] = JSON.parse(JSON.stringify(x));
+    });
     spShowList();
     $('uRemove').open = false; $('u-reason').value = '';
     $('uMsg').textContent = '';
@@ -4796,7 +4735,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (draft) set('location', { lat: draft.lat, lng: draft.lng }, r.location);
     return p;
   }
-  /* ---- Tabs: Waqt | Ramzan & Eid | Location | Jaankari. Teer (arrow) / Home / End se bhi ---- */
+  /* ---- Tabs: Waqt | Khaas namaz | Location | Jaankari. Teer (arrow) / Home / End se bhi ---- */
   function showUTab(id, focus) {
     uTab = id;
     closePick(false);

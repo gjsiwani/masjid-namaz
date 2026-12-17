@@ -1,15 +1,16 @@
 const { chromium } = require('playwright');
-const { PAGE_URL, out } = require('./helpers');
+const { PAGE_URL, out, dbMock, ready } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
+  await dbMock(ctx);
   await ctx.addInitScript(() => { try { localStorage.setItem('mjt-city','Mumbra'); } catch(e){} });
   const pg = await ctx.newPage();
   const errs=[]; pg.on('pageerror', e => errs.push(e.message));
   // Fake Friday 1:00 PM IST = 07:30 UTC, 27 Nov 2026
   await pg.clock.install({ time: new Date('2026-11-27T07:30:00Z') });
   await pg.goto(PAGE_URL);
-  await pg.waitForTimeout(500);
+  await ready(pg);
   const card = pg.locator('#list > *').first();
   await card.scrollIntoViewIfNeeded();
   await card.screenshot({ path: out('c_card1.png') });

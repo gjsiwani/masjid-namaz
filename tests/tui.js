@@ -1,14 +1,15 @@
 const { chromium } = require('playwright');
-const { PAGE_URL, out } = require('./helpers');
+const { PAGE_URL, out, dbMock, ready } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const errs = [];
   async function page(w, iso, init) {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 } });
+    await dbMock(ctx);
     if (init) await ctx.addInitScript(init);
     const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
     await pg.clock.install({ time: new Date(iso) });
-    await pg.goto(PAGE_URL); await pg.waitForTimeout(400);
+    await pg.goto(PAGE_URL); await ready(pg);
     return pg;
   }
   const ov = pg => pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);

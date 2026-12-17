@@ -1,7 +1,7 @@
 // The third city, Palghar: it is in the city list, shows its two masjids with the board's jamat times, works out its
 // own prayer times from the sun (checked against the Palghar board of 15 Dec 2026) and share links open it.
 const { chromium } = require('playwright');
-const { serve, pick } = require('./helpers');
+const { serve, pick, dbMock, ready, DATA, CITY, masjidId } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8797, BASE = `http://localhost:${PORT}/`;
 const mins = t => { const m = /(\d{1,2}):(\d\d)\s*(AM|PM)/.exec(t); return m ? (+m[1] % 12 + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2] : null; };
@@ -9,23 +9,24 @@ const mins = t => { const m = /(\d{1,2}):(\d\d)\s*(AM|PM)/.exec(t); return m ? (
   const srv = await serve(PORT); const b = await chromium.launch();
   async function open(hash, city) {
     const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, reducedMotion: 'reduce' });
-    await ctx.addInitScript(c => { try { localStorage.setItem('mjt-lang', 'en'); localStorage.setItem('mjt-city', c); } catch (e) {} }, city || 'Nanded');
+    await ctx.addInitScript(c => { try { localStorage.setItem('mjt-lang', 'en'); localStorage.setItem('mjt-city', c); } catch (e) {} }, CITY[city || 'Nanded']);
     await ctx.route('https://unpkg.com/**', r => r.abort());
+    await dbMock(ctx);
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date('2026-12-15T12:00:00+05:30') });
-    await pg.goto(BASE + (hash || '')); await pg.waitForTimeout(900);
+    await pg.goto(BASE + (hash || '')); await ready(pg); await pg.waitForTimeout(700);
     return pg;
   }
   const cards = pg => pg.evaluate(() => [...document.querySelectorAll('#list .card')].map(c => ({ key: c.getAttribute('data-key'), name: c.querySelector('h2').textContent.trim(), text: c.innerText.replace(/\s+/g, ' ') })));
 
   let pg = await open('', 'Nanded');
   await pg.click('#cityPick'); await pg.waitForTimeout(150);
-  const opts = await pg.evaluate(() => [...document.querySelectorAll('#pickList [data-v]')].map(x => x.getAttribute('data-v')));
+  const opts = (await pg.evaluate(() => [...document.querySelectorAll('#pickList [data-v]')].map(x => x.getAttribute('data-v')))).map(id => (DATA.cities[id] || {}).name);
   chk('Palghar is in the city list', opts.join() === 'Nanded,Mumbra,Palghar', opts);
   await pg.keyboard.press('Escape');
   await pick(pg, 'city', 'Palghar'); await pg.waitForTimeout(300);
   const st = await pg.evaluate(() => ({ city: document.getElementById('city').value, title: document.getElementById('nzCity').textContent, sub: document.getElementById('nzSub').textContent }));
-  chk('choosing Palghar shows Palghar in the prayer times heading', st.city === 'Palghar' && st.title === 'Palghar' && /Palghar/.test(st.sub), st);
+  chk('choosing Palghar shows Palghar in the prayer times heading', st.city === CITY.Palghar && st.title === 'Palghar' && /Palghar/.test(st.sub), st);
   const cs = await cards(pg);
   chk('Palghar lists exactly its two masjids', cs.length === 2 && cs.map(c => c.name).sort().join() === 'Idgah Masjid,Sunni Jama Masjid', cs.map(c => c.name));
   const sj = cs.find(c => c.name === 'Sunni Jama Masjid'), ig = cs.find(c => c.name === 'Idgah Masjid');
@@ -49,16 +50,17 @@ const mins = t => { const m = /(\d{1,2}):(\d\d)\s*(AM|PM)/.exec(t); return m ? (
 
   // other cities are untouched
   pg = await open('', 'Mumbra');
-  chk('Mumbra and Nanded still list their own masjids (no Palghar ones)', (await cards(pg)).every(c => !/^palghar-/.test(c.key)) && (await cards(pg)).length > 0, (await cards(pg)).map(c => c.key));
+  chk('Mumbra and Nanded still list their own masjids (no Palghar ones)', (await cards(pg)).every(c => DATA.masjid[c.key].city === CITY.Mumbra) && (await cards(pg)).length > 0, (await cards(pg)).map(c => c.key));
 
   // share links open Palghar from another city
-  pg = await open('#m-palghar-idgah-masjid-palghar', 'Nanded');
+  const IDGAH = masjidId('Idgah Masjid', 'Palghar');
+  pg = await open('#m-' + IDGAH, 'Nanded');
   const s1 = await pg.evaluate(() => ({ city: document.getElementById('city').value, flash: [...document.querySelectorAll('.card.flash')].map(c => c.getAttribute('data-key')) }));
-  chk('a masjid link opens Palghar and highlights that masjid', s1.city === 'Palghar' && s1.flash.join() === 'palghar-idgah-masjid-palghar', s1);
+  chk('a masjid link opens Palghar and highlights that masjid', s1.city === CITY.Palghar && s1.flash.join() === IDGAH, s1);
   chk('masjid link: no errors', pg.errs.length === 0, pg.errs);
   await pg.evaluate(() => { window.__o = []; window.open = u => { window.__o.push(String(u)); return null; }; Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); });
-  await pg.click('.card[data-key="palghar-idgah-masjid-palghar"] .btn.mshare'); await pg.waitForTimeout(150);
+  await pg.click(`.card[data-key="${IDGAH}"] .btn.mshare`); await pg.waitForTimeout(150);
   const txt = decodeURIComponent((await pg.evaluate(() => window.__o[0] || '')).split('text=')[1] || '');
-  chk('Share from a Palghar card names the masjid, the city, the times and its link', /Idgah Masjid/.test(txt) && /Palghar/.test(txt) && /Fajr: 6:30 AM/.test(txt) && txt.trim().endsWith('/#m-palghar-idgah-masjid-palghar'), txt);
+  chk('Share from a Palghar card names the masjid, the city, the times and its link', /Idgah Masjid/.test(txt) && /Palghar/.test(txt) && /Fajr: 6:30 AM/.test(txt) && txt.trim().endsWith('/#m-' + IDGAH), txt);
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

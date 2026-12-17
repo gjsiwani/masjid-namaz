@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin - Jamat Finder</title>
+<meta name="theme-color" content="#0D1C17">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icons/icon-green.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400..800&display=swap">
+<style>
+/* Admin page (opened by typing /admin; there is no link to it in the app). Same colours as the app's Green theme at night. */
+:root {
+  color-scheme: dark;
+  --page: #0D1C17; --card: #16251F; --card-2: #1D2F28; --well: #111D18; --line: rgba(255, 255, 255, .12); --line-2: rgba(255, 255, 255, .2);
+  --text: #EEF5F0; --text-2: #C2D5CB; --text-3: #9BB3A7;
+  --accent: #F4C35A; --accent-2: #FFDF96; --accent-grad: linear-gradient(135deg, #FFE7A6 0%, #F6C760 46%, #E39B30 100%); --on-accent: #0B2016;
+  --good: #3EE6A9; --good-fg: #B6F6DD; --err: #FF9C8F; --warn-fg: #FFE5A8;
+  --font: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(120% 60% at 50% 0%, #1A372C 0%, var(--page) 60%) fixed, var(--page); color: var(--text); font: 400 1.0625rem/1.5 var(--font); }
+a { color: var(--accent-2); }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+.top { position: sticky; top: 0; z-index: 5; background: rgba(13, 28, 23, .92); border-bottom: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.top img { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.top .t { min-width: 0; flex: 1; }
+.top h1 { font-size: 1.2rem; font-weight: 800; }
+.top p { margin: 0; color: var(--text-3); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); font-weight: 700; text-decoration: none; color: var(--text); cursor: pointer; }
+.btn:hover { background: rgba(255, 255, 255, .1); }
+.btn.primary { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn.danger { border-color: rgba(255, 156, 143, .55); color: var(--err); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: .95rem; }
+.btn:disabled { opacity: .55; cursor: default; }
+
+main { padding: 20px 0 48px; }
+.panel { border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 20px; }
+.panel h2 { font-size: 1.35rem; margin-bottom: 8px; }
+.panel p { margin: 8px 0; color: var(--text-2); }
+.panel ol { margin: 10px 0 16px; padding-left: 22px; color: var(--text-2); }
+.panel li { margin: 4px 0; }
+.uid { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.uid code { padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1px solid var(--line); font-size: 1rem; word-break: break-all; }
+
+.tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 16px; background: rgba(0, 0, 0, .25); }
+@media (min-width: 720px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tab { min-height: 46px; padding: 4px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font-weight: 700; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent-grad); color: var(--on-accent); }
+.tab .n { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: .85rem; }
+.tab[aria-selected="true"] .n { background: rgba(11, 32, 22, .18); }
+
+.msg { min-height: 1.5em; margin: 0 0 12px; font-weight: 700; }
+.msg.ok { color: var(--good-fg); }
+.msg.bad { color: var(--err); }
+.empty { padding: 28px 16px; text-align: center; color: var(--text-3); border: 1px dashed var(--line-2); border-radius: 18px; }
+
+.list { display: grid; gap: 14px; }
+.item { border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, var(--card-2), var(--card)); padding: 18px; }
+.item h3 { font-size: 1.25rem; font-weight: 800; }
+.item .sub { margin: 4px 0 0; color: var(--text-2); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.badge { padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: rgba(244, 195, 90, .16); color: var(--warn-fg); }
+.badge.off { background: rgba(255, 156, 143, .16); color: var(--err); }
+.badge.ok { background: rgba(62, 230, 169, .14); color: var(--good-fg); }
+.facts { display: grid; gap: 6px 16px; margin: 14px 0 0; }
+.facts div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 10px; }
+.facts dt { color: var(--text-3); font-weight: 700; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.times { width: 100%; margin-top: 14px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.times th, .times td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.times th { color: var(--text-3); font-size: .9rem; font-weight: 700; }
+.times td:first-child { font-weight: 700; }
+.nw { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--well); white-space: pre-wrap; overflow-wrap: anywhere; }
+details.more { margin-top: 12px; }
+details.more summary { cursor: pointer; font-weight: 700; color: var(--accent-2); min-height: 40px; display: flex; align-items: center; }
+.warn { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(244, 195, 90, .45); background: rgba(244, 195, 90, .08); color: var(--warn-fg); }
+.warn ul { margin: 6px 0 0; padding-left: 20px; }
+
+.edit { margin: 16px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0, 0, 0, .14); }
+.edit legend { padding: 0 6px; font-weight: 800; color: var(--accent-2); }
+.fields { display: grid; gap: 12px; }
+@media (min-width: 640px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.field label { display: block; margin-bottom: 4px; font-weight: 700; color: var(--text-2); font-size: .95rem; }
+.field input, .field select, .filters input, .filters select { width: 100%; min-height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); }
+.field select option, .filters select option { background: var(--card); }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+.filters { display: grid; gap: 10px; margin-bottom: 14px; }
+@media (min-width: 640px) { .filters { grid-template-columns: 240px 1fr; } }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.row .t { flex: 1 1 260px; min-width: 0; }
+.row .t b { display: block; font-size: 1.08rem; }
+.row .t span { color: var(--text-3); font-size: .95rem; }
+.row .a { display: flex; flex-wrap: wrap; gap: 8px; }
+
+dialog { width: min(92vw, 480px); padding: 24px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgba(2, 8, 6, .72); }
+dialog h2 { font-size: 1.3rem; margin-bottom: 8px; }
+dialog p { color: var(--text-2); margin: 8px 0; }
+.pin { margin: 14px 0; padding: 14px; border-radius: 14px; background: var(--well); border: 1px solid rgba(244, 195, 90, .45); text-align: center; font-size: 2.2rem; font-weight: 800; letter-spacing: .12em; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.dlg-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.dlg-btns .btn { flex: 1 1 auto; }
+@media (prefers-reduced-motion: no-preference) { .btn, .tab { transition: background-color .15s, filter .15s; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <img src="icons/icon-green.svg" alt="">
+    <div class="t"><h1>Jamat Finder admin</h1><p id="who">Signing in…</p></div>
+    <button type="button" class="btn sm" id="refresh" hidden>Refresh</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="panel" id="busy">
+    <p id="busyTxt">Loading…</p>
+    <button type="button" class="btn" id="retry" hidden>Try again</button>
+  </section>
+
+  <section class="panel" id="gate" hidden aria-labelledby="gateT">
+    <h2 id="gateT">This device is not an admin yet</h2>
+    <p>Each admin device has its own ID. Make this device an admin once, from the Firebase console:</p>
+    <div class="uid"><code id="uid"></code><button type="button" class="btn sm" id="copyUid">Copy ID</button></div>
+    <ol>
+      <li>Open the Firebase console, then <b>Realtime Database</b>, then <b>Data</b>.</li>
+      <li>Under <b>admins</b>, add this ID as a key with the value <b>true</b> (the value is true, not the text "true").</li>
+      <li>Come back here and press <b>Check again</b>.</li>
+    </ol>
+    <button type="button" class="btn primary" id="check">Check again</button>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab" role="tab" id="tab-m" aria-controls="tp-m" aria-selected="true">New masjids<span class="n" id="n-m">0</span></button>
+      <button type="button" class="tab" role="tab" id="tab-p" aria-controls="tp-p" aria-selected="false" tabindex="-1">New programmes<span class="n" id="n-p">0</span></button>
+      <button type="button" class="tab" role="tab" id="tab-r" aria-controls="tp-r" aria-selected="false" tabindex="-1">Removal requests<span class="n" id="n-r">0</span></button>
+      <button type="button" class="tab" role="tab" id="tab-a" aria-controls="tp-a" aria-selected="false" tabindex="-1">All masjids</button>
+    </div>
+    <div role="tabpanel" id="tp-m" aria-labelledby="tab-m"></div>
+    <div role="tabpanel" id="tp-p" aria-labelledby="tab-p" hidden></div>
+    <div role="tabpanel" id="tp-r" aria-labelledby="tab-r" hidden></div>
+    <div role="tabpanel" id="tp-a" aria-labelledby="tab-a" hidden>
+      <div class="filters">
+        <select id="aCity" aria-label="City"></select>
+        <input id="aQ" type="search" placeholder="Search masjid or area" aria-label="Search masjid or area" autocomplete="off">
+      </div>
+      <div class="list" id="aList"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="pinDlg" aria-labelledby="pinT">
+  <h2 id="pinT"></h2>
+  <p id="pinSub"></p>
+  <div class="pin" id="pinV"></div>
+  <p>This PIN is shown only once. Send it to the person who looks after the masjid: with it they can update its jamat times, details and programmes. If it gets lost, make a new one from <b>All masjids</b>.</p>
+  <div class="dlg-btns">
+    <button type="button" class="btn" id="pinCopy">Copy PIN</button>
+    <a class="btn" id="pinMail" hidden></a>
+    <a class="btn" id="pinCall" hidden></a>
+  </div>
+  <div class="dlg-btns"><button type="button" class="btn primary" id="pinDone">Done</button></div>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askT">
+  <h2 id="askT"></h2>
+  <p id="askP"></p>
+  <div class="dlg-btns"><button type="button" class="btn" id="askNo">Cancel</button><button type="button" class="btn primary" id="askYes"></button></div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  /* Same database and key as index.html */
+  var FIREBASE_URL = 'https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var FIREBASE_API_KEY = 'AIzaSyBi4p_T-DCmex1hZVbJel7Dktstw8SUOX4';
+  var AUTH_URL = 'https://identitytoolkit.googleapis.com/v1', TOKEN_URL = 'https://securetoken.googleapis.com/v1';
+  var SV = { '.sv': 'timestamp' };   /* Firebase fills in its own time */
+  var NAMES = { fajr: 'Fajr', zuhr: 'Zuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', jumuah: 'Jumuah' };
+  var FAC = { women: 'Place for women', wudu: 'Wudu area', washroom: 'Washroom', parking: 'Parking', wheelchair: 'Wheelchair access', ac: 'AC', janazah: 'Janazah', madrasa: 'Madrasa' };
+  var TYPES = { jalsa: 'Jalsa', urs: 'Urs', ijtima: 'Ijtima', mehfil: 'Mehfil', naat: 'Naat', milad: 'Milad', zikr: 'Zikr', bayan: 'Bayan', dars: 'Dars', other: 'Other' };
+  var ROLES = { imam: 'Imam', muezzin: 'Muezzin', trustee: 'Trustee', other: 'Other' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function t12(hm) { if (!hm) return ''; var p = hm.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function tt(hm) { return hm ? '<span class="nw">' + esc(t12(hm)) + '</span>' : ''; }   /* for the times table */
+  var whenFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  var dayFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  var dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+  function when(ms) { return typeof ms === 'number' ? whenFmt.format(new Date(ms)) : ''; }
+  function day(ymd) { var p = String(ymd || '').split('-'); return p.length === 3 ? dayFmt.format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]))) : ''; }
+  function todayYMD() { var d = new Date(Date.now() + 330 * 6e4); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function telHref(p) { return 'tel:' + String(p).replace(/[^+0-9]/g, ''); }
+  function norm(x) { return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }   /* as in index.html */
+  function list(o) { return o ? Object.keys(o).sort(function (a, b) { return (parseInt(a.slice(1), 10) || 0) - (parseInt(b.slice(1), 10) || 0); }).map(function (k) { return o[k]; }) : []; }
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function sha256(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  /* A new 6-digit PIN (100000-999999), evenly random. The database keeps only SHA-256 of "<masjid id>:<PIN>". */
+  function makePin() {
+    var b = new Uint32Array(1), lim = 4294967296 - (4294967296 % 900000);
+    do { crypto.getRandomValues(b); } while (b[0] >= lim);
+    return String(100000 + b[0] % 900000);
+  }
+
+  /* ---- Sign-in. For now each admin device signs in on its own (anonymous Firebase sign-in, kept on this device) and the
+     owner makes it an admin by adding its ID under /admins in the Firebase console. The login method can change later:
+     anything that gives a Firebase ID token can replace signIn(). ---- */
+  var AUTH_KEY = 'mjt-admin-auth-v1', auth = null, signing = null;
+  try { auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { auth = null; }
+  function postJSON(url, body, form) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }, body: form ? body : JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status)); return j; }); });
+  }
+  function signIn() {
+    if (auth && auth.token && auth.exp - Date.now() > 120000) return Promise.resolve(auth);
+    if (signing) return signing;
+    var key = encodeURIComponent(FIREBASE_API_KEY);
+    var refresh = auth && auth.refresh
+      ? postJSON(TOKEN_URL + '/token?key=' + key, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refresh), true)
+          .then(function (j) { return { uid: j.user_id, token: j.id_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; })
+      : Promise.reject(null);
+    signing = refresh.catch(function (e) {
+      /* Keep this device's ID (it may be an admin): a new sign-in only when the old one is gone for good, not when the internet failed */
+      if (auth && auth.uid && e && !/USER_NOT_FOUND|USER_DISABLED|INVALID_REFRESH_TOKEN|TOKEN_EXPIRED/.test(e.message || '')) throw e;
+      return postJSON(AUTH_URL + '/accounts:signUp?key=' + key, { returnSecureToken: true })
+        .then(function (j) { return { uid: j.localId, token: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; });
+    }).then(function (a) {
+      auth = a; signing = null;
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(a)); } catch (e) { /* this visit only */ }
+      return a;
+    }, function (e) { signing = null; throw e; });
+    return signing;
+  }
+
+  /* ---- Database (REST) ---- */
+  function db(method, path, body) {
+    return signIn().then(function (a) {
+      var opts = { method: method, cache: 'no-store' };
+      if (body !== undefined) opts.body = JSON.stringify(body);
+      return fetch(FIREBASE_URL + path + '.json?auth=' + encodeURIComponent(a.token), opts);
+    }).then(function (r) {
+      return r.text().then(function (txt) {
+        var j = null;
+        try { j = txt ? JSON.parse(txt) : null; } catch (e) { /* empty */ }
+        if (!r.ok) { var err = new Error('HTTP ' + r.status); err.denied = r.status === 401 || r.status === 403; throw err; }
+        return j;
+      });
+    });
+  }
+  function save(body) { return db('PATCH', '/', body); }   /* one save, all paths together (or none) */
+
+  var D = { cities: {}, masjid: {}, namaz: {}, programs: {}, pm: {}, pp: {}, rq: {}, idx: {} };
+  function load() {
+    var cols = [['cities', '/cities'], ['masjid', '/masjid'], ['namaz', '/namaz'], ['programs', '/programs'], ['pm', '/pendingMasjid'], ['pp', '/pendingPrograms'], ['rq', '/requests'], ['idx', '/masjidIndex']];
+    return Promise.all(cols.map(function (c) { return db('GET', c[1]); })).then(function (res) {
+      cols.forEach(function (c, i) { D[c[0]] = res[i] || {}; });
+    });
+  }
+
+  /* ---- Messages and dialogs ---- */
+  var msgTimer = 0;
+  function say(text, bad) {
+    var m = $('msg');
+    m.textContent = text; m.className = 'msg' + (text ? (bad ? ' bad' : ' ok') : '');
+    clearTimeout(msgTimer);
+    if (text && !bad) msgTimer = setTimeout(function () { m.textContent = ''; m.className = 'msg'; }, 8000);
+  }
+  function failText(e) { return e && e.denied ? 'Not allowed. Is this device still an admin? (Or the data changed: press Refresh.)' : 'Could not save. Check the internet and try again.'; }
+  function ask(title, text, yes, danger) {
+    return new Promise(function (resolve) {
+      var d = $('askDlg');
+      $('askT').textContent = title; $('askP').textContent = text; $('askYes').textContent = yes;
+      $('askYes').className = 'btn ' + (danger ? 'danger' : 'primary');
+      function done(v) { $('askYes').onclick = $('askNo').onclick = null; d.onclose = null; if (d.open) d.close(); resolve(v); }
+      $('askYes').onclick = function () { done(true); };
+      $('askNo').onclick = function () { done(false); };
+      d.onclose = function () { done(false); };
+      d.showModal();
+      $('askNo').focus();
+    });
+  }
+  var pinNow = '';
+  function showPin(m, pin, who) {
+    pinNow = pin;
+    $('pinT').textContent = 'PIN for ' + m.name;
+    $('pinSub').textContent = m.area || '';
+    $('pinV').textContent = pin.slice(0, 3) + ' ' + pin.slice(3);
+    $('pinCopy').textContent = 'Copy PIN';
+    var site = location.origin + '/';
+    if (who && who.email) {
+      var body = 'Assalamu alaikum ' + who.name + ',\n\n' + m.name + (m.area ? ' (' + m.area + ')' : '') + ' is now on Jamat Finder: ' + site + '\n\n' +
+        'Its PIN is ' + pin + '. Keep it safe: with it you can update the masjid\'s jamat times, details and programmes from the Update button on its card.\n\nJazakAllah khair';
+      $('pinMail').href = 'mailto:' + encodeURIComponent(who.email) + '?subject=' + encodeURIComponent('Jamat Finder: PIN for ' + m.name) + '&body=' + encodeURIComponent(body);
+      $('pinMail').textContent = 'Email it to ' + who.name;
+      $('pinMail').hidden = false;
+    } else $('pinMail').hidden = true;
+    if (who && who.phone) { $('pinCall').href = telHref(who.phone); $('pinCall').textContent = 'Call ' + who.name; $('pinCall').hidden = false; } else $('pinCall').hidden = true;
+    $('pinDlg').showModal();
+    $('pinCopy').focus();
+  }
+  $('pinCopy').addEventListener('click', function () {
+    var b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(pinNow) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copy failed: note it down'; });
+  });
+  $('pinDone').addEventListener('click', function () { $('pinDlg').close(); });
+  $('pinDlg').addEventListener('close', function () { pinNow = ''; $('pinV').textContent = ''; });
+
+  /* ---- Small pieces of the cards ---- */
+  function fact(k, html) { return html ? '<div><dt>' + esc(k) + '</dt><dd>' + html + '</dd></div>' : ''; }
+  function mapLink(loc) {
+    if (!loc || typeof loc.lat !== 'number') return '';
+    var ll = loc.lat.toFixed(5) + ', ' + loc.lng.toFixed(5);
+    return '<a href="https://www.google.com/maps?q=' + loc.lat + ',' + loc.lng + '" target="_blank" rel="noopener noreferrer">' + esc(ll) + '</a>';
+  }
+  function safeUrl(u) { return /^https:\/\//.test(u || '') ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Open map link</a>' : ''; }
+  function person(s) {
+    if (!s) return '';
+    return esc(s.name) + (s.phone ? ' · <a href="' + esc(telHref(s.phone)) + '">' + esc(s.phone) + '</a>' : '') + (s.email ? ' · <a href="mailto:' + esc(s.email) + '">' + esc(s.email) + '</a>' : '');
+  }
+  function cityName(id) { var c = D.cities[id]; return c ? c.label || c.name : 'Unknown city'; }
+  function timesTable(pr) {
+    pr = pr || {};
+    var rows = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah'].map(function (p) {
+      var x = pr[p] || {};
+      if (p === 'maghrib') {
+        var g = typeof x.jamaatAfterStart === 'number' ? x.jamaatAfterStart : 2;
+        return '<tr><td>Maghrib</td><td>' + (typeof x.azanAfterStart === 'number' ? esc(x.azanAfterStart + ' min after start') : '') + '</td><td colspan="2">' + esc(g + ' min after Maghrib starts') + '</td></tr>';
+      }
+      var j = x.jamaats || {}, more = [tt(j.j2), x.bayan ? 'Bayan ' + tt(x.bayan) : '', x.khutbah ? 'Khutbah ' + tt(x.khutbah) : ''].filter(Boolean);
+      if (!x.azan && !j.j1 && !more.length) return '<tr><td>' + NAMES[p] + '</td><td colspan="3">Not given</td></tr>';
+      return '<tr><td>' + NAMES[p] + '</td><td>' + tt(x.azan) + '</td><td>' + tt(j.j1) + '</td><td>' + more.join(' · ') + '</td></tr>';
+    }).join('');
+    return '<div class="scroll"><table class="times"><thead><tr><th scope="col">Namaz</th><th scope="col">Azan</th><th scope="col">Jamat</th><th scope="col">2nd jamat / more</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function masjidFacts(m) {
+    var hours = m.hours ? [m.hours.open ? 'Opens ' + t12(m.hours.open) : '', m.hours.close ? 'closes ' + t12(m.hours.close) : '', m.hours.note || ''].filter(Boolean).join(', ') : '';
+    var fac = m.facilities ? Object.keys(m.facilities).filter(function (k) { return m.facilities[k]; }).map(function (k) { return FAC[k] || k; }).join(', ') : '';
+    var cts = list(m.contacts).map(function (c) { return esc([c.name, c.role ? ROLES[c.role] : ''].filter(Boolean).join(', ')) + (c.phone ? ' · <a href="' + esc(telHref(c.phone)) + '">' + esc(c.phone) + '</a>' : ''); }).join('<br>');
+    return fact('Address', esc(m.address)) + fact('Landmark', esc(m.landmark)) + fact('Map pin', mapLink(m.location)) + fact('Map link', safeUrl(m.mapUrl)) +
+      fact('Imam', esc(m.imam)) + fact('Open', esc(hours)) + fact('Facilities', esc(fac)) + fact('Contacts', cts);
+  }
+  /* Masjids already listed with the same or a similar name in that city (city empty: the same name and area in any city) */
+  function similar(name, area, city) {
+    var nn = norm(name), key = nn + '~' + norm(area);
+    return Object.keys(D.masjid).filter(function (id) {
+      var m = D.masjid[id];
+      if (!m || m.status === 'deleted' || (city && m.city !== city)) return false;
+      var x = norm(m.name);
+      return x + '~' + norm(m.area) === key || (city && (x === nn || (nn.length >= 6 && x.length >= 6 && (x.indexOf(nn) > -1 || nn.indexOf(x) > -1))));
+    }).map(function (id) { return D.masjid[id]; });
+  }
+  function cityLike(name) {   /* a listed city with this name (someone wrote "Nanded" as a new city) */
+    var n = norm(name);
+    return Object.keys(D.cities).filter(function (id) { var c = D.cities[id]; return n && (norm(c.name) === n || norm(c.label) === n); })[0] || '';
+  }
+  function idxPaths(id) {   /* masjidIndex entries that point to this waiting masjid */
+    var out = [];
+    Object.keys(D.idx).forEach(function (c) { Object.keys(D.idx[c] || {}).forEach(function (k) { if (D.idx[c][k] === id) out.push('masjidIndex/' + c + '/' + k); }); });
+    return out;
+  }
+  function nextOrder(rows, test) {
+    var max = 0;
+    Object.keys(rows).forEach(function (id) { var r = rows[id]; if (r && test(r) && typeof r.order === 'number' && r.order > max) max = r.order; });
+    return max + 1;
+  }
+  function byNew(rows) { return Object.keys(rows).filter(function (id) { return rows[id]; }).sort(function (a, b) { return (rows[a].createdAt || 0) - (rows[b].createdAt || 0); }); }
+  function cityOptions(sel, withNew) {
+    return Object.keys(D.cities).sort(function (a, b) { return (D.cities[a].order || 0) - (D.cities[b].order || 0); }).map(function (id) {
+      return '<option value="' + esc(id) + '"' + (id === sel ? ' selected' : '') + '>' + esc(cityName(id)) + (D.cities[id].status !== 'active' ? ' (hidden)' : '') + '</option>';
+    }).join('') + (withNew ? '<option value="new"' + (sel === 'new' ? ' selected' : '') + '>New city</option>' : '');
+  }
+
+  /* ---- Masjids sent from the app ---- */
+  function renderPM() {
+    var ids = byNew(D.pm);
+    $('n-m').textContent = ids.length;
+    $('tp-m').innerHTML = ids.length ? '<div class="list">' + ids.map(function (id) {
+      var p = D.pm[id], m = p.masjid || {}, nc = p.newCity, known = nc ? cityLike(nc.name) : '', city = m.city || known || 'new';
+      var like = similar(m.name, m.area, m.city || known);
+      return '<article class="item" data-pm="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
+        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(m.name) + '</h3><p class="sub" dir="auto">' + esc(m.area) + ' · ' + esc(nc ? nc.name + (nc.state ? ', ' + nc.state : '') : cityName(m.city)) + '</p>' +
+        '<div class="badges">' + (nc ? '<span class="badge">New city asked for</span>' : '') + '</div>' +
+        (known ? '<p class="warn">The app already has ' + esc(cityName(known)) + ', so it is chosen below instead of a new city.</p>' : '') +
+        '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + masjidFacts(m) + '</dl>' +
+        (p.note ? '<p class="note" dir="auto">' + esc(p.note) + '</p>' : '') +
+        timesTable(p.namaz && p.namaz.prayers) +
+        (like.length ? '<div class="warn"><b>Maybe already listed:</b><ul>' + like.map(function (x) { return '<li dir="auto">' + esc(x.name + ', ' + x.area + ' (' + cityName(x.city) + ')') + '</li>'; }).join('') + '</ul></div>' : '') +
+        '<fieldset class="edit"><legend>Before approving</legend><div class="fields">' +
+          '<div class="field"><label for="n-' + esc(id) + '">Masjid name</label><input id="n-' + esc(id) + '" class="e-name" maxlength="100" value="' + esc(m.name) + '"></div>' +
+          '<div class="field"><label for="a-' + esc(id) + '">Area</label><input id="a-' + esc(id) + '" class="e-area" maxlength="150" value="' + esc(m.area) + '"></div>' +
+          '<div class="field"><label for="c-' + esc(id) + '">City</label><select id="c-' + esc(id) + '" class="e-city">' + cityOptions(city, true) + '</select></div>' +
+          '<div class="field nc"' + (city === 'new' ? '' : ' hidden') + '><label for="cn-' + esc(id) + '">New city name</label><input id="cn-' + esc(id) + '" class="e-cname" maxlength="60" value="' + esc(nc ? nc.name : '') + '"></div>' +
+          '<div class="field nc"' + (city === 'new' ? '' : ' hidden') + '><label for="cl-' + esc(id) + '">City name shown in the app</label><input id="cl-' + esc(id) + '" class="e-clabel" maxlength="80" value="' + esc(nc ? nc.name : '') + '"></div>' +
+        '</div></fieldset>' +
+        '<div class="actions"><button type="button" class="btn danger" data-act="rejectM">Reject</button><button type="button" class="btn primary" data-act="approveM">Approve and make PIN</button></div>' +
+        '</article>';
+    }).join('') + '</div>' : '<p class="empty">Nothing waiting. Masjids sent from the app ("Add a masjid") show up here.</p>';
+  }
+  $('tp-m').addEventListener('change', function (e) {
+    if (!e.target.classList.contains('e-city')) return;
+    var card = e.target.closest('.item');
+    Array.prototype.forEach.call(card.querySelectorAll('.nc'), function (f) { f.hidden = e.target.value !== 'new'; });
+  });
+  function approveM(id, card, btn) {
+    var p = D.pm[id], src = p.masjid || {};
+    var name = card.querySelector('.e-name').value.trim(), area = card.querySelector('.e-area').value.trim(), city = card.querySelector('.e-city').value;
+    var cname = card.querySelector('.e-cname').value.trim(), clabel = card.querySelector('.e-clabel').value.trim();
+    if (!name || !area) return say('Write the masjid name and area.', true);
+    if (city === 'new' && (!cname || !clabel)) return say('Write the new city\'s name and the name shown in the app.', true);
+    if (city !== 'new' && !D.cities[city]) return say('Choose a city.', true);
+    return ask('Approve ' + name + '?', 'It shows in the app at once, in ' + (city === 'new' ? clabel + ' (a new city)' : cityName(city)) + '. A new PIN is made for it.', 'Approve').then(function (ok) {
+      if (!ok) return;
+      var body = {}, pin = makePin(), m = JSON.parse(JSON.stringify(src));
+      if (city === 'new') {
+        city = newId();
+        body['cities/' + city] = { name: cname, label: clabel, location: { lat: src.location.lat, lng: src.location.lng }, order: nextOrder(D.cities, function () { return true; }), status: 'active', createdAt: SV, updatedAt: SV };
+      }
+      m.name = name; m.area = area; m.city = city;
+      m.order = nextOrder(D.masjid, function (r) { return r.city === city; });
+      m.status = 'active'; m.createdAt = SV; m.updatedAt = SV;
+      body['masjid/' + id] = m;
+      body['namaz/' + id] = { prayers: (p.namaz && p.namaz.prayers) || {}, confirmedAt: SV, createdAt: SV, updatedAt: SV };
+      body['pendingMasjid/' + id] = null;
+      idxPaths(id).forEach(function (k) { body[k] = null; });
+      btn.disabled = true;
+      return sha256(id + ':' + pin).then(function (h) { body['pins/' + id] = h; return save(body); }).then(function () {
+        say('Approved: ' + name + '. It now shows in the app.');
+        showPin(m, pin, p.submitter);
+        return refresh();
+      }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+  function rejectM(id, btn) {
+    var m = D.pm[id].masjid || {};
+    return ask('Reject ' + m.name + '?', 'It is deleted and not shown in the app. Tell the person who sent it, if needed.', 'Reject', true).then(function (ok) {
+      if (!ok) return;
+      var body = { };
+      body['pendingMasjid/' + id] = null;
+      idxPaths(id).forEach(function (k) { body[k] = null; });
+      btn.disabled = true;
+      return save(body).then(function () { say('Rejected: ' + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+
+  /* ---- Programmes sent from the app ---- */
+  function progWhen(r) {
+    var d = day(r.date) + (r.endDate && r.endDate > r.date ? ' to ' + day(r.endDate) : '');
+    var tm = r.timeText || [r.afterPrayer ? 'After ' + NAMES[r.afterPrayer] : '', r.startTime ? t12(r.startTime) + (r.endTime ? ' – ' + t12(r.endTime) : '') : ''].filter(Boolean).join(', ');
+    var rep = r.repeat ? 'Every ' + (r.repeat.everyDays === 1 ? 'day' : r.repeat.everyDays + ' days') + (r.repeat.until ? ' until ' + day(r.repeat.until) : '') : '';
+    return [d, tm, rep].filter(Boolean).join(' · ');
+  }
+  function progWhere(r) {
+    if (r.masjid) {
+      var m = D.masjid[r.masjid];
+      return m ? esc(m.name + ', ' + m.area) + (m.status !== 'active' ? ' <span class="badge off">masjid removed</span>' : '') : 'A masjid that is no longer in the list';
+    }
+    var v = r.venue || {};
+    return esc(v.name + (v.area ? ', ' + v.area : '')) + (v.mapUrl ? ' · ' + safeUrl(v.mapUrl) : '') + (v.location ? ' · ' + mapLink(v.location) : '');
+  }
+  function renderPP() {
+    var ids = byNew(D.pp), today = todayYMD();
+    $('n-p').textContent = ids.length;
+    $('tp-p').innerHTML = ids.length ? '<div class="list">' + ids.map(function (id) {
+      var p = D.pp[id], r = p.program || {}, last = (r.repeat && r.repeat.until) || r.endDate || (r.repeat ? '9999' : r.date);
+      var spk = list(r.speakers).map(function (s) { return esc(s.name + (s.from ? ' (' + s.from + ')' : '')); }).join('<br>');
+      return '<article class="item" data-pp="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
+        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(r.title) + '</h3><p class="sub">' + esc([r.type ? TYPES[r.type] : '', cityName(r.city)].filter(Boolean).join(' · ')) + '</p>' +
+        '<div class="badges">' + (last < today ? '<span class="badge off">Date has passed</span>' : '') + '</div>' +
+        '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + fact('When', esc(progWhen(r))) + fact('Where', progWhere(r)) +
+          fact('Speakers', spk) + fact('Organiser', esc(r.organiser)) + fact('For', r.audience && r.audience !== 'everyone' ? esc(r.audience[0].toUpperCase() + r.audience.slice(1)) : '') +
+          fact('Contact', r.contact ? '<a href="' + esc(telHref(r.contact)) + '">' + esc(r.contact) + '</a>' : '') + fact('Note', esc(r.note)) + '</dl>' +
+        (r.message ? '<details class="more"><summary>Full message</summary><p class="note" dir="auto">' + esc(r.message) + '</p></details>' : '') +
+        (p.note ? '<p class="note" dir="auto"><b>Note for the admin:</b> ' + esc(p.note) + '</p>' : '') +
+        '<div class="actions"><button type="button" class="btn danger" data-act="rejectP">Reject</button><button type="button" class="btn primary" data-act="approveP">Approve</button></div>' +
+        '</article>';
+    }).join('') + '</div>' : '<p class="empty">Nothing waiting. Programmes sent from the app ("Add a programme") show up here.</p>';
+  }
+  function approveP(id, btn) {
+    var p = D.pp[id], r = JSON.parse(JSON.stringify(p.program || {}));
+    return ask('Approve ' + r.title + '?', 'It shows on the Programs page at once.', 'Approve').then(function (ok) {
+      if (!ok) return;
+      r.status = 'scheduled'; r.createdAt = SV; r.updatedAt = SV;
+      var body = {};
+      body['programs/' + id] = r;
+      body['pendingPrograms/' + id] = null;
+      btn.disabled = true;
+      return save(body).then(function () { say('Approved: ' + r.title + '. It now shows in the app.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+  function rejectP(id, btn) {
+    var r = D.pp[id].program || {};
+    return ask('Reject ' + r.title + '?', 'It is deleted and not shown in the app.', 'Reject', true).then(function (ok) {
+      if (!ok) return;
+      var body = {};
+      body['pendingPrograms/' + id] = null;
+      btn.disabled = true;
+      return save(body).then(function () { say('Rejected: ' + r.title + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+
+  /* ---- Requests to remove a masjid (sent with the masjid's PIN) ---- */
+  function renderRQ() {
+    var ids = byNew(D.rq);
+    $('n-r').textContent = ids.length;
+    $('tp-r').innerHTML = ids.length ? '<div class="list">' + ids.map(function (id) {
+      var q = D.rq[id], m = D.masjid[q.masjid];
+      return '<article class="item" data-rq="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
+        '<h3 id="h-' + esc(id) + '" dir="auto">' + esc(m ? m.name : 'A masjid no longer in the list') + '</h3><p class="sub" dir="auto">' + esc(m ? m.area + ' · ' + cityName(m.city) : '') + '</p>' +
+        '<div class="badges">' + (m && m.status !== 'active' ? '<span class="badge off">Already removed</span>' : '') + '</div>' +
+        '<dl class="facts">' + fact('Sent', esc(when(q.createdAt))) + fact('Asked for', 'Remove this masjid from the app (sent with its PIN)') + '</dl>' +
+        '<p class="note" dir="auto"><b>Reason:</b> ' + esc(q.reason) + '</p>' +
+        '<div class="actions"><button type="button" class="btn" data-act="rejectR">Keep the masjid</button><button type="button" class="btn danger" data-act="approveR"' + (m ? '' : ' disabled') + '>Remove the masjid</button></div>' +
+        '</article>';
+    }).join('') + '</div>' : '<p class="empty">No requests. A masjid\'s PIN holder can ask for it to be removed from the Update form.</p>';
+  }
+  function approveR(id, btn) {
+    var q = D.rq[id], m = D.masjid[q.masjid];
+    return ask('Remove ' + m.name + '?', 'It is hidden from the app at once, with its programmes. You can bring it back from All masjids.', 'Remove', true).then(function (ok) {
+      if (!ok) return;
+      var body = {};
+      body['masjid/' + q.masjid + '/status'] = 'deleted';
+      body['masjid/' + q.masjid + '/updatedAt'] = SV;
+      Object.keys(D.rq).forEach(function (k) { if (D.rq[k] && D.rq[k].masjid === q.masjid) body['requests/' + k] = null; });   /* and any other request for it */
+      btn.disabled = true;
+      return save(body).then(function () { say('Removed: ' + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+  function rejectR(id, btn) {
+    var body = {};
+    body['requests/' + id] = null;
+    btn.disabled = true;
+    return save(body).then(function () { say('Request closed. The masjid stays in the app.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+  }
+
+  /* ---- Every masjid: new PIN, remove, bring back ---- */
+  var aCity = '';
+  function renderAll() {
+    if (!D.cities[aCity]) aCity = Object.keys(D.cities).sort(function (a, b) { return (D.cities[a].order || 0) - (D.cities[b].order || 0); })[0] || '';
+    $('aCity').innerHTML = cityOptions(aCity, false);
+    var q = norm($('aQ').value);
+    var ids = Object.keys(D.masjid).filter(function (id) { var m = D.masjid[id]; return m && m.city === aCity && (!q || norm(m.name + ' ' + m.area).indexOf(q) > -1); })
+      .sort(function (a, b) { var x = D.masjid[a], y = D.masjid[b]; return (x.status === 'deleted') - (y.status === 'deleted') || (x.order || 0) - (y.order || 0) || x.name.localeCompare(y.name); });
+    $('aList').innerHTML = ids.length ? ids.map(function (id) {
+      var m = D.masjid[id], nz = D.namaz[id], off = m.status !== 'active';
+      return '<div class="row" data-m="' + esc(id) + '"><div class="t"><b dir="auto">' + esc(m.name) + '</b><span dir="auto">' + esc(m.area) + (nz && typeof nz.confirmedAt === 'number' ? ' · times confirmed ' + esc(dateFmt.format(new Date(nz.confirmedAt))) : '') + '</span>' +
+        (off ? '<div class="badges"><span class="badge off">' + (m.status === 'deleted' ? 'Removed' : 'Closed') + '</span></div>' : '') + '</div>' +
+        '<div class="a"><button type="button" class="btn sm" data-act="pin">New PIN</button>' +
+        (off ? '<button type="button" class="btn sm" data-act="restore">Bring back</button>' : '<button type="button" class="btn sm danger" data-act="remove">Remove</button>') + '</div></div>';
+    }).join('') : '<p class="empty">No masjid found.</p>';
+  }
+  $('aCity').addEventListener('change', function () { aCity = this.value; renderAll(); });
+  $('aQ').addEventListener('input', renderAll);
+  function newPin(id, btn) {
+    var m = D.masjid[id];
+    return ask('Make a new PIN for ' + m.name + '?', 'The old PIN stops working at once. Phones that used it will be asked for the new one.', 'Make new PIN').then(function (ok) {
+      if (!ok) return;
+      var pin = makePin();
+      btn.disabled = true;
+      return sha256(id + ':' + pin).then(function (h) { var body = {}; body['pins/' + id] = h; return save(body); }).then(function () {
+        btn.disabled = false; say('New PIN made for ' + m.name + '.'); showPin(m, pin, null);
+      }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+  function setStatus(id, status, btn) {
+    var m = D.masjid[id], on = status === 'active';
+    return ask((on ? 'Bring back ' : 'Remove ') + m.name + '?', on ? 'It shows in the app again, with its PIN and times as they were.' : 'It is hidden from the app at once, with its programmes. You can bring it back here.', on ? 'Bring back' : 'Remove', !on).then(function (ok) {
+      if (!ok) return;
+      var body = {};
+      body['masjid/' + id + '/status'] = status;
+      body['masjid/' + id + '/updatedAt'] = SV;
+      btn.disabled = true;
+      return save(body).then(function () { say((on ? 'Back in the app: ' : 'Removed: ') + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+    });
+  }
+
+  /* ---- Buttons on the cards ---- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!b || b.disabled) return;
+    var card = b.closest('[data-pm], [data-pp], [data-rq], [data-m]'), act = b.getAttribute('data-act');
+    if (act === 'approveM') approveM(card.getAttribute('data-pm'), card, b);
+    else if (act === 'rejectM') rejectM(card.getAttribute('data-pm'), b);
+    else if (act === 'approveP') approveP(card.getAttribute('data-pp'), b);
+    else if (act === 'rejectP') rejectP(card.getAttribute('data-pp'), b);
+    else if (act === 'approveR') approveR(card.getAttribute('data-rq'), b);
+    else if (act === 'rejectR') rejectR(card.getAttribute('data-rq'), b);
+    else if (act === 'pin') newPin(card.getAttribute('data-m'), b);
+    else if (act === 'restore') setStatus(card.getAttribute('data-m'), 'active', b);
+    else if (act === 'remove') setStatus(card.getAttribute('data-m'), 'deleted', b);
+  });
+
+  /* ---- Tabs (arrow keys, Home and End too) ---- */
+  var TABS = ['m', 'p', 'r', 'a'];
+  function showTab(k, focus) {
+    TABS.forEach(function (x) {
+      var on = x === k, tab = $('tab-' + x);
+      tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+      $('tp-' + x).hidden = !on;
+    });
+    if (focus) $('tab-' + k).focus();
+  }
+  TABS.forEach(function (k) { $('tab-' + k).addEventListener('click', function () { showTab(k, false); }); });
+  document.querySelector('.tabs').addEventListener('keydown', function (e) {
+    var i = TABS.indexOf(document.activeElement.id.slice(4)), n = -1;
+    if (i < 0) return;
+    if (e.key === 'ArrowRight') n = (i + 1) % TABS.length; else if (e.key === 'ArrowLeft') n = (i + TABS.length - 1) % TABS.length;
+    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = TABS.length - 1;
+    if (n < 0) return;
+    e.preventDefault();
+    showTab(TABS[n], true);
+  });
+
+  /* ---- Start: sign in, check this device is an admin, load everything ---- */
+  function render() { renderPM(); renderPP(); renderRQ(); renderAll(); }
+  function refresh() { return load().then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
+  function busy(text, retry) { $('busy').hidden = false; $('busyTxt').textContent = text; $('retry').hidden = !retry; $('gate').hidden = true; $('panel').hidden = true; }
+  function start() {
+    busy('Loading…', false);
+    signIn().then(function (a) {
+      $('who').textContent = 'This device: ' + a.uid;
+      return db('GET', '/admins/' + a.uid).then(function (isAdmin) {
+        if (isAdmin !== true) { $('busy').hidden = true; $('uid').textContent = a.uid; $('gate').hidden = false; $('refresh').hidden = true; return; }
+        return load().then(function () { $('busy').hidden = true; $('panel').hidden = false; $('refresh').hidden = false; render(); });
+      });
+    }).catch(function (e) {
+      busy('Could not sign in or load (' + (e && e.message ? e.message : 'no internet') + '). Check the internet and try again.', true);
+    });
+  }
+  $('retry').addEventListener('click', start);
+  $('check').addEventListener('click', start);
+  $('refresh').addEventListener('click', function () { say(''); refresh().then(function () { if (!$('msg').textContent) say('Up to date.'); }); });
+  $('copyUid').addEventListener('click', function () {
+    var b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText($('uid').textContent) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Copy failed: select it'; });
+  });
+  start();
+})();
+</script>
+</body>
+</html>

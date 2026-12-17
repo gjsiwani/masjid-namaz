@@ -51,10 +51,11 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   chk('the sign-in window closed without choosing: no message, still "Sign in"', !(await pg.textContent('#msg')) && await pg.isVisible('#signin'), await pg.textContent('#msg'));
   await pg.evaluate(() => { window.__authMock.popup = 'ok'; }); await pg.click('#google'); await pg.waitForSelector('#gate:not([hidden])');
   const uid = await pg.textContent('#uid'), cfg = await pg.evaluate(() => ({ o: window.__authMock.options, params: window.__authMock.params, provider: window.__authMock.provider }));
-  chk('signed in with Google (the account is chosen each time): "not an admin yet", with the account\'s email and ID to add under admins in the Firebase console',
-    uid === G.uid && /admin@example\.com/.test(await pg.textContent('#gate')) && /admins/.test(await pg.textContent('#gate')) && await pg.isHidden('#panel') &&
+  const gate = (await pg.textContent('#gate')).replace(/\s+/g, ' ');
+  chk('signed in with Google (the account is chosen each time), not an admin: only "not added as an admin" and the ID to add, no steps',
+    uid === G.uid && /admin@example\.com is not added as an admin\. Use this ID to add it/.test(gate) && !/Firebase console|Realtime Database/.test(gate) && await pg.isHidden('#panel') &&
     /Signed in as admin@example\.com/.test(await pg.textContent('#who')) && await pg.isVisible('#signOut') && cfg.provider === 'google.com' && cfg.params.prompt === 'select_account' &&
-    cfg.o.authDomain === 'jamat-finder-001.firebaseapp.com' && cfg.o.projectId === 'jamat-finder-001' && /^1:\d+:web:[0-9a-f]+$/.test(cfg.o.appId) && cfg.o.apiKey.startsWith('AIza'), { uid, cfg });
+    cfg.o.authDomain === 'jamat-finder-001.firebaseapp.com' && cfg.o.projectId === 'jamat-finder-001' && /^1:\d+:web:[0-9a-f]+$/.test(cfg.o.appId) && cfg.o.apiKey.startsWith('AIza'), { uid, cfg, gate });
   chk('the app has no link to the admin page', !(await pg.evaluate(async () => /\/admin|admin\.html/.test(await (await fetch('/')).text()))));
   await pg.click('#copyUid'); chk('Copy ID copies it', await pg.evaluate(() => navigator.clipboard.readText()) === uid);
   await EMU.owner('PUT', '/admins/' + uid, true);

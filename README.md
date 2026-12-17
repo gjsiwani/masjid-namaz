@@ -42,7 +42,7 @@ There is no build step and no dependency to install.
   The PIN is checked by the database, never on the phone: each phone gets 5 tries a day per masjid, then waits until the same time the next day.
 - **Add a masjid** (at the top of the Namaz page): five short steps (name, city and area; map pin; namaz times; more details, all optional; the sender's name, phone number and email, and a summary to check). A masjid already in the list, or already sent and waiting, is caught. It goes to the admin, and shows in the app once approved; another city can be asked for too.
 - **Add a programme** (at the top of the Programs page): five short steps (name and type; at a masjid or another place; date and time, repeat; more details; how to send). At a masjid, its PIN publishes it at once; otherwise it goes to the admin. Each phone can send 5 masajid or programmes a day.
-- **Admin page** at `/admin` (there is no link to it in the app): new masajid (approve, with a new PIN made and shown once, or reject; a new city is made when one was asked for), new programmes, removal requests, and every masjid with "New PIN", "Remove" and "Bring back". See The database below.
+- **Admin page** at `/admin` (there is no link to it in the app), for admins signed in with their Google account: new masajid (approve, with a new PIN made and shown once, or reject; a new city is made when one was asked for), new programmes, removal requests, and every masjid with "New PIN", "Remove" and "Bring back". See The database below.
 - **Share links that open the right thing**: the Share button on a masjid card sends that masjid's jamat times with a link (`#m-<masjid id>`), and the Share button on a programme sends the programme with its own link (`#p-<programme id>`). Opening a link goes to that masjid's card or that programme in its own city, with a short highlight. A programme that is already over opens the Programs tab and says so. Tests: `tests/tshare.js`.
 - **Installable app that works without internet**: an Install button in the top bar (shown when the browser can install the site; on iPhone it explains Share → Add to Home Screen) adds it to the phone like an app, with its own icon and window. Once opened, it also works offline: timings, prayer times, calendars and programmes (with posters and messages) open from the copy saved on the phone, with a short note that there is no internet. See Install and offline below.
 - **App icon and link preview**: the site can be added to a phone's home screen with its own icon, and a shared link shows the logo, name and a short description.
@@ -59,6 +59,7 @@ All settings are at the top of the `<script>` in `index.html`.
 | `PROGRAM_DAYS_AHEAD` | Days ahead counted on the Programs tab |
 | `HIJRI_ADJUST` | Days added to the Saudi (Umm al-Qura) Islamic date. `-1` matches the usual Indian moon sighting; change it (-2 to +2) if the local moon committee announces a different date |
 | `FIREBASE_URL`, `FIREBASE_API_KEY` | The Realtime Database, and the project's web API key (Firebase console → Project settings → General). The key only lets each phone sign in anonymously; it is not a secret. `admin.html` has the same two |
+| `FIREBASE_SDK`, `FIREBASE_AUTH_DOMAIN` (only in `admin.html`) | Firebase's sign-in library for the admins' Google sign-in (a fixed version on www.gstatic.com), and the project's sign-in address (`<project>.firebaseapp.com`) |
 | `APP_CHECK_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` | App Check (see The database): the reCAPTCHA Enterprise site key (Google Cloud → Security → reCAPTCHA, for jamatfinder.com and www.jamatfinder.com), the project ID and the web app's ID (Project settings → General → Your apps). None is a secret. `admin.html` has the same three |
 
 ## The database
@@ -76,12 +77,12 @@ Everything is in one Firebase **Realtime Database**. Its shape is checked by the
 | `masjidIndex` | everyone / added with a new masjid, removed by admins | Names of masajid waiting for approval, so the same one is not sent twice |
 | `pins/<masjid id>` | nobody / admins | SHA-256 of `<masjid id>:<PIN>`; the PINs themselves are never stored anywhere |
 | `pinTries`, `pinChecks`, `submitTries` | each phone its own | Each phone's PIN tries (5 a day per masjid) and how much it sent today (5 a day) |
-| `admins/<uid>` | each admin its own / only in the Firebase console | `true` for each admin device |
+| `admins/<uid>` | each admin its own / only in the Firebase console | `true` for each admin's Google account (its ID) |
 
 How data gets in:
 
 - **From the app**: Update masjid (with the masjid's PIN), Add a masjid and Add a programme (sent to the admin, or published with a masjid's PIN).
-- **The admin page** (`/admin`): approve or reject what was sent, remove a masjid or bring it back, make a new PIN. Each admin device signs in on its own (an anonymous Firebase sign-in kept on that device) and shows its ID; it becomes an admin once that ID is added under `admins` with the value `true` in the Firebase console (Realtime Database → Data). A PIN is made when a masjid is approved (or with "New PIN") and is shown only once, with buttons to copy it, email it or call the sender.
+- **The admin page** (`/admin`): approve or reject what was sent, remove a masjid or bring it back, make a new PIN. Admins sign in with their Google account ("Sign in with Google", Firebase Authentication). The page then shows the account's ID, which is the same on every phone or computer; the account becomes an admin once that ID is added under `admins` with the value `true` in the Firebase console (Realtime Database → Data). It stays signed in on that device until "Sign out". A PIN is made when a masjid is approved (or with "New PIN") and is shown only once, with buttons to copy it, email it or call the sender.
 - **The Firebase console** (Realtime Database → Data): any change by hand, for example a city's name or order, a poster (`posters/p1/path`, the file in the `posters` folder) or a photo (`photos/p1/path`, the file in the `photos` folder). Set `updatedAt` to the current time in milliseconds on a changed row, so phones pick it up at once (otherwise within a day).
 - **A new city**: approve a masjid sent with a new city (its map pin becomes the city's centre), or add a row under `cities`.
 
@@ -89,7 +90,7 @@ Phones keep a copy of the data. They read only what changed since their last vis
 
 **App Check** keeps the database for the real site. The page (and `/admin`) quietly gets a pass from reCAPTCHA Enterprise (no puzzle for the visitor) and sends it with every database request (the `X-Firebase-AppCheck` header). The pass is kept on the phone until it runs out (its length is App Check's token time to live, set in the console), so reCAPTCHA loads only now and then. Without a pass (no internet, a blocker) a request goes without one, after at most 5 seconds. While App Check is not enforced, such requests still work, and Firebase console → App Check shows how many requests came with a valid pass. Once nearly all do, turn on **Enforce** for the Realtime Database (App Check → APIs): from then on the database refuses requests without a pass. The floating reCAPTCHA badge is hidden; the notice Google asks for is at the bottom of the page.
 
-Setting up a database (once): create a Realtime Database, turn on **Anonymous** sign-in (Authentication → Sign-in method), publish `database.rules.json` (Realtime Database → Rules), and put its address and the web API key in `FIREBASE_URL` and `FIREBASE_API_KEY` in `index.html` and `admin.html`.
+Setting up a database (once): create a Realtime Database, turn on **Anonymous** sign-in (for the phones) and **Google** sign-in (for the admins) under Authentication → Sign-in method, add the site's domains (jamatfinder.com, www.jamatfinder.com) under Authentication → Settings → Authorized domains, publish `database.rules.json` (Realtime Database → Rules), and put its address and the web API key in `FIREBASE_URL` and `FIREBASE_API_KEY` in `index.html` and `admin.html`.
 
 ## Logo and icons
 
@@ -147,7 +148,7 @@ node tests/tnear.js
 
 Most scripts use a stand-in for the database that serves `tests/fixtures/db.json`: `tlang.js`, `tcity.js`, `tcity2.js`, `tui.js` (languages, cities, UI), `tnear.js` (Near me and the map), `tmore.js` (strings, the Update form, special namaz, popups, icons), `tnamaz.js` (Islamic date, prayer times, timetable and calendar), `tprog.js` (programmes and their calendar), `tpage.js` (list pages and dropdowns), `tapp.js` (the app and offline), `tappcheck.js` (App Check), `tpolish.js` (finishing details), `ttheme.js` (themes and the sky), `tshare.js` (share links) and `tpalghar.js` (the third city).
 
-The ones about saving use Firebase's local emulator with the real rules (it needs Java): `trules.js` (the rules), `tpin.js` (the masjid PIN and its tries), `tcity3.js` (an update from a card), `tadd.js` (Add a masjid and Add a programme) and `tadmin.js` (the admin page). Run each like this:
+The ones about saving use Firebase's local emulator with the real rules (it needs Java): `trules.js` (the rules), `tpin.js` (the masjid PIN and its tries), `tcity3.js` (an update from a card), `tadd.js` (Add a masjid and Add a programme) and `tadmin.js` (the admin page and its Google sign-in). Run each like this:
 
 ```sh
 npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/tpin.js"

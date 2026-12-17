@@ -2357,6 +2357,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function jams(p) { return p && p.jamaats ? listOf(p.jamaats).filter(function (x) { return TIME_RE.test(x); }) : []; }
   function midnightIST(ts) { return ts > 0 && (ts + 19800000) % 86400000 === 0; }   /* purana data: sirf tareekh pata thi, waqt nahi */
   function num(x, d) { return typeof x === 'number' && isFinite(x) ? x : d; }
+  function httpsUrl(u) { return typeof u === 'string' && /^https:\/\//.test(u) ? u : ''; }   /* map ka link: sirf https (rules bhi yahi maangte hain) */
   function cityOf(id, r) {
     return { id: id, name: String(r.name || ''), label: String(r.label || r.name || ''), lat: r.location ? r.location.lat : null, lng: r.location ? r.location.lng : null, order: num(r.order, 999), list: [] };
   }
@@ -2371,7 +2372,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var loc = r.location && okLL(r.location.lat, r.location.lng) ? r.location : null, fac = r.facilities || {};
     return {
       key: id, no: num(r.order, 999), name: String(r.name || ''), label: String(r.name || ''), area: String(r.area || ''), city: r.city, cityLabel: c.label,
-      maps: r.mapUrl || '', lat: loc ? loc.lat : null, lng: loc ? loc.lng : null,
+      maps: httpsUrl(r.mapUrl), lat: loc ? loc.lat : null, lng: loc ? loc.lng : null,
       address: r.address || '', landmark: r.landmark || '', imam: r.imam || '', hours: r.hours || null,
       contacts: listOf(r.contacts), facilities: FACILITIES.filter(function (k) { return fac[k] === true; }), names: r.names || {}, photos: listOf(r.photos),
       t: { fajr: tl.fajr[0] || null, zuhr: tl.zuhr[0] || null, asr: tl.asr[0] || null, isha: tl.isha[0] || null },   /* pehli jamaat */
@@ -2388,7 +2389,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var v = r.venue || null, posters = listOf(r.posters).filter(function (x) { return x && x.path; });
     return {
       id: id, title: String(r.title || ''), type: r.type || '', city: r.city, masjid: r.masjid || '',
-      venue: v ? String(v.name || '') : '', venueArea: v ? v.area || '' : '', map: v ? v.mapUrl || '' : '',
+      venue: v ? String(v.name || '') : '', venueArea: v ? v.area || '' : '', map: v ? httpsUrl(v.mapUrl) : '',
       venueLat: v && v.location ? v.location.lat : null, venueLng: v && v.location ? v.location.lng : null,
       date: r.date, endDate: r.endDate || '', every: r.repeat ? num(r.repeat.everyDays, 0) : 0, until: r.repeat ? r.repeat.until || '' : '',
       afterPrayer: r.afterPrayer || '', startTime: r.startTime || '', endTime: r.endTime || '', timeText: r.timeText || '',

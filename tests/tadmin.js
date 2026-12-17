@@ -22,7 +22,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
       [A]: { masjid: { name: 'Masjid Noor E Islam', area: 'Station Road', city: NANDED, location: { lat: 19.1402, lng: 77.3051 }, facilities: { wudu: true } }, namaz: { prayers: times }, submitter: who, note: 'Near the bus stand', createdAt: now - 3600e3 },
       [B]: { masjid: { name: 'Jama Masjid', area: 'Old Town', location: { lat: 19.2704, lng: 76.7742 } }, newCity: { name: 'Parbhani', state: 'Maharashtra' }, namaz: { prayers: times }, submitter: who, createdAt: now - 1800e3 },
       [C]: { masjid: { name: 'Masjid Bilal', area: 'Itwara', location: { lat: 19.15, lng: 77.31 } }, newCity: { name: 'nanded' }, namaz: { prayers: times }, submitter: who, createdAt: now - 1200e3 },
-      [E]: { masjid: { name: 'Masjid Umar', area: 'Deglur Naka', city: NANDED }, submitter: who, createdAt: now - 600e3 }
+      [E]: { masjid: { name: 'Masjid Umar', area: 'Deglur Naka, https://maps.app.goo.gl/' + 'x'.repeat(80), city: NANDED }, submitter: who, createdAt: now - 600e3 }   // a pasted map link as the area
     },
     masjidIndex: { [NANDED]: { 'masjidnooreislam~stationroad': A }, 'new-parbhani': { 'jamamasjid~oldtown': B }, 'new-nanded': { 'masjidbilal~itwara': C } },
     pendingPrograms: {
@@ -63,6 +63,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await EMU.owner('PUT', '/admins/' + uid, true);
   await pg.click('#check'); await pg.waitForSelector('#panel:not([hidden])');
   chk('once added: the panel with what is waiting (4 masjids, 2 programmes, 1 removal request)', [await pg.textContent('#n-m'), await pg.textContent('#n-p'), await pg.textContent('#n-r')].join() === '4,2,1');
+  chk('a long link in a submission wraps (the panel never scrolls sideways) and each item heading comes right under the page heading (h2)',
+    await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('#tp-m .item h2').length === 4 && !document.querySelector('.item h3')));
   chk('an admin cannot make other accounts admins from the page (admins are set only in the console)', (await EMU.req('PUT', '/admins/someone', true, G)).status === 401);
   await pg.reload(); await pg.waitForSelector('#panel:not([hidden])');
   chk('opening the page again: still signed in, straight to the panel', /Signed in as admin@example\.com/.test(await pg.textContent('#who')), await pg.textContent('#who'));

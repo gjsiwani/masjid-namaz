@@ -1635,6 +1635,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .df-foot { bottom: -24px; margin-inline: -28px; padding: 4px 28px 28px; border-radius: 0 0 var(--r-xl) var(--r-xl); }
 }
 .df-foot #pinRow label { margin-top: 10px; }
+.df-foot #pinRow .hint { margin: 6px 0 0; }
+.u-what { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgb(var(--fg-rgb) / .05); border: 1px solid var(--line); font-weight: 700; overflow-wrap: anywhere; }   /* kya bheja ja raha hai */
+.u-what:empty { display: none; }
 .df-foot .err:empty { min-height: 0; margin: 0; }
 /* Waqt ki jaali: har namaz ek qatar (naam, phir uske waqt). Phone par naam upar, badi screen par baayein. */
 .tgrid { display: grid; gap: 8px; margin-top: 12px; }
@@ -2027,8 +2030,22 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           <button type="button" class="ghost" id="uRemoveSend" data-i="removeSend">Send removal request</button>
         </details>
       </div>
+      <!-- PIN ke bina: badlav (ya hatane ki darkhwast) admin ke paas, bhejne wale ki jaankari ke saath -->
+      <div class="u-pane" id="uPaneY" hidden>
+        <p class="f-h" data-i="editYouH">Send to the admin</p>
+        <p class="hint" data-i="editYouHint">Without the PIN, an admin checks this before it shows. Only admins see your details.</p>
+        <p class="u-what" id="uWhat" dir="auto"></p>
+        <div class="f-grid">
+          <div class="f-field"><label for="u-you" data-i="youName">Your name</label><input id="u-you" type="text" maxlength="80" autocomplete="name"></div>
+          <div class="f-field"><label for="u-phone" data-i="youPhone">Your phone number</label><input id="u-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
+          <div class="f-field f-wide"><label for="u-email" data-i="youEmail">Your email</label><input id="u-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
+        </div>
+        <div id="uNoteBox"><label for="u-anote"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
+        <input id="u-anote" type="text" maxlength="500" autocomplete="off"></div>
+      </div>
+      <div class="u-pane" id="uPaneDone" hidden><p class="done-t" id="uDoneT"></p></div>
       <div class="df-foot">
-        <div id="pinRow"><label for="u-pin" data-i="pinLbl">Masjid PIN</label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6"></div>
+        <div id="pinRow"><label for="u-pin"><span data-i="pinLbl">Masjid PIN</span> <span class="opt" data-i="optional">(optional)</span></label><input id="u-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" aria-describedby="pinOptHint"><p class="hint" id="pinOptHint" data-i="pinOptHint">No PIN? Leave it empty: the admin checks your changes first.</p></div>
         <div class="err" id="uMsg" role="alert"></div>
         <div class="btn-row two">
           <button class="ghost" type="button" id="updCancel" data-i="close">Close</button>
@@ -2859,6 +2876,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       paEditTitle: 'Edit programme', pePinHint: 'With the masjid\'s PIN, the changes show straight away.', peDoneLive: 'Done! The programme has been updated.',
       pStatusH: 'Is it still on?', pStOn: 'Yes, as planned', editNothing: 'Nothing has been changed yet.',
       editDone: 'Thank you! Your changes have been sent. An admin will check them and contact you if needed.',
+      pinOptHint: 'No PIN? Leave it empty: an admin checks your changes first.', editYouH: 'Send to the admin',
+      editYouHint: 'Without the PIN, an admin checks this before it shows. Only admins see your details.', editWhat: 'Changes: {w}'
     },
     hing: {
       loading: 'Masjid load ho rahi hain...', loadFail: 'Masjid load nahi ho paayi. Internet check karke dobara koshish karein.', retry: 'Dobara koshish karein',
@@ -2922,6 +2941,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       paEditTitle: 'Program Edit Karo', pePinHint: 'Masjid ke PIN se badlav turant dikhte hain.', peDoneLive: 'Ho gaya! Program badal diya gaya.',
       pStatusH: 'Kya program ab bhi hoga?', pStOn: 'Haan, jaisa tay tha', editNothing: 'Abhi kuch nahi badla.',
       editDone: 'Shukriya! Aapke badlav bhej diye gaye. Admin dekh kar, zaroorat ho to aapse rabta karega.',
+      pinOptHint: 'PIN nahi hai? Khaali chhod dein: admin pehle aapke badlav dekhega.', editYouH: 'Admin ko bhejein',
+      editYouHint: 'PIN ke bina admin dekh kar hi dikhata hai. Aapki jaankari sirf admin dekhte hain.', editWhat: 'Badlav: {w}'
     },
     ur: {
       loading: 'مساجد لوڈ ہو رہی ہیں...', loadFail: 'مساجد لوڈ نہیں ہو سکیں۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', retry: 'دوبارہ کوشش کریں',
@@ -2985,6 +3006,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       paEditTitle: 'پروگرام میں ترمیم کریں', pePinHint: 'مسجد کے پن سے تبدیلیاں فوراً نظر آتی ہیں۔', peDoneLive: 'ہو گیا! پروگرام بدل دیا گیا۔',
       pStatusH: 'کیا پروگرام اب بھی ہوگا؟', pStOn: 'ہاں، جیسا طے تھا', editNothing: 'ابھی کچھ نہیں بدلا۔',
       editDone: 'شکریہ! آپ کی تبدیلیاں بھیج دی گئیں۔ ایڈمن دیکھ کر، ضرورت ہوئی تو آپ سے رابطہ کرے گا۔',
+      pinOptHint: 'پن نہیں ہے؟ خالی چھوڑ دیں: ایڈمن پہلے آپ کی تبدیلیاں دیکھے گا۔', editYouH: 'ایڈمن کو بھیجیں',
+      editYouHint: 'پن کے بغیر ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔', editWhat: 'تبدیلیاں: {w}'
     },
     gu: {
       loading: 'મસ્જિદો લોડ થઈ રહી છે...', loadFail: 'મસ્જિદો લોડ ન થઈ. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.', retry: 'ફરી પ્રયત્ન કરો',
@@ -3048,6 +3071,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       paEditTitle: 'કાર્યક્રમમાં ફેરફાર કરો', pePinHint: 'મસ્જિદના PINથી ફેરફાર તરત દેખાય છે.', peDoneLive: 'થઈ ગયું! કાર્યક્રમ બદલાઈ ગયો.',
       pStatusH: 'શું કાર્યક્રમ હજી થશે?', pStOn: 'હા, નક્કી થયા મુજબ', editNothing: 'હજી કંઈ બદલાયું નથી.',
       editDone: 'આભાર! તમારા ફેરફાર મોકલાઈ ગયા. એડમિન જોઈને, જરૂર હશે તો તમારો સંપર્ક કરશે.',
+      pinOptHint: 'PIN નથી? ખાલી રાખો: એડમિન પહેલાં તમારા ફેરફાર જોશે.', editYouH: 'એડમિનને મોકલો',
+      editYouHint: 'PIN વગર એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે.', editWhat: 'ફેરફાર: {w}'
     }
   };
   Object.keys(STR_DB).forEach(function (l) { Object.keys(STR_DB[l]).forEach(function (k) { STR[l][k] = STR_DB[l][k]; }); });
@@ -4518,7 +4543,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var back = updOpener && document.body.contains(updOpener) ? updOpener : listEl.querySelector('[data-upd="' + updKey + '"]');
     if (back) back.focus({ preventScroll: true });
   }
-  $('updCancel').addEventListener('click', cancel);
+  $('updCancel').addEventListener('click', function () { if (uYou && !uSent) { youMode(false); $('uSave').focus(); } else cancel(); });   /* admin wale hisse se: wapas form par */
   /* ---- Masjid update form: chaar hisse (Waqt | Khaas namaz | Location | Jaankari). Save par sab ek saath, masjid ke PIN se.
      Kuch na badla ho to Save = "aaj bhi yahi waqt hain" (card par "Last Updated" aaj ki). ---- */
   var U_TABS = ['T', 'S', 'L', 'D'], uTab = 'T', mgv = { u: MAGHRIB_GAP, a: MAGHRIB_GAP }, spRows = {}, spEdit = null, spTw = null;
@@ -4757,7 +4782,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uRemove').open = false; $('u-reason').value = '';
     $('uMsg').textContent = '';
     $('u-pin').value = '';
-    $('pinRow').hidden = isUnlocked(m.key);
+    ['u-you', 'u-phone', 'u-email', 'u-anote'].forEach(function (id) { $(id).value = ''; });
+    uYou = null; uSent = false; youMode(false);
   }
   function updPatch(m) {   /* masjid ki jaankari mein jo badla (null = hata diya) */
     var r = m.row, p = {};
@@ -4809,9 +4835,58 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   /* Galti dikhao: sahi hisse par jao aur us cheez par focus */
   function uFail(tab, msg, el) { showUTab(tab, false); $('uMsg').textContent = msg; if (el) el.focus(); }
+  /* ---- PIN ke bina: badlav ya hatane ki darkhwast admin ke paas. Tabs ki jagah "Admin ko bhejein" (aapka naam, phone, email),
+     admin dekh kar hi app mein dikhata hai. uYou: { kind: 'edit', m, changes, cleared } ya { kind: 'remove', m, reason } ---- */
+  var uYou = null, uSent = false;
+  function setLbl(el, k) { el.setAttribute('data-i', k); el.textContent = t(k); }   /* bhasha badle to bhi sahi naam */
+  function whatSent(y) {
+    if (y.kind === 'remove') return t('removeH') + ': ' + y.reason;
+    var keys = Object.keys(y.changes).concat(Object.keys(y.cleared)), parts = [];
+    function has(list) { return keys.some(function (k) { return list.indexOf(k) > -1; }); }
+    if (has(['prayers'])) parts.push(t('uTimes'));
+    if (has(['special'])) parts.push(t('uSpecial'));
+    if (has(['area', 'address', 'landmark', 'location'])) parts.push(t('uLoc'));
+    if (has(['name', 'imam', 'hours', 'facilities', 'contacts', 'names'])) parts.push(t('uDetails'));
+    return t('editWhat', { w: parts.join(', ') });
+  }
+  function youMode(on) {
+    $('uTabs').hidden = on;
+    U_TABS.forEach(function (x) { $('uPane' + x).hidden = on || x !== uTab; });
+    $('uPaneY').hidden = !on; $('uPaneDone').hidden = true; $('uSave').hidden = false;
+    $('pinRow').hidden = on || isUnlocked(updKey);
+    $('uNoteBox').hidden = !!(uYou && uYou.kind === 'remove');
+    setLbl($('updCancel'), on ? 'back' : 'close'); setLbl($('uSave'), on ? 'send' : 'save');
+    $('uMsg').textContent = '';
+    $('uWhat').textContent = on && uYou ? whatSent(uYou) : '';
+    if (!on) uYou = null; else { updBox.scrollTop = 0; $('u-you').focus({ preventScroll: true }); }
+  }
+  function uSendYou() {
+    var y = uYou, you = { name: $('u-you').value.trim(), phone: $('u-phone').value.trim(), email: $('u-email').value.trim() }, note = $('u-anote').value.trim();
+    var msg = $('uMsg'), btn = $('uSave'), id = newId(), path, row;
+    msg.textContent = '';
+    if (!you.name) { msg.textContent = t('needYou'); $('u-you').focus(); return; }
+    if (!PHONE_RE.test(you.phone)) { msg.textContent = t('badPhone'); $('u-phone').focus(); return; }
+    if (!EMAIL_RE.test(you.email)) { msg.textContent = t('badEmail'); $('u-email').focus(); return; }
+    if (y.kind === 'edit') {
+      path = 'masjidEdits/'; row = { masjid: y.m.key, submitter: you, createdAt: SV };
+      if (Object.keys(y.changes).length) row.changes = y.changes;
+      if (Object.keys(y.cleared).length) row.cleared = y.cleared;
+      if (note) row.note = note;
+    } else { path = 'requests/'; row = { type: 'removeMasjid', masjid: y.m.key, reason: y.reason, submitter: you, createdAt: SV }; }
+    btn.disabled = true; btn.textContent = t('sending');
+    sendCounted(function (tries) { var b = {}; b[path + id] = row; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); }).then(function () {
+      uSent = true;
+      $('uPaneY').hidden = true; $('uPaneDone').hidden = false; $('uSave').hidden = true;
+      $('uDoneT').textContent = t(y.kind === 'edit' ? 'editDone' : 'removeSent');
+      if (y.kind === 'remove') { $('u-reason').value = ''; $('uRemove').open = false; }
+      setLbl($('updCancel'), 'close'); $('updCancel').focus();
+    }, function (err) { msg.textContent = errText(err); }).then(function () { btn.disabled = false; btn.textContent = t('send'); });
+  }
 
   $('updForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (uSent) return;
+    if (uYou) { uSendYou(); return; }
     $('uMsg').textContent = '';
     var m = findMasjid(updKey);
     if (!m) return;
@@ -4827,6 +4902,16 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     Object.keys(spRows).forEach(function (k) { special[k] = spRows[k]; });
     var timesChanged = stable(prayers) !== stable(oldNz.prayers || {}), spChanged = stable(special) !== stable(oldNz.special || {}), patch = updPatch(m);
     var confirmOnly = !timesChanged && !spChanged && !Object.keys(patch).length;   /* kuch nahi badla: "aaj bhi yahi waqt hain" */
+    if (!isUnlocked(m.key) && !$('u-pin').value.trim()) {   /* PIN nahi: jo badla woh admin ke paas (pehle bhejne wale ki jaankari) */
+      if (confirmOnly) { $('uMsg').textContent = t('editNothing'); return; }
+      var ch = {}, cl = {};
+      Object.keys(patch).forEach(function (k) { if (patch[k] === null) cl[k] = true; else ch[k] = patch[k]; });
+      if (timesChanged) { if (Object.keys(prayers).length) ch.prayers = prayers; else cl.prayers = true; }
+      if (spChanged) { if (Object.keys(special).length) ch.special = special; else cl.special = true; }
+      uYou = { kind: 'edit', m: m, changes: ch, cleared: cl };
+      youMode(true);
+      return;
+    }
     var nzRow = null;
     if (timesChanged || spChanged || confirmOnly) {
       nzRow = { confirmedAt: timesChanged || confirmOnly ? SV : num(oldNz.confirmedAt, 0), createdAt: oldNz.createdAt, updatedAt: SV };
@@ -4863,6 +4948,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uMsg').textContent = '';
     if (!m) return;
     if (!reason) { $('uMsg').textContent = t('needReason'); $('u-reason').focus(); return; }
+    if (!isUnlocked(m.key) && !$('u-pin').value.trim()) { uYou = { kind: 'remove', m: m, reason: reason }; youMode(true); return; }   /* PIN nahi: bhejne wale ki jaankari ke saath */
     btn.disabled = true;
     withPin(m.key, $('u-pin').value.trim(), function () {
       return dbWrite('PUT', '/requests/' + newId(), { type: 'removeMasjid', masjid: m.key, reason: reason, createdAt: SV });

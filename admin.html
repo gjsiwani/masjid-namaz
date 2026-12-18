@@ -342,9 +342,14 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   function save(body) { return db('PATCH', '/', body); }   /* one save, all paths together (or none) */
 
   var D = { cities: {}, masjid: {}, namaz: {}, programs: {}, pm: {}, pp: {}, me: {}, pe: {}, rq: {}, idx: {} };
+  var editsOff = false;   /* the database refused the lists of changes sent without a PIN (its new rules are not published yet) */
   function load() {
     var cols = [['cities', '/cities'], ['masjid', '/masjid'], ['namaz', '/namaz'], ['programs', '/programs'], ['pm', '/pendingMasjid'], ['pp', '/pendingPrograms'], ['me', '/masjidEdits'], ['pe', '/programEdits'], ['rq', '/requests'], ['idx', '/masjidIndex']];
-    return Promise.all(cols.map(function (c) { return db('GET', c[1]); })).then(function (res) {
+    editsOff = false;
+    return Promise.all(cols.map(function (c) {
+      var r = db('GET', c[1]);   /* changes sent without a PIN: until the database rules that allow them are published they cannot be read; the rest still loads */
+      return c[0] === 'me' || c[0] === 'pe' ? r.catch(function (e) { if (e && e.denied) { editsOff = true; return {}; } throw e; }) : r;
+    })).then(function (res) {
       cols.forEach(function (c, i) { D[c[0]] = res[i] || {}; });
     });
   }
@@ -687,7 +692,8 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       .sort(function (a, b) { return (D[a[0]][a[1]].createdAt || 0) - (D[b[0]][b[1]].createdAt || 0); });
     $('n-e').textContent = all.length;
     $('tp-e').innerHTML = all.length ? '<div class="list">' + all.map(function (x) { return editItem(x[0], x[1]); }).join('') + '</div>'
-      : '<p class="empty">Nothing waiting. Changes sent from the app without a PIN (Edit on a masjid or programme card) show up here.</p>';
+      : (editsOff ? '<p class="warn">Changes sent without a PIN cannot be read yet: publish the new database rules (database.rules.json) in the Firebase console, then press Refresh.</p>'
+        : '<p class="empty">Nothing waiting. Changes sent from the app without a PIN (Edit on a masjid or programme card) show up here.</p>');
   }
   function approveE(kind, id, btn) {
     var e = D[kind][id], ch = e.changes || {}, cl = e.cleared || {}, body = {}, me = kind === 'me', key = me ? e.masjid : e.program;

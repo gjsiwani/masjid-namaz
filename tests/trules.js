@@ -1,5 +1,5 @@
 // Database rules (database.rules.json) on Firebase's local emulator: who can read and write what,
-// the PIN check (5 tries a day per phone), new masjids / programmes waiting for approval, and the data checks.
+// the PIN check (5 tries a day per phone), new masjids / programmes and changes without a PIN waiting for approval, and the data checks.
 // Run from the repository root: npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/trules.js"
 const crypto = require('crypto');
 const { EMU } = require('./emu');
@@ -152,6 +152,42 @@ async function expect(name, want, method, path, body, who) {
   await expect('submission 5', true, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(5) }, d3);
   await expect('submission 6 in the same 24 hours', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(6) }, d3);
   await expect('nobody but admins can read what was sent', false, 'GET', '/pendingPrograms/' + NP, undefined, d3);
+
+  // ---- 4b. Changes without a PIN (Edit on a masjid or programme card): only what changed, waiting for an admin; counted like new ones ----
+  const d5 = await EMU.signUp(), E1 = uuid(), E2 = uuid(), who = { name: 'Ahmed', phone: '9876543210', email: 'ahmed@example.com' };
+  const me = extra => Object.assign({ masjid: A, changes: { imam: 'Maulana Yusuf', prayers: { fajr: { jamaats: { j1: '06:25' } } } }, cleared: { landmark: true }, submitter: who, note: 'From Monday', createdAt: NOW }, extra || {});
+  const pe = extra => Object.assign({ program: PA, changes: { title: 'Jalsa-e-Seerat', status: 'postponed' }, cleared: { note: true, timeText: true }, submitter: who, createdAt: NOW }, extra || {});
+  await expect('a change to a masjid without counting the phone', false, 'PATCH', '/', { ['masjidEdits/' + E1]: me() }, d5);
+  await expect('a change to a masjid (counted)', true, 'PATCH', '/', { ['masjidEdits/' + E1]: me(), ['submitTries/' + d5.uid]: tries(1) }, d5);
+  const s5 = JSON.parse((await EMU.req('GET', '/submitTries/' + d5.uid, undefined, d5)).text).since, tries5 = n => ({ count: n, since: s5, last: NOW });
+  await expect('changing a change already sent', false, 'PATCH', '/', { ['masjidEdits/' + E1]: me({ note: 'x' }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change with nothing in it', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ changes: null, cleared: null }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change to a masjid that is not listed', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ masjid: uuid() }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change to something the form does not have (status)', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ changes: { status: 'deleted' } }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change that empties the masjid\'s name', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ cleared: { name: true } }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change with a time that is not a time', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ changes: { prayers: { fajr: { jamaats: { j1: '6:25' } } } } }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change without the sender\'s email', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ submitter: { name: 'A', phone: '9876543210' } }), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change to a programme (counted)', true, 'PATCH', '/', { ['programEdits/' + E2]: pe(), ['submitTries/' + d5.uid]: tries5(2) }, d5);
+  await expect('a change that moves a programme from its masjid to a hall', true, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { venue: { name: 'Hall', area: 'Chowk' } }, cleared: { masjid: true } }), ['submitTries/' + d5.uid]: tries5(3) }, d5);
+  await expect('a change to a programme that is not listed', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ program: uuid() }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('a change to a programme\'s poster', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { posters: { p1: { path: 'posters/b.jpg' } } } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('a change that deletes a programme', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { status: 'deleted' } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('a change to a city that is not listed', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { city: uuid() } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('asking to remove a masjid without its PIN, with the sender\'s details (counted)', true, 'PATCH', '/', { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'Closed for good', submitter: who, createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('...without the PIN and without the sender\'s details', false, 'PATCH', '/', { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'x', createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(5) }, d5);
+  await expect('...without the PIN, not counted', false, 'PUT', '/requests/' + uuid(), { type: 'removeMasjid', masjid: B, reason: 'x', submitter: who, createdAt: NOW }, d5);
+  await expect('the 6th thing sent by a phone in 24 hours (a change)', true, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(5) }, d5);
+  await expect('...and the 7th', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(6) }, d5);
+  for (const c of ['/masjidEdits', '/programEdits']) {
+    await expect('nobody but admins can read ' + c, false, 'GET', c, undefined, d5);
+    await expect('an admin reads ' + c, true, 'GET', c, undefined, admin);
+  }
+  await expect('an admin applies a masjid change in one save', true, 'PATCH', '/', {
+    ['masjid/' + A + '/imam']: 'Maulana Yusuf', ['masjid/' + A + '/landmark']: null, ['masjid/' + A + '/updatedAt']: NOW,
+    ['namaz/' + A + '/prayers']: me().changes.prayers, ['namaz/' + A + '/confirmedAt']: NOW, ['namaz/' + A + '/updatedAt']: NOW, ['masjidEdits/' + E1]: null }, admin);
+  await expect('an admin applies a programme change in one save', true, 'PATCH', '/', {
+    ['programs/' + PA + '/title']: 'Jalsa-e-Seerat', ['programs/' + PA + '/status']: 'postponed', ['programs/' + PA + '/note']: null, ['programs/' + PA + '/updatedAt']: NOW, ['programEdits/' + E2]: null }, admin);
+  await expect('a phone cannot apply a change itself', false, 'PATCH', '/masjid/' + A, { imam: 'X', updatedAt: NOW }, d5);
 
   // ---- 5. Admins ----
   const pinHash = sha(N1 + ':482913');

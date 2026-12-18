@@ -1013,10 +1013,542 @@
         }
       }
     },
+    "masjidEdits": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "(auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('submitTries').child(auth.uid).child('last').val() === now) || auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "$id.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['masjid', 'submitter', 'createdAt']) && (newData.hasChild('changes') || newData.hasChild('cleared')) && newData.child('createdAt').val() === now && root.child('masjid').child(newData.child('masjid').val()).exists()",
+        "masjid": {
+          ".validate": "newData.isString()"
+        },
+        "changes": {
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "area": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+          },
+          "address": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+          },
+          "landmark": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+          },
+          "location": {
+            ".validate": "newData.hasChildren(['lat', 'lng'])",
+            "lat": {
+              ".validate": "newData.isNumber() && newData.val() >= 6 && newData.val() <= 38"
+            },
+            "lng": {
+              ".validate": "newData.isNumber() && newData.val() >= 68 && newData.val() <= 98"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "hours": {
+            "open": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "close": {
+              ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "imam": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "contacts": {
+            "$k": {
+              ".validate": "$k.matches(/^c[0-9]{1,2}$/) && (newData.hasChild('name') || newData.hasChild('phone'))",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+              },
+              "role": {
+                ".validate": "newData.isString() && (newData.val() === 'imam' || newData.val() === 'muezzin' || newData.val() === 'trustee' || newData.val() === 'other')"
+              },
+              "phone": {
+                ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
+          "facilities": {
+            "women": {
+              ".validate": "newData.isBoolean()"
+            },
+            "wudu": {
+              ".validate": "newData.isBoolean()"
+            },
+            "washroom": {
+              ".validate": "newData.isBoolean()"
+            },
+            "parking": {
+              ".validate": "newData.isBoolean()"
+            },
+            "wheelchair": {
+              ".validate": "newData.isBoolean()"
+            },
+            "ac": {
+              ".validate": "newData.isBoolean()"
+            },
+            "janazah": {
+              ".validate": "newData.isBoolean()"
+            },
+            "madrasa": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "names": {
+            "ur": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "gu": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "hi": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "prayers": {
+            "fajr": {
+              "azan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "jamaats": {
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "bayan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "khutbah": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "zuhr": {
+              "azan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "jamaats": {
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "bayan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "khutbah": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "asr": {
+              "azan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "jamaats": {
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "bayan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "khutbah": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "maghrib": {
+              "azanAfterStart": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 60"
+              },
+              "jamaatAfterStart": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 60"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "isha": {
+              "azan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "jamaats": {
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "bayan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "khutbah": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "jumuah": {
+              "azan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "jamaats": {
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-9]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "bayan": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "khutbah": {
+                ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+              },
+              "place": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "special": {
+            "$s": {
+              ".validate": "$s.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['type', 'date', 'jamaats']) && (!newData.hasChild('until') || newData.child('until').val() > newData.child('date').val()) && (newData.child('type').val() !== 'other' || newData.hasChild('title'))",
+              "type": {
+                ".validate": "newData.isString() && (newData.val() === 'taraweeh' || newData.val() === 'eidUlFitr' || newData.val() === 'eidUlAdha' || newData.val() === 'nafil' || newData.val() === 'other')"
+              },
+              "title": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+              },
+              "date": {
+                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+              },
+              "until": {
+                ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+              },
+              "jamaats": {
+                ".validate": "newData.hasChild('j1')",
+                "$j": {
+                  ".validate": "$j.matches(/^j[1-2]$/) && newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+                }
+              },
+              "note": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "cleared": {
+          "address": {
+            ".validate": "newData.val() === true"
+          },
+          "landmark": {
+            ".validate": "newData.val() === true"
+          },
+          "hours": {
+            ".validate": "newData.val() === true"
+          },
+          "imam": {
+            ".validate": "newData.val() === true"
+          },
+          "contacts": {
+            ".validate": "newData.val() === true"
+          },
+          "facilities": {
+            ".validate": "newData.val() === true"
+          },
+          "names": {
+            ".validate": "newData.val() === true"
+          },
+          "prayers": {
+            ".validate": "newData.val() === true"
+          },
+          "special": {
+            ".validate": "newData.val() === true"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "submitter": {
+          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^[^@ ]+@[^@ ]+[.][^@ ]+$/)"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "note": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "programEdits": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$id": {
+        ".write": "(auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('submitTries').child(auth.uid).child('last').val() === now) || auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "$id.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['program', 'submitter', 'createdAt']) && (newData.hasChild('changes') || newData.hasChild('cleared')) && newData.child('createdAt').val() === now && root.child('programs').child(newData.child('program').val()).exists()",
+        "program": {
+          ".validate": "newData.isString()"
+        },
+        "changes": {
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+          },
+          "type": {
+            ".validate": "newData.isString() && (newData.val() === 'jalsa' || newData.val() === 'urs' || newData.val() === 'ijtima' || newData.val() === 'mehfil' || newData.val() === 'naat' || newData.val() === 'milad' || newData.val() === 'zikr' || newData.val() === 'bayan' || newData.val() === 'dars' || newData.val() === 'other')"
+          },
+          "date": {
+            ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+          },
+          "endDate": {
+            ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+          },
+          "startTime": {
+            ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+          },
+          "endTime": {
+            ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/)"
+          },
+          "afterPrayer": {
+            ".validate": "newData.isString() && (newData.val() === 'fajr' || newData.val() === 'zuhr' || newData.val() === 'asr' || newData.val() === 'maghrib' || newData.val() === 'isha' || newData.val() === 'jumuah')"
+          },
+          "timeText": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+          },
+          "repeat": {
+            ".validate": "newData.hasChildren(['everyDays'])",
+            "everyDays": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 366"
+            },
+            "until": {
+              ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 1000"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5000"
+          },
+          "speakers": {
+            "$k": {
+              ".validate": "$k.matches(/^s[0-9]{1,2}$/) && newData.hasChildren(['name'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+              },
+              "from": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
+          "organiser": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+          },
+          "audience": {
+            ".validate": "newData.isString() && (newData.val() === 'everyone' || newData.val() === 'men' || newData.val() === 'women' || newData.val() === 'children')"
+          },
+          "contact": {
+            ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
+          },
+          "city": {
+            ".validate": "newData.isString() && root.child('cities').child(newData.val()).exists()"
+          },
+          "masjid": {
+            ".validate": "newData.isString() && root.child('masjid').child(newData.val()).exists()"
+          },
+          "venue": {
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+            },
+            "area": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 150"
+            },
+            "mapUrl": {
+              ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500"
+            },
+            "location": {
+              ".validate": "newData.hasChildren(['lat', 'lng'])",
+              "lat": {
+                ".validate": "newData.isNumber() && newData.val() >= 6 && newData.val() <= 38"
+              },
+              "lng": {
+                ".validate": "newData.isNumber() && newData.val() >= 68 && newData.val() <= 98"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          },
+          "status": {
+            ".validate": "newData.isString() && (newData.val() === 'scheduled' || newData.val() === 'cancelled' || newData.val() === 'postponed')"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "cleared": {
+          "type": {
+            ".validate": "newData.val() === true"
+          },
+          "masjid": {
+            ".validate": "newData.val() === true"
+          },
+          "venue": {
+            ".validate": "newData.val() === true"
+          },
+          "endDate": {
+            ".validate": "newData.val() === true"
+          },
+          "startTime": {
+            ".validate": "newData.val() === true"
+          },
+          "endTime": {
+            ".validate": "newData.val() === true"
+          },
+          "afterPrayer": {
+            ".validate": "newData.val() === true"
+          },
+          "timeText": {
+            ".validate": "newData.val() === true"
+          },
+          "repeat": {
+            ".validate": "newData.val() === true"
+          },
+          "note": {
+            ".validate": "newData.val() === true"
+          },
+          "message": {
+            ".validate": "newData.val() === true"
+          },
+          "speakers": {
+            ".validate": "newData.val() === true"
+          },
+          "organiser": {
+            ".validate": "newData.val() === true"
+          },
+          "audience": {
+            ".validate": "newData.val() === true"
+          },
+          "contact": {
+            ".validate": "newData.val() === true"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "submitter": {
+          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^[^@ ]+@[^@ ]+[.][^@ ]+$/)"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
+        "note": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
     "requests": {
       ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
       "$id": {
-        ".write": "(auth != null && !data.exists() && newData.exists() && newData.child('masjid').isString() && (auth != null && root.child('pins').child(newData.child('masjid').val()).isString() && root.child('pinTries').child(newData.child('masjid').val()).child(auth.uid).child('guess').val() === root.child('pins').child(newData.child('masjid').val()).val())) || auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".write": "(auth != null && !data.exists() && newData.exists() && newData.child('masjid').isString() && (auth != null && root.child('pins').child(newData.child('masjid').val()).isString() && root.child('pinTries').child(newData.child('masjid').val()).child(auth.uid).child('guess').val() === root.child('pins').child(newData.child('masjid').val()).val())) || ((auth != null && !data.exists() && newData.exists() && newData.parent().parent().child('submitTries').child(auth.uid).child('last').val() === now) && newData.hasChild('submitter')) || auth != null && root.child('admins').child(auth.uid).val() === true",
         ".validate": "$id.matches(/^[A-Za-z0-9-]{8,40}$/) && newData.hasChildren(['type', 'masjid', 'reason', 'createdAt']) && newData.child('createdAt').val() === now",
         "type": {
           ".validate": "newData.isString() && (newData.val() === 'removeMasjid')"
@@ -1026,6 +1558,21 @@
         },
         "reason": {
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+        },
+        "submitter": {
+          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "phone": {
+            ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^[^@ ]+@[^@ ]+[.][^@ ]+$/)"
+          },
+          "$other": {
+            ".validate": "false"
+          }
         },
         "createdAt": {
           ".validate": "newData.isNumber()"

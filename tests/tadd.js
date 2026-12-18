@@ -1,6 +1,7 @@
 // "Add a masjid" and "Add a programme" (needs the Firebase emulator, see emu.js): the steps and their checks, the duplicate
 // check (already listed, or already sent and waiting), what is sent (only admins can read it), the daily limit per phone,
-// and a programme at a masjid published at once with that masjid's PIN.
+// a programme at a masjid published at once with that masjid's PIN, and Edit on a programme card (the PIN saves at once,
+// without it the change goes to the admin).
 const { chromium } = require('playwright');
 const { serve, ready, data, setTime, ILAHI, TEST_PIN, pinHash } = require('./helpers');
 const { EMU } = require('./emu');
@@ -123,9 +124,38 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.click('#pBack'); await pg.waitForTimeout(800);
   chk('closing goes to the new programme on the Programs page', await pg.locator('#pvList .pc', { hasText: 'Dars-e-Quran' }).count() === 1);
 
+  // ---- Edit a programme (Edit on its card): the same form, filled in; the PIN saves at once (only what changed), without it the admin checks ----
+  const liveId = Object.entries(await EMU.owner('GET', '/programs')).find(([, p]) => p.title === 'Dars-e-Quran')[0];
+  await pg.locator('#pvList .pc', { hasText: 'Dars-e-Quran' }).locator('[data-pedit]').click(); await pg.waitForTimeout(300);
+  chk('Edit opens "Edit programme" filled in (name, date) with "Is it still on?"', (await msg('#paTitle')) === 'Edit programme' && (await pg.inputValue('#p-title')) === 'Dars-e-Quran' &&
+    (await pg.inputValue('#p-date')) === ymd(2) && await pg.isVisible('#pStatusBox') && (await pg.getAttribute('#pStatus [aria-pressed="true"]', 'data-pstatus')) === 'scheduled');
+  await next('p'); await next('p'); await next('p'); await next('p');
+  await pg.click('#pViaPin'); await pg.fill('#p-pin', TEST_PIN);
+  chk('with the PIN the button says Save', (await msg('#pNext')) === 'Save', await msg('#pNext'));
+  await next('p', 800);
+  chk('nothing changed: nothing is sent', (await msg('#pMsg')) === 'Nothing has been changed yet.' && (await EMU.owner('GET', '/programs/' + liveId)).title === 'Dars-e-Quran', await msg('#pMsg'));
+  for (let i = 0; i < 4; i++) await pg.click('#pBack');
+  await pg.fill('#p-title', 'Dars-e-Quran (new time)'); await pg.click('#pStatus [data-pstatus="postponed"]');
+  await next('p'); await next('p'); await next('p'); await next('p'); await next('p', 2500);
+  const edited = await EMU.owner('GET', '/programs/' + liveId);
+  chk('with the PIN: saved at once, only the name and "postponed" (and the time it changed); the rest as it was',
+    /has been updated/.test(await msg('#pDoneT')) && edited.title === 'Dars-e-Quran (new time)' && edited.status === 'postponed' && edited.date === ymd(2) && edited.masjid === ILAHI &&
+    edited.createdAt === live.createdAt && edited.updatedAt > live.updatedAt && !(await EMU.owner('GET', '/programEdits')), { done: await msg('#pDoneT'), edited });
+  await pg.click('#pBack'); await pg.waitForTimeout(800);
+  chk('closing shows the programme, marked postponed', await pg.locator('#pvList .pc.st-postponed', { hasText: 'Dars-e-Quran (new time)' }).count() === 1);
+  await pg.locator('#pvList .pc', { hasText: 'Dars-e-Quran (new time)' }).locator('[data-pedit]').click(); await pg.waitForTimeout(300);
+  await pg.fill('#p-title', 'Dars-e-Quran by a visitor'); await next('p'); await next('p'); await next('p'); await next('p');
+  chk('without the PIN (the default): "Send to admin"', (await pg.getAttribute('#pViaAdmin', 'aria-pressed')) === 'true' && (await msg('#pNext')) === 'Send');
+  await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
+  const pe = Object.values(await EMU.owner('GET', '/programEdits') || {})[0] || {};
+  chk('without the PIN: sent to the admin (only the new name, and who sent it); the programme itself is unchanged',
+    /Your changes have been sent/.test(await msg('#pDoneT')) && pe.program === liveId && JSON.stringify(pe.changes) === JSON.stringify({ title: 'Dars-e-Quran by a visitor' }) && !pe.cleared &&
+    pe.submitter.name === 'Bilal' && (await EMU.owner('GET', '/programs/' + liveId)).title === 'Dars-e-Quran (new time)', pe);
+  await pg.click('#pBack'); await pg.waitForTimeout(300);
+
   // ---- the daily limit: 5 things sent per phone in 24 hours ----
   const tries = Object.values(await EMU.owner('GET', '/submitTries') || {})[0];
-  chk('the phone\'s count for today went up with each thing sent to the admin (3)', tries && tries.count === 3, tries);
+  chk('the phone\'s count for today went up with each thing sent to the admin (3 new ones and 1 change)', tries && tries.count === 4, tries);
   await EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: 5 });
   await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
   await pg.fill('#p-title', 'One too many'); await next('p'); await pg.click('#pAtV'); await pg.fill('#p-vname', 'Hall'); await next('p');

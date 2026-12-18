@@ -116,14 +116,14 @@ FIXED.programs = {
   }
   chk('real programme links open their programme in the right city', allOpen, bad1);
 
-  // 8. layout: Share and Update sit side by side on a normal phone (on a 320 px phone they may wrap), nothing overflows (320 px and 400 px)
+  // 8. layout: Share sits next to Edit in the card's one row of buttons, even on a 320 px phone; nothing overflows (320 px and 400 px)
   for (const w of [320, 400]) {
     pg = await run({ w, city: 'Nanded' });
     const r = await pg.evaluate(() => {
       const c = document.querySelector('.card'), s = c.querySelector('.btn.mshare').getBoundingClientRect(), u = c.querySelector('.btn.tedit'), ur = u && u.getBoundingClientRect(), cr = c.getBoundingClientRect();
-      return { u: !!u, over: document.documentElement.scrollWidth > innerWidth, sIn: s.left >= cr.left - 1 && s.right <= cr.right + 1 && s.width > 60, sameRow: !ur || innerWidth < 400 || Math.abs(ur.top - s.top) < 4, uIn: !ur || (ur.left >= cr.left - 1 && ur.right <= cr.right + 1) };
+      return { u: !!u, over: document.documentElement.scrollWidth > innerWidth, sIn: s.left >= cr.left - 1 && s.right <= cr.right + 1 && s.width >= 44 && s.height >= 44, sameRow: !!ur && Math.abs(ur.top - s.top) < 2, uIn: !!ur && ur.left >= cr.left - 1 && ur.right <= cr.right + 1 };
     });
-    chk(`card buttons fit at ${w}px, with the Update button`, !r.over && r.sIn && r.sameRow && r.uIn && r.u, r);
+    chk(`card buttons fit at ${w}px: Share next to Edit in one row, big enough to tap`, !r.over && r.sIn && r.sameRow && r.uIn && r.u, r);
   }
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();

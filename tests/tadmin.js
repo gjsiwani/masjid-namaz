@@ -1,7 +1,7 @@
 // The admin page at /admin (needs the Firebase emulator, see emu.js). Admins sign in with Google (a pretend Google account from
 // the emulator; Firebase's sign-in library is a stand-in, see firebaseAuthMock), and an account is an admin only when its ID is
 // under /admins (set in the Firebase console). It approves or rejects new masjids (a new PIN is made and shown once; a new city is made when
-// asked for), new programmes and removal requests, makes a new PIN for a masjid, and brings a removed masjid back.
+// asked for), new programmes, changes sent without a PIN and removal requests, makes a new PIN for a masjid, and brings a removed masjid back.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
 const { serve, ready, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash } = require('./helpers');
@@ -13,6 +13,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const A = '11111111-aaaa-4aaa-8aaa-111111111111', B = '22222222-bbbb-4bbb-8bbb-222222222222', C = '66666666-ffff-4fff-8fff-666666666666';
   const P = '33333333-cccc-4ccc-8ccc-333333333333', Q = '44444444-dddd-4ddd-8ddd-444444444444', R = '55555555-eeee-4eee-8eee-555555555555';
   const E = '77777777-aaaa-4aaa-8aaa-777777777777';   // sent with only its name, area and city (no map pin, no times)
+  const ME = '88888888-aaaa-4aaa-8aaa-888888888888', PE = '99999999-bbbb-4bbb-8bbb-999999999999';   // changes sent without a PIN
+  const PROG = Object.keys(D.programs).find(k => D.programs[k].masjid === ILAHI), PROG_TITLE = D.programs[PROG].title;
   const now = Date.now(), who = { name: 'Ahmed', phone: '98765 43210', email: 'ahmed@example.com' };
   const times = { fajr: { jamaats: { j1: '06:15' } }, zuhr: { jamaats: { j1: '13:30' } }, asr: { azan: '16:20', jamaats: { j1: '16:45' } }, isha: { jamaats: { j1: '20:00', j2: '21:00' } }, jumuah: { jamaats: { j1: '13:30' }, khutbah: '13:15' } };
   await EMU.reset();
@@ -29,7 +31,9 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
       [P]: { program: { title: 'Mehfil-e-Naat', type: 'naat', city: NANDED, date: ymd(3), afterPrayer: 'isha', startTime: '21:00', venue: { name: 'Community Hall', area: 'Station Road' }, message: 'Line one\n*Bold line*' }, submitter: who, createdAt: now - 600e3 },
       [Q]: { program: { title: 'Spam programme', city: NANDED, date: ymd(2), masjid: ILAHI }, submitter: who, createdAt: now - 500e3 }
     },
-    requests: { [R]: { type: 'removeMasjid', masjid: MUMBRA_M, reason: 'This masjid has moved to a new building.', createdAt: now - 100e3 } }
+    requests: { [R]: { type: 'removeMasjid', masjid: MUMBRA_M, reason: 'This masjid has moved to a new building.', submitter: who, createdAt: now - 100e3 } },
+    masjidEdits: { [ME]: { masjid: ILAHI, changes: { imam: 'Maulana Yusuf', prayers: Object.assign({}, D.namaz[ILAHI].prayers, { fajr: { jamaats: { j1: '06:25' } } }) }, submitter: who, note: 'Fajr changes from Monday', createdAt: now - 300e3 } },
+    programEdits: { [PE]: { program: PROG, changes: { title: 'Changed by a stranger', status: 'cancelled' }, submitter: who, createdAt: now - 200e3 } }
   }));
   const srv = await serve(8819); const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 420, height: 900 } });
@@ -118,12 +122,29 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
 
   // 4. a removal request: the masjid is hidden (not deleted), and can be brought back
   await pg.click('#tab-r');
-  chk('the request shows the masjid and the reason', /Taiba Masjid/.test(await pg.textContent('#tp-r')) && /new building/.test(await pg.textContent('#tp-r')));
+  chk('the request shows the masjid, the reason, and who sent it without the PIN', /Taiba Masjid/.test(await pg.textContent('#tp-r')) && /new building/.test(await pg.textContent('#tp-r')) &&
+    /Ahmed/.test(await pg.textContent('#tp-r')) && /sent without its PIN/.test(await pg.textContent('#tp-r')));
   await pg.locator(`[data-rq="${R}"] [data-act="approveR"]`).click(); await yes(); await pg.waitForTimeout(700);
   chk('approved: the masjid is marked removed (hidden in the app), the request is closed', (await EMU.owner('GET', '/masjid/' + MUMBRA_M)).status === 'deleted' && !(await EMU.owner('GET', '/requests')));
   await pg.click('#tab-a'); await pg.selectOption('#aCity', CITY.Mumbra);
   await pg.locator(`[data-m="${MUMBRA_M}"] [data-act="restore"]`).click(); await yes(); await pg.waitForTimeout(700);
   chk('"Bring back" puts it back in the app', (await EMU.owner('GET', '/masjid/' + MUMBRA_M)).status === 'active');
+
+  // 4b. changes sent without a PIN: what the app shows now and what was sent; approving one changes the app, rejecting one leaves it
+  await pg.click('#tab-e');
+  const ed = await pg.evaluate(() => [...document.querySelectorAll('#tp-e .item')].map(c => ({ h: c.querySelector('h2').textContent,
+    rows: [...c.querySelectorAll('.diff tbody tr')].map(r => [...r.cells].map(x => x.textContent.trim()).join(' | ')), by: /ahmed@example\.com/.test(c.textContent), note: /Fajr changes from Monday/.test(c.textContent) })));
+  chk('Changes (2): the masjid change shows its imam and Fajr time now and as sent, the programme change its name and "Is it on?", each with who sent it',
+    await pg.textContent('#n-e') === '2' && ed.length === 2 && ed[0].h === 'Masjid-E-Ilahi' && ed[0].rows.includes('Imam | empty | Maulana Yusuf') && ed[0].rows.includes('Fajr jamat | 6:20 AM | 6:25 AM') &&
+    ed[0].rows.length === 2 && ed[0].by && ed[0].note && ed[1].h === PROG_TITLE && ed[1].rows.includes('Name | ' + PROG_TITLE + ' | Changed by a stranger') && ed[1].rows.includes('Is it on? | Yes, as planned | Cancelled') && ed[1].by, ed);
+  await pg.locator(`[data-me="${ME}"] [data-act="approveE"]`).click(); await yes(); await pg.waitForTimeout(700);
+  const mI = await EMU.owner('GET', '/masjid/' + ILAHI), nI = await EMU.owner('GET', '/namaz/' + ILAHI);
+  chk('approved: the masjid has the new imam and Fajr time (times confirmed now), and the change is no longer waiting',
+    mI.imam === 'Maulana Yusuf' && nI.prayers.fajr.jamaats.j1 === '06:25' && nI.prayers.isha.jamaats.j1 === D.namaz[ILAHI].prayers.isha.jamaats.j1 && nI.confirmedAt > now - 60e3 && !(await EMU.owner('GET', '/masjidEdits')), { mI, nI });
+  await pg.locator(`[data-pe="${PE}"] [data-act="rejectE"]`).click(); await yes(); await pg.waitForTimeout(700);
+  const pI = await EMU.owner('GET', '/programs/' + PROG);
+  chk('rejected: the programme stays as it was and the change is deleted', pI.title === PROG_TITLE && pI.status !== 'cancelled' && !(await EMU.owner('GET', '/programEdits')) && await pg.textContent('#n-e') === '0', pI);
+  await pg.click('#tab-a');
 
   // 5. a new PIN for a masjid: the old one stops working
   await pg.selectOption('#aCity', NANDED); await pg.fill('#aQ', 'ilahi');

@@ -61,7 +61,8 @@ main { padding: 20px 0 48px; }
 .uid code { padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1px solid var(--line); font-size: 1rem; word-break: break-all; }
 
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 16px; background: rgba(0, 0, 0, .25); }
-@media (min-width: 720px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tabs .tab:last-child { grid-column: 1 / -1; }   /* five tabs on a phone: the last one takes the whole row */
+@media (min-width: 720px) { .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tabs .tab:last-child { grid-column: auto; } }
 .tab { min-height: 46px; padding: 4px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font-weight: 700; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--accent-grad); color: var(--on-accent); }
 .tab .n { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: .85rem; }
@@ -90,6 +91,11 @@ main { padding: 20px 0 48px; }
 .times td:first-child { font-weight: 700; }
 .nw { white-space: nowrap; }
 .scroll { overflow-x: auto; }
+.diff { table-layout: fixed; width: 100%; }   /* each column keeps its share; a long link wraps inside its own column */
+.diff th:first-child { width: 28%; }
+.diff td { vertical-align: top; }
+.diff td:last-child { font-weight: 700; }   /* what was sent */
+.diff .none { color: var(--text-3); font-weight: 400; font-style: italic; }
 .note { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--well); white-space: pre-wrap; overflow-wrap: anywhere; }
 .rc-note { margin: 28px 0 0; text-align: center; color: var(--text-2); font-size: .85rem; }   /* reCAPTCHA (App Check) notice */
 .grecaptcha-badge { visibility: hidden; }   /* the floating reCAPTCHA badge: the notice above takes its place */
@@ -162,11 +168,13 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     <div class="tabs" role="tablist" aria-label="Admin sections">
       <button type="button" class="tab" role="tab" id="tab-m" aria-controls="tp-m" aria-selected="true">New masjids<span class="n" id="n-m">0</span></button>
       <button type="button" class="tab" role="tab" id="tab-p" aria-controls="tp-p" aria-selected="false" tabindex="-1">New programmes<span class="n" id="n-p">0</span></button>
+      <button type="button" class="tab" role="tab" id="tab-e" aria-controls="tp-e" aria-selected="false" tabindex="-1">Changes<span class="n" id="n-e">0</span></button>
       <button type="button" class="tab" role="tab" id="tab-r" aria-controls="tp-r" aria-selected="false" tabindex="-1">Removal requests<span class="n" id="n-r">0</span></button>
       <button type="button" class="tab" role="tab" id="tab-a" aria-controls="tp-a" aria-selected="false" tabindex="-1">All masjids</button>
     </div>
     <div role="tabpanel" id="tp-m" aria-labelledby="tab-m"></div>
     <div role="tabpanel" id="tp-p" aria-labelledby="tab-p" hidden></div>
+    <div role="tabpanel" id="tp-e" aria-labelledby="tab-e" hidden></div>
     <div role="tabpanel" id="tp-r" aria-labelledby="tab-r" hidden></div>
     <div role="tabpanel" id="tp-a" aria-labelledby="tab-a" hidden>
       <div class="filters">
@@ -333,10 +341,15 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   }
   function save(body) { return db('PATCH', '/', body); }   /* one save, all paths together (or none) */
 
-  var D = { cities: {}, masjid: {}, namaz: {}, programs: {}, pm: {}, pp: {}, rq: {}, idx: {} };
+  var D = { cities: {}, masjid: {}, namaz: {}, programs: {}, pm: {}, pp: {}, me: {}, pe: {}, rq: {}, idx: {} };
+  var editsOff = false;   /* the database refused the lists of changes sent without a PIN (its new rules are not published yet) */
   function load() {
-    var cols = [['cities', '/cities'], ['masjid', '/masjid'], ['namaz', '/namaz'], ['programs', '/programs'], ['pm', '/pendingMasjid'], ['pp', '/pendingPrograms'], ['rq', '/requests'], ['idx', '/masjidIndex']];
-    return Promise.all(cols.map(function (c) { return db('GET', c[1]); })).then(function (res) {
+    var cols = [['cities', '/cities'], ['masjid', '/masjid'], ['namaz', '/namaz'], ['programs', '/programs'], ['pm', '/pendingMasjid'], ['pp', '/pendingPrograms'], ['me', '/masjidEdits'], ['pe', '/programEdits'], ['rq', '/requests'], ['idx', '/masjidIndex']];
+    editsOff = false;
+    return Promise.all(cols.map(function (c) {
+      var r = db('GET', c[1]);   /* changes sent without a PIN: until the database rules that allow them are published they cannot be read; the rest still loads */
+      return c[0] === 'me' || c[0] === 'pe' ? r.catch(function (e) { if (e && e.denied) { editsOff = true; return {}; } throw e; }) : r;
+    })).then(function (res) {
       cols.forEach(function (c, i) { D[c[0]] = res[i] || {}; });
     });
   }
@@ -373,7 +386,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var site = location.origin + '/';
     if (who && who.email) {
       var body = 'Assalamu alaikum ' + who.name + ',\n\n' + m.name + (m.area ? ' (' + m.area + ')' : '') + ' is now on Jamat Finder: ' + site + '\n\n' +
-        'Its PIN is ' + pin + '. Keep it safe: with it you can update the masjid\'s jamat times, details and programmes from the Update button on its card.\n\nJazakAllah khair';
+        'Its PIN is ' + pin + '. Keep it safe: with it you can update the masjid\'s jamat times, details and programmes from the Edit button on its card.\n\nJazakAllah khair';
       $('pinMail').href = 'mailto:' + encodeURIComponent(who.email) + '?subject=' + encodeURIComponent('Jamat Finder: PIN for ' + m.name) + '&body=' + encodeURIComponent(body);
       $('pinMail').textContent = 'Email it to ' + who.name;
       $('pinMail').hidden = false;
@@ -416,12 +429,12 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     }).join('');
     return '<div class="scroll"><table class="times"><thead><tr><th scope="col">Namaz</th><th scope="col">Azan</th><th scope="col">Jamat</th><th scope="col">2nd jamat / more</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
+  function hoursText(h) { return h ? [h.open ? 'Opens ' + t12(h.open) : '', h.close ? 'closes ' + t12(h.close) : '', h.note || ''].filter(Boolean).join(', ') : ''; }
+  function facText(f) { return f ? Object.keys(f).filter(function (k) { return f[k]; }).map(function (k) { return FAC[k] || k; }).join(', ') : ''; }
+  function contactsHTML(cs) { return list(cs).map(function (c) { return esc([c.name, c.role ? ROLES[c.role] : ''].filter(Boolean).join(', ')) + (c.phone ? ' · <a href="' + esc(telHref(c.phone)) + '">' + esc(c.phone) + '</a>' : ''); }).join('<br>'); }
   function masjidFacts(m) {
-    var hours = m.hours ? [m.hours.open ? 'Opens ' + t12(m.hours.open) : '', m.hours.close ? 'closes ' + t12(m.hours.close) : '', m.hours.note || ''].filter(Boolean).join(', ') : '';
-    var fac = m.facilities ? Object.keys(m.facilities).filter(function (k) { return m.facilities[k]; }).map(function (k) { return FAC[k] || k; }).join(', ') : '';
-    var cts = list(m.contacts).map(function (c) { return esc([c.name, c.role ? ROLES[c.role] : ''].filter(Boolean).join(', ')) + (c.phone ? ' · <a href="' + esc(telHref(c.phone)) + '">' + esc(c.phone) + '</a>' : ''); }).join('<br>');
     return fact('Address', esc(m.address)) + fact('Landmark', esc(m.landmark)) + fact('Map pin', mapLink(m.location)) + fact('Map link', safeUrl(m.mapUrl)) +
-      fact('Imam', esc(m.imam)) + fact('Open', esc(hours)) + fact('Facilities', esc(fac)) + fact('Contacts', cts);
+      fact('Imam', esc(m.imam)) + fact('Open', esc(hoursText(m.hours))) + fact('Facilities', esc(facText(m.facilities))) + fact('Contacts', contactsHTML(m.contacts));
   }
   /* Masjids already listed with the same or a similar name in that city (city empty: the same name and area in any city) */
   function similar(name, area, city) {
@@ -583,7 +596,152 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     });
   }
 
-  /* ---- Requests to remove a masjid (sent with the masjid's PIN) ---- */
+  /* ---- Changes sent from the app without a PIN (Edit on a masjid or programme card): what the app shows now, and what was sent ---- */
+  var M_LABEL = { name: 'Masjid name', area: 'Area', address: 'Address', landmark: 'Landmark', location: 'Map pin', hours: 'Open hours', imam: 'Imam',
+    contacts: 'Contacts', facilities: 'Facilities', names: 'Name in other scripts', prayers: 'Namaz times', special: 'Special namaz' };
+  var P_LABEL = { title: 'Name', type: 'Kind', city: 'City', masjid: 'Masjid', venue: 'Place', date: 'Date', endDate: 'Last day', startTime: 'Starts', endTime: 'Ends',
+    afterPrayer: 'After namaz', timeText: 'Time (as written)', repeat: 'Repeats', note: 'Description', message: 'Full message', speakers: 'Speakers',
+    organiser: 'Organised by', audience: 'For', contact: 'Contact', status: 'Is it on?' };
+  var SPT = { taraweeh: 'Taraweeh', eidUlFitr: 'Eid-ul-Fitr namaz', eidUlAdha: 'Eid-ul-Adha namaz', nafil: 'Nafil namaz', other: 'Other namaz' };
+  var ORD = ['', '2nd ', '3rd ', '4th ', '5th ', '6th ', '7th ', '8th ', '9th '];
+  function empty(v) { return v === undefined || v === null || v === ''; }
+  function mVal(k, v) {   /* a masjid detail as HTML ('' when empty) */
+    if (empty(v)) return '';
+    if (k === 'location') return mapLink(v);
+    if (k === 'hours') return esc(hoursText(v));
+    if (k === 'contacts') return contactsHTML(v);
+    if (k === 'facilities') return esc(facText(v));
+    if (k === 'names') return esc([v.ur ? 'Urdu: ' + v.ur : '', v.gu ? 'Gujarati: ' + v.gu : '', v.hi ? 'Hindi: ' + v.hi : ''].filter(Boolean).join(' · '));
+    return esc(v);
+  }
+  function prayerLines(pr) {   /* { 'Fajr jamat': '6:15 AM', ... } */
+    var o = {}, mg = (pr || {}).maghrib || {};
+    ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].forEach(function (p) {
+      var x = (pr || {})[p] || {}, j = x.jamaats || {};
+      if (x.azan) o[NAMES[p] + ' azan'] = t12(x.azan);
+      Object.keys(j).sort().forEach(function (k, i) { o[NAMES[p] + ' ' + (ORD[i] || '') + 'jamat'] = t12(j[k]); });
+      if (x.bayan) o[NAMES[p] + ' bayan'] = t12(x.bayan);
+      if (x.khutbah) o[NAMES[p] + ' khutbah'] = t12(x.khutbah);
+    });
+    if (typeof mg.azanAfterStart === 'number') o['Maghrib azan'] = mg.azanAfterStart + ' min after Maghrib starts';
+    if (typeof mg.jamaatAfterStart === 'number') o['Maghrib jamat'] = mg.jamaatAfterStart + ' min after Maghrib starts';
+    return o;
+  }
+  function specialLines(sp) {
+    return Object.keys(sp || {}).map(function (k) {
+      var x = sp[k] || {}, j = x.jamaats || {};
+      return [SPT[x.type] || x.type, x.title, day(x.date) + (x.until ? ' to ' + day(x.until) : ''), Object.keys(j).sort().map(function (n) { return t12(j[n]); }).join(', '), x.note].filter(Boolean).join(' · ');
+    }).sort();
+  }
+  function meRows(e, m, nz) {   /* [what, now, sent] for each change to a masjid */
+    var rows = [], ch = e.changes || {}, cl = e.cleared || {};
+    Object.keys(M_LABEL).forEach(function (k) {
+      if (!(k in ch) && !cl[k]) return;
+      if (k === 'prayers') {
+        var a = prayerLines(nz && nz.prayers), b = cl.prayers ? {} : prayerLines(ch.prayers);
+        Object.keys(Object.assign({}, a, b)).forEach(function (x) { if (a[x] !== b[x]) rows.push([x, esc(a[x] || ''), esc(b[x] || '')]); });
+      } else if (k === 'special') rows.push([M_LABEL[k], specialLines(nz && nz.special).map(esc).join('<br>'), cl.special ? '' : specialLines(ch.special).map(esc).join('<br>')]);
+      else rows.push([M_LABEL[k], mVal(k, m[k]), cl[k] ? '' : mVal(k, ch[k])]);
+    });
+    return rows;
+  }
+  function pVal(k, v) {   /* a programme detail as HTML ('' when empty) */
+    if (empty(v)) return '';
+    if (k === 'type') return esc(TYPES[v] || v);
+    if (k === 'city') return esc(cityName(v));
+    if (k === 'masjid') { var m = D.masjid[v]; return esc(m ? m.name + ', ' + m.area : 'A masjid that is no longer in the list'); }
+    if (k === 'venue') return esc(v.name + (v.area ? ', ' + v.area : '')) + (v.mapUrl ? ' · ' + safeUrl(v.mapUrl) : '') + (v.location ? ' · ' + mapLink(v.location) : '');
+    if (k === 'date' || k === 'endDate') return esc(day(v));
+    if (k === 'startTime' || k === 'endTime') return esc(t12(v));
+    if (k === 'afterPrayer') return esc('After ' + NAMES[v]);
+    if (k === 'repeat') return esc('Every ' + (v.everyDays === 1 ? 'day' : v.everyDays + ' days') + (v.until ? ' until ' + day(v.until) : ''));
+    if (k === 'speakers') return list(v).map(function (x) { return esc(x.name + (x.from ? ' (' + x.from + ')' : '')); }).join('<br>');
+    if (k === 'audience') return esc(v.charAt(0).toUpperCase() + v.slice(1));
+    if (k === 'contact') return '<a href="' + esc(telHref(v)) + '">' + esc(v) + '</a>';
+    if (k === 'status') return esc({ scheduled: 'Yes, as planned', postponed: 'Postponed', cancelled: 'Cancelled' }[v] || v);
+    if (k === 'message') return '<details class="more"><summary>Show</summary><p class="note" dir="auto">' + esc(v) + '</p></details>';
+    return esc(v);
+  }
+  function peRows(e, p) {
+    var ch = e.changes || {}, cl = e.cleared || {};
+    return Object.keys(P_LABEL).filter(function (k) { return k in ch || cl[k]; }).map(function (k) { return [P_LABEL[k], pVal(k, p[k]), cl[k] ? '' : pVal(k, ch[k])]; });
+  }
+  function diffTable(rows) {
+    var none = '<span class="none">empty</span>';
+    rows = rows.filter(function (r) { return r[1] !== r[2]; });   /* e.g. emptied when it was already empty */
+    return rows.length ? '<div class="scroll"><table class="times diff"><thead><tr><th scope="col">What</th><th scope="col">Now in the app</th><th scope="col">Sent</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td dir="auto">' + (r[1] || none) + '</td><td dir="auto">' + (r[2] || none) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      : '<p class="warn">Nothing in it is different from what the app shows now.</p>';
+  }
+  function editItem(kind, id) {
+    var e = D[kind][id], me = kind === 'me', m = me ? D.masjid[e.masjid] : null, p = me ? null : D.programs[e.program], there = me ? !!m : !!p;
+    var title = me ? (m ? m.name : 'A masjid that is no longer in the list') : (p ? p.title : 'A programme that is no longer in the list');
+    var sub = me ? (m ? m.area + ' · ' + cityName(m.city) : '') : (p ? [p.type ? TYPES[p.type] : '', cityName(p.city), day(p.date)].filter(Boolean).join(' · ') : '');
+    return '<article class="item" data-' + kind + '="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
+      '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(title) + '</h2><p class="sub" dir="auto">' + esc(sub) + '</p>' +
+      '<div class="badges"><span class="badge">' + (me ? 'Changes to a masjid' : 'Changes to a programme') + '</span>' +
+        ((me ? m && m.status !== 'active' : p && p.status === 'deleted') ? '<span class="badge off">Removed from the app</span>' : '') + '</div>' +
+      '<dl class="facts">' + fact('Sent', esc(when(e.createdAt))) + fact('Sent by', person(e.submitter)) + '</dl>' +
+      (there ? diffTable(me ? meRows(e, m, D.namaz[e.masjid]) : peRows(e, p)) : '<p class="warn">It is no longer in the list, so there is nothing to change. Reject this.</p>') +
+      (e.note ? '<p class="note" dir="auto"><b>Note for the admin:</b> ' + esc(e.note) + '</p>' : '') +
+      '<div class="actions"><button type="button" class="btn danger" data-act="rejectE">Reject</button><button type="button" class="btn primary" data-act="approveE"' + (there ? '' : ' disabled') + '>Approve the changes</button></div>' +
+      '</article>';
+  }
+  function renderED() {
+    var all = byNew(D.me).map(function (id) { return ['me', id]; }).concat(byNew(D.pe).map(function (id) { return ['pe', id]; }))
+      .sort(function (a, b) { return (D[a[0]][a[1]].createdAt || 0) - (D[b[0]][b[1]].createdAt || 0); });
+    $('n-e').textContent = all.length;
+    $('tp-e').innerHTML = all.length ? '<div class="list">' + all.map(function (x) { return editItem(x[0], x[1]); }).join('') + '</div>'
+      : (editsOff ? '<p class="warn">Changes sent without a PIN cannot be read yet: publish the new database rules (database.rules.json) in the Firebase console, then press Refresh.</p>'
+        : '<p class="empty">Nothing waiting. Changes sent from the app without a PIN (Edit on a masjid or programme card) show up here.</p>');
+  }
+  function approveE(kind, id, btn) {
+    var e = D[kind][id], ch = e.changes || {}, cl = e.cleared || {}, body = {}, me = kind === 'me', key = me ? e.masjid : e.program;
+    var name = me ? D.masjid[key].name : D.programs[key].title;
+    return ask('Approve the changes to ' + name + '?', me ? 'They show in the app at once.' : 'They show on the Programs page at once.', 'Approve').then(function (ok) {
+      if (!ok) return;
+      if (me) {
+        var row = 'masjid/' + key + '/', nz = D.namaz[key], times = 'prayers' in ch || cl.prayers, sp = 'special' in ch || cl.special, details = false;
+        Object.keys(M_LABEL).forEach(function (k) {
+          if (k === 'prayers' || k === 'special' || !(k in ch || cl[k])) return;
+          body[row + k] = k in ch ? ch[k] : null; details = true;
+        });
+        if (details) body[row + 'updatedAt'] = SV;
+        if (times || sp) {
+          if (nz) {
+            if (times) { body['namaz/' + key + '/prayers'] = ch.prayers || null; body['namaz/' + key + '/confirmedAt'] = SV; }
+            if (sp) body['namaz/' + key + '/special'] = ch.special || null;
+            body['namaz/' + key + '/updatedAt'] = SV;
+          } else {
+            var n = { confirmedAt: SV, createdAt: SV, updatedAt: SV };
+            if (ch.prayers) n.prayers = ch.prayers;
+            if (ch.special) n.special = ch.special;
+            body['namaz/' + key] = n;
+          }
+        }
+        body['masjidEdits/' + id] = null;
+      } else {
+        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = ch[k]; });
+        Object.keys(cl).forEach(function (k) { body['programs/' + key + '/' + k] = null; });
+        body['programs/' + key + '/updatedAt'] = SV;
+        body['programEdits/' + id] = null;
+      }
+      btn.disabled = true;
+      return save(body).then(function () { say('Approved: the changes to ' + name + ' now show in the app.'); return refresh(); }, function (err) { btn.disabled = false; say(failText(err), true); });
+    });
+  }
+  function rejectE(kind, id, btn) {
+    var e = D[kind][id], x = kind === 'me' ? D.masjid[e.masjid] : D.programs[e.program], name = x ? x.name || x.title : 'this';
+    return ask('Reject the changes to ' + name + '?', 'They are deleted. The app stays as it is.', 'Reject', true).then(function (ok) {
+      if (!ok) return;
+      var body = {};
+      body[(kind === 'me' ? 'masjidEdits/' : 'programEdits/') + id] = null;
+      btn.disabled = true;
+      return save(body).then(function () { say('Rejected: the changes to ' + name + '.'); return refresh(); }, function (err) { btn.disabled = false; say(failText(err), true); });
+    });
+  }
+
+  /* ---- Requests to remove a masjid (sent with the masjid's PIN, or with the sender's details) ---- */
   function renderRQ() {
     var ids = byNew(D.rq);
     $('n-r').textContent = ids.length;
@@ -592,11 +750,12 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       return '<article class="item" data-rq="' + esc(id) + '" aria-labelledby="h-' + esc(id) + '">' +
         '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(m ? m.name : 'A masjid no longer in the list') + '</h2><p class="sub" dir="auto">' + esc(m ? m.area + ' · ' + cityName(m.city) : '') + '</p>' +
         '<div class="badges">' + (m && m.status !== 'active' ? '<span class="badge off">Already removed</span>' : '') + '</div>' +
-        '<dl class="facts">' + fact('Sent', esc(when(q.createdAt))) + fact('Asked for', 'Remove this masjid from the app (sent with its PIN)') + '</dl>' +
+        '<dl class="facts">' + fact('Sent', esc(when(q.createdAt))) + fact('Sent by', q.submitter ? person(q.submitter) : '') +
+          fact('Asked for', 'Remove this masjid from the app (sent ' + (q.submitter ? 'without' : 'with') + ' its PIN)') + '</dl>' +
         '<p class="note" dir="auto"><b>Reason:</b> ' + esc(q.reason) + '</p>' +
         '<div class="actions"><button type="button" class="btn" data-act="rejectR">Keep the masjid</button><button type="button" class="btn danger" data-act="approveR"' + (m ? '' : ' disabled') + '>Remove the masjid</button></div>' +
         '</article>';
-    }).join('') + '</div>' : '<p class="empty">No requests. A masjid\'s PIN holder can ask for it to be removed from the Update form.</p>';
+    }).join('') + '</div>' : '<p class="empty">No requests. Anyone can ask for a masjid to be removed from its Edit form; an admin decides.</p>';
   }
   function approveR(id, btn) {
     var q = D.rq[id], m = D.masjid[q.masjid];
@@ -662,11 +821,14 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!b || b.disabled) return;
-    var card = b.closest('[data-pm], [data-pp], [data-rq], [data-m]'), act = b.getAttribute('data-act');
+    var card = b.closest('[data-pm], [data-pp], [data-me], [data-pe], [data-rq], [data-m]'), act = b.getAttribute('data-act');
+    var edit = card && (card.hasAttribute('data-me') ? 'me' : card.hasAttribute('data-pe') ? 'pe' : '');
     if (act === 'approveM') approveM(card.getAttribute('data-pm'), card, b);
     else if (act === 'rejectM') rejectM(card.getAttribute('data-pm'), b);
     else if (act === 'approveP') approveP(card.getAttribute('data-pp'), b);
     else if (act === 'rejectP') rejectP(card.getAttribute('data-pp'), b);
+    else if (act === 'approveE' && edit) approveE(edit, card.getAttribute('data-' + edit), b);
+    else if (act === 'rejectE' && edit) rejectE(edit, card.getAttribute('data-' + edit), b);
     else if (act === 'approveR') approveR(card.getAttribute('data-rq'), b);
     else if (act === 'rejectR') rejectR(card.getAttribute('data-rq'), b);
     else if (act === 'pin') newPin(card.getAttribute('data-m'), b);
@@ -675,7 +837,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   });
 
   /* ---- Tabs (arrow keys, Home and End too) ---- */
-  var TABS = ['m', 'p', 'r', 'a'];
+  var TABS = ['m', 'p', 'e', 'r', 'a'];
   function showTab(k, focus) {
     TABS.forEach(function (x) {
       var on = x === k, tab = $('tab-' + x);
@@ -696,7 +858,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   });
 
   /* ---- Start: who is signed in, is that account an admin, then load everything ---- */
-  function render() { renderPM(); renderPP(); renderRQ(); renderAll(); }
+  function render() { renderPM(); renderPP(); renderED(); renderRQ(); renderAll(); }
   function refresh() { return load().then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
   function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; }
   function busy(text, retry) { show('busy'); $('busyTxt').textContent = text; $('retry').hidden = !retry; }

@@ -53,7 +53,8 @@ const FIXED = () => {
       days: [...document.querySelectorAll('#pvList .pv-day')].map(d => ({
         today: d.classList.contains('today'), h2: txt(d.querySelector('.pv-dh')), tile: [...d.querySelectorAll('.pv-tile span')].map(txt).join(' '), hijri: txt(d.querySelector('.pv-hijri')),
         cards: [...d.querySelectorAll('.pc')].map(c => ({
-          now: c.classList.contains('now'), title: txt(c.querySelector('.pc-title')), time: txt(c.querySelector('.pc-time')), place: itxt(c.querySelector('.pc-place')),
+          now: c.classList.contains('now'), title: txt(c.querySelector('.pc-title')), time: txt(c.querySelector('.pc-time')), place: itxt(c.querySelector('.pc-place > span, .pc-go > span:first-child')),
+          goTxt: txt(c.querySelector('.pc-go .go')), acts: [...c.querySelectorAll('.pc-actions .btn')].map(b => txt(b)).join(),
           every: txt(c.querySelector('.pc-rep')), msg: c.querySelector('.pc-msg') && { summary: txt(c.querySelector('.pc-msg summary')), open: c.querySelector('.pc-msg').open },
           poster: c.querySelector('.pc-media img') && { src: c.querySelector('.pc-media img').getAttribute('src'), loaded: c.querySelector('.pc-media img').complete && c.querySelector('.pc-media img').naturalWidth > 0, label: c.querySelector('.pc-media').getAttribute('aria-label') },
           dir: c.querySelector('.btn.dir') && { href: c.querySelector('.btn.dir').getAttribute('href'), target: c.querySelector('.btn.dir').getAttribute('target') },
@@ -86,10 +87,10 @@ const FIXED = () => {
     v.days[0].today && /^Today, Thursday, 3 December 2026$/.test(v.days[0].h2) && v.days[0].tile === 'Dec 3' && /1448 AH$/.test(v.days[0].hijri) &&
     !v.days[1].today && /^Sunday, in 3 days, 6 December 2026$/.test(v.days[1].h2) && v.days[1].tile === 'Dec 6' && /1448 AH$/.test(v.days[1].hijri), v);
   const halqa = v.days[0].cards[0], jalsa = v.days[1].cards[0];
-  chk('Halqa card: lit for today, time, masjid and area, "Every 2 weeks", poster loads, Directions opens maps in a new tab, "Show this masjid" names it',
+  chk('Halqa card: lit for today, time, masjid and area with "Show this masjid" under them, "Every 2 weeks", poster loads, the buttons Map, Directions, Edit, Share, Directions opens maps in a new tab',
     v.days[0].cards.length === 1 && halqa.now && halqa.title === 'Halqa-e-Zikr-e-Ilahi' && halqa.time === 'After Isha, 7:30 PM' && halqa.place === 'Masjid-E-Ilahi Hyder Bagh, Degloor Naka' &&
     halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
-    /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI, halqa);
+    /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI && halqa.goTxt === 'Show this masjid' && halqa.acts === 'Map,Directions,Edit,Share', halqa);
   chk('Jalsa card: one-off (no repeat line, no poster), its full message folded inside the card under "Read the full message"',
     !jalsa.now && /^Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar$/.test(jalsa.title) && jalsa.place === 'Masjid-E-Ghousiya Waghi Road' && !jalsa.every && !jalsa.poster &&
     !!jalsa.msg && jalsa.msg.summary === 'Read the full message' && !jalsa.msg.open && jalsa.go === GHOUSIYA, jalsa);

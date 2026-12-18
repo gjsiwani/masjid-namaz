@@ -42,24 +42,33 @@ const wrapped = sels => {
   const wraps = [];
   for (const lang of LANGS) for (const w of [360, 375, 390, 414, 768, 1024, 1440]) {
     const pg = await page({ lang, w });
-    const found = await pg.evaluate(wrapped, '#list .actions .btn:not(.tedit), #nearBtn' + (w < 768 ? ', #count' : ''));   /* the Update label may take two lines (by design) */
+    const found = await pg.evaluate(wrapped, '#list .actions .btn, #nearBtn' + (w < 768 ? ', #count' : ''));
     await pg.click('#nearBtn'); await pg.waitForTimeout(500);
     found.push(...await pg.evaluate(wrapped, '#nearBar .nb-btns button'));
     if (found.length) wraps.push(`${lang}/${w}: ${found.join(' | ')}`);
     await pg.done();
   }
-  chk('one-line labels: "View on Maps" / "Directions", the near-me buttons and the masjid count, 360 px phones to laptops, all 4 languages', !wraps.length, wraps);
+  chk('one-line labels: the card buttons (Map, Directions, Edit, Share), the near-me buttons and the masjid count, 360 px phones to laptops, all 4 languages', !wraps.length, wraps);
 
-  // 2. the narrowest phones: card buttons may sit one above the other, but never break a label
+  // 2. the narrowest phones: the four card buttons stay in one row (Map, Directions, Edit, Share), labels whole, inside the card;
+  //    the same row on programme cards
   const tiny = [];
+  const row = sel => pg => pg.evaluate(sel => [...document.querySelectorAll(sel)].map(r => {
+    const bs = [...r.children], c = r.closest('.card, .pc').getBoundingClientRect();
+    return { order: bs.map(b => b.classList.contains('map') ? 'map' : b.classList.contains('dir') ? 'dir' : b.matches('.tedit, .pedit') ? 'edit' : b.classList.contains('share') ? 'share' : '?').join(),
+      oneRow: new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size === 1,
+      inside: bs.every(b => { const a = b.getBoundingClientRect(); return a.left >= c.left && a.right <= c.right; }),
+      whole: bs.every(b => { const x = b.querySelector('span'); return x.scrollWidth <= x.clientWidth + 1; }) };
+  }).filter(x => x.order !== 'map,dir,edit,share' || !x.oneRow || !x.inside || !x.whole), sel);
   for (const lang of LANGS) {
     const pg = await page({ lang, w: 320 });
-    const r = await pg.evaluate(wrapped, '#list .actions .btn:not(.tedit)');
-    const fit = await pg.evaluate(() => [...document.querySelectorAll('#list .actions .btn')].every(x => { const a = x.getBoundingClientRect(), c = x.closest('.card').getBoundingClientRect(); return a.left >= c.left && a.right <= c.right; }));
-    if (r.length || !fit) tiny.push({ lang, r, fit });
+    const r = await pg.evaluate(wrapped, '#list .actions .btn'), bad1 = await row('#list .actions')(pg);
+    await pg.click('.tabs a[data-view="programs"] >> visible=true'); await pg.waitForTimeout(200);
+    const bad2 = await row('#pvList .pc-actions')(pg);
+    if (r.length || bad1.length || bad2.length) tiny.push({ lang, r, bad1, bad2 });
     await pg.done();
   }
-  chk('320 px phone: card button labels still on one line (Update may take two) and every button inside the card', !tiny.length, tiny);
+  chk('320 px phone: on masjid and programme cards the buttons are one row in the order Map, Directions, Edit, Share, labels whole and on one line, inside the card', !tiny.length, tiny);
 
   // 3. hints in the search box and the map search are not cut off (phones, all languages)
   const cut = [];
@@ -161,6 +170,9 @@ const wrapped = sels => {
     chk('calendar days (both calendars): the shown date is in the spoken name, the Islamic day is still shown', days.length > 50 && !badDays.length, badDays.slice(0, 3));
     const leg = await pg.evaluate(() => { location.hash = ''; const l = document.querySelector('.legend'); return [l.getAttribute('role'), l.getAttribute('aria-label')]; });
     chk('colour legend is a named group', leg[0] === 'group' && !!leg[1], leg);
+    const btns = await pg.evaluate(() => [...document.querySelectorAll('#list .actions .btn, #pvList .pc-actions .btn')].map(b => ({ shown: b.textContent.trim(), name: b.getAttribute('aria-label') })));
+    const badBtns = btns.filter(b => !b.name || !b.name.startsWith(b.shown + ': '));
+    chk('card buttons (masjids and programmes): each spoken name starts with the word shown on it, then says which masjid or programme', btns.length > 20 && !badBtns.length, badBtns.slice(0, 4));
     await pg.done();
   }
 

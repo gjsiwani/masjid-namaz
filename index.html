@@ -2122,6 +2122,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="chips-row" id="pTypes" role="group" aria-labelledby="pTypeH"></div>
         <p class="f-h" id="pCityH" data-i="cityH">City</p>
         <div class="chips-row" id="pCities" role="group" aria-labelledby="pCityH"></div>
+        <div id="pStatusBox" hidden>   <!-- sirf badalte waqt: program hoga, aage badha, ya radd -->
+          <p class="f-h" id="pStatusH" data-i="pStatusH">Is it still on?</p>
+          <div class="chips-row" id="pStatus" role="group" aria-labelledby="pStatusH"></div>
+        </div>
       </div>
       <div class="a-step" id="pStep2" hidden>
         <div class="seg" role="group" aria-label="Where" data-al="pWhereH">
@@ -2181,7 +2185,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           </div>
         </div>
         <div id="pPinBox" hidden>
-          <p class="hint" data-i="pPinHint">With the masjid's PIN the programme shows straight away.</p>
+          <p class="hint" id="pPinHintT" data-i="pPinHint">With the masjid's PIN the programme shows straight away.</p>
           <label for="p-pin" data-i="pinLbl">Masjid PIN</label>
           <input id="p-pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6">
         </div>
@@ -2851,7 +2855,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pContact: 'Phone number for questions', pAudH: 'Who is it for?', pMsgH: 'Full message (as it was sent)', pMsgHint: 'Paste the WhatsApp message. *Stars* make words bold.',
       pViaPin: "I have the masjid's PIN", pViaAdmin: 'Send to admin', pPinHint: "With the masjid's PIN, the programme shows straight away.",
       pYouHint: 'An admin checks it before it shows. Only admins see your details. Have a poster? Send it to the admin after this.',
-      paDone: 'Thank you! The programme has been sent. An admin will check it and contact you.', paDoneLive: 'Done! The programme now shows on the Programs page.'
+      paDone: 'Thank you! The programme has been sent. An admin will check it and contact you.', paDoneLive: 'Done! The programme now shows on the Programs page.',
+      paEditTitle: 'Edit programme', pePinHint: 'With the masjid\'s PIN, the changes show straight away.', peDoneLive: 'Done! The programme has been updated.',
+      pStatusH: 'Is it still on?', pStOn: 'Yes, as planned', editNothing: 'Nothing has been changed yet.',
+      editDone: 'Thank you! Your changes have been sent. An admin will check them and contact you if needed.',
     },
     hing: {
       loading: 'Masjid load ho rahi hain...', loadFail: 'Masjid load nahi ho paayi. Internet check karke dobara koshish karein.', retry: 'Dobara koshish karein',
@@ -2911,7 +2918,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pContact: 'Sawal ke liye phone number', pAudH: 'Kiske liye?', pMsgH: 'Poora message (jaisa bheja gaya)', pMsgHint: 'WhatsApp ka message paste karein. *Sitaare* se lafz mote hote hain.',
       pViaPin: 'Mere paas masjid ka PIN hai', pViaAdmin: 'Admin ko bhejo', pPinHint: 'Masjid ke PIN se program turant dikhta hai.',
       pYouHint: 'Admin dekh kar hi dikhaata hai. Aapki jaankari sirf admin dekhte hain. Poster hai? Iske baad admin ko bhej dein.',
-      paDone: 'Shukriya! Program bhej diya gaya. Admin dekh kar aapse rabta karega.', paDoneLive: 'Ho gaya! Program ab Program wale hisse mein dikh raha hai.'
+      paDone: 'Shukriya! Program bhej diya gaya. Admin dekh kar aapse rabta karega.', paDoneLive: 'Ho gaya! Program ab Program wale hisse mein dikh raha hai.',
+      paEditTitle: 'Program Edit Karo', pePinHint: 'Masjid ke PIN se badlav turant dikhte hain.', peDoneLive: 'Ho gaya! Program badal diya gaya.',
+      pStatusH: 'Kya program ab bhi hoga?', pStOn: 'Haan, jaisa tay tha', editNothing: 'Abhi kuch nahi badla.',
+      editDone: 'Shukriya! Aapke badlav bhej diye gaye. Admin dekh kar, zaroorat ho to aapse rabta karega.',
     },
     ur: {
       loading: 'مساجد لوڈ ہو رہی ہیں...', loadFail: 'مساجد لوڈ نہیں ہو سکیں۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', retry: 'دوبارہ کوشش کریں',
@@ -2971,7 +2981,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pContact: 'سوالات کے لیے فون نمبر', pAudH: 'کس کے لیے؟', pMsgH: 'مکمل پیغام (جیسا بھیجا گیا)', pMsgHint: 'واٹس ایپ کا پیغام یہاں لگائیں۔ *ستارے* سے الفاظ موٹے ہوتے ہیں۔',
       pViaPin: 'میرے پاس مسجد کا پن ہے', pViaAdmin: 'ایڈمن کو بھیجیں', pPinHint: 'مسجد کے پن سے پروگرام فوراً نظر آتا ہے۔',
       pYouHint: 'ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔ پوسٹر ہے؟ اس کے بعد ایڈمن کو بھیج دیں۔',
-      paDone: 'شکریہ! پروگرام بھیج دیا گیا۔ ایڈمن دیکھ کر آپ سے رابطہ کرے گا۔', paDoneLive: 'ہو گیا! پروگرام اب پروگرام والے حصے میں نظر آ رہا ہے۔'
+      paDone: 'شکریہ! پروگرام بھیج دیا گیا۔ ایڈمن دیکھ کر آپ سے رابطہ کرے گا۔', paDoneLive: 'ہو گیا! پروگرام اب پروگرام والے حصے میں نظر آ رہا ہے۔',
+      paEditTitle: 'پروگرام میں ترمیم کریں', pePinHint: 'مسجد کے پن سے تبدیلیاں فوراً نظر آتی ہیں۔', peDoneLive: 'ہو گیا! پروگرام بدل دیا گیا۔',
+      pStatusH: 'کیا پروگرام اب بھی ہوگا؟', pStOn: 'ہاں، جیسا طے تھا', editNothing: 'ابھی کچھ نہیں بدلا۔',
+      editDone: 'شکریہ! آپ کی تبدیلیاں بھیج دی گئیں۔ ایڈمن دیکھ کر، ضرورت ہوئی تو آپ سے رابطہ کرے گا۔',
     },
     gu: {
       loading: 'મસ્જિદો લોડ થઈ રહી છે...', loadFail: 'મસ્જિદો લોડ ન થઈ. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.', retry: 'ફરી પ્રયત્ન કરો',
@@ -3031,7 +3044,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pContact: 'પ્રશ્નો માટે ફોન નંબર', pAudH: 'કોના માટે?', pMsgH: 'આખો સંદેશ (જેવો મોકલ્યો હતો)', pMsgHint: 'વોટ્સએપનો સંદેશ પેસ્ટ કરો. *તારા* થી શબ્દો ઘાટા થાય છે.',
       pViaPin: 'મારી પાસે મસ્જિદનો PIN છે', pViaAdmin: 'એડમિનને મોકલો', pPinHint: 'મસ્જિદના PINથી કાર્યક્રમ તરત દેખાય છે.',
       pYouHint: 'એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે. પોસ્ટર છે? આ પછી એડમિનને મોકલી દો.',
-      paDone: 'આભાર! કાર્યક્રમ મોકલાઈ ગયો. એડમિન જોઈને તમારો સંપર્ક કરશે.', paDoneLive: 'થઈ ગયું! કાર્યક્રમ હવે કાર્યક્રમ વિભાગમાં દેખાય છે.'
+      paDone: 'આભાર! કાર્યક્રમ મોકલાઈ ગયો. એડમિન જોઈને તમારો સંપર્ક કરશે.', paDoneLive: 'થઈ ગયું! કાર્યક્રમ હવે કાર્યક્રમ વિભાગમાં દેખાય છે.',
+      paEditTitle: 'કાર્યક્રમમાં ફેરફાર કરો', pePinHint: 'મસ્જિદના PINથી ફેરફાર તરત દેખાય છે.', peDoneLive: 'થઈ ગયું! કાર્યક્રમ બદલાઈ ગયો.',
+      pStatusH: 'શું કાર્યક્રમ હજી થશે?', pStOn: 'હા, નક્કી થયા મુજબ', editNothing: 'હજી કંઈ બદલાયું નથી.',
+      editDone: 'આભાર! તમારા ફેરફાર મોકલાઈ ગયા. એડમિન જોઈને, જરૂર હશે તો તમારો સંપર્ક કરશે.',
     }
   };
   Object.keys(STR_DB).forEach(function (l) { Object.keys(STR_DB[l]).forEach(function (k) { STR[l][k] = STR_DB[l][k]; }); });
@@ -3926,9 +3942,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     showProg(i);
   });
   document.getElementById('viewProgs').addEventListener('click', function (e) {
-    var el = e.target.closest ? e.target.closest('[data-poster], [data-go], [data-city], [data-share]') : null;
+    var el = e.target.closest ? e.target.closest('[data-poster], [data-go], [data-city], [data-share], [data-pedit]') : null;
     if (!el) return;
     if (el.hasAttribute('data-share')) shareProg(+el.getAttribute('data-share'));
+    else if (el.hasAttribute('data-pedit')) { var pr = PROGRAMS[+el.getAttribute('data-pedit')]; if (pr) openPa(el, pr); }
     else if (el.hasAttribute('data-poster')) openPoster(+el.getAttribute('data-poster'), el);
     else if (el.hasAttribute('data-go')) showMasjid(el.getAttribute('data-go'));
     else { changeCity(el.getAttribute('data-city')); document.getElementById('pvCityPick').focus({ preventScroll: true }); }
@@ -6017,7 +6034,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var paBox = $('paBox'), pStep = 1, paOpener = null, pSent = false, pLive = null;
   var P_TYPES = ['jalsa', 'urs', 'ijtima', 'mehfil', 'naat', 'milad', 'zikr', 'bayan', 'dars', 'other'];
   var P_NAMES = ['paS1', 'paS2', 'paS3', 'paS4', 'paS5'];
-  var pv = {};   /* chuni hui cheezein: type, city, at ('masjid' / 'venue'), masjid, after, rep, via ('pin' / 'admin') */
+  var pv = {};   /* chuni hui cheezein: type, city, at ('masjid' / 'venue'), masjid, after, rep, via ('pin' / 'admin'), status (sirf badalte waqt) */
+  var pEdit = null;   /* badla ja raha program: { id, row } (naya program jodte waqt null) */
+  function pSendLbl(via) { return t(via === 'pin' ? (pEdit ? 'save' : 'publish') : 'send'); }
   function pShow(n) {
     pStep = n;
     closePick(false);
@@ -6025,12 +6044,12 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('pDone').hidden = !pSent;
     $('pStepT').textContent = pSent ? '' : stepsUI(paBox, n, 5, t(P_NAMES[n - 1]));
     $('pBack').textContent = n === 1 || pSent ? t('close') : t('back');
-    $('pNext').textContent = n === 5 ? t(pv.via === 'pin' ? 'publish' : 'send') : t('next');
+    $('pNext').textContent = n === 5 ? pSendLbl(pv.via) : t('next');
     $('pNext').hidden = pSent;
     $('pMsg').textContent = '';
     if (n === 2) { pMasjidList(); pWhere(pv.at); }
     if (n === 5 && !pSent) {
-      var atM = pv.at === 'masjid';
+      var atM = pv.at === 'masjid' && (!pEdit || pv.masjid === pEdit.row.masjid);   /* badalte waqt PIN sirf usi masjid ke program par (jagah badli to admin dekhe) */
       $('pPinChoice').hidden = !atM;
       if (!atM) pv.via = 'admin';
       pVia(pv.via);
@@ -6038,20 +6057,31 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }
     paBox.scrollTop = 0;
   }
-  function openPa(opener) {
+  function openPa(opener, prog) {   /* prog: program card ka Edit (form us program se bhara), warna naya program */
     paOpener = opener || null; pSent = false; pLive = null;
-    pv = { type: '', city: cityId, at: 'masjid', masjid: '', after: '', rep: 0, via: 'admin' };
+    var r = prog ? prog.row : {}, v = r.venue || {};
+    pEdit = prog ? { id: prog.id, row: r } : null;
+    pv = { type: r.type || '', city: prog ? r.city : cityId, at: r.venue ? 'venue' : 'masjid', masjid: r.masjid || '', after: r.afterPrayer || '', rep: r.repeat ? num(r.repeat.everyDays, 0) : 0, via: 'admin',
+      status: r.status === 'cancelled' || r.status === 'postponed' ? r.status : 'scheduled' };
     ['p-title', 'p-mq', 'p-vname', 'p-varea', 'p-vmap', 'p-date', 'p-end', 'p-until', 'p-note', 'p-org', 'p-contact', 'p-msg', 'p-pin', 'p-you', 'p-phone', 'p-email', 'p-anote'].forEach(function (id) { $(id).value = ''; });
-    $('pTypes').innerHTML = chipsHTML(P_TYPES.map(function (x) { return [x, t('pt_' + x)]; }), '', 'data-ptype');
+    [['p-title', r.title], ['p-vname', v.name], ['p-varea', v.area], ['p-vmap', v.mapUrl], ['p-date', r.date], ['p-end', r.endDate], ['p-until', r.repeat && r.repeat.until],
+      ['p-note', r.note], ['p-org', r.organiser], ['p-contact', r.contact], ['p-msg', r.message]].forEach(function (x) { if (x[1]) $(x[0]).value = x[1]; });
+    $('paTitle').setAttribute('data-i', prog ? 'paEditTitle' : 'paTitle'); $('paTitle').textContent = t(prog ? 'paEditTitle' : 'paTitle');
+    $('pPinHintT').setAttribute('data-i', prog ? 'pePinHint' : 'pPinHint'); $('pPinHintT').textContent = t(prog ? 'pePinHint' : 'pPinHint');
+    $('pTypes').innerHTML = chipsHTML(P_TYPES.map(function (x) { return [x, t('pt_' + x)]; }), pv.type, 'data-ptype');
     $('pCities').innerHTML = chipsHTML(CITIES.map(function (c) { return [c.id, c.label]; }), pv.city, 'data-pcity');
-    $('pAfter').innerHTML = chipsHTML([['', t('pAfterNone')]].concat(['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah'].map(function (x) { return [x, pn(x === 'jumuah' ? 'Jumuah' : NAMES[x])]; })), '', 'data-pafter');
-    $('pRepeat').innerHTML = chipsHTML([['0', t('pRepOnce')], ['7', t('progWeekly')], ['14', t('progWeeks', { n: dg(2) })], ['30', t('pRepMonth')]], '0', 'data-prep');
-    $('pUntilBox').hidden = true;
-    $('pAud').innerHTML = chipsHTML(['everyone', 'men', 'women', 'children'].map(function (x) { return [x, t('aud_' + x)]; }), 'everyone', 'data-paud');
+    $('pStatusBox').hidden = !prog;
+    $('pStatus').innerHTML = chipsHTML([['scheduled', t('pStOn')], ['postponed', t('progPostponed')], ['cancelled', t('progCancelled')]], pv.status, 'data-pstatus');
+    $('pAfter').innerHTML = chipsHTML([['', t('pAfterNone')]].concat(['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah'].map(function (x) { return [x, pn(x === 'jumuah' ? 'Jumuah' : NAMES[x])]; })), pv.after, 'data-pafter');
+    var reps = [['0', t('pRepOnce')], ['7', t('progWeekly')], ['14', t('progWeeks', { n: dg(2) })], ['30', t('pRepMonth')]];
+    if (pv.rep && !reps.some(function (x) { return +x[0] === pv.rep; })) reps.push([String(pv.rep), everyText(pv.rep)]);   /* data mein koi aur gap (jaise roz): wahi chuna rahe */
+    $('pRepeat').innerHTML = chipsHTML(reps, String(pv.rep), 'data-prep');
+    $('pUntilBox').hidden = !pv.rep;
+    $('pAud').innerHTML = chipsHTML(['everyone', 'men', 'women', 'children'].map(function (x) { return [x, t('aud_' + x)]; }), r.audience || 'everyone', 'data-paud');
     Object.keys(tvals).forEach(function (k) { if (k.indexOf('p:') === 0) delete tvals[k]; });
-    tvals['p:prog.start'] = '-'; tvals['p:prog.end'] = '-';
+    tvals['p:prog.start'] = TIME_RE.test(r.startTime) ? r.startTime : '-'; tvals['p:prog.end'] = TIME_RE.test(r.endTime) ? r.endTime : '-';
     $('pTimes').innerHTML = tgRow('p:prog', '', '', [['start', t('pStart')], ['end', t('pEnd')]]);
-    spkFill([]);
+    spkFill(listOf(r.speakers).map(function (x) { return { name: (x && x.name) || '', from: (x && x.from) || '' }; }));
     pShow(1);
     openOverlay(paBox, $('p-title'));
     showAllTV();
@@ -6071,7 +6101,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pv.via = via;
     $('pViaPin').setAttribute('aria-pressed', String(via === 'pin')); $('pViaAdmin').setAttribute('aria-pressed', String(via === 'admin'));
     $('pPinBox').hidden = via !== 'pin'; $('pYouBox').hidden = via !== 'admin';
-    $('pNext').textContent = t(via === 'pin' ? 'publish' : 'send');
+    $('pNext').textContent = pSendLbl(via);
   }
   function pMasjidList() {   /* chune hue shehar ki masjidein, search ke saath */
     var q = norm($('p-mq').value), c = cityById(pv.city) || NOCITY;
@@ -6088,13 +6118,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('pViaPin').addEventListener('click', function () { pVia('pin'); $('p-pin').focus(); });
   $('pViaAdmin').addEventListener('click', function () { pVia('admin'); });
   paBox.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-ptype], [data-pcity], [data-pafter], [data-prep], [data-paud]') : null;
+    var b = e.target.closest ? e.target.closest('[data-ptype], [data-pcity], [data-pafter], [data-prep], [data-paud], [data-pstatus]') : null;
     if (!b) return;
     var box = b.parentNode;
     if (b.hasAttribute('data-ptype')) { var on = b.getAttribute('aria-pressed') !== 'true'; pickChip(box, 'data-ptype', b); if (!on) b.setAttribute('aria-pressed', 'false'); pv.type = on ? b.getAttribute('data-ptype') : ''; }
     else if (b.hasAttribute('data-pcity')) { pv.city = pickChip(box, 'data-pcity', b); }
     else if (b.hasAttribute('data-pafter')) pv.after = pickChip(box, 'data-pafter', b);
     else if (b.hasAttribute('data-prep')) { pv.rep = +pickChip(box, 'data-prep', b); $('pUntilBox').hidden = !pv.rep; }
+    else if (b.hasAttribute('data-pstatus')) pv.status = pickChip(box, 'data-pstatus', b);
     else pickChip(box, 'data-paud', b);
   });
   /* Bolne wale (speakers): naam aur kahan se */
@@ -6125,7 +6156,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (n === 3) {
       var d = $('p-date').value, end = $('p-end').value, until = $('p-until').value, s = tvals['p:prog.start'], e = tvals['p:prog.end'];
       if (!DATE_RE.test(d)) return pFail(t('needDate'), $('p-date'));
-      if (d < today) return pFail(t('pastDate'), $('p-date'));
+      if (d < today && !(pEdit && d === pEdit.row.date)) return pFail(t('pastDate'), $('p-date'));   /* chal raha program (har hafte wala) badalte waqt pehli tareekh guzri ho sakti hai */
       if (end && (!DATE_RE.test(end) || end < d)) return pFail(t('badEnd'), $('p-end'));
       if (pv.rep && until && (!DATE_RE.test(until) || until < d)) return pFail(t('badUntil'), $('p-until'));
       if (e !== '-' && s === '-') return pFail(t('needStart'), document.querySelector('.tc[data-tk="p:prog.start"]'));
@@ -6163,32 +6194,74 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var sp = {}, n = 0;
     spkRead().forEach(function (s) { if (s.name) { sp['s' + (++n)] = s.from ? { name: s.name, from: s.from } : { name: s.name }; } });
     if (n) r.speakers = sp;
+    if (pEdit) {   /* badalte waqt: haal (status), aur jo form mein nahi woh wahi rahe (hall ki map par jagah, likha hua waqt) */
+      var was = pEdit.row, ov = was.venue;
+      r.status = pv.status;
+      if (r.venue && ov && ov.location && ov.name === r.venue.name && (ov.area || '') === (r.venue.area || '')) r.venue.location = ov.location;
+      if (was.timeText && ['afterPrayer', 'startTime', 'endTime'].every(function (k) { return (was[k] || '') === (r[k] || ''); })) r.timeText = was.timeText;
+    }
     return r;
+  }
+  /* Program mein kya badla (form ki cheezein): { changes: naye maan, cleared: jo hataye }, kuch na badla to null.
+     Likha hua waqt (timeText) form mein nahi: waqt badla to woh hat jaata hai, warna wahi rehta hai. */
+  var P_FORM = ['title', 'type', 'city', 'masjid', 'venue', 'date', 'endDate', 'startTime', 'endTime', 'afterPrayer', 'repeat', 'audience', 'note', 'message', 'organiser', 'contact', 'speakers', 'status'];
+  function progDiff(was, now) {
+    var ch = {}, cl = {}, n = 0;
+    function same(k, v) {   /* "sab ke liye" / "hoga" jaise na likha ho; aage-peeche ki khali jagah badlav nahi */
+      return k === 'audience' && v === 'everyone' ? null : (k === 'status' && !v ? 'scheduled' : (typeof v === 'string' ? v.trim() : v));
+    }
+    P_FORM.forEach(function (k) {
+      var b = same(k, now[k]);
+      if (stable(same(k, was[k])) === stable(b)) return;
+      if (b === undefined || b === null || b === '') cl[k] = true; else ch[k] = b;
+      n++;
+    });
+    if (was.timeText && !now.timeText) { cl.timeText = true; n++; }
+    return n ? { changes: ch, cleared: cl } : null;
   }
   function pReview() {
     var r = pRow(), m = r.masjid ? findMasjid(r.masjid) : null, p = progOf('', r);
     var when = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ymdNum(r.date) * 864e5) + (progTime(p) ? DOT + progTime(p) : '');
     $('pReview').innerHTML = '<dl>' + revRow(t('pTitleLbl'), r.title) + revRow(t('pTypeH'), r.type ? t('pt_' + r.type) : '') + revRow(t('cityH'), cityLabelOf(r.city)) +
       revRow(t('pWhere'), m ? m.name + ', ' + m.area : (r.venue ? r.venue.name + (r.venue.area ? ', ' + r.venue.area : '') : '')) + revRow(t('pDate'), when) +
-      revRow(t('pRepH'), r.repeat ? everyText(r.repeat.everyDays) : '') + revRow(t('pSpeakersH'), r.speakers ? speakersText(p) : '') + revRow(t('pNote'), r.note) + '</dl>';
+      revRow(t('pRepH'), r.repeat ? everyText(r.repeat.everyDays) : '') + revRow(t('pSpeakersH'), r.speakers ? speakersText(p) : '') + revRow(t('pNote'), r.note) +
+      (pEdit && r.status !== 'scheduled' ? revRow(t('pStatusH'), t(r.status === 'cancelled' ? 'progCancelled' : 'progPostponed')) : '') + '</dl>';
   }
   function pSend() {
-    var btn = $('pNext'), txt = btn.textContent, r = pRow(), id = newId();
-    btn.disabled = true; btn.textContent = t(pv.via === 'pin' ? 'publishing' : 'sending');
-    var job;
-    if (pv.via === 'pin') {
+    var btn = $('pNext'), txt = btn.textContent, r = pRow(), id = newId(), d = pEdit ? progDiff(pEdit.row, r) : null;
+    if (pEdit && !d) { pFail(t('editNothing')); return; }
+    btn.disabled = true; btn.textContent = t(pv.via === 'pin' ? (pEdit ? 'saving' : 'publishing') : 'sending');
+    var job, you = { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() };
+    if (pEdit && pv.via === 'pin') {   /* program badalna, masjid ke PIN se: sirf jo badla, turant */
+      var body = { updatedAt: SV }, pid = pEdit.id;
+      Object.keys(d.changes).forEach(function (k) { body[k] = d.changes[k]; });
+      Object.keys(d.cleared).forEach(function (k) { body[k] = null; });
+      job = withPin(pEdit.row.masjid, $('p-pin').value.trim(), function () {
+        return dbWrite('PATCH', '/programs/' + pid, body).then(function (saved) {
+          var row = Object.assign({}, saved);
+          Object.keys(d.cleared).forEach(function (k) { row[k] = null; });
+          mergeRow('programs', pid, row, true); pLive = { id: pid, city: r.city };
+        });
+      });
+    } else if (pEdit) {   /* PIN ke bina: badlav admin ke paas */
+      var pe = { program: pEdit.id, submitter: you, createdAt: SV };
+      if (Object.keys(d.changes).length) pe.changes = d.changes;
+      if (Object.keys(d.cleared).length) pe.cleared = d.cleared;
+      if ($('p-anote').value.trim()) pe.note = $('p-anote').value.trim();
+      job = sendCounted(function (tries) { var b = {}; b['programEdits/' + id] = pe; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+    } else if (pv.via === 'pin') {
       r.status = 'scheduled'; r.createdAt = SV; r.updatedAt = SV;
       job = withPin(r.masjid, $('p-pin').value.trim(), function () {
         return dbWrite('PATCH', '/programs/' + id, r).then(function (saved) { mergeRow('programs', id, saved, true); pLive = { id: id, city: r.city }; });
       });
     } else {
-      var pp = { program: r, submitter: { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() }, createdAt: SV };
+      var pp = { program: r, submitter: you, createdAt: SV };
       if ($('p-anote').value.trim()) pp.note = $('p-anote').value.trim();
       job = sendCounted(function (tries) { var b = {}; b['pendingPrograms/' + id] = pp; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
     }
     job.then(function () { pSent = true; }, function (err) { $('pMsg').textContent = errText(err); if (pv.via === 'pin' && err && err.msg) $('p-pin').focus(); }).then(function () {
       btn.disabled = false; btn.textContent = txt;
-      if (pSent) { $('pDoneT').textContent = t(pv.via === 'pin' ? 'paDoneLive' : 'paDone'); pShow(5); $('pBack').focus(); }
+      if (pSent) { $('pDoneT').textContent = t(pv.via === 'pin' ? (pEdit ? 'peDoneLive' : 'paDoneLive') : (pEdit ? 'editDone' : 'paDone')); pShow(5); $('pBack').focus(); }
     });
   }
   $('paForm').addEventListener('submit', function (e) {

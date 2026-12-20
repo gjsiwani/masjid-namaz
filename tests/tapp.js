@@ -13,9 +13,11 @@ for (const d of ['icons', 'posters']) fs.cpSync(path.join(ROOT, d), path.join(SI
 const INDEX = path.join(SITE, 'index.html'), ORIGINAL = fs.readFileSync(INDEX, 'utf8');
 const version = v => fs.writeFileSync(INDEX, ORIGINAL.replace('<head>\n', `<head>\n<meta name="test-version" content="${v}">\n`));   // a "new deploy"
 let srv = null, delay = 0;
+const hits = {};   // requests per address that reached the server
 function start() {
   srv = http.createServer((req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0]), file = path.join(SITE, p.endsWith('/') ? p + 'index.html' : p);
+    hits[p] = (hits[p] || 0) + 1;
     if (!file.startsWith(SITE + path.sep) || !fs.existsSync(file) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end(); }
     const send = () => { res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' }); res.end(fs.readFileSync(file)); };
     if (file === INDEX && delay) setTimeout(send, delay); else send();
@@ -137,6 +139,23 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   await pg.close(); await ctx.setOffline(false); await start();
   chk('slow internet: the saved copy opens after about 4 s (not 7 s), and the newer page is saved for next time',
     slowMs >= 3500 && slowMs < 6000 && slowV === '2' && afterSlow === '3', { slowMs, slowV, afterSlow });
+
+  // 5b. photos: a new poster (posters/<programme id>/<name>.jpg, whose name never changes) is fetched once, then always opened from
+  // the saved copy; sending photos (/api/) and proof photos (/proofs/, admins only) are never saved
+  const NEWP = 'posters/0f81c2aa-c4f8-45b2-ab67-f72c8c10b9cd/2026-12-20-testtest.jpg';
+  fs.mkdirSync(path.dirname(path.join(SITE, NEWP)), { recursive: true });
+  fs.copyFileSync(path.join(__dirname, 'fixtures', 'poster.jpg'), path.join(SITE, NEWP));
+  pg = await open();
+  const got = [];
+  for (let i = 0; i < 3; i++) got.push(await pg.evaluate(u => fetch(u).then(r => r.ok && r.headers.get('content-type')), NEWP));
+  const notSaved = await pg.evaluate(async CACHE => {
+    await fetch('proofs/0f81c2aa-c4f8-45b2-ab67-f72c8c10b9cd/2026-12-20-aaaaaaaa.jpg').catch(() => null);
+    await fetch('api/files?in=posters').catch(() => null);
+    return (await (await caches.open(CACHE)).keys()).map(r => new URL(r.url).pathname).filter(p => /^\/(api|proofs)\//.test(p));
+  }, CACHE);
+  await pg.close();
+  chk('a new poster is fetched once and then opened from the saved copy; /api/ and /proofs/ are never saved',
+    got.every(t => t === 'image/jpeg') && hits['/' + NEWP] === 1 && notSaved.length === 0 && hits['/proofs/0f81c2aa-c4f8-45b2-ab67-f72c8c10b9cd/2026-12-20-aaaaaaaa.jpg'] === 1, { got, hits: hits['/' + NEWP], notSaved });
 
   // 6. the Install button: only when the browser offers to install; opens the browser's own prompt; a note once installed
   pg = await open();

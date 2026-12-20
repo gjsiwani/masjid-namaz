@@ -260,6 +260,11 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     await ap.waitForFunction(() => [...document.querySelectorAll('#tp-e .diff .thumbs img')].length >= 3);
     const row = await peCard.locator('tr', { hasText: 'Posters' }).evaluate(tr => [...tr.querySelectorAll('td')].map(td => td.querySelectorAll('img').length));
     chk('a programme change shows the posters now in the app and the ones sent', row.join() === '0,1,2', row);
+    await ap.setViewportSize({ width: 320, height: 800 });
+    const narrow = [];
+    for (const tab of ['p', 'e']) { await ap.click('#tab-' + tab); await ap.waitForTimeout(300); narrow.push(await ap.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+    chk('on a 320 px phone, posters in what was sent never make the admin page scroll sideways', narrow.every(Boolean), narrow);
+    await ap.setViewportSize({ width: 420, height: 900 }); await ap.click('#tab-e'); await ap.waitForTimeout(300);
     await peCard.locator('[data-act="approveE"]').click(); await yes(); await ap.waitForTimeout(1500);
     const hq = (await EMU.owner('GET', '/programs/' + HALQA)).posters;
     chk('approved: the old poster is now the programme\'s copy, the new one added', !!hq && hq.p1.path === halqaMoved.path && hq.p2.path === pep.p2.path, hq);

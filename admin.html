@@ -121,7 +121,7 @@ details.more summary { cursor: pointer; font-weight: 700; color: var(--accent-2)
 .row .t span { color: var(--text-3); font-size: .95rem; }
 .row .a { display: flex; flex-wrap: wrap; gap: 8px; }
 .row .proofs { flex: 1 1 100%; }   /* a masjid's proof photos, under its name */
-.thumbs { display: flex; flex-wrap: wrap; gap: 8px; }   /* posters and proof photos */
+.thumbs, .facts .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }   /* posters and proof photos (in .facts too, whose rows are grids) */
 .thumbs a { display: block; border-radius: 10px; border: 1px solid var(--line-2); background: var(--well); overflow: hidden; }
 .thumbs img { display: block; width: 88px; height: 120px; object-fit: contain; }
 .thumbs .miss { display: grid; place-items: center; width: 88px; height: 120px; padding: 6px; color: var(--text-3); font-size: .85rem; text-align: center; }

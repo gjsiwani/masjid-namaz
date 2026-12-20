@@ -48,7 +48,7 @@ async function expect(name, want, method, path, body, who) {
 
   // ---- 1. Reading ----
   for (const p of ['/cities', '/masjid', '/namaz', '/programs', '/masjidIndex', '/meta']) await expect('anyone reads ' + p, true, 'GET', p);
-  for (const p of ['/pendingMasjid', '/pendingPrograms', '/requests', '/pins', '/pinTries', '/pinChecks', '/submitTries', '/admins', '/']) await expect('nobody reads ' + p, false, 'GET', p, undefined, anon);
+  for (const p of ['/pendingMasjid', '/pendingPrograms', '/requests', '/pins', '/pinTries', '/pinChecks', '/submitTries', '/uploadTries', '/admins', '/']) await expect('nobody reads ' + p, false, 'GET', p, undefined, anon);
   await expect('a phone cannot read the PIN hashes even of its own masjid', false, 'GET', '/pins/' + A, undefined, d1);
   await expect('an admin reads new masjids waiting for approval', true, 'GET', '/pendingMasjid', undefined, admin);
   await expect('an admin reads requests', true, 'GET', '/requests', undefined, admin);
@@ -103,7 +103,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('...edits the older programme at their masjid', true, 'PATCH', '/programs/' + PA, { note: 'Everyone is welcome', updatedAt: NOW }, d2);
   await expect('...cancels it', true, 'PATCH', '/programs/' + PA, { status: 'cancelled', updatedAt: NOW }, d2);
   await expect('...but cannot move it to another masjid', false, 'PATCH', '/programs/' + PA, { masjid: B, city: CITY2, updatedAt: NOW }, d2);
-  await expect('...or change its poster', false, 'PATCH', '/programs/' + PA, { posters: { p1: { path: 'posters/b.jpg' } }, updatedAt: NOW }, d2);
+  await expect('...or point its poster at another old file of the posters folder', false, 'PATCH', '/programs/' + PA, { posters: { p1: { path: 'posters/b.jpg' } }, updatedAt: NOW }, d2);
   await expect('...or edit a programme at a venue', false, 'PATCH', '/programs/' + PV, { title: 'X', updatedAt: NOW }, d2);
   await expect('...or add a programme at a venue', false, 'PATCH', '/programs/' + uuid(), Object.assign({}, prog, { masjid: null, venue: { name: 'Hall' } }), d2);
   await expect('...or add one at a masjid without their PIN', false, 'PATCH', '/programs/' + uuid(), Object.assign({}, prog, { masjid: B, city: CITY2 }), d2);
@@ -147,7 +147,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('a new city with the map pin', true, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(null, { newCity: { name: 'Latur' }, masjid: { name: 'Jama Masjid', area: 'Gandhi Chowk', location: { lat: 18.4, lng: 76.57 } } }), ['submitTries/' + d4.uid]: { count: 3, since: s4, last: NOW } }, d4);
   const NP = uuid(), pp = { program: { title: 'Mehfil-e-Naat', city: CITY, venue: { name: 'Community Hall', area: 'Chowk' }, date: '2026-12-28', timeText: 'After Isha', note: 'Everyone is welcome' }, submitter: { name: 'Bilal', phone: '+91 99999 11111', email: 'bilal@example.com' }, note: 'I will send the poster on WhatsApp', createdAt: NOW };
   await expect('a new programme at a venue', true, 'PATCH', '/', { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }, d3);
-  await expect('a new programme with a poster from the phone', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }, d3);
+  await expect('a new programme pointing at an old file of the posters folder', false, 'PATCH', '/',{ ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }, d3);
   await expect('submission 4', true, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(4) }, d3);
   await expect('submission 5', true, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(5) }, d3);
   await expect('submission 6 in the same 24 hours', false, 'PATCH', '/', { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(6) }, d3);
@@ -170,7 +170,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('a change to a programme (counted)', true, 'PATCH', '/', { ['programEdits/' + E2]: pe(), ['submitTries/' + d5.uid]: tries5(2) }, d5);
   await expect('a change that moves a programme from its masjid to a hall', true, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { venue: { name: 'Hall', area: 'Chowk' } }, cleared: { masjid: true } }), ['submitTries/' + d5.uid]: tries5(3) }, d5);
   await expect('a change to a programme that is not listed', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ program: uuid() }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
-  await expect('a change to a programme\'s poster', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { posters: { p1: { path: 'posters/b.jpg' } } } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
+  await expect('a change that points a programme\'s poster at another old file', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { posters: { p1: { path: 'posters/b.jpg' } } } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
   await expect('a change that deletes a programme', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { status: 'deleted' } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
   await expect('a change to a city that is not listed', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe({ changes: { city: uuid() } }), ['submitTries/' + d5.uid]: tries5(4) }, d5);
   await expect('asking to remove a masjid without its PIN, with the sender\'s details (counted)', true, 'PATCH', '/', { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'Closed for good', submitter: who, createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(4) }, d5);
@@ -188,6 +188,55 @@ async function expect(name, want, method, path, body, who) {
   await expect('an admin applies a programme change in one save', true, 'PATCH', '/', {
     ['programs/' + PA + '/title']: 'Jalsa-e-Seerat', ['programs/' + PA + '/status']: 'postponed', ['programs/' + PA + '/note']: null, ['programs/' + PA + '/updatedAt']: NOW, ['programEdits/' + E2]: null }, admin);
   await expect('a phone cannot apply a change itself', false, 'PATCH', '/masjid/' + A, { imam: 'X', updatedAt: NOW }, d5);
+
+  // ---- 4c. Photos kept by the site's Cloudflare code: posters in their programme's folder (up to 3), proofs in their masjid's
+  // folder, and each phone's count of photos (20 a day) ----
+  const img = (folder, id, n) => ({ path: `${folder}/${id}/2026-12-20-test${n || 1}abc.jpg`, width: 600, height: 800 });
+  const d6 = await EMU.signUp(), NP2 = uuid(), PO = uuid(), N5 = uuid();
+  await EMU.owner('PATCH', '/programs/' + PO, { title: 'Urs', city: CITY2, masjid: B, date: '2026-12-22', status: 'scheduled', posters: { p1: { path: 'posters/o.jpg', width: 900, height: 1300 } }, createdAt: t0, updatedAt: t0 });
+  const withPosters = (id, posters) => Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters }) });
+  await expect('a new programme with 3 posters in its own folder', true, 'PATCH', '/', { ['pendingPrograms/' + NP2]: withPosters(NP2, { p1: img('posters', NP2, 1), p2: img('posters', NP2, 2), p3: img('posters', NP2, 3) }), ['submitTries/' + d6.uid]: tries(1) }, d6);
+  const s6 = JSON.parse((await EMU.req('GET', '/submitTries/' + d6.uid, undefined, d6)).text).since, tries6 = n => ({ count: n, since: s6, last: NOW });
+  const NP3 = uuid();
+  await expect('a new programme with a 4th poster', false, 'PATCH', '/', { ['pendingPrograms/' + NP3]: withPosters(NP3, { p1: img('posters', NP3, 1), p2: img('posters', NP3, 2), p3: img('posters', NP3, 3), p4: img('posters', NP3, 4) }), ['submitTries/' + d6.uid]: tries6(2) }, d6);
+  await expect('a new programme with a poster in another programme\'s folder', false, 'PATCH', '/', { ['pendingPrograms/' + NP3]: withPosters(NP3, { p1: img('posters', PO) }), ['submitTries/' + d6.uid]: tries6(2) }, d6);
+  await expect('a new programme with a poster that is not a JPEG name', false, 'PATCH', '/', { ['pendingPrograms/' + NP3]: withPosters(NP3, { p1: { path: `posters/${NP3}/2026-12-20-test1abc.png` } }), ['submitTries/' + d6.uid]: tries6(2) }, d6);
+  await expect('a new programme with a proof photo as its poster', false, 'PATCH', '/', { ['pendingPrograms/' + NP3]: withPosters(NP3, { p1: img('proofs', NP3) }), ['submitTries/' + d6.uid]: tries6(2) }, d6);
+  // the PIN holder of masjid A (phone d2) and the programme PA, whose poster is the old file posters/a.jpg
+  await expect('the PIN holder keeps the old poster and adds a new one in the programme\'s folder', true, 'PATCH', '/programs/' + PA, { posters: { p1: { path: 'posters/a.jpg' }, p2: img('posters', PA) }, updatedAt: NOW }, d2);
+  await expect('...but cannot move the old poster to another place in the list', false, 'PATCH', '/programs/' + PA, { posters: { p1: img('posters', PA), p2: { path: 'posters/a.jpg' } }, updatedAt: NOW }, d2);
+  await expect('...or add a poster from another programme\'s folder', false, 'PATCH', '/programs/' + PA, { posters: { p1: img('posters', PO) }, updatedAt: NOW }, d2);
+  await expect('...replaces them all with new ones', true, 'PATCH', '/programs/' + PA, { posters: { p1: img('posters', PA, 2), p2: img('posters', PA, 3), p3: img('posters', PA, 4) }, updatedAt: NOW }, d2);
+  await expect('...removes them', true, 'PATCH', '/programs/' + PA, { posters: null, updatedAt: NOW }, d2);
+  await expect('a phone without the PIN cannot change posters', false, 'PATCH', '/programs/' + PA, { posters: { p1: img('posters', PA) }, updatedAt: NOW }, d6);
+  // changes without a PIN to the programme PO (masjid B, no PIN holder here), whose poster is the old file posters/o.jpg
+  const pe6 = changes => ({ program: PO, changes, submitter: who, createdAt: NOW });
+  await expect('a change that keeps the old poster and adds a new one', true, 'PATCH', '/', { ['programEdits/' + uuid()]: pe6({ posters: { p1: { path: 'posters/o.jpg' }, p2: img('posters', PO) } }), ['submitTries/' + d6.uid]: tries6(2) }, d6);
+  await expect('...or moves the old poster to another place in the list', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe6({ posters: { p2: { path: 'posters/o.jpg' } } }), ['submitTries/' + d6.uid]: tries6(3) }, d6);
+  await expect('...or has a poster in another programme\'s folder', false, 'PATCH', '/', { ['programEdits/' + uuid()]: pe6({ posters: { p1: img('posters', PA) } }), ['submitTries/' + d6.uid]: tries6(3) }, d6);
+  await expect('a change that removes all posters', true, 'PATCH', '/', { ['programEdits/' + uuid()]: { program: PO, cleared: { posters: true }, submitter: who, createdAt: NOW }, ['submitTries/' + d6.uid]: tries6(3) }, d6);
+  await expect('a new masjid with a proof photo in its own folder', true, 'PATCH', '/', { ['pendingMasjid/' + N5]: bare(CITY, { masjid: { name: 'Masjid Bilal', area: 'Old Ganj', city: CITY }, proof: img('proofs', N5) }), ['submitTries/' + d6.uid]: tries6(4) }, d6);
+  await expect('a new masjid with a proof photo in another masjid\'s folder', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(CITY, { masjid: { name: 'Masjid Hamza', area: 'Old Ganj', city: CITY }, proof: img('proofs', A) }), ['submitTries/' + d6.uid]: tries6(5) }, d6);
+  await expect('a new masjid with a poster as its proof photo', false, 'PATCH', '/', { ['pendingMasjid/' + uuid()]: bare(CITY, { masjid: { name: 'Masjid Hamza', area: 'Old Ganj', city: CITY }, proof: img('posters', N5) }), ['submitTries/' + d6.uid]: tries6(5) }, d6);
+  await expect('a change to a masjid with a proof photo of that masjid', true, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ proof: img('proofs', A) }), ['submitTries/' + d6.uid]: tries6(5) }, d6);
+  const d7 = await EMU.signUp(), d8 = await EMU.signUp();
+  await expect('a change to a masjid with a proof photo of another masjid', false, 'PATCH', '/', { ['masjidEdits/' + uuid()]: me({ proof: img('proofs', B) }), ['submitTries/' + d7.uid]: tries(1) }, d7);
+  // how many photos a phone sent (the Cloudflare code writes it with the phone's own sign-in)
+  const up = '/uploadTries/' + d7.uid;
+  await expect('a phone counts its first photo of the day', true, 'PUT', up, { count: 1, since: NOW, last: NOW }, d7);
+  const s7 = JSON.parse((await EMU.req('GET', up, undefined, d7)).text).since, ups = n => ({ count: n, since: s7, last: NOW });
+  await expect('...and one more', true, 'PUT', up, ups(2), d7);
+  await expect('...but cannot lower the count', false, 'PUT', up, ups(1), d7);
+  await expect('...or skip ahead', false, 'PUT', up, ups(5), d7);
+  await expect('...or start a new day early', false, 'PUT', up, { count: 1, since: NOW, last: NOW }, d7);
+  await expect('...or count without Firebase\'s time', false, 'PUT', up, { count: 3, since: s7, last: 123 }, d7);
+  await expect('...or delete the count', false, 'PUT', up, null, d7);
+  await expect('another phone cannot write it', false, 'PUT', up, ups(3), d8);
+  await expect('another phone cannot read it', false, 'GET', up, undefined, d8);
+  let upTo = true;
+  for (let n = 3; n <= 20; n++) upTo = upTo && (await EMU.req('PUT', up, ups(n), d7)).ok;
+  check('photos 3 to 20 of the day (allowed)', upTo);
+  await expect('the 21st photo in 24 hours', false, 'PUT', up, ups(21), d7);
 
   // ---- 5. Admins ----
   const pinHash = sha(N1 + ':482913');

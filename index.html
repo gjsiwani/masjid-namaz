@@ -1043,6 +1043,12 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .poster-dialog h2 { margin-bottom: 4px; overflow-wrap: anywhere; }
 .poster-img { margin-top: 14px; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line-2); background: var(--well); }
 .poster-img img { display: block; width: 100%; height: auto; max-height: calc(100vh - 240px); max-height: calc(100dvh - 240px); object-fit: contain; }
+.poster-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }   /* 2-3 poster: aage / peeche */
+.poster-nav button { min-width: 52px; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); cursor: pointer; }
+.poster-nav button:disabled { opacity: .45; cursor: default; }
+.poster-nav svg { width: 20px; height: 20px; }
+[dir="rtl"] .poster-nav svg { transform: scaleX(-1); }
+.poster-nav output { min-width: 5em; text-align: center; font: 700 1rem var(--font-num); font-variant-numeric: tabular-nums; }
 
 /* ---- Masjid cards: mehraab (arch) jaise, ek qatar mein jaise masjid ka daalaan ---- */
 .list { display: grid; gap: 44px 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; padding-top: 14px; }
@@ -1681,6 +1687,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .ct-row label { margin-top: 12px; }
 .ct-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .ct-del { min-height: 40px; padding: 0 12px; margin-top: 8px; border: 0; background: transparent; color: var(--err); font: 700 .92rem var(--font-body); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* Photo chunna: program ke poster (3 tak), masjid ka saboot (1) */
+.ph-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.ph-list.one { grid-template-columns: minmax(0, 180px); }
+.ph-list:empty { display: none; }
+.ph-item { min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 8px 0; border-radius: 14px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .03); }
+.ph-item img { display: block; width: 100%; height: 120px; object-fit: contain; border-radius: 10px; background: var(--well); }
+.ph-item .ct-del { margin-top: 2px; }
 /* Khaas namaz: list aur badalne ka hissa */
 .sp-eds { display: grid; gap: 10px; margin-top: 12px; }
 .sp-none { margin: 0; padding: 18px; border-radius: 16px; border: 1.5px dashed var(--line-2); color: var(--text-3); text-align: center; }
@@ -2042,6 +2055,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         </div>
         <div id="uNoteBox"><label for="u-anote"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
         <input id="u-anote" type="text" maxlength="500" autocomplete="off"></div>
+        <div id="uProofBox">
+          <p class="f-h" id="uProofH"><span data-i="proofH">Proof photo</span> <span class="opt" data-i="optional">(optional)</span></p>
+          <p class="hint" data-i="proofHint">A photo of the masjid’s timing board or notice helps the admin check faster.</p>
+          <div class="ph-list one" id="uProof" role="list" aria-labelledby="uProofH"></div>
+          <button type="button" class="ghost add-row" id="uAddProof" data-i="addProof">+ Add a photo</button>
+          <input type="file" id="uProofFile" accept="image/*" hidden>
+        </div>
       </div>
       <div class="u-pane" id="uPaneDone" hidden><p class="done-t" id="uDoneT"></p></div>
       <div class="df-foot">
@@ -2111,6 +2131,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         </div>
         <label for="a-note"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
         <input id="a-note" type="text" maxlength="500" autocomplete="off">
+        <p class="f-h" id="aProofH"><span data-i="proofH">Proof photo</span> <span class="opt" data-i="optional">(optional)</span></p>
+        <p class="hint" data-i="proofHint">A photo of the masjid’s timing board or notice helps the admin check faster.</p>
+        <div class="ph-list one" id="aProof" role="list" aria-labelledby="aProofH"></div>
+        <button type="button" class="ghost add-row" id="aAddProof" data-i="addProof">+ Add a photo</button>
+        <input type="file" id="aProofFile" accept="image/*" hidden>
         <p class="f-h" data-i="reviewH">Check before sending</p>
         <div class="review" id="aReview"></div>
       </div>
@@ -2178,6 +2203,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       </div>
       <div class="a-step" id="pStep4" hidden>
         <p class="hint" data-i="addMoreHint">All of this is optional. You can also add it later with the masjid's PIN.</p>
+        <p class="f-h" id="pPostersH" data-i="pPostersH">Posters</p>
+        <p class="hint" data-i="pPostersHint">Up to 3 photos or screenshots of the poster. They show on the programme card.</p>
+        <div class="ph-list" id="pPosters" role="list" aria-labelledby="pPostersH"></div>
+        <button type="button" class="ghost add-row" id="pAddPoster" data-i="pAddPoster">+ Add a poster</button>
+        <input type="file" id="pPosterFile" accept="image/*" hidden>
         <label for="p-note" data-i="pNote">Short description</label>
         <textarea id="p-note" maxlength="1000"></textarea>
         <p class="f-h" data-i="pSpeakersH">Speakers</p>
@@ -2306,6 +2336,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       <h2 id="posterTitle" dir="auto"></h2>
       <p class="hint" id="posterWhere" dir="auto"></p>
       <div class="poster-img"><img id="posterImg" alt=""></div>
+      <div class="poster-nav" id="posterNav" hidden>
+        <button type="button" id="posterPrev"><span class="vh" data-i="posterPrev">Previous poster</span></button>
+        <output id="posterCount" aria-live="polite"></output>
+        <button type="button" id="posterNext"><span class="vh" data-i="posterNext">Next poster</span></button>
+      </div>
       <div class="btn-row two">
         <a class="ghost" id="posterOpen" target="_blank" rel="noopener" data-i="posterOpen">Poori size mein kholo</a>
         <button class="ghost" type="button" id="posterClose" data-i="close">Band Karo</button>
@@ -2871,13 +2906,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pNote: 'Short description', pSpeakersH: 'Speakers', pAddSpeaker: '+ Add a speaker', spkFrom: 'From (city or institution)', pOrg: 'Organised by',
       pContact: 'Phone number for questions', pAudH: 'Who is it for?', pMsgH: 'Full message (as it was sent)', pMsgHint: 'Paste the WhatsApp message. *Stars* make words bold.',
       pViaPin: "I have the masjid's PIN", pViaAdmin: 'Send to admin', pPinHint: "With the masjid's PIN, the programme shows straight away.",
-      pYouHint: 'An admin checks it before it shows. Only admins see your details. Have a poster? Send it to the admin after this.',
+      pYouHint: 'An admin checks it before it shows. Only admins see your details.',
       paDone: 'Thank you! The programme has been sent. An admin will check it and contact you.', paDoneLive: 'Done! The programme now shows on the Programs page.',
       paEditTitle: 'Edit programme', pePinHint: 'With the masjid\'s PIN, the changes show straight away.', peDoneLive: 'Done! The programme has been updated.',
       pStatusH: 'Is it still on?', pStOn: 'Yes, as planned', editNothing: 'Nothing has been changed yet.',
       editDone: 'Thank you! Your changes have been sent. An admin will check them and contact you if needed.',
       pinOptHint: 'No PIN? Leave it empty: an admin checks your changes first.', editYouH: 'Send to the admin',
-      editYouHint: 'Without the PIN, an admin checks this before it shows. Only admins see your details.', editWhat: 'Changes: {w}'
+      editYouHint: 'Without the PIN, an admin checks this before it shows. Only admins see your details.', editWhat: 'Changes: {w}',
+      pPostersH: 'Posters', pPostersHint: 'Up to 3 photos or screenshots of the poster. They show on the programme card.', pAddPoster: '+ Add a poster',
+      posterN: 'Poster {n}', removePosterN: 'Remove poster {n}', proofH: 'Proof photo',
+      proofHint: 'A photo of the masjid’s timing board or notice helps the admin check faster.', addProof: '+ Add a photo', removeProof: 'Remove the photo',
+      photoBusy: 'Getting the photo ready...', photoSending: 'Sending photo {n} of {t}...', photoBad: 'This photo could not be opened. Choose a JPG or PNG photo or a screenshot.',
+      photoBig: 'This photo is too big. Choose a smaller one.', photoLimit: 'This phone has already sent 20 photos today. Please try again tomorrow.', photoFail: 'The photo could not be sent. Check the internet and try again.',
+      posterPrev: 'Previous poster', posterNext: 'Next poster', posterOf: '{n} of {t}'
     },
     hing: {
       loading: 'Masjid load ho rahi hain...', loadFail: 'Masjid load nahi ho paayi. Internet check karke dobara koshish karein.', retry: 'Dobara koshish karein',
@@ -2936,13 +2977,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pNote: 'Chhota bayan', pSpeakersH: 'Bayan karne wale', pAddSpeaker: '+ Bayan karne wala jodo', spkFrom: 'Kahan se (shehar ya idara)', pOrg: 'Intezam kiska',
       pContact: 'Sawal ke liye phone number', pAudH: 'Kiske liye?', pMsgH: 'Poora message (jaisa bheja gaya)', pMsgHint: 'WhatsApp ka message paste karein. *Sitaare* se lafz mote hote hain.',
       pViaPin: 'Mere paas masjid ka PIN hai', pViaAdmin: 'Admin ko bhejo', pPinHint: 'Masjid ke PIN se program turant dikhta hai.',
-      pYouHint: 'Admin dekh kar hi dikhaata hai. Aapki jaankari sirf admin dekhte hain. Poster hai? Iske baad admin ko bhej dein.',
+      pYouHint: 'Admin dekh kar hi dikhaata hai. Aapki jaankari sirf admin dekhte hain.',
       paDone: 'Shukriya! Program bhej diya gaya. Admin dekh kar aapse rabta karega.', paDoneLive: 'Ho gaya! Program ab Program wale hisse mein dikh raha hai.',
       paEditTitle: 'Program Edit Karo', pePinHint: 'Masjid ke PIN se badlav turant dikhte hain.', peDoneLive: 'Ho gaya! Program badal diya gaya.',
       pStatusH: 'Kya program ab bhi hoga?', pStOn: 'Haan, jaisa tay tha', editNothing: 'Abhi kuch nahi badla.',
       editDone: 'Shukriya! Aapke badlav bhej diye gaye. Admin dekh kar, zaroorat ho to aapse rabta karega.',
       pinOptHint: 'PIN nahi hai? Khaali chhod dein: admin pehle aapke badlav dekhega.', editYouH: 'Admin ko bhejein',
-      editYouHint: 'PIN ke bina admin dekh kar hi dikhata hai. Aapki jaankari sirf admin dekhte hain.', editWhat: 'Badlav: {w}'
+      editYouHint: 'PIN ke bina admin dekh kar hi dikhata hai. Aapki jaankari sirf admin dekhte hain.', editWhat: 'Badlav: {w}',
+      pPostersH: 'Poster', pPostersHint: 'Poster ki 3 tak photo ya screenshot. Yeh program ke card par dikhte hain.', pAddPoster: '+ Poster jodo',
+      posterN: 'Poster {n}', removePosterN: 'Poster {n} hatao', proofH: 'Saboot ki photo',
+      proofHint: 'Masjid ke waqt ke board ya notice ki photo ho to admin jaldi check kar paate hain.', addProof: '+ Photo jodo', removeProof: 'Photo hatao',
+      photoBusy: 'Photo taiyar ho rahi hai...', photoSending: 'Photo {n}/{t} bhej rahe hain...', photoBad: 'Yeh photo khul nahi saki. JPG ya PNG photo ya screenshot chunein.',
+      photoBig: 'Yeh photo bahut badi hai. Chhoti photo chunein.', photoLimit: 'Is phone se aaj 20 photo bheji ja chuki hain. Kal koshish karein.', photoFail: 'Photo bheji nahi ja saki. Internet check karke dobara koshish karein.',
+      posterPrev: 'Pichhla poster', posterNext: 'Agla poster', posterOf: '{n} / {t}'
     },
     ur: {
       loading: 'مساجد لوڈ ہو رہی ہیں...', loadFail: 'مساجد لوڈ نہیں ہو سکیں۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', retry: 'دوبارہ کوشش کریں',
@@ -3001,13 +3048,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pNote: 'مختصر بیان', pSpeakersH: 'بیان کرنے والے', pAddSpeaker: '+ بیان کرنے والا شامل کریں', spkFrom: 'کہاں سے (شہر یا ادارہ)', pOrg: 'انتظام کس کا',
       pContact: 'سوالات کے لیے فون نمبر', pAudH: 'کس کے لیے؟', pMsgH: 'مکمل پیغام (جیسا بھیجا گیا)', pMsgHint: 'واٹس ایپ کا پیغام یہاں لگائیں۔ *ستارے* سے الفاظ موٹے ہوتے ہیں۔',
       pViaPin: 'میرے پاس مسجد کا پن ہے', pViaAdmin: 'ایڈمن کو بھیجیں', pPinHint: 'مسجد کے پن سے پروگرام فوراً نظر آتا ہے۔',
-      pYouHint: 'ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔ پوسٹر ہے؟ اس کے بعد ایڈمن کو بھیج دیں۔',
+      pYouHint: 'ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔',
       paDone: 'شکریہ! پروگرام بھیج دیا گیا۔ ایڈمن دیکھ کر آپ سے رابطہ کرے گا۔', paDoneLive: 'ہو گیا! پروگرام اب پروگرام والے حصے میں نظر آ رہا ہے۔',
       paEditTitle: 'پروگرام میں ترمیم کریں', pePinHint: 'مسجد کے پن سے تبدیلیاں فوراً نظر آتی ہیں۔', peDoneLive: 'ہو گیا! پروگرام بدل دیا گیا۔',
       pStatusH: 'کیا پروگرام اب بھی ہوگا؟', pStOn: 'ہاں، جیسا طے تھا', editNothing: 'ابھی کچھ نہیں بدلا۔',
       editDone: 'شکریہ! آپ کی تبدیلیاں بھیج دی گئیں۔ ایڈمن دیکھ کر، ضرورت ہوئی تو آپ سے رابطہ کرے گا۔',
       pinOptHint: 'پن نہیں ہے؟ خالی چھوڑ دیں: ایڈمن پہلے آپ کی تبدیلیاں دیکھے گا۔', editYouH: 'ایڈمن کو بھیجیں',
-      editYouHint: 'پن کے بغیر ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔', editWhat: 'تبدیلیاں: {w}'
+      editYouHint: 'پن کے بغیر ایڈمن دیکھ کر ہی دکھاتا ہے۔ آپ کی معلومات صرف ایڈمن دیکھتے ہیں۔', editWhat: 'تبدیلیاں: {w}',
+      pPostersH: 'پوسٹر', pPostersHint: 'پوسٹر کی 3 تک تصاویر یا اسکرین شاٹ۔ یہ پروگرام کے کارڈ پر دکھتے ہیں۔', pAddPoster: '+ پوسٹر شامل کریں',
+      posterN: 'پوسٹر {n}', removePosterN: 'پوسٹر {n} ہٹائیں', proofH: 'ثبوت کی تصویر',
+      proofHint: 'مسجد کے اوقات کے بورڈ یا نوٹس کی تصویر ہو تو ایڈمن جلدی جانچ کر پاتے ہیں۔', addProof: '+ تصویر شامل کریں', removeProof: 'تصویر ہٹائیں',
+      photoBusy: 'تصویر تیار ہو رہی ہے...', photoSending: 'تصویر {n}/{t} بھیج رہے ہیں...', photoBad: 'یہ تصویر کھل نہیں سکی۔ JPG یا PNG تصویر یا اسکرین شاٹ منتخب کریں۔',
+      photoBig: 'یہ تصویر بہت بڑی ہے۔ چھوٹی تصویر منتخب کریں۔', photoLimit: 'اس فون سے آج 20 تصاویر بھیجی جا چکی ہیں۔ کل کوشش کریں۔', photoFail: 'تصویر بھیجی نہیں جا سکی۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+      posterPrev: 'پچھلا پوسٹر', posterNext: 'اگلا پوسٹر', posterOf: '{n} / {t}'
     },
     gu: {
       loading: 'મસ્જિદો લોડ થઈ રહી છે...', loadFail: 'મસ્જિદો લોડ ન થઈ. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.', retry: 'ફરી પ્રયત્ન કરો',
@@ -3066,13 +3119,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       pNote: 'ટૂંકું વર્ણન', pSpeakersH: 'બયાન કરનારા', pAddSpeaker: '+ બયાન કરનાર ઉમેરો', spkFrom: 'ક્યાંથી (શહેર કે સંસ્થા)', pOrg: 'આયોજન કોનું',
       pContact: 'પ્રશ્નો માટે ફોન નંબર', pAudH: 'કોના માટે?', pMsgH: 'આખો સંદેશ (જેવો મોકલ્યો હતો)', pMsgHint: 'વોટ્સએપનો સંદેશ પેસ્ટ કરો. *તારા* થી શબ્દો ઘાટા થાય છે.',
       pViaPin: 'મારી પાસે મસ્જિદનો PIN છે', pViaAdmin: 'એડમિનને મોકલો', pPinHint: 'મસ્જિદના PINથી કાર્યક્રમ તરત દેખાય છે.',
-      pYouHint: 'એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે. પોસ્ટર છે? આ પછી એડમિનને મોકલી દો.',
+      pYouHint: 'એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે.',
       paDone: 'આભાર! કાર્યક્રમ મોકલાઈ ગયો. એડમિન જોઈને તમારો સંપર્ક કરશે.', paDoneLive: 'થઈ ગયું! કાર્યક્રમ હવે કાર્યક્રમ વિભાગમાં દેખાય છે.',
       paEditTitle: 'કાર્યક્રમમાં ફેરફાર કરો', pePinHint: 'મસ્જિદના PINથી ફેરફાર તરત દેખાય છે.', peDoneLive: 'થઈ ગયું! કાર્યક્રમ બદલાઈ ગયો.',
       pStatusH: 'શું કાર્યક્રમ હજી થશે?', pStOn: 'હા, નક્કી થયા મુજબ', editNothing: 'હજી કંઈ બદલાયું નથી.',
       editDone: 'આભાર! તમારા ફેરફાર મોકલાઈ ગયા. એડમિન જોઈને, જરૂર હશે તો તમારો સંપર્ક કરશે.',
       pinOptHint: 'PIN નથી? ખાલી રાખો: એડમિન પહેલાં તમારા ફેરફાર જોશે.', editYouH: 'એડમિનને મોકલો',
-      editYouHint: 'PIN વગર એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે.', editWhat: 'ફેરફાર: {w}'
+      editYouHint: 'PIN વગર એડમિન જોઈને જ બતાવે છે. તમારી માહિતી ફક્ત એડમિન જુએ છે.', editWhat: 'ફેરફાર: {w}',
+      pPostersH: 'પોસ્ટર', pPostersHint: 'પોસ્ટરના 3 સુધી ફોટા અથવા સ્ક્રીનશોટ. આ કાર્યક્રમના કાર્ડ પર દેખાય છે.', pAddPoster: '+ પોસ્ટર ઉમેરો',
+      posterN: 'પોસ્ટર {n}', removePosterN: 'પોસ્ટર {n} કાઢો', proofH: 'પુરાવાનો ફોટો',
+      proofHint: 'મસ્જિદના સમયના બોર્ડ કે નોટિસનો ફોટો હોય તો એડમિન જલદી તપાસી શકે છે.', addProof: '+ ફોટો ઉમેરો', removeProof: 'ફોટો કાઢો',
+      photoBusy: 'ફોટો તૈયાર થઈ રહ્યો છે...', photoSending: 'ફોટો {n}/{t} મોકલી રહ્યા છીએ...', photoBad: 'આ ફોટો ખૂલી શક્યો નહીં. JPG કે PNG ફોટો અથવા સ્ક્રીનશોટ પસંદ કરો.',
+      photoBig: 'આ ફોટો બહુ મોટો છે. નાનો ફોટો પસંદ કરો.', photoLimit: 'આ ફોનથી આજે 20 ફોટા મોકલાઈ ચૂક્યા છે. કાલે પ્રયત્ન કરો.', photoFail: 'ફોટો મોકલી શકાયો નહીં. ઇન્ટરનેટ ચેક કરીને ફરી પ્રયત્ન કરો.',
+      posterPrev: 'પાછલું પોસ્ટર', posterNext: 'આગલું પોસ્ટર', posterOf: '{n} / {t}'
     }
   };
   Object.keys(STR_DB).forEach(function (l) { Object.keys(STR_DB[l]).forEach(function (k) { STR[l][k] = STR_DB[l][k]; }); });
@@ -4783,7 +4842,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uMsg').textContent = '';
     $('u-pin').value = '';
     ['u-you', 'u-phone', 'u-email', 'u-anote'].forEach(function (id) { $(id).value = ''; });
-    uYou = null; uSent = false; youMode(false);
+    uYou = null; uSent = false; youMode(false); uPk.set([]);
   }
   function updPatch(m) {   /* masjid ki jaankari mein jo badla (null = hata diya) */
     var r = m.row, p = {};
@@ -4838,6 +4897,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   /* ---- PIN ke bina: badlav ya hatane ki darkhwast admin ke paas. Tabs ki jagah "Admin ko bhejein" (aapka naam, phone, email),
      admin dekh kar hi app mein dikhata hai. uYou: { kind: 'edit', m, changes, cleared } ya { kind: 'remove', m, reason } ---- */
   var uYou = null, uSent = false;
+  var uPk = photoPicker('proof', $('uProof'), $('uAddProof'), $('uProofFile'), 1, $('uMsg'));   /* saboot ki photo (marzi), PIN ke bina badlav ke saath */
   function setLbl(el, k) { el.setAttribute('data-i', k); el.textContent = t(k); }   /* bhasha badle to bhi sahi naam */
   function whatSent(y) {
     if (y.kind === 'remove') return t('removeH') + ': ' + y.reason;
@@ -4855,6 +4915,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('uPaneY').hidden = !on; $('uPaneDone').hidden = true; $('uSave').hidden = false;
     $('pinRow').hidden = on || isUnlocked(updKey);
     $('uNoteBox').hidden = !!(uYou && uYou.kind === 'remove');
+    $('uProofBox').hidden = !(on && uYou && uYou.kind === 'edit');   /* saboot sirf badlav ke saath, hatane ki darkhwast ke saath nahi */
     setLbl($('updCancel'), on ? 'back' : 'close'); setLbl($('uSave'), on ? 'send' : 'save');
     $('uMsg').textContent = '';
     $('uWhat').textContent = on && uYou ? whatSent(uYou) : '';
@@ -4874,8 +4935,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (note) row.note = note;
     } else { path = 'requests/'; row = { type: 'removeMasjid', masjid: y.m.key, reason: y.reason, submitter: you, createdAt: SV }; }
     btn.disabled = true; btn.textContent = t('sending');
-    sendCounted(function (tries) { var b = {}; b[path + id] = row; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); }).then(function () {
-      uSent = true;
+    var proof = y.kind === 'edit' ? uPk.upload(y.m.key, y.m.name + (y.m.area ? ', ' + y.m.area : ''), you.name, function () { btn.textContent = t('photoSending', { n: dg(1), t: dg(1) }); }) : Promise.resolve();
+    proof.then(function () {
+      btn.textContent = t('sending');
+      var pf = y.kind === 'edit' ? uPk.items[0] : null;
+      if (pf && pf.path) row.proof = { path: pf.path, width: pf.width, height: pf.height };
+      return sendCounted(function (tries) { var b = {}; b[path + id] = row; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+    }).then(function () {
+      uSent = true; uPk.saved();
       $('uPaneY').hidden = true; $('uPaneDone').hidden = false; $('uSave').hidden = true;
       $('uDoneT').textContent = t(y.kind === 'edit' ? 'editDone' : 'removeSent');
       if (y.kind === 'remove') { $('u-reason').value = ''; $('uRemove').open = false; }
@@ -4967,18 +5034,31 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
 
   /* ---- Program ka poster: popup mein bada; "Poori size mein kholo" naye tab mein ---- */
-  var posterOpener = null;
+  var posterOpener = null, posterSet = [], posterAt = 0, posterName = '';
+  $('posterPrev').insertAdjacentHTML('afterbegin', ARROW_PREV); $('posterNext').insertAdjacentHTML('beforeend', ARROW_NEXT);
+  function posterShow(n) {   /* program ke 2-3 poster: ek ek karke, aage / peeche */
+    var x = posterSet[n], many = posterSet.length > 1, prev = $('posterPrev'), next = $('posterNext'), lost = document.activeElement;
+    posterAt = n;
+    $('posterImg').src = x.path;
+    $('posterImg').alt = many ? posterName + DOT + t('posterN', { n: dg(n + 1) }) : posterName;
+    $('posterOpen').href = x.path;
+    $('posterNav').hidden = !many;
+    $('posterCount').textContent = t('posterOf', { n: dg(n + 1), t: dg(posterSet.length) });
+    prev.disabled = n === 0; next.disabled = n >= posterSet.length - 1;
+    if (lost === prev && prev.disabled) next.focus(); else if (lost === next && next.disabled) prev.focus();   /* focus band button par na rahe */
+  }
   function openPoster(i, opener) {
     var x = upcomingPrograms(cityId).filter(function (o) { return o.i === i; })[0];
     if (!x || !x.p.image) return;
     $('posterTitle').textContent = x.p.title;
     $('posterWhere').textContent = x.m.label + DOT + dayText(x).full;
-    $('posterImg').src = x.p.image;
-    $('posterImg').alt = x.p.title;
-    $('posterOpen').href = x.p.image;
+    posterSet = x.p.posters; posterName = x.p.title;
+    posterShow(0);
     posterOpener = opener || null;
     openOverlay(posterBox, $('posterClose'));
   }
+  $('posterPrev').addEventListener('click', function () { if (posterAt > 0) posterShow(posterAt - 1); });
+  $('posterNext').addEventListener('click', function () { if (posterAt < posterSet.length - 1) posterShow(posterAt + 1); });
   function closePoster() {
     closeOverlays();
     if (posterOpener && document.body.contains(posterOpener)) posterOpener.focus({ preventScroll: true });
@@ -5922,6 +6002,128 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
      us masjid ka program seedha dikhta hai. Ek phone 24 ghante mein 5 cheezein bhej sakta hai (submitTries).
      ===================================================================== */
   var SUBMITS = 5;
+  /* ---- Photo: program ke poster aur masjid ka saboot (proof). Phone par hi chhoti hoti hai (lambi taraf 1600 px tak, JPEG):
+     jaldi jaati hai, aur photo ki chhupi jaankari (jaise GPS ki jagah) saath nahi jaati. Bhejne (Send / Save) par site ka
+     Cloudflare code use rakhta hai (worker/index.js): poster program ke folder mein (posters/<id>/), saboot masjid ke (proofs/<id>/). ---- */
+  var PHOTO_SIDE = 1600, PHOTO_MAX = 1800000;
+  function shrinkPhoto(file) {   /* { blob, url, width, height }, ya reject { msg } */
+    return new Promise(function (ok, bad) {
+      if (!file || !(/^image\//.test(file.type || '') || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || ''))) { bad({ msg: 'photoBad' }); return; }
+      var src = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, PHOTO_SIDE / Math.max(w, h, 1));
+        var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k)), c = document.createElement('canvas'), x = c.getContext('2d');
+        URL.revokeObjectURL(src);
+        if (!w || !h || !x) { bad({ msg: 'photoBad' }); return; }
+        c.width = cw; c.height = ch;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch);   /* PNG ki khali (transparent) jagah safed, kaali nahi */
+        x.drawImage(img, 0, 0, cw, ch);
+        (function enc(q) {
+          c.toBlob(function (b) {
+            if (!b) bad({ msg: 'photoBad' });
+            else if (b.size > PHOTO_MAX && q > 0.5) enc(q - 0.15);
+            else if (b.size > PHOTO_MAX) bad({ msg: 'photoBig' });
+            else ok({ blob: b, url: URL.createObjectURL(b), width: cw, height: ch, fresh: true });
+          }, 'image/jpeg', q);
+        })(0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(src); bad({ msg: 'photoBad' }); };
+      img.src = src;
+    });
+  }
+  function apiCall(path, opts, ms) {   /* site ka Cloudflare code, is phone ki sign-in aur App Check ke pass ke saath */
+    return signIn().then(function (a) {
+      return appCheck().then(function (pass) {
+        opts.headers = opts.headers || {};
+        opts.headers.Authorization = 'Bearer ' + a.token;
+        if (pass) opts.headers['X-Firebase-AppCheck'] = pass;
+        opts.cache = 'no-store';
+        var ctl = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 15000);
+        if (ctl) opts.signal = ctl.signal;
+        return fetch(path, opts).then(function (r) {
+          clearTimeout(timer);
+          return r.json().catch(function () { return null; }).then(function (j) { return { status: r.status, ok: r.ok, j: j }; });
+        }, function (e) { clearTimeout(timer); throw e; });
+      });
+    });
+  }
+  function uploadPhoto(p, kind, forId, label, sender) {   /* jawab { path, width, height }; galti { msg } */
+    var h = { 'Content-Type': 'image/jpeg' };
+    if (label) h['X-Label'] = encodeURIComponent(String(label).slice(0, 100));
+    if (sender) h['X-Sender'] = encodeURIComponent(String(sender).slice(0, 80));
+    return apiCall('/api/upload?kind=' + kind + '&for=' + encodeURIComponent(forId), { method: 'POST', headers: h, body: p.blob }, 60000).then(function (r) {
+      if (r.ok && r.j && typeof r.j.path === 'string') return { path: r.j.path, width: r.j.width, height: r.j.height };
+      throw { msg: r.status === 429 ? 'photoLimit' : r.status === 413 ? 'photoBig' : r.status === 415 ? 'photoBad' : 'photoFail' };
+    }, function (e) { throw e && e.msg ? e : { msg: 'photoFail' }; });
+  }
+  /* Jo poster ab kisi program mein nahi (badle ya hataye gaye), unhe storage se hatao. Cloudflare code wahi hataata hai jo
+     program mein nahi dikhta; saboot (proof) kabhi nahi. Na ho sake to admin page baad mein hata deta hai. */
+  function dropPhotos(paths) {
+    paths = (paths || []).filter(function (p) { return /^posters\/[A-Za-z0-9-]+\/[0-9a-z-]+\.jpg$/.test(p); });
+    if (!paths.length) return;
+    apiCall('/api/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ paths: paths.slice(0, 20) }) }).catch(function () { /* admin page hata dega */ });
+  }
+  /* Photo chunne ka hissa (list, "+ jodo" button, file input), max photo tak. items: { path, width, height } (pehle se)
+     ya { blob, url, width, height, fresh } (nayi; bhejne par path milta hai). kind: 'poster' ya 'proof'. */
+  function photoPicker(kind, box, add, input, max, msgEl) {
+    var pk = { items: [] };
+    function label(i) { return kind === 'poster' ? t('posterN', { n: dg(i + 1) }) : t('proofH'); }
+    pk.render = function () {
+      box.innerHTML = pk.items.map(function (x, i) {
+        return '<div class="ph-item" role="listitem"><img src="' + esc(x.url || x.path) + '" alt="' + esc(label(i)) + '"' + (x.width ? ' width="' + x.width + '" height="' + x.height + '"' : '') + ' decoding="async">' +
+          '<button type="button" class="ct-del" data-ph-del="' + i + '" aria-label="' + esc(kind === 'poster' ? t('removePosterN', { n: dg(i + 1) }) : t('removeProof')) + '">' + esc(t('remove')) + '</button></div>';
+      }).join('');
+      add.hidden = pk.items.length >= max;
+    };
+    /* Nayi list (form khulte waqt). Pichhli bheji hui par save na hui photo (poster) storage se hat jaati hai. */
+    pk.set = function (list) {
+      if (kind === 'poster') dropPhotos(pk.items.filter(function (x) { return x.fresh && x.path; }).map(function (x) { return x.path; }));
+      pk.items.forEach(function (x) { if (x.url) URL.revokeObjectURL(x.url); });
+      pk.items = (list || []).map(function (x) { return { path: x.path, width: x.width, height: x.height }; });
+      add.disabled = false;
+      pk.render();
+    };
+    pk.saved = function () { pk.items.forEach(function (x) { x.fresh = false; }); };   /* save ho gaya: ab yeh program / masjid ki hain */
+    /* Nayi photo bhejo (ek ek karke). Pehle bheji ja chuki photo dobara nahi jaati (dobara Send dabane par). */
+    pk.upload = function (forId, labelText, sender, step) {
+      var todo = pk.items.filter(function (x) { return x.blob && !x.path; }), n = 0;
+      return todo.reduce(function (p, x) {
+        return p.then(function () {
+          if (step) step(++n, todo.length);
+          return uploadPhoto(x, kind, forId, labelText, sender).then(function (r) { x.path = r.path; x.width = r.width; x.height = r.height; });
+        });
+      }, Promise.resolve());
+    };
+    pk.paths = function () { return pk.items.map(function (x) { return x.path || '+'; }); };   /* '+' = nayi, abhi bheji nahi */
+    pk.list = function () {   /* database ke liye { p1: { path, width, height }, ... } (bheji hui photo), ya null */
+      var o = {}, n = 0;
+      pk.items.forEach(function (x) { if (x.path) { var v = { path: x.path }; if (x.width && x.height) { v.width = x.width; v.height = x.height; } o['p' + (++n)] = v; } });
+      return n ? o : null;
+    };
+    add.addEventListener('click', function () { if (pk.items.length < max) input.click(); });
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      input.value = '';
+      if (!f || pk.items.length >= max) return;
+      add.disabled = true; add.textContent = t('photoBusy'); msgEl.textContent = '';
+      shrinkPhoto(f).then(function (p) { pk.items.push(p); }, function (e) { msgEl.textContent = errText(e); }).then(function () {
+        add.disabled = false; add.textContent = t(add.getAttribute('data-i'));
+        pk.render();
+        var del = box.querySelectorAll('[data-ph-del]');
+        (add.hidden && del.length ? del[del.length - 1] : add).focus({ preventScroll: true });
+      });
+    });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ph-del]') : null;
+      if (!b) return;
+      var x = pk.items.splice(+b.getAttribute('data-ph-del'), 1)[0];
+      if (x && x.url) URL.revokeObjectURL(x.url);
+      if (x && x.fresh && x.path && kind === 'poster') dropPhotos([x.path]);   /* bheji thi par save nahi hui */
+      pk.render();
+      add.focus({ preventScroll: true });
+    });
+    return pk;
+  }
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   function norm(x) { return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }   /* sirf akshar aur ank: "Masjid-E-Ilahi" = "masjideilahi" */
   function nameKey(name, area) { return (norm(name) + '~' + norm(area)).slice(0, 380); }
@@ -5960,6 +6162,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Masjid jodein: 1 naam / shehar / area, 2 jagah (map), 3 waqt, 4 aur jaankari (marzi), 5 aapki jaankari + jaanch ---- */
   var addBox = $('addBox'), aStep = 1, aCity = '', aOpener = null, aDupOk = '', aSent = false;
+  var aNewId = '', aPk = photoPicker('proof', $('aProof'), $('aAddProof'), $('aProofFile'), 1, $('aMsg'));   /* nayi masjid ki id (form khulte hi) aur saboot ki photo */
   var A_NAMES = ['addS1', 'addS2', 'addS3', 'addS4', 'addS5'];
   function aShow(n) {
     aStep = n;
@@ -5992,7 +6195,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function openAdd(opener) {
     aOpener = opener || null; aSent = false; aDupOk = '';
-    aCity = cityId; draft = null;
+    aCity = cityId; draft = null; aNewId = newId(); aPk.set([]);
     ['a-name', 'a-area', 'a-ncity', 'a-nstate', 'a-address', 'a-landmark', 'a-imam', 'a-you', 'a-phone', 'a-email', 'a-note'].forEach(function (id) { $(id).value = ''; });
     $('aCities').innerHTML = chipsHTML(CITIES.map(function (c) { return [c.id, c.label]; }).concat([['new', t('otherCity')]]), aCity, 'data-acity');
     $('aNewCity').hidden = true; $('aDup').hidden = true;
@@ -6086,20 +6289,25 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       revRow(t('imam'), m.imam) + revRow(t('fac'), m.facilities ? Object.keys(m.facilities).map(function (k) { return t('f_' + k); }).join(', ') : '') + '</dl>';
   }
   function aSend() {
-    var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = newId(), prayers = prayersFrom('a', {});
+    var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = aNewId, prayers = prayersFrom('a', {});
     var pm = { masjid: m, submitter: { name: $('a-you').value.trim(), phone: $('a-phone').value.trim(), email: $('a-email').value.trim() }, createdAt: SV };
     if (Object.keys(prayers).length) pm.namaz = { prayers: prayers };   /* waqt sirf jab diye hon */
     if (aCity === 'new') { pm.newCity = { name: $('a-ncity').value.trim() }; if ($('a-nstate').value.trim()) pm.newCity.state = $('a-nstate').value.trim(); }
     if ($('a-note').value.trim()) pm.note = $('a-note').value.trim();
     var ck = aCity === 'new' ? 'new-' + norm(pm.newCity.name) : aCity, nk = nameKey(m.name, m.area);
     btn.disabled = true; btn.textContent = t('sending');
-    sendCounted(function (tries) {
-      var b = {};
-      b['pendingMasjid/' + id] = pm;
-      b['masjidIndex/' + ck + '/' + nk] = id;
-      b['submitTries/' + auth.uid] = tries;
-      return dbWrite('PATCH', '/', b);
-    }).then(function () { aSent = true; draft = null; }, function (err) { $('aMsg').textContent = errText(err); }).then(function () {
+    aPk.upload(id, m.name + ', ' + m.area, pm.submitter.name, function () { btn.textContent = t('photoSending', { n: dg(1), t: dg(1) }); }).then(function () {   /* saboot ki photo pehle (ho to) */
+      btn.textContent = t('sending');
+      var pf = aPk.items[0];
+      if (pf && pf.path) pm.proof = { path: pf.path, width: pf.width, height: pf.height };
+      return sendCounted(function (tries) {
+        var b = {};
+        b['pendingMasjid/' + id] = pm;
+        b['masjidIndex/' + ck + '/' + nk] = id;
+        b['submitTries/' + auth.uid] = tries;
+        return dbWrite('PATCH', '/', b);
+      });
+    }).then(function () { aSent = true; draft = null; aPk.saved(); }, function (err) { $('aMsg').textContent = errText(err); }).then(function () {
       btn.disabled = false; btn.textContent = txt;
       if (aSent) { aShow(5); $('aBack').focus(); }
     });
@@ -6122,6 +6330,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var P_NAMES = ['paS1', 'paS2', 'paS3', 'paS4', 'paS5'];
   var pv = {};   /* chuni hui cheezein: type, city, at ('masjid' / 'venue'), masjid, after, rep, via ('pin' / 'admin'), status (sirf badalte waqt) */
   var pEdit = null;   /* badla ja raha program: { id, row } (naya program jodte waqt null) */
+  var pNewId = '';   /* naye program ki id: form khulte hi, taaki uske poster usi ke folder mein jaayein (dobara Send par bhi wahi) */
+  var pPk = photoPicker('poster', $('pPosters'), $('pAddPoster'), $('pPosterFile'), 3, $('pMsg'));   /* program ke poster, 3 tak */
   function pSendLbl(via) { return t(via === 'pin' ? (pEdit ? 'save' : 'publish') : 'send'); }
   function pShow(n) {
     pStep = n;
@@ -6147,6 +6357,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     paOpener = opener || null; pSent = false; pLive = null;
     var r = prog ? prog.row : {}, v = r.venue || {};
     pEdit = prog ? { id: prog.id, row: r } : null;
+    pNewId = prog ? '' : newId();
+    pPk.set(listOf(r.posters).filter(function (x) { return x && typeof x.path === 'string' && x.path; }));
     pv = { type: r.type || '', city: prog ? r.city : cityId, at: r.venue ? 'venue' : 'masjid', masjid: r.masjid || '', after: r.afterPrayer || '', rep: r.repeat ? num(r.repeat.everyDays, 0) : 0, via: 'admin',
       status: r.status === 'cancelled' || r.status === 'postponed' ? r.status : 'scheduled' };
     ['p-title', 'p-mq', 'p-vname', 'p-varea', 'p-vmap', 'p-date', 'p-end', 'p-until', 'p-note', 'p-org', 'p-contact', 'p-msg', 'p-pin', 'p-you', 'p-phone', 'p-email', 'p-anote'].forEach(function (id) { $(id).value = ''; });
@@ -6174,6 +6386,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function closePa() {
     closePick(false);
+    if (!pSent) pPk.set([]);   /* bheje bina band: is form se bheje gaye poster (save nahi hue) storage se hatao */
     closeOverlays();
     if (pLive) { changeCity(pLive.city); goView('programs'); var i = PROGRAMS.map(function (p) { return p.id; }).indexOf(pLive.id); if (i > -1) showProg(i); return; }
     if (paOpener && document.body.contains(paOpener)) paOpener.focus({ preventScroll: true });
@@ -6311,41 +6524,68 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     $('pReview').innerHTML = '<dl>' + revRow(t('pTitleLbl'), r.title) + revRow(t('pTypeH'), r.type ? t('pt_' + r.type) : '') + revRow(t('cityH'), cityLabelOf(r.city)) +
       revRow(t('pWhere'), m ? m.name + ', ' + m.area : (r.venue ? r.venue.name + (r.venue.area ? ', ' + r.venue.area : '') : '')) + revRow(t('pDate'), when) +
       revRow(t('pRepH'), r.repeat ? everyText(r.repeat.everyDays) : '') + revRow(t('pSpeakersH'), r.speakers ? speakersText(p) : '') + revRow(t('pNote'), r.note) +
+      revRow(t('pPostersH'), pPk.items.length ? dg(pPk.items.length) : '') +
       (pEdit && r.status !== 'scheduled' ? revRow(t('pStatusH'), t(r.status === 'cancelled' ? 'progCancelled' : 'progPostponed')) : '') + '</dl>';
   }
+  /* Poster badle? (naye jode, hataye, ya kram badla) — form khulte waqt ke poster se milakar */
+  function pPostersChanged() {
+    var was = listOf(pEdit ? pEdit.row.posters : null).filter(function (x) { return x && x.path; }).map(function (x) { return x.path; });
+    return was.join('\n') !== pPk.paths().join('\n');
+  }
   function pSend() {
-    var btn = $('pNext'), txt = btn.textContent, r = pRow(), id = newId(), d = pEdit ? progDiff(pEdit.row, r) : null;
-    if (pEdit && !d) { pFail(t('editNothing')); return; }
-    btn.disabled = true; btn.textContent = t(pv.via === 'pin' ? (pEdit ? 'saving' : 'publishing') : 'sending');
-    var job, you = { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() };
+    var btn = $('pNext'), txt = btn.textContent, r = pRow(), id = newId(), d = pEdit ? progDiff(pEdit.row, r) : null, phCh = pEdit ? pPostersChanged() : false;
+    if (pEdit && !d && !phCh) { pFail(t('editNothing')); return; }
+    if (pEdit && !d) d = { changes: {}, cleared: {} };
+    var busyTxt = t(pv.via === 'pin' ? (pEdit ? 'saving' : 'publishing') : 'sending');
+    btn.disabled = true; btn.textContent = busyTxt;
+    var job, you = { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() }, pid = pEdit ? pEdit.id : pNewId;
+    var gone = pEdit ? listOf(pEdit.row.posters).map(function (x) { return x && x.path; }).filter(function (p) { return p && pPk.paths().indexOf(p) < 0; }) : [];
+    function posters() {   /* naye poster bhejo (ek ek karke), phir unki list program mein */
+      return pPk.upload(pid, r.title, '', function (n, all) { btn.textContent = t('photoSending', { n: dg(n), t: dg(all) }); }).then(function () {
+        btn.textContent = busyTxt;
+        var list = pPk.list();
+        if (!pEdit) { if (list) r.posters = list; }
+        else if (phCh) { if (list) d.changes.posters = list; else d.cleared.posters = true; }
+      });
+    }
     if (pEdit && pv.via === 'pin') {   /* program badalna, masjid ke PIN se: sirf jo badla, turant */
-      var body = { updatedAt: SV }, pid = pEdit.id;
-      Object.keys(d.changes).forEach(function (k) { body[k] = d.changes[k]; });
-      Object.keys(d.cleared).forEach(function (k) { body[k] = null; });
       job = withPin(pEdit.row.masjid, $('p-pin').value.trim(), function () {
-        return dbWrite('PATCH', '/programs/' + pid, body).then(function (saved) {
+        return posters().then(function () {
+          var body = { updatedAt: SV };
+          Object.keys(d.changes).forEach(function (k) { body[k] = d.changes[k]; });
+          Object.keys(d.cleared).forEach(function (k) { body[k] = null; });
+          return dbWrite('PATCH', '/programs/' + pid, body);
+        }).then(function (saved) {
           var row = Object.assign({}, saved);
           Object.keys(d.cleared).forEach(function (k) { row[k] = null; });
           mergeRow('programs', pid, row, true); pLive = { id: pid, city: r.city };
+          dropPhotos(gone);   /* badle / hataye gaye poster ab storage se */
         });
       });
-    } else if (pEdit) {   /* PIN ke bina: badlav admin ke paas */
-      var pe = { program: pEdit.id, submitter: you, createdAt: SV };
-      if (Object.keys(d.changes).length) pe.changes = d.changes;
-      if (Object.keys(d.cleared).length) pe.cleared = d.cleared;
-      if ($('p-anote').value.trim()) pe.note = $('p-anote').value.trim();
-      job = sendCounted(function (tries) { var b = {}; b['programEdits/' + id] = pe; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+    } else if (pEdit) {   /* PIN ke bina: badlav admin ke paas (purane poster admin ke manzoor karne par hat-te hain) */
+      job = posters().then(function () {
+        var pe = { program: pEdit.id, submitter: you, createdAt: SV };
+        if (Object.keys(d.changes).length) pe.changes = d.changes;
+        if (Object.keys(d.cleared).length) pe.cleared = d.cleared;
+        if ($('p-anote').value.trim()) pe.note = $('p-anote').value.trim();
+        return sendCounted(function (tries) { var b = {}; b['programEdits/' + id] = pe; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+      });
     } else if (pv.via === 'pin') {
       r.status = 'scheduled'; r.createdAt = SV; r.updatedAt = SV;
       job = withPin(r.masjid, $('p-pin').value.trim(), function () {
-        return dbWrite('PATCH', '/programs/' + id, r).then(function (saved) { mergeRow('programs', id, saved, true); pLive = { id: id, city: r.city }; });
+        return posters().then(function () { return dbWrite('PATCH', '/programs/' + pid, r); }).then(function (saved) { mergeRow('programs', pid, saved, true); pLive = { id: pid, city: r.city }; });
       });
     } else {
-      var pp = { program: r, submitter: you, createdAt: SV };
-      if ($('p-anote').value.trim()) pp.note = $('p-anote').value.trim();
-      job = sendCounted(function (tries) { var b = {}; b['pendingPrograms/' + id] = pp; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+      job = posters().then(function () {
+        var pp = { program: r, submitter: you, createdAt: SV };
+        if ($('p-anote').value.trim()) pp.note = $('p-anote').value.trim();
+        return sendCounted(function (tries) { var b = {}; b['pendingPrograms/' + pid] = pp; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
+      });
     }
-    job.then(function () { pSent = true; }, function (err) { $('pMsg').textContent = errText(err); if (pv.via === 'pin' && err && err.msg) $('p-pin').focus(); }).then(function () {
+    job.then(function () { pSent = true; pPk.saved(); }, function (err) {
+      $('pMsg').textContent = errText(err);
+      if (pv.via === 'pin' && err && /^(pin|needPin)/.test(err.msg || '')) $('p-pin').focus();   /* PIN ki galti: PIN par; photo ki galti: wahin */
+    }).then(function () {
       btn.disabled = false; btn.textContent = txt;
       if (pSent) { $('pDoneT').textContent = t(pv.via === 'pin' ? (pEdit ? 'peDoneLive' : 'paDoneLive') : (pEdit ? 'editDone' : 'paDone')); pShow(5); $('pBack').focus(); }
     });

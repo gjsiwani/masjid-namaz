@@ -8,3 +8,7 @@ wrangler.jsonc
 wrangler.toml
 firebase.json
 database.rules.json
+worker
+.wrangler
+.dev.vars*
+.git

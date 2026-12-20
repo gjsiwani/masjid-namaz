@@ -129,4 +129,4 @@ async function firebaseAuthMock(ctx, user) {
   return st;
 }
 
-module.exports = { EMU, LIVE_DB, CORS, APP_CHECK, appCheckMock, firebaseAuthMock };
+module.exports = { EMU, LIVE_DB, CORS, APP_CHECK, appCheckMock, firebaseAuthMock, DB_HOST, PROJECT };

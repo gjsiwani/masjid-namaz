@@ -523,10 +523,11 @@
           ".validate": "newData.isString() && newData.val().matches(/^[+0-9][0-9 -]{5,18}[0-9]$/)"
         },
         "posters": {
+          ".write": "auth != null && newData.parent().child('masjid').isString() && (auth != null && root.child('pins').child(newData.parent().child('masjid').val()).isString() && root.child('pinTries').child(newData.parent().child('masjid').val()).child(auth.uid).child('guess').val() === root.child('pins').child(newData.parent().child('masjid').val()).val()) && (!root.child('programs').child($p).exists() || root.child('programs').child($p).child('masjid').val() === newData.parent().child('masjid').val())",
           "$k": {
-            ".validate": "$k.matches(/^p[0-9]{1,2}$/) && newData.hasChildren(['path'])",
+            ".validate": "$k.matches(/^p[1-3]$/) && newData.hasChildren(['path'])",
             "path": {
-              ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^posters\\/[A-Za-z0-9._-]+$/)"
+              ".validate": "newData.isString() && newData.val().length <= 200 && ((newData.val().matches(/^posters\\/[A-Za-z0-9-]{8,40}\\/20[0-9][0-9]-[01][0-9]-[0-3][0-9]-[a-z0-9]{8}[.]jpg$/) && newData.val().beginsWith('posters/' + $p + '/')) || (newData.val().matches(/^posters\\/[A-Za-z0-9._-]+$/) && (data.val() === newData.val() || auth != null && root.child('admins').child(auth.uid).val() === true)))"
             },
             "width": {
               ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
@@ -852,6 +853,21 @@
             ".validate": "false"
           }
         },
+        "proof": {
+          ".validate": "newData.hasChildren(['path'])",
+          "path": {
+            ".validate": "newData.isString() && newData.val().matches(/^proofs\\/[A-Za-z0-9-]{8,40}\\/20[0-9][0-9]-[01][0-9]-[0-3][0-9]-[a-z0-9]{8}[.]jpg$/) && newData.val().beginsWith('proofs/' + $id + '/')"
+          },
+          "width": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+          },
+          "height": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
         "submitter": {
           ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
           "name": {
@@ -981,6 +997,23 @@
             },
             "$other": {
               ".validate": "false"
+            }
+          },
+          "posters": {
+            "$k": {
+              ".validate": "$k.matches(/^p[1-3]$/) && newData.hasChildren(['path'])",
+              "path": {
+                ".validate": "newData.isString() && newData.val().length <= 200 && ((newData.val().matches(/^posters\\/[A-Za-z0-9-]{8,40}\\/20[0-9][0-9]-[01][0-9]-[0-3][0-9]-[a-z0-9]{8}[.]jpg$/) && newData.val().beginsWith('posters/' + $id + '/')) || (newData.val().matches(/^posters\\/[A-Za-z0-9._-]+$/) && (false || auth != null && root.child('admins').child(auth.uid).val() === true)))"
+              },
+              "width": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+              },
+              "height": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+              },
+              "$other": {
+                ".validate": "false"
+              }
             }
           },
           "$other": {
@@ -1329,6 +1362,21 @@
             ".validate": "false"
           }
         },
+        "proof": {
+          ".validate": "newData.hasChildren(['path'])",
+          "path": {
+            ".validate": "newData.isString() && newData.val().matches(/^proofs\\/[A-Za-z0-9-]{8,40}\\/20[0-9][0-9]-[01][0-9]-[0-3][0-9]-[a-z0-9]{8}[.]jpg$/) && newData.val().beginsWith('proofs/' + newData.parent().parent().child('masjid').val() + '/')"
+          },
+          "width": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+          },
+          "height": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        },
         "submitter": {
           ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
           "name": {
@@ -1465,6 +1513,23 @@
           "status": {
             ".validate": "newData.isString() && (newData.val() === 'scheduled' || newData.val() === 'cancelled' || newData.val() === 'postponed')"
           },
+          "posters": {
+            "$k": {
+              ".validate": "$k.matches(/^p[1-3]$/) && newData.hasChildren(['path'])",
+              "path": {
+                ".validate": "newData.isString() && newData.val().length <= 200 && ((newData.val().matches(/^posters\\/[A-Za-z0-9-]{8,40}\\/20[0-9][0-9]-[01][0-9]-[0-3][0-9]-[a-z0-9]{8}[.]jpg$/) && newData.val().beginsWith('posters/' + newData.parent().parent().parent().parent().child('program').val() + '/')) || (newData.val().matches(/^posters\\/[A-Za-z0-9._-]+$/) && (root.child('programs').child(newData.parent().parent().parent().parent().child('program').val()).child('posters').child($k).child('path').val() === newData.val() || auth != null && root.child('admins').child(auth.uid).val() === true)))"
+              },
+              "width": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+              },
+              "height": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 10000"
+              },
+              "$other": {
+                ".validate": "false"
+              }
+            }
+          },
           "$other": {
             ".validate": "false"
           }
@@ -1513,6 +1578,9 @@
             ".validate": "newData.val() === true"
           },
           "contact": {
+            ".validate": "newData.val() === true"
+          },
+          "posters": {
             ".validate": "newData.val() === true"
           },
           "$other": {
@@ -1628,6 +1696,25 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['count', 'since', 'last']) && newData.child('last').val() === now && ((!data.exists() || now - data.child('since').val() >= 86400000) ? (newData.child('count').val() === 1 && newData.child('since').val() === now) : (newData.child('count').val() === data.child('count').val() + 1 && newData.child('count').val() <= 5 && newData.child('since').val() === data.child('since').val()))",
+        "count": {
+          ".validate": "newData.isNumber()"
+        },
+        "since": {
+          ".validate": "newData.isNumber()"
+        },
+        "last": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
+    "uploadTries": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['count', 'since', 'last']) && newData.child('last').val() === now && ((!data.exists() || now - data.child('since').val() >= 86400000) ? (newData.child('count').val() === 1 && newData.child('since').val() === now) : (newData.child('count').val() === data.child('count').val() + 1 && newData.child('count').val() <= 20 && newData.child('since').val() === data.child('since').val()))",
         "count": {
           ".validate": "newData.isNumber()"
         },

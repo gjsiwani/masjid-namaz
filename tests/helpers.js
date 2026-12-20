@@ -38,9 +38,16 @@ const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpe
 
 // Serves / and /index.html (the page), /admin (the admin page), sky.js and the icon and poster files.
 // No other script (so no service worker: these tests always see the page fresh).
-function serve(port) {
+// worker: the address of the site's Cloudflare code on this computer (worker.js): /api/, /posters/ and /proofs/ are passed to it.
+function serve(port, worker) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
+    if (worker && /^\/(api|posters|proofs)\//.test(p)) {
+      const u = new URL(req.url, worker);
+      const fwd = http.request(u, { method: req.method, headers: Object.assign({}, req.headers, { host: u.host }) }, r => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+      fwd.on('error', () => { res.writeHead(502); res.end(); });
+      return req.pipe(fwd);
+    }
     if (p === '/' || p === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(pageHtml());

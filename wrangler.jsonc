@@ -1,0 +1,25 @@
+// Cloudflare settings for the site (the Worker "masjid-namaz", deployed from main by Workers Builds).
+// The site's files are served as they are, from the repository root (.assetsignore lists what is not served).
+// worker/index.js answers only /api/*, /posters/* and /proofs/*: uploads and the images kept in Workers KV.
+{
+  "name": "masjid-namaz",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-16",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/posters/*", "/proofs/*"]
+  },
+  // Posters and proof photos (Workers KV namespace "jamat_finder_posters")
+  "kv_namespaces": [
+    { "binding": "FILES", "id": "b88295a3ef8e4c749493302ca38831bf" }
+  ],
+  "vars": {
+    "FIREBASE_URL": "https://jamat-finder-001-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "FIREBASE_PROJECT_ID": "jamat-finder-001",
+    "FIREBASE_PROJECT_NUMBER": "144927432598",
+    // "required": uploads need the App Check pass too (switch on with the database's "Enforce" in the Firebase console)
+    "APP_CHECK": "optional"
+  }
+}

@@ -120,6 +120,14 @@ details.more summary { cursor: pointer; font-weight: 700; color: var(--accent-2)
 .row .t b { display: block; font-size: 1.08rem; }
 .row .t span { color: var(--text-3); font-size: .95rem; }
 .row .a { display: flex; flex-wrap: wrap; gap: 8px; }
+.row .proofs { flex: 1 1 100%; }   /* a masjid's proof photos, under its name */
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; }   /* posters and proof photos */
+.thumbs a { display: block; border-radius: 10px; border: 1px solid var(--line-2); background: var(--well); overflow: hidden; }
+.thumbs img { display: block; width: 88px; height: 120px; object-fit: contain; }
+.thumbs .miss { display: grid; place-items: center; width: 88px; height: 120px; padding: 6px; color: var(--text-3); font-size: .85rem; text-align: center; }
+.proofs { display: grid; gap: 10px; margin-top: 4px; }
+.proofs .p { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.proofs .p .w { color: var(--text-2); font-size: .95rem; }
 
 dialog { width: min(92vw, 480px); padding: 24px; border: 1px solid var(--line-2); border-radius: 20px; background: var(--card); color: var(--text); }
 dialog::backdrop { background: rgba(2, 8, 6, .72); }
@@ -354,6 +362,119 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     });
   }
 
+  /* ---- Photos, kept by the site's Cloudflare code (worker/index.js): posters in posters/<programme id>/ (anyone can see them),
+     proof photos in proofs/<masjid id>/ (only admins: fetched with this sign-in, and never deleted) ---- */
+  var OLD_POSTER = /^posters\/[A-Za-z0-9._-]+$/;   /* an old poster of the repository's posters/ folder */
+  var FILES = { posters: null, proofs: null };   /* what the storage holds, with each file's label (null: could not be listed) */
+  var proofUrls = {};   /* proof photo -> its loaded copy (object URL) */
+  function api(method, path, body) {
+    return Promise.all([idToken(), appCheck()]).then(function (got) {
+      var opts = { method: method, cache: 'no-store', headers: { Authorization: 'Bearer ' + got[0] } };
+      if (got[1]) opts.headers['X-Firebase-AppCheck'] = got[1];
+      if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+      return fetch(path, opts);
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return j; });
+    });
+  }
+  function loadFiles() {
+    return Promise.all(['posters', 'proofs'].map(function (k) {
+      return api('GET', '/api/files?in=' + k).then(function (j) { return j && Array.isArray(j.files) ? j.files : null; }, function () { return null; });
+    })).then(function (r) { FILES.posters = r[0]; FILES.proofs = r[1]; });
+  }
+  function paths(posters) { return list(posters).map(function (x) { return x && x.path; }).filter(Boolean); }
+  function dropPosters(gone) {   /* posters no programme shows any more (the Cloudflare code keeps any that one still shows) */
+    gone = gone.filter(function (p) { return !OLD_POSTER.test(p); });
+    if (!gone.length) return Promise.resolve();
+    return api('POST', '/api/delete', { paths: gone.slice(0, 20) }).catch(function () { /* tidied the next time the page opens */ });
+  }
+  function posterThumbs(posters) {
+    var l = paths(posters);
+    return l.length ? '<div class="thumbs">' + l.map(function (p, i) { return '<a href="/' + esc(p) + '" target="_blank" rel="noopener"><img src="/' + esc(p) + '" alt="Poster ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>' : '';
+  }
+  function proofThumb(pf) { return pf && pf.path ? '<div class="thumbs"><a data-proof="' + esc(pf.path) + '" target="_blank" rel="noopener"><span class="miss">Loading…</span></a></div>' : ''; }
+  var proofGets = {};   /* proof photo -> its fetch, once */
+  function fillProofs() {   /* proof photos open only with an admin's sign-in, so they are fetched, then shown */
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-proof]:not([data-got])'), function (a) {
+      var p = a.getAttribute('data-proof');
+      a.setAttribute('data-got', '');
+      if (!proofGets[p]) proofGets[p] = Promise.all([idToken(), appCheck()]).then(function (got) {
+        var h = { Authorization: 'Bearer ' + got[0] };
+        if (got[1]) h['X-Firebase-AppCheck'] = got[1];
+        return fetch('/' + p, { headers: h, cache: 'no-store' });
+      }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(function (b) { return (proofUrls[p] = URL.createObjectURL(b)); })
+        .catch(function (e) { delete proofGets[p]; throw e; });   /* not loaded: try again with the next look */
+      proofGets[p].then(function (u) { a.href = u; a.innerHTML = '<img src="' + u + '" alt="Proof photo">'; }, function () { a.innerHTML = '<span class="miss">Could not load the photo</span>'; });
+    });
+  }
+  document.addEventListener('error', function (e) {   /* a poster that is no longer in storage */
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.closest('.thumbs') && img.parentNode) img.parentNode.innerHTML = '<span class="miss">Not found</span>';
+  }, true);
+  /* The storage's copy of an old poster for this programme (moved earlier), as { path, width, height }, or null */
+  function movedCopy(prog, from) {
+    var name = from.slice(8), f = (FILES.posters || []).filter(function (x) { return x.from === name && x.path.indexOf('posters/' + prog + '/') === 0; })[0];
+    return f ? { path: f.path, width: f.w, height: f.h } : null;
+  }
+  /* A change sent before the old posters were moved can still name one of them: use the programme's copy instead */
+  function withMoved(prog, posters) {
+    var out = {};
+    Object.keys(posters || {}).forEach(function (k) {
+      var x = posters[k], c = x && OLD_POSTER.test(x.path || '') ? movedCopy(prog, x.path) : null;
+      out[k] = c ? (c.width ? c : { path: c.path }) : x;
+    });
+    return out;
+  }
+  /* Once: the old posters of the repository go into their programmes' folders in the storage (a file used by several
+     programmes is copied for each), and the programmes show those copies. Then unused posters are deleted: ones no programme,
+     programme waiting for approval or change shows, uploaded over a day ago (a send that failed, a poster taken out). */
+  var tidying = false;
+  function housekeeping() {
+    if (tidying) return Promise.resolve();
+    tidying = true;
+    return Promise.resolve().then(function () {
+      if (FILES.posters === null) return;
+      var todo = [];
+      Object.keys(D.programs).forEach(function (id) {
+        var ps = (D.programs[id] || {}).posters || {};
+        Object.keys(ps).forEach(function (k) { if (ps[k] && OLD_POSTER.test(ps[k].path || '')) todo.push({ id: id, key: k, from: ps[k].path, title: D.programs[id].title }); });
+      });
+      if (!todo.length) return;
+      var moved = {}, done = 0, failed = 0;
+      return todo.reduce(function (chain, x) {
+        return chain.then(function () {
+          say('Moving the old posters into storage: ' + (done + failed + 1) + ' of ' + todo.length + '…');
+          var have = movedCopy(x.id, x.from);
+          return (have ? Promise.resolve(have) : api('POST', '/api/move', { from: x.from, to: x.id, label: x.title })).then(function (r) {
+            (moved[x.id] = moved[x.id] || {})[x.key] = r.width ? { path: r.path, width: r.width, height: r.height } : { path: r.path };
+            done++;
+          }, function () { failed++; });
+        });
+      }, Promise.resolve()).then(function () {
+        var body = {};
+        Object.keys(moved).forEach(function (id) {
+          body['programs/' + id + '/posters'] = Object.assign({}, D.programs[id].posters, moved[id]);
+          body['programs/' + id + '/updatedAt'] = SV;
+        });
+        return Object.keys(body).length ? save(body) : null;
+      }).then(function () {
+        say(failed ? 'Moved ' + done + ' old posters into storage. ' + failed + ' could not be moved: press Refresh to try again.' : 'Moved ' + done + ' old posters into storage.', failed > 0);
+        return load().then(loadFiles).then(render);
+      }, function (e) { say(failText(e), true); });
+    }).then(function () {
+      if (!FILES.posters || editsOff) return;   /* not every change could be read: delete nothing */
+      var used = {};
+      function mark(ps) { paths(ps).forEach(function (p) { used[p] = true; }); }
+      Object.keys(D.programs).forEach(function (id) { mark((D.programs[id] || {}).posters); });
+      Object.keys(D.pp).forEach(function (id) { mark(((D.pp[id] || {}).program || {}).posters); });
+      Object.keys(D.pe).forEach(function (id) { mark(((D.pe[id] || {}).changes || {}).posters); });
+      var old = FILES.posters.filter(function (f) { return !used[f.path] && typeof f.d === 'number' && Date.now() - f.d > 864e5; }).map(function (f) { return f.path; });
+      var chunks = [];
+      for (var i = 0; i < old.length; i += 20) chunks.push(old.slice(i, i + 20));
+      return chunks.reduce(function (c, ps) { return c.then(function () { return dropPosters(ps); }); }, Promise.resolve());
+    }).catch(function () { /* next time */ }).then(function () { tidying = false; });
+  }
+
   /* ---- Messages and dialogs ---- */
   var msgTimer = 0;
   function say(text, bad) {
@@ -478,7 +599,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
         '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(m.name) + '</h2><p class="sub" dir="auto">' + esc(m.area) + ' · ' + esc(nc ? nc.name + (nc.state ? ', ' + nc.state : '') : cityName(m.city)) + '</p>' +
         '<div class="badges">' + (nc ? '<span class="badge">New city asked for</span>' : '') + '</div>' +
         (known ? '<p class="warn">The app already has ' + esc(cityName(known)) + ', so it is chosen below instead of a new city.</p>' : '') +
-        '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + masjidFacts(m) + '</dl>' +
+        '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + masjidFacts(m) + fact('Proof photo', proofThumb(p.proof)) + '</dl>' +
         (p.note ? '<p class="note" dir="auto">' + esc(p.note) + '</p>' : '') +
         timesTable(p.namaz && p.namaz.prayers) +
         (like.length ? '<div class="warn"><b>Maybe already listed:</b><ul>' + like.map(function (x) { return '<li dir="auto">' + esc(x.name + ', ' + x.area + ' (' + cityName(x.city) + ')') + '</li>'; }).join('') + '</ul></div>' : '') +
@@ -566,7 +687,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
         '<div class="badges">' + (last < today ? '<span class="badge off">Date has passed</span>' : '') + '</div>' +
         '<dl class="facts">' + fact('Sent', esc(when(p.createdAt))) + fact('Sent by', person(p.submitter)) + fact('When', esc(progWhen(r))) + fact('Where', progWhere(r)) +
           fact('Speakers', spk) + fact('Organiser', esc(r.organiser)) + fact('For', r.audience && r.audience !== 'everyone' ? esc(r.audience[0].toUpperCase() + r.audience.slice(1)) : '') +
-          fact('Contact', r.contact ? '<a href="' + esc(telHref(r.contact)) + '">' + esc(r.contact) + '</a>' : '') + fact('Note', esc(r.note)) + '</dl>' +
+          fact('Contact', r.contact ? '<a href="' + esc(telHref(r.contact)) + '">' + esc(r.contact) + '</a>' : '') + fact('Note', esc(r.note)) + fact('Posters', posterThumbs(r.posters)) + '</dl>' +
         (r.message ? '<details class="more"><summary>Full message</summary><p class="note" dir="auto">' + esc(r.message) + '</p></details>' : '') +
         (p.note ? '<p class="note" dir="auto"><b>Note for the admin:</b> ' + esc(p.note) + '</p>' : '') +
         '<div class="actions"><button type="button" class="btn danger" data-act="rejectP">Reject</button><button type="button" class="btn primary" data-act="approveP">Approve</button></div>' +
@@ -587,12 +708,12 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   }
   function rejectP(id, btn) {
     var r = D.pp[id].program || {};
-    return ask('Reject ' + r.title + '?', 'It is deleted and not shown in the app.', 'Reject', true).then(function (ok) {
+    return ask('Reject ' + r.title + '?', 'It is deleted and not shown in the app, with its posters.', 'Reject', true).then(function (ok) {
       if (!ok) return;
       var body = {};
       body['pendingPrograms/' + id] = null;
       btn.disabled = true;
-      return save(body).then(function () { say('Rejected: ' + r.title + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
+      return save(body).then(function () { say('Rejected: ' + r.title + '.'); return dropPosters(paths(r.posters)).then(refresh); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
   }
 
@@ -601,7 +722,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     contacts: 'Contacts', facilities: 'Facilities', names: 'Name in other scripts', prayers: 'Namaz times', special: 'Special namaz' };
   var P_LABEL = { title: 'Name', type: 'Kind', city: 'City', masjid: 'Masjid', venue: 'Place', date: 'Date', endDate: 'Last day', startTime: 'Starts', endTime: 'Ends',
     afterPrayer: 'After namaz', timeText: 'Time (as written)', repeat: 'Repeats', note: 'Description', message: 'Full message', speakers: 'Speakers',
-    organiser: 'Organised by', audience: 'For', contact: 'Contact', status: 'Is it on?' };
+    organiser: 'Organised by', audience: 'For', contact: 'Contact', status: 'Is it on?', posters: 'Posters' };
   var SPT = { taraweeh: 'Taraweeh', eidUlFitr: 'Eid-ul-Fitr namaz', eidUlAdha: 'Eid-ul-Adha namaz', nafil: 'Nafil namaz', other: 'Other namaz' };
   var ORD = ['', '2nd ', '3rd ', '4th ', '5th ', '6th ', '7th ', '8th ', '9th '];
   function empty(v) { return v === undefined || v === null || v === ''; }
@@ -660,6 +781,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     if (k === 'contact') return '<a href="' + esc(telHref(v)) + '">' + esc(v) + '</a>';
     if (k === 'status') return esc({ scheduled: 'Yes, as planned', postponed: 'Postponed', cancelled: 'Cancelled' }[v] || v);
     if (k === 'message') return '<details class="more"><summary>Show</summary><p class="note" dir="auto">' + esc(v) + '</p></details>';
+    if (k === 'posters') return posterThumbs(v);
     return esc(v);
   }
   function peRows(e, p) {
@@ -681,7 +803,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       '<h2 id="h-' + esc(id) + '" dir="auto">' + esc(title) + '</h2><p class="sub" dir="auto">' + esc(sub) + '</p>' +
       '<div class="badges"><span class="badge">' + (me ? 'Changes to a masjid' : 'Changes to a programme') + '</span>' +
         ((me ? m && m.status !== 'active' : p && p.status === 'deleted') ? '<span class="badge off">Removed from the app</span>' : '') + '</div>' +
-      '<dl class="facts">' + fact('Sent', esc(when(e.createdAt))) + fact('Sent by', person(e.submitter)) + '</dl>' +
+      '<dl class="facts">' + fact('Sent', esc(when(e.createdAt))) + fact('Sent by', person(e.submitter)) + (me ? fact('Proof photo', proofThumb(e.proof)) : '') + '</dl>' +
       (there ? diffTable(me ? meRows(e, m, D.namaz[e.masjid]) : peRows(e, p)) : '<p class="warn">It is no longer in the list, so there is nothing to change. Reject this.</p>') +
       (e.note ? '<p class="note" dir="auto"><b>Note for the admin:</b> ' + esc(e.note) + '</p>' : '') +
       '<div class="actions"><button type="button" class="btn danger" data-act="rejectE">Reject</button><button type="button" class="btn primary" data-act="approveE"' + (there ? '' : ' disabled') + '>Approve the changes</button></div>' +
@@ -721,23 +843,27 @@ dialog p { color: var(--text-2); margin: 8px 0; }
         }
         body['masjidEdits/' + id] = null;
       } else {
-        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = ch[k]; });
+        var was = paths(D.programs[key].posters);
+        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = k === 'posters' ? withMoved(key, ch[k]) : ch[k]; });
         Object.keys(cl).forEach(function (k) { body['programs/' + key + '/' + k] = null; });
         body['programs/' + key + '/updatedAt'] = SV;
         body['programEdits/' + id] = null;
+        var now = 'posters' in ch ? paths(body['programs/' + key + '/posters']) : (cl.posters ? [] : was);
+        var gone = was.filter(function (p) { return now.indexOf(p) < 0; });   /* posters taken out: deleted from storage */
       }
       btn.disabled = true;
-      return save(body).then(function () { say('Approved: the changes to ' + name + ' now show in the app.'); return refresh(); }, function (err) { btn.disabled = false; say(failText(err), true); });
+      return save(body).then(function () { say('Approved: the changes to ' + name + ' now show in the app.'); return dropPosters(gone || []).then(refresh); }, function (err) { btn.disabled = false; say(failText(err), true); });
     });
   }
   function rejectE(kind, id, btn) {
     var e = D[kind][id], x = kind === 'me' ? D.masjid[e.masjid] : D.programs[e.program], name = x ? x.name || x.title : 'this';
+    var live = x ? paths(x.posters) : [], sent = kind === 'pe' ? paths((e.changes || {}).posters).filter(function (p) { return live.indexOf(p) < 0; }) : [];   /* posters sent with it */
     return ask('Reject the changes to ' + name + '?', 'They are deleted. The app stays as it is.', 'Reject', true).then(function (ok) {
       if (!ok) return;
       var body = {};
       body[(kind === 'me' ? 'masjidEdits/' : 'programEdits/') + id] = null;
       btn.disabled = true;
-      return save(body).then(function () { say('Rejected: the changes to ' + name + '.'); return refresh(); }, function (err) { btn.disabled = false; say(failText(err), true); });
+      return save(body).then(function () { say('Rejected: the changes to ' + name + '.'); return dropPosters(sent).then(refresh); }, function (err) { btn.disabled = false; say(failText(err), true); });
     });
   }
 
@@ -785,12 +911,22 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var ids = Object.keys(D.masjid).filter(function (id) { var m = D.masjid[id]; return m && m.city === aCity && (!q || norm(m.name + ' ' + m.area).indexOf(q) > -1); })
       .sort(function (a, b) { var x = D.masjid[a], y = D.masjid[b]; return (x.status === 'deleted') - (y.status === 'deleted') || (x.order || 0) - (y.order || 0) || x.name.localeCompare(y.name); });
     $('aList').innerHTML = ids.length ? ids.map(function (id) {
-      var m = D.masjid[id], nz = D.namaz[id], off = m.status !== 'active';
+      var m = D.masjid[id], nz = D.namaz[id], off = m.status !== 'active', pf = proofsOf(id), open = !!openProofs[id] && pf.length > 0;
       return '<div class="row" data-m="' + esc(id) + '"><div class="t"><b dir="auto">' + esc(m.name) + '</b><span dir="auto">' + esc(m.area) + (nz && typeof nz.confirmedAt === 'number' ? ' · times confirmed ' + esc(dateFmt.format(new Date(nz.confirmedAt))) : '') + '</span>' +
         (off ? '<div class="badges"><span class="badge off">' + (m.status === 'deleted' ? 'Removed' : 'Closed') + '</span></div>' : '') + '</div>' +
-        '<div class="a"><button type="button" class="btn sm" data-act="pin">New PIN</button>' +
-        (off ? '<button type="button" class="btn sm" data-act="restore">Bring back</button>' : '<button type="button" class="btn sm danger" data-act="remove">Remove</button>') + '</div></div>';
+        '<div class="a">' + (pf.length ? '<button type="button" class="btn sm" data-act="proofs" aria-expanded="' + open + '" aria-controls="pf-' + esc(id) + '">Proof photos (' + pf.length + ')</button>' : '') +
+        '<button type="button" class="btn sm" data-act="pin">New PIN</button>' +
+        (off ? '<button type="button" class="btn sm" data-act="restore">Bring back</button>' : '<button type="button" class="btn sm danger" data-act="remove">Remove</button>') + '</div>' +
+        (pf.length ? '<div class="proofs" id="pf-' + esc(id) + '"' + (open ? '' : ' hidden') + '>' + (open ? pf.map(function (f) {
+          return '<div class="p">' + proofThumb(f) + '<div class="w">Sent ' + esc(when(f.d)) + (f.by ? '<br>by <span dir="auto">' + esc(f.by) + '</span>' : '') + '</div></div>';
+        }).join('') : '') + '</div>' : '') + '</div>';
     }).join('') : '<p class="empty">No masjid found.</p>';
+    fillProofs();
+  }
+  /* Every proof photo sent for a masjid (with a new masjid, or with a change), newest first: kept, even after a decision */
+  var openProofs = {};
+  function proofsOf(id) {
+    return (FILES.proofs || []).filter(function (f) { return f.path.split('/')[1] === id; }).sort(function (a, b) { return (b.d || 0) - (a.d || 0); });
   }
   $('aCity').addEventListener('change', function () { aCity = this.value; renderAll(); });
   $('aQ').addEventListener('input', renderAll);
@@ -831,6 +967,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     else if (act === 'rejectE' && edit) rejectE(edit, card.getAttribute('data-' + edit), b);
     else if (act === 'approveR') approveR(card.getAttribute('data-rq'), b);
     else if (act === 'rejectR') rejectR(card.getAttribute('data-rq'), b);
+    else if (act === 'proofs') { var pm = card.getAttribute('data-m'); openProofs[pm] = !openProofs[pm]; renderAll(); var again = $('aList').querySelector('[data-m="' + pm + '"] [data-act="proofs"]'); if (again) again.focus(); }
     else if (act === 'pin') newPin(card.getAttribute('data-m'), b);
     else if (act === 'restore') setStatus(card.getAttribute('data-m'), 'active', b);
     else if (act === 'remove') setStatus(card.getAttribute('data-m'), 'deleted', b);
@@ -858,8 +995,8 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   });
 
   /* ---- Start: who is signed in, is that account an admin, then load everything ---- */
-  function render() { renderPM(); renderPP(); renderED(); renderRQ(); renderAll(); }
-  function refresh() { return load().then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
+  function render() { renderPM(); renderPP(); renderED(); renderRQ(); renderAll(); fillProofs(); }
+  function refresh() { return load().then(loadFiles).then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
   function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; }
   function busy(text, retry) { show('busy'); $('busyTxt').textContent = text; $('retry').hidden = !retry; }
   function same(u) { var c = fb && fb.auth.currentUser; return !!c && c.uid === u.uid; }   /* still the account that started */
@@ -871,7 +1008,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     db('GET', '/admins/' + u.uid).then(function (isAdmin) {
       if (!same(u)) return;
       if (isAdmin !== true) { $('uid').textContent = u.uid; $('gateWho').textContent = u.email || u.uid; $('copyUid').textContent = 'Copy ID'; show('gate'); return; }
-      return load().then(function () { if (same(u)) { show('panel'); render(); } });
+      return load().then(loadFiles).then(function () { if (same(u)) { show('panel'); render(); return housekeeping(); } });
     }).catch(function (e) {
       if (same(u)) busy('Could not load (' + (e && e.message ? e.message : 'no internet') + '). Check the internet and try again.', true);
     });
@@ -881,6 +1018,9 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     $('signOut').hidden = !u;
     if (u) { start(); return; }
     Object.keys(D).forEach(function (k) { D[k] = {}; });   /* nothing of the last account's data stays on the page */
+    FILES.posters = FILES.proofs = null; openProofs = {};
+    Object.keys(proofUrls).forEach(function (p) { URL.revokeObjectURL(proofUrls[p]); delete proofUrls[p]; });
+    proofGets = {};
     render();
     show('signin');
   }

@@ -13,7 +13,7 @@ const FIXED = data();
 FIXED.programs = {
   [P.halqa]: row({ masjid: masjidId('Masjid-E-Ilahi', 'Nanded'), city: CITY.Nanded, title: 'Halqa-e-Zikr-e-Ilahi', date: '2026-12-17', afterPrayer: 'isha', startTime: '19:30', note: 'Remembrance of Allah.' }),
   [P.old]: row({ masjid: masjidId('Masjid-E-Ilahi', 'Nanded'), city: CITY.Nanded, title: 'Old Jalsa', date: '2026-12-01', afterPrayer: 'isha', note: 'Already over.' }),
-  [P.bazme]: row({ venue: { name: 'E-206 Ammar Colony', area: 'Near Ayaz Bungalow, Rashid Compound' }, city: CITY.Mumbra, title: 'Bazme Chishtiya', date: '2026-12-15', afterPrayer: 'isha', startTime: '20:45', note: 'Khatm-e-Khwajgaan.', posters: { p1: { path: 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' } } }),
+  [P.bazme]: row({ venue: { name: 'E-206 Ammar Colony', area: 'Near Ayaz Bungalow, Rashid Compound' }, city: CITY.Mumbra, title: 'Bazme Chishtiya', date: '2026-12-15', afterPrayer: 'isha', startTime: '20:45', note: 'Khatm-e-Khwajgaan.', posters: { p1: { path: 'posters/' + P.bazme + '/2026-12-15-bazme001.jpg' } } }),
   [P.second]: row({ venue: { name: 'E-206 Ammar Colony', area: 'Rashid Compound' }, city: CITY.Mumbra, title: 'Second the same day', date: '2026-12-15', afterPrayer: 'isha' })
 };
 (async () => {

@@ -3,13 +3,14 @@
 // Uses its own small server on a copy of the site, so the page can be changed, slowed down and switched off.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
-const { dbMock, ready, CITY } = require('./helpers');
+const { dbMock, ready, CITY, DATA, POSTER_FILE, POSTER_PATH } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const ROOT = path.join(__dirname, '..'), PORT = 8798, BASE = `http://localhost:${PORT}/`, AT = '2026-12-03T10:00:00Z';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 const SITE = fs.mkdtempSync(path.join(os.tmpdir(), 'mjt-app-'));
 for (const f of ['index.html', 'sw.js', 'sky.js', 'manifest.webmanifest', 'favicon.ico']) fs.copyFileSync(path.join(ROOT, f), path.join(SITE, f));
-for (const d of ['icons', 'posters']) fs.cpSync(path.join(ROOT, d), path.join(SITE, d), { recursive: true });
+fs.cpSync(path.join(ROOT, 'icons'), path.join(SITE, 'icons'), { recursive: true });
+const HALQA_POSTER = Object.values(DATA.programs).find(p => p.title === 'Halqa-e-Zikr-e-Ilahi').posters.p1.path;   // posters live in Cloudflare's storage: here every poster address shows the test poster
 const INDEX = path.join(SITE, 'index.html'), ORIGINAL = fs.readFileSync(INDEX, 'utf8');
 const version = v => fs.writeFileSync(INDEX, ORIGINAL.replace('<head>\n', `<head>\n<meta name="test-version" content="${v}">\n`));   // a "new deploy"
 let srv = null, delay = 0;
@@ -18,6 +19,7 @@ function start() {
   srv = http.createServer((req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0]), file = path.join(SITE, p.endsWith('/') ? p + 'index.html' : p);
     hits[p] = (hits[p] || 0) + 1;
+    if (POSTER_PATH.test(p)) { res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(POSTER_FILE)); }
     if (!file.startsWith(SITE + path.sep) || !fs.existsSync(file) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end(); }
     const send = () => { res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': 'no-cache' }); res.end(fs.readFileSync(file)); };
     if (file === INDEX && delay) setTimeout(send, delay); else send();
@@ -68,12 +70,12 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   let saved = null;
   for (let i = 0; i < 40 && !(saved && saved.missing.length === 0); i++) {
     await pg.waitForTimeout(250);
-    saved = await pg.evaluate(async CACHE => {
+    saved = await pg.evaluate(async ([CACHE, POSTER]) => {
       const c = await caches.open(CACHE), keys = (await c.keys()).map(r => r.url), fonts = performance.getEntriesByType('resource').map(r => r.name).filter(u => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
       const want = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2',
-        'posters/halqa-zikr-e-ilahi-2026-12-17.jpg'].map(u => new URL(u, location.href).href).concat(fonts);
+        POSTER].map(u => new URL(u, location.href).href).concat(fonts);
       return { count: keys.length, fonts: fonts.length, missing: want.filter(u => !keys.includes(u)) };
-    }, CACHE);
+    }, [CACHE, HALQA_POSTER]);
   }
   chk('first visit saves what is needed offline: the page, its colours (sky.js), icons, the current posters (once the data has come) and the fonts in use', saved.missing.length === 0 && saved.count >= 10, saved);
   const snap = await pg.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('mjt-db-v1')); return { masjids: Object.keys(s.masjid).length, programs: Object.keys(s.programs).length }; } catch (e) { return null; } });
@@ -143,8 +145,6 @@ const pngSize = f => { const b = fs.readFileSync(path.join(ROOT, f.split('?')[0]
   // 5b. photos: a new poster (posters/<programme id>/<name>.jpg, whose name never changes) is fetched once, then always opened from
   // the saved copy; sending photos (/api/) and proof photos (/proofs/, admins only) are never saved
   const NEWP = 'posters/0f81c2aa-c4f8-45b2-ab67-f72c8c10b9cd/2026-12-20-testtest.jpg';
-  fs.mkdirSync(path.dirname(path.join(SITE, NEWP)), { recursive: true });
-  fs.copyFileSync(path.join(__dirname, 'fixtures', 'poster.jpg'), path.join(SITE, NEWP));
   pg = await open();
   const got = [];
   for (let i = 0; i < 3; i++) got.push(await pg.evaluate(u => fetch(u).then(r => r.ok && r.headers.get('content-type')), NEWP));

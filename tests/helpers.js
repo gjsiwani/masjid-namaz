@@ -36,9 +36,12 @@ function pageHtml() {
 // Files the page links to, served as they are: icons, the app manifest and sky.js (the page colours)
 const TYPES = { '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8' };
 
-// Serves / and /index.html (the page), /admin (the admin page), sky.js and the icon and poster files.
+// Serves / and /index.html (the page), /admin (the admin page), sky.js and the icon files. Posters are kept by the site's
+// Cloudflare code, so here every poster address (posters/<programme id>/<name>.jpg) shows the test poster (POSTER_FILE).
 // No other script (so no service worker: these tests always see the page fresh).
 // worker: the address of the site's Cloudflare code on this computer (worker.js): /api/, /posters/ and /proofs/ are passed to it.
+const POSTER_FILE = path.join(__dirname, 'fixtures', 'poster.jpg');
+const POSTER_PATH = /^\/posters\/[A-Za-z0-9-]{8,40}\/[0-9a-z-]+\.jpg$/;
 function serve(port, worker) {
   const srv = http.createServer((req, res) => {
     const p = req.url.split('?')[0];
@@ -51,6 +54,10 @@ function serve(port, worker) {
     if (p === '/' || p === '/index.html') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(pageHtml());
+    }
+    if (POSTER_PATH.test(p)) {
+      res.writeHead(200, { 'Content-Type': 'image/jpeg' });
+      return res.end(fs.readFileSync(POSTER_FILE));
     }
     let file;
     try { file = path.join(ROOT, p === '/admin' ? 'admin.html' : decodeURIComponent(p)); } catch (e) { res.writeHead(400); return res.end(); }
@@ -158,4 +165,4 @@ async function ready(pg) {
   await pg.waitForFunction(() => { const b = document.getElementById('bootLoad'); return b && b.hidden && document.querySelector('#list .card, #pvList .pc, #empty:not([hidden])'); }, null, { timeout: 15000 });
 }
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, serve, dbMock, eachPage, pick, setTime, ready };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, POSTER_FILE, POSTER_PATH, serve, dbMock, eachPage, pick, setTime, ready };

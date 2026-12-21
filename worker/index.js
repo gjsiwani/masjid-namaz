@@ -4,24 +4,24 @@
    Images are kept in Workers KV (binding FILES), in one folder per programme or masjid:
      posters/<programme id>/<date>-<random>.jpg   a programme's posters (up to 3); anyone can see them
      proofs/<masjid id>/<date>-<random>.jpg       photos sent with a new masjid or a change; only admins see them, never deleted
-     moved/posters/<old name>.jpg                 where an old poster of the repository's posters/ folder was moved to
+     moved/posters/<old name>.jpg                 where an old poster of the repository's former posters/ folder was moved to
+                                                  (December 2026): its old address sends phones there
    Each file has a label (KV metadata): w, h (pixels), s (bytes), d (upload time), t (programme or masjid name),
-   by (who sent a proof), u (the uploader's sign-in), from (an old poster's file name).
+   by (who sent a proof), u (the uploader's sign-in), from (a moved poster's old file name).
 
    API, in JSON. Every call needs a Firebase ID token (Authorization: Bearer ...): a phone's anonymous sign-in, or an admin's
    Google sign-in. The App Check pass (X-Firebase-AppCheck) is checked when APP_CHECK is "required".
      POST /api/upload?kind=poster|proof&for=<programme or masjid id>   body: the JPEG   ->  { path, width, height }
           headers X-Label (programme or masjid name) and X-Sender (who sends a proof), URL-encoded; at most 20 a day per phone
      POST /api/delete  { paths }              deletes posters their programme does not show; proofs are never deleted
-     GET  /api/files?in=posters|proofs        every file with its label (admins)
-     POST /api/move    { from, to, label }    copies an old poster of the repository into a programme's folder (admins) */
+     GET  /api/files?in=posters|proofs        every file with its label (admins) */
 
 const MAX_BYTES = 2 * 1024 * 1024;   // the app sends about 150-400 KB (it shrinks photos first)
 const MAX_SIDE = 5000;
 const UPLOADS_A_DAY = 20;            // per phone, counted in the database (uploadTries), like the 5 sends a day
 const ID_RE = /^[A-Za-z0-9-]{8,40}$/;   // a row's key, as in the database rules
 const FILE_RE = /^(posters|proofs)\/([A-Za-z0-9-]{8,40})\/(20\d\d-[01]\d-[0-3]\d-[a-z0-9]{8})\.jpg$/;
-const OLD_RE = /^posters\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.jpg$/;   // the repository's old posters: posters/<name>.jpg
+const OLD_RE = /^posters\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.jpg$/;   // an old poster's address: posters/<name>.jpg
 const ID_KEYS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const APP_CHECK_KEYS = 'https://firebaseappcheck.googleapis.com/v1/jwks';
 const IMMUTABLE = 'public, max-age=31536000, immutable';   // a file's name never changes, a new photo gets a new name
@@ -61,9 +61,7 @@ async function poster(req, env, url) {
     if (!v) return notFound();
     return image(req.method === 'HEAD' ? null : v, IMMUTABLE, etag);
   }
-  if (OLD_RE.test(key)) {   // still in the repository, or moved: send the phone to the new place
-    const a = await env.ASSETS.fetch(req);
-    if (a.status !== 404) return a;
+  if (OLD_RE.test(key)) {   // an old poster (a phone with data from before the move): send it to the copy
     const to = await env.FILES.get('moved/' + key);
     if (to && FILE_RE.test(to)) return new Response(null, { status: 302, headers: { location: '/' + to, 'cache-control': 'no-store' } });
   }
@@ -90,8 +88,7 @@ function json(body, status, extra) {
 const ROUTES = {
   '/api/upload': ['POST', upload],
   '/api/delete': ['POST', remove],
-  '/api/files': ['GET', files],
-  '/api/move': ['POST', move]
+  '/api/files': ['GET', files]
 };
 async function api(req, env, url) {
   const r = ROUTES[url.pathname];
@@ -162,22 +159,6 @@ async function files(req, env, url, user) {
     cursor = r.cursor;
   }
   return json({ files: out });
-}
-
-async function move(req, env, url, user) {
-  if (!(await isAdmin(env, user))) return json({ error: 'not-admin' }, 403);
-  const b = await readJson(req, 4096), from = b && b.from, to = b && b.to;
-  if (typeof from !== 'string' || !OLD_RE.test(from) || typeof to !== 'string' || !ID_RE.test(to)) return json({ error: 'bad-request' }, 400);
-  const a = await env.ASSETS.fetch(new Request(new URL('/' + from, url).href));
-  if (!a.ok) return json({ error: 'not-found' }, 404);
-  const bytes = new Uint8Array(await a.arrayBuffer()), size = bytes.length <= MAX_BYTES ? jpegSize(bytes) : null;
-  if (!size) return json({ error: 'not-jpeg' }, 415);
-  const key = 'posters/' + to + '/' + today() + '-' + random(8) + '.jpg';
-  const meta = { w: size.w, h: size.h, s: bytes.length, d: Date.now(), u: user.uid, from: from.slice(8) }, t = text(b.label, 100);
-  if (t) meta.t = t;
-  await env.FILES.put(key, bytes, { metadata: fit(meta) });
-  if (!(await env.FILES.get('moved/' + from))) await env.FILES.put('moved/' + from, key);
-  return json({ path: key, width: size.w, height: size.h });
 }
 
 /* ---- Who is asking: the Firebase ID token, checked with Google's public keys ---- */

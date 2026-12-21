@@ -212,7 +212,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('on a 390 x 844 phone the whole calendar fits the screen, even a 6-row month', to.height <= 844 - 16 && to.buttons, to);
   await tall.context().close();
 
-  // 5. Maghrib: no masjid has its own time. At every masjid the jamat is the city's Maghrib (azaan) + 2 minutes,
+  // 5. Maghrib: no masjid has its own time. At every masjid the jamat is the city's Maghrib (azaan) + 6 minutes,
   //    for that day (26 Nov 2026 in Nanded: Maghrib about 5:42 PM, so the jamat about 5:44 PM).
   const istIso = (day, min) => new Date(Date.parse(day + 'T00:00:00+05:30') + min * 60000).toISOString();
   const fmt12 = v => `${(Math.floor(v / 60) + 11) % 12 + 1}:${String(v % 60).padStart(2, '0')} ${v >= 720 ? 'PM' : 'AM'}`;
@@ -238,19 +238,19 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
         next: mg.classList.contains('next'), done: mg.classList.contains('done') && !!mg.querySelector('.ico.ck') };
     })))).flat();
     const errs = pg.errs, oldGone = pg.oldGone; await pg.context().close();
-    return { start, jamat: fmt12(start + 2), r, errs, oldGone };
+    return { start, jamat: fmt12(start + 6), r, errs, oldGone };
   };
   for (const [day, city] of [['2026-11-26', 'Nanded'], ['2026-11-26', 'Mumbra'], ['2026-06-21', 'Nanded'], ['2026-06-21', 'Mumbra']]) {
     const x = await maghrib(day, 10 * 60, city);
-    chk(`${city} ${day}: every masjid's Maghrib jamat is the city's Maghrib + 2 min (${x.jamat})`, x.r.length > 0 && x.r.every(c => c.mg === x.jamat) && !x.errs.length,
+    chk(`${city} ${day}: every masjid's Maghrib jamat is the city's Maghrib + 6 min (${x.jamat})`, x.r.length > 0 && x.r.every(c => c.mg === x.jamat) && !x.errs.length,
       { jamat: x.jamat, odd: x.r.filter(c => c.mg !== x.jamat).map(c => c.name + ': ' + c.mg), errs: x.errs });
   }
   // the countdown, the label and the tick follow the jamat, not the azaan. The checks run between the azaan and the jamat
   // (and just after), when Asr is over everywhere, so they hold whatever the other times in the list are.
-  const nd = await maghrib('2026-11-26', 10 * 60, 'Nanded'), J = nd.start + 2;   // Thursday: no Jumuah
-  let mb = await maghrib('2026-11-26', nd.start, 'Nanded');   // at the azaan: 2 min to the jamat
-  chk(`at the azaan (${fmt12(nd.start)}) every masjid's next jamat is Maghrib in 2 min, at ${nd.jamat}, with the green label`, mb.r.length > 0 && mb.r.every(c => c.next && !c.done &&
-    c.big === 'Maghrib in 2 min' && c.sub === `${nd.jamat} · today` && c.pill === 'Maghrib jamat in 2 min') && !mb.errs.length, mb.r.filter(c => !(c.next && c.big === 'Maghrib in 2 min')).slice(0, 3));
+  const nd = await maghrib('2026-11-26', 10 * 60, 'Nanded'), J = nd.start + 6;   // Thursday: no Jumuah
+  let mb = await maghrib('2026-11-26', nd.start, 'Nanded');   // at the azaan: 6 min to the jamat
+  chk(`at the azaan (${fmt12(nd.start)}) every masjid's next jamat is Maghrib in 6 min, at ${nd.jamat}, with the green label`, mb.r.length > 0 && mb.r.every(c => c.next && !c.done &&
+    c.big === 'Maghrib in 6 min' && c.sub === `${nd.jamat} · today` && c.pill === 'Maghrib jamat in 6 min') && !mb.errs.length, mb.r.filter(c => !(c.next && c.big === 'Maghrib in 6 min')).slice(0, 3));
   const before = await maghrib('2026-11-26', J - 1, 'Nanded'), after = await maghrib('2026-11-26', J + 1, 'Nanded');
   chk('no tick a minute before the jamat; a tick a minute after it, and the next jamat moves on', before.r.length > 0 && before.r.every(c => !c.done && c.next && c.big === 'Maghrib in 1 min') &&
     after.r.length > 0 && after.r.every(c => c.done && !c.next && !/Maghrib/.test(c.big)) && !before.errs.length && !after.errs.length, { before: before.r.map(c => c.big), after: after.r.map(c => c.big) });
@@ -265,7 +265,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const old = { [ILAHI]: { name: 'Masjid-E-Ilahi', t: { fajr: '05:55', zuhr: '13:30', asr: '16:30', isha: '19:30' }, area: 'Hyder Bagh, Degloor Naka', at: Date.parse('2026-11-25T10:00:00+05:30') } };
   mb = await maghrib('2026-11-26', 10 * 60, 'Nanded', { db: d5, saved: old });
   const il = mb.r.find(c => c.key === ILAHI), rest = mb.r.filter(c => c.key !== ILAHI);
-  chk('a masjid\'s own Maghrib gap (5 min) shows on its card, the others stay at 2 min; old timings saved on the phone are not used and are removed',
+  chk('a masjid\'s own Maghrib gap (5 min) shows on its card, the others stay at 6 min; old timings saved on the phone are not used and are removed',
     il && il.mg === fmt12(mb.start + 5) && il.fajr !== '5:55 AM' && rest.length > 0 && rest.every(c => c.mg === mb.jamat) && mb.oldGone && !mb.errs.length, { il, jamat: mb.jamat, oldGone: mb.oldGone, errs: mb.errs });
 
   // 6. After each namaz's last jamaat in the city: one message above the list (no box repeated on every card).

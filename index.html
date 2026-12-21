@@ -3246,8 +3246,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* Kisi namaz ki jamaat ke saare waqt. Juma ko Zuhr ki jagah Jumuah ki jamaat (1 ya 2) aati hai. */
   /* Maghrib ki jamaat har masjid mein ek hi: shehar ke us din ke Maghrib (azaan) ke MAGHRIB_GAP minute baad
-     (2 minute azaan, phir jamaat). Kisi masjid ka Maghrib likha ya save nahi hota. */
-  var MAGHRIB_GAP = 2;   /* masjid ne apna farq na diya ho to (namaz.prayers.maghrib.jamaatAfterStart) */
+     (6 minute azaan, phir jamaat). Kisi masjid ka Maghrib likha ya save nahi hota. */
+  var MAGHRIB_GAP = 6;   /* masjid ne apna farq na diya ho to (namaz.prayers.maghrib.jamaatAfterStart) */
   var maghribMemo = {};
   function maghribTime(m, ymd) {   /* "HH:MM", ya null jab shehar ki jagah pata na ho */
     var gap = m.mgJamaat;

@@ -6,6 +6,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
 const PORT = 8796, BASE = `http://localhost:${PORT}/`;
 const ILAHI = masjidId('Masjid-E-Ilahi', 'Nanded'), GHOUSIYA = masjidId('Masjid-E-Ghousiya', 'Nanded'), SULEMAN = masjidId('Masjid E Suleman', 'Nanded');
 const real = re => Object.values(DATA.programs).find(p => re.test(p.title));
+const HALQA_POSTER = real(/^Halqa-e-Zikr-e-Ilahi$/).posters.p1.path;   // in Cloudflare's storage (the test server shows the test poster)
 // The tests below are about the feature, so they run on these two fixed programmes and not on the real list, which grows
 // all the time (opts.real: true uses the real data). opts.data(d) changes the data before the page reads it.
 const ID = n => 'bbbbbbbb-' + String(n).padStart(4, '0') + '-4000-8000-000000000000';
@@ -89,7 +90,7 @@ const FIXED = () => {
   const halqa = v.days[0].cards[0], jalsa = v.days[1].cards[0];
   chk('Halqa card: lit for today, time, masjid and area with "Show this masjid" under them, "Every 2 weeks", poster loads, the buttons Map, Directions, Edit, Share, Directions opens maps in a new tab',
     v.days[0].cards.length === 1 && halqa.now && halqa.title === 'Halqa-e-Zikr-e-Ilahi' && halqa.time === 'After Isha, 7:30 PM' && halqa.place === 'Masjid-E-Ilahi Hyder Bagh, Degloor Naka' &&
-    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
+    halqa.every === 'Every 2 weeks' && !!halqa.poster && halqa.poster.loaded && halqa.poster.src === HALQA_POSTER && halqa.poster.label === 'View full poster: Halqa-e-Zikr-e-Ilahi' &&
     /google\.com\/maps\/dir/.test(halqa.dir.href) && halqa.dir.target === '_blank' && halqa.go === ILAHI && halqa.goTxt === 'Show this masjid' && halqa.acts === 'Map,Directions,Edit,Share', halqa);
   chk('Jalsa card: one-off (no repeat line, no poster), its full message folded inside the card under "Read the full message"',
     !jalsa.now && /^Jalsa: Faizan-e-Hazrat Siddiq-e-Akbar$/.test(jalsa.title) && jalsa.place === 'Masjid-E-Ghousiya Waghi Road' && !jalsa.every && !jalsa.poster &&
@@ -102,7 +103,7 @@ const FIXED = () => {
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
   const popShut = await pg.evaluate(() => ({ open: !document.getElementById('posterBox').hidden, back: document.activeElement.classList.contains('pc-media'), inert: document.querySelector('main').inert }));
   chk('poster popup: title, "masjid · date", the full poster and "Open full size"; focus on Close, page behind inert; Escape closes it and focus returns to the poster',
-    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && pop.loaded && pop.full === pop.img &&
+    pop.open && pop.title === 'Halqa-e-Zikr-e-Ilahi' && pop.where === 'Masjid-E-Ilahi · Thursday, 3 December 2026' && pop.img === HALQA_POSTER && pop.loaded && pop.full === pop.img &&
     pop.focus === 'posterClose' && pop.inert && !popShut.open && popShut.back && !popShut.inert, { pop, popShut });
   await pg.click('.pc-media'); await pg.waitForTimeout(100); await pg.mouse.click(5, 5); await pg.waitForTimeout(100);
   chk('poster popup closes on a tap outside it', await pg.evaluate(() => document.getElementById('posterBox').hidden));
@@ -335,7 +336,7 @@ const FIXED = () => {
   pg = await run('2026-12-13T14:00:00Z', { real: true, hash: '#programs' }); v = await view(pg);
   const urs = v.days.flatMap(d => d.cards.map(c => Object.assign({ today: d.today }, c))).find(c => /Khwaja Gareeb Nawaz/.test(c.title));
   chk('real list, Sun 13 Dec: the Urs of Khwaja Gareeb Nawaz is today at Masjid-E-Ilahi, After Isha 7:30 PM, with its poster',
-    !!urs && urs.today && /Masjid-E-Ilahi/.test(urs.place) && /7:30 PM/.test(urs.time) && !!urs.poster && urs.poster.loaded && /urs-khwaja-gareeb-nawaz/.test(urs.poster.src) && !pg.errs.length, { urs, errs: pg.errs });
+    !!urs && urs.today && /Masjid-E-Ilahi/.test(urs.place) && /7:30 PM/.test(urs.time) && !!urs.poster && urs.poster.loaded && urs.poster.src === real(/^Urs Hazrat Khwaja Gareeb Nawaz/).posters.p1.path && !pg.errs.length, { urs, errs: pg.errs });
   await pg.context().close();
 
   // 10. a venue programme (no masjid), the programme strip on the masjid card, no banner, and Share

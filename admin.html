@@ -364,7 +364,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 
   /* ---- Photos, kept by the site's Cloudflare code (worker/index.js): posters in posters/<programme id>/ (anyone can see them),
      proof photos in proofs/<masjid id>/ (only admins: fetched with this sign-in, and never deleted) ---- */
-  var OLD_POSTER = /^posters\/[A-Za-z0-9._-]+$/;   /* an old poster of the repository's posters/ folder */
+  var OLD_POSTER = /^posters\/[A-Za-z0-9._-]+$/;   /* an old poster's address (posters/<name>.jpg, before they were moved into storage) */
   var FILES = { posters: null, proofs: null };   /* what the storage holds, with each file's label (null: could not be listed) */
   var proofUrls = {};   /* proof photo -> its loaded copy (object URL) */
   function api(method, path, body) {
@@ -411,57 +411,22 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var img = e.target;
     if (img && img.tagName === 'IMG' && img.closest('.thumbs') && img.parentNode) img.parentNode.innerHTML = '<span class="miss">Not found</span>';
   }, true);
-  /* The storage's copy of an old poster for this programme (moved earlier), as { path, width, height }, or null */
-  function movedCopy(prog, from) {
-    var name = from.slice(8), f = (FILES.posters || []).filter(function (x) { return x.from === name && x.path.indexOf('posters/' + prog + '/') === 0; })[0];
-    return f ? { path: f.path, width: f.w, height: f.h } : null;
-  }
-  /* A change sent before the old posters were moved can still name one of them: use the programme's copy instead */
-  function withMoved(prog, posters) {
+  /* A change sent before the old posters were moved can still name one where it was: that programme shows its copy there now */
+  function withCopies(live, posters) {
     var out = {};
     Object.keys(posters || {}).forEach(function (k) {
-      var x = posters[k], c = x && OLD_POSTER.test(x.path || '') ? movedCopy(prog, x.path) : null;
-      out[k] = c ? (c.width ? c : { path: c.path }) : x;
+      var x = posters[k];
+      out[k] = x && OLD_POSTER.test(x.path || '') && live && live[k] ? live[k] : x;
     });
     return out;
   }
-  /* Once: the old posters of the repository go into their programmes' folders in the storage (a file used by several
-     programmes is copied for each), and the programmes show those copies. Then unused posters are deleted: ones no programme,
-     programme waiting for approval or change shows, uploaded over a day ago (a send that failed, a poster taken out). */
+  /* Posters nothing uses are deleted: ones no programme, programme waiting for approval or change shows, uploaded over a
+     day ago (a send that failed, a poster taken out) */
   var tidying = false;
   function housekeeping() {
     if (tidying) return Promise.resolve();
     tidying = true;
     return Promise.resolve().then(function () {
-      if (FILES.posters === null) return;
-      var todo = [];
-      Object.keys(D.programs).forEach(function (id) {
-        var ps = (D.programs[id] || {}).posters || {};
-        Object.keys(ps).forEach(function (k) { if (ps[k] && OLD_POSTER.test(ps[k].path || '')) todo.push({ id: id, key: k, from: ps[k].path, title: D.programs[id].title }); });
-      });
-      if (!todo.length) return;
-      var moved = {}, done = 0, failed = 0;
-      return todo.reduce(function (chain, x) {
-        return chain.then(function () {
-          say('Moving the old posters into storage: ' + (done + failed + 1) + ' of ' + todo.length + '…');
-          var have = movedCopy(x.id, x.from);
-          return (have ? Promise.resolve(have) : api('POST', '/api/move', { from: x.from, to: x.id, label: x.title })).then(function (r) {
-            (moved[x.id] = moved[x.id] || {})[x.key] = r.width ? { path: r.path, width: r.width, height: r.height } : { path: r.path };
-            done++;
-          }, function () { failed++; });
-        });
-      }, Promise.resolve()).then(function () {
-        var body = {};
-        Object.keys(moved).forEach(function (id) {
-          body['programs/' + id + '/posters'] = Object.assign({}, D.programs[id].posters, moved[id]);
-          body['programs/' + id + '/updatedAt'] = SV;
-        });
-        return Object.keys(body).length ? save(body) : null;
-      }).then(function () {
-        say(failed ? 'Moved ' + done + ' old posters into storage. ' + failed + ' could not be moved: press Refresh to try again.' : 'Moved ' + done + ' old posters into storage.', failed > 0);
-        return load().then(loadFiles).then(render);
-      }, function (e) { say(failText(e), true); });
-    }).then(function () {
       if (!FILES.posters || editsOff) return;   /* not every change could be read: delete nothing */
       var used = {};
       function mark(ps) { paths(ps).forEach(function (p) { used[p] = true; }); }
@@ -844,7 +809,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
         body['masjidEdits/' + id] = null;
       } else {
         var was = paths(D.programs[key].posters);
-        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = k === 'posters' ? withMoved(key, ch[k]) : ch[k]; });
+        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = k === 'posters' ? withCopies(D.programs[key].posters, ch[k]) : ch[k]; });
         Object.keys(cl).forEach(function (k) { body['programs/' + key + '/' + k] = null; });
         body['programs/' + key + '/updatedAt'] = SV;
         body['programEdits/' + id] = null;

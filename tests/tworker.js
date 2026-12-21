@@ -1,5 +1,5 @@
 // The site's Cloudflare code (worker/index.js): uploads of posters and proof photos into Workers KV, who may see and delete
-// them, the daily limit of 20 photos per phone, signatures (Firebase sign-in and App Check) and the move of the old posters.
+// them, the daily limit of 20 photos per phone, signatures (Firebase sign-in and App Check) and the old posters' addresses.
 // It runs `wrangler dev` (see worker.js) next to Firebase's emulator, from the repository root:
 // npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/tworker.js"
 const crypto = require('crypto');
@@ -61,6 +61,8 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
     r = await call('GET', '/posters/' + P1 + '/2026-12-20-abcdefgh.jpg');
     check('a poster that is not there: 404, not kept by browsers', r.status === 404 && r.h.get('cache-control') === 'no-store');
     check('a poster address of another shape: 404', (await call('GET', '/posters/' + P1 + '/x.png')).status === 404 && (await call('GET', '/posters/a%20b.jpg')).status === 404);
+    r = await call('GET', '/posters/halqa-zikr-e-ilahi-2026-12-17.jpg');
+    check('an old poster address with no copy in storage: 404, not kept by browsers (the repository has no posters folder)', r.status === 404 && r.h.get('cache-control') === 'no-store');
 
     // ---- 2. Who is asking: Firebase's sign-in ----
     r = await up(null, 'poster', P1);
@@ -160,24 +162,7 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
     const pf = r.j && r.j.files.find(f => f.path === proofPath);
     check('the proofs, with the masjid\'s name and the sender (Urdu kept, cut to 80 letters, one line)', !!pf && pf.t === 'Masjid A <b>' && pf.by === Array.from(urdu).slice(0, 80).join(''), JSON.stringify(pf));
 
-    // ---- 8. Moving an old poster of the repository into its programme's folder (admins) ----
-    const old = 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg', oldBytes = fs.readFileSync(path.join(ROOT, old));
-    const mv = (who, json) => call('POST', '/api/move', who, { json });
-    check('moving: not for phones (403)', (await mv(phone, { from: old, to: P1 })).status === 403);
-    r = await mv(admin, { from: old, to: P1, label: 'Halqa-e-Zikr' });
-    const moved = r.j && r.j.path;
-    check('an admin moves an old poster: a copy in the programme\'s folder, with its size', r.status === 200 && NAME_RE(P1).test(moved) && r.j.width === 1000 && r.j.height === 1498, JSON.stringify(r.j));
-    r = await call('GET', '/' + moved);
-    check('...the same file', r.status === 200 && Buffer.compare(r.buf, oldBytes) === 0);
-    r = await call('GET', '/api/files?in=posters', admin);
-    const mf = r.j.files.find(f => f.path === moved);
-    check('...labelled with the old name and the programme', !!mf && mf.from === 'halqa-zikr-e-ilahi-2026-12-17.jpg' && mf.t === 'Halqa-e-Zikr');
-    check('...the old address still works while the file is in the repository', (await call('GET', '/' + old)).status === 200);
-    for (const from of ['../index.html', 'posters/a/b.jpg', 'posters/x.png', 'index.html', '']) check('moving: not an old poster (400): ' + JSON.stringify(from), (await mv(admin, { from, to: P1 })).status === 400);
-    check('moving: to something that is not a row id (400)', (await mv(admin, { from: old, to: '../x' })).status === 400);
-    check('moving: an old poster that is not there (404)', (await mv(admin, { from: 'posters/nope.jpg', to: P1 })).status === 404);
-
-    // ---- 9. The database rules for the count not published yet: a clear answer, nothing kept ----
+    // ---- 8. The database rules for the count not published yet: a clear answer, nothing kept ----
     const rulesUrl = 'http://' + DB_HOST + '/.settings/rules.json?ns=' + EMU.NS;
     const live = fs.readFileSync(path.join(ROOT, 'database.rules.json'), 'utf8'), older = JSON.parse(live);
     delete older.rules.uploadTries;
@@ -187,7 +172,7 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
     await fetch(rulesUrl, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: live });
     check('...and fine again once they are', (await up(phone3, 'poster', P1)).status === 200);
 
-    // ---- 10. App Check switched on ("required") ----
+    // ---- 9. App Check switched on ("required") ----
     const W2 = await start({ port: 8788, vars: { ID_KEYS: keys.url, APP_CHECK_KEYS: keys.url, APP_CHECK: 'required' } });
     const pass2 = keys.appCheck();
     r = await up(phone, 'poster', P1, POSTER, {}, W2.url);
@@ -202,7 +187,7 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
       (await call('GET', '/' + proof2, admin, { base: W2.url, headers: { 'x-firebase-appcheck': pass2 } })).status === 200);
     check('...posters are for everyone still', (await call('GET', '/' + poster2, null, { base: W2.url })).status === 200);
 
-    // ---- 11. On the live site, never the emulator's unsigned tokens ----
+    // ---- 10. On the live site, never the emulator's unsigned tokens ----
     const W3 = await start({ port: 8789, vars: { AUTH_EMULATOR: null } });
     check('without AUTH_EMULATOR an unsigned token is refused', (await up(phone, 'poster', P1, POSTER, {}, W3.url)).status === 401);
     const W4 = await start({ port: 8790, vars: { FIREBASE_URL: 'https://db.example.invalid' } });
@@ -212,11 +197,11 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
     await keys.close();
   }
 
-  // ---- 12. An old poster's address once its file is gone from the repository: the phone is sent to where it was moved ----
+  // ---- 11. An old poster's address (posters/<name>.jpg, from before they were moved into storage): sent to its copy ----
   const src = fs.readFileSync(path.join(ROOT, 'worker', 'index.js'), 'utf8');
   const mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
   const to = 'posters/' + P1 + '/2026-12-20-abcdefgh.jpg';
-  const env = { ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) }, FILES: { get: async k => (k === 'moved/posters/old-one.jpg' ? to : null) } };
+  const env = { FILES: { get: async k => (k === 'moved/posters/old-one.jpg' ? to : null) } };   // no ASSETS: old addresses never reach the site's files
   let r = await mod.default.fetch(new Request('https://jamatfinder.com/posters/old-one.jpg'), env);
   check('an old poster that was moved: sent to its new address (302, not kept)', r.status === 302 && r.headers.get('location') === '/' + to && r.headers.get('cache-control') === 'no-store');
   r = await mod.default.fetch(new Request('https://jamatfinder.com/posters/never-was.jpg'), env);

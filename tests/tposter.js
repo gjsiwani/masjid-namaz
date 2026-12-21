@@ -3,11 +3,9 @@
 //   taken out; without it the admin decides; a proof photo with a new masjid and with changes sent without the PIN; the poster
 //   viewer with 2 posters; a send that fails leaves nothing behind; the photo messages
 // - the admin page: posters and proofs in what was sent, approve / reject (and what is deleted), each masjid's proof photos,
-//   tidying unused posters, and moving the old posters of the repository into their programmes' folders.
+//   tidying unused posters, and a change that still names an old poster address (from before they were moved into storage).
 // Run from the repository root: npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/tposter.js"
 const { chromium } = require('playwright');
-const fs = require('fs');
-const path = require('path');
 const { serve, ready, data, ILAHI, TEST_PIN, pinHash, CITY, masjidId } = require('./helpers');
 const { EMU, LIVE_DB, firebaseAuthMock } = require('./emu');
 const { startWorker, POSTER } = require('./worker');
@@ -18,7 +16,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
 const NEW_POSTER = id => new RegExp('^posters/' + id + '/\\d{4}-\\d\\d-\\d\\d-[a-z0-9]{8}\\.jpg$');
 const NEW_PROOF = id => new RegExp('^proofs/' + id + '/\\d{4}-\\d\\d-\\d\\d-[a-z0-9]{8}\\.jpg$');
 const GHOUSIYA = masjidId('Masjid-E-Ghousiya', 'Nanded');
-const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, every 2 weeks, with an old poster of the repository
+const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, every 2 weeks, with a poster
 
 (async () => {
   await EMU.reset();
@@ -27,6 +25,10 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
   await EMU.owner('PUT', '/admins/' + admin.uid, true);
   const W = await startWorker({ port: 8791 });
   const srv = await serve(8819, W.url), SITE = 'http://localhost:8819';
+  // Halqa's poster, in this test storage (the test data names its live copy, which is not here)
+  const seed = await EMU.signUp();
+  const halqaPoster = (await (await fetch(W.url + '/api/upload?kind=poster&for=' + HALQA, { method: 'POST', headers: { authorization: 'Bearer ' + seed.token, 'content-type': 'image/jpeg' }, body: POSTER })).json()).path;
+  await EMU.owner('PUT', '/programs/' + HALQA + '/posters', { p1: { path: halqaPoster, width: 600, height: 800 } });
   const b = await chromium.launch();
   const file = async p => { const r = await fetch(W.url + '/' + p); return { status: r.status, type: r.headers.get('content-type'), len: (await r.arrayBuffer()).byteLength }; };
   try {
@@ -54,7 +56,7 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     await pg.setInputFiles('#pPosterFile', { name: 'screenshot.png', mimeType: 'image/png', buffer: shot }); await pg.waitForFunction(() => document.querySelectorAll('#pPosters .ph-item').length === 2);
     let it = await items('#pPosters');
     chk('2 posters picked: shown at once, from the phone (nothing sent yet), named Poster 1 and Poster 2', it.length === 2 && it.every(x => /^blob:/.test(x.src) && x.w > 0) && it[0].alt === 'Poster 1' && it[1].alt === 'Poster 2' &&
-      !(await EMU.owner('GET', '/uploadTries')), it);
+      Object.keys(await EMU.owner('GET', '/uploadTries') || {}).every(u => u === seed.uid), it);   // only the setup's upload so far
     await pg.setInputFiles('#pPosterFile', { name: 'notes.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('this is not a photo') }); await pg.waitForTimeout(500);
     chk('a file that is not a photo: a clear message, nothing added', (await msg('#pMsg')) === 'This photo could not be opened. Choose a JPG or PNG photo or a screenshot.' && (await items('#pPosters')).length === 2, await msg('#pMsg'));
     const removeLabels = await pg.$$eval('#pPosters [data-ph-del]', l => l.map(x => x.getAttribute('aria-label') + '|' + x.textContent));
@@ -124,18 +126,18 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     chk('the arrow buttons have names for screen readers', (await pg.textContent('#posterPrev')).trim() === 'Previous poster' && (await pg.textContent('#posterNext')).trim() === 'Next poster');
     await pg.click('#posterClose'); await pg.waitForTimeout(200);
 
-    // ---- 4. Without the PIN, changing a programme that has an old poster of the repository: kept, a new one added ----
+    // ---- 4. Without the PIN, changing a programme's posters: its poster kept, a new one added ----
     await pg.locator('#pvList .pc', { hasText: 'Halqa-e-Zikr-e-Ilahi' }).locator('[data-pedit]').click(); await pg.waitForTimeout(300);
     await next('p'); await next('p'); await next('p');
     it = await items('#pPosters');
-    chk('the old poster shows in the form too', it.length === 1 && it[0].src === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && it[0].w === 1000, it);
+    chk('the programme\'s poster shows in the form', it.length === 1 && it[0].src === halqaPoster && it[0].w === 600, it);
     await pg.setInputFiles('#pPosterFile', { name: 'p.jpg', mimeType: 'image/jpeg', buffer: POSTER }); await pg.waitForFunction(() => document.querySelectorAll('#pPosters .ph-item').length === 2);
     await next('p');
     await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 4000);
     const pe = Object.values(await EMU.owner('GET', '/programEdits') || {})[0] || {};
     const pep = pe.changes && pe.changes.posters;
-    chk('sent to the admin: only the posters changed (the old one kept where it was, a new one in the programme\'s folder)', /Your changes have been sent/.test(await msg('#pDoneT')) && pe.program === HALQA &&
-      !!pep && Object.keys(pe.changes).join() === 'posters' && pep.p1.path === 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' && NEW_POSTER(HALQA).test(pep.p2.path), pe);
+    chk('sent to the admin: only the posters changed (its poster kept where it was, a new one in the programme\'s folder)', /Your changes have been sent/.test(await msg('#pDoneT')) && pe.program === HALQA &&
+      !!pep && Object.keys(pe.changes).join() === 'posters' && pep.p1.path === halqaPoster && NEW_POSTER(HALQA).test(pep.p2.path), pe);
     await pg.click('#pBack'); await pg.waitForTimeout(300);
 
     // ---- 5. A send that fails after the photo went: closing the form deletes that photo ----
@@ -145,15 +147,17 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     await next('p'); await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com');
     const block = route => (route.request().method() === 'PATCH' ? route.abort() : route.fallback());
     await ctx.route(LIVE_DB + '/.json**', block);
-    const before = Object.keys(((await (await fetch(W.url + '/api/files?in=posters', { headers: { authorization: 'Bearer ' + admin.token } })).json()) || {}).files || {}).length;
+    const posterFiles = async () => (await (await fetch(W.url + '/api/files?in=posters', { headers: { authorization: 'Bearer ' + admin.token } })).json()).files.map(f => f.path);
+    const before = await posterFiles();
     await next('p', 4000);
     await ctx.unroute(LIVE_DB + '/.json**', block);
-    const listed = (await (await fetch(W.url + '/api/files?in=posters', { headers: { authorization: 'Bearer ' + admin.token } })).json()).files;
-    const orphan = listed.map(f => f.path).filter(p => p.includes('/') && !Object.values(pp || {}).some(x => x.path === p))
-      .find(p => !Object.values(ep || {}).some(x => x.path === p) && p !== (pep && pep.p2.path));
-    chk('the save failed after the poster went: the message says so, and the form stays open', /^Could not (send|save)/.test(await msg('#pMsg')) && await pg.isVisible('#pStep5') && !!orphan && listed.length === before + 1, { m: await msg('#pMsg'), orphan });
-    await pg.click('#pBack'); await pg.click('#pBack'); await pg.click('#pBack'); await pg.click('#pBack'); await pg.click('#pBack'); await pg.waitForTimeout(1000);
-    chk('closing the form deletes the poster that was sent but not saved', await pg.isHidden('#paBox') && (await file(orphan)).status === 404);
+    const added = (await posterFiles()).filter(p => !before.includes(p));   // the poster sent with the failed save
+    const orphan = added[0];
+    chk('the save failed after the poster went: the message says so, and the form stays open', /^Could not (send|save)/.test(await msg('#pMsg')) && await pg.isVisible('#pStep5') && added.length === 1 && /^posters\//.test(orphan), { m: await msg('#pMsg'), added });
+    for (let i = 0; i < 5; i++) await pg.click('#pBack');
+    let gone = 0;   // deleted in the background once the form closes
+    for (let i = 0; i < 40 && gone !== 404; i++) { await pg.waitForTimeout(250); gone = (await file(orphan)).status; }
+    chk('closing the form deletes the poster that was sent but not saved', await pg.isHidden('#paBox') && gone === 404, { closed: await pg.isHidden('#paBox'), status: gone });
 
     // ---- 6. The photo messages the code can give ----
     const fake = (status) => pg.route('**/api/upload**', r => r.fulfill({ status, contentType: 'application/json', body: '{"error":"x"}' }));
@@ -208,7 +212,7 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     await pg.click('#aBack'); await pg.waitForTimeout(300);
     chk('no errors on the page', errs.length === 0, errs);
 
-    // ---- 9. The admin page: first the old posters of the repository move into their programmes' folders (once) ----
+    // ---- 9. The admin page ----
     const phoneX = await EMU.signUp();
     const upload = async (kind, id) => (await (await fetch(W.url + `/api/upload?kind=${kind}&for=${id}`, { method: 'POST', headers: { authorization: 'Bearer ' + phoneX.token, 'content-type': 'image/jpeg' }, body: POSTER })).json()).path;
     const REJ = '12121212-aaaa-4aaa-8aaa-121212121212', rejPoster = await upload('poster', REJ), extra = await upload('poster', liveId), stray = await upload('poster', liveId);
@@ -218,7 +222,6 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
       ['programEdits/13131313-aaaa-4aaa-8aaa-131313131313']: { program: liveId, changes: { posters: { p1: ep.p1, p2: { path: extra, width: 600, height: 800 } } }, submitter: who, createdAt: Date.now() }
     });
     const before9 = await EMU.owner('GET', '/programs');
-    const oldOnes = Object.entries(before9).filter(([, p]) => p.posters && Object.values(p.posters).some(x => /^posters\/[^/]+$/.test(x.path)));
     const actx = await b.newContext({ viewport: { width: 420, height: 900 } });
     await EMU.route(actx);
     await firebaseAuthMock(actx, admin);
@@ -229,18 +232,8 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     const yes = async () => { await ap.waitForSelector('#askDlg[open]'); await ap.click('#askYes'); };
     await ap.goto(SITE + '/admin'); await ap.waitForSelector('#signin:not([hidden])');
     await ap.click('#google'); await ap.waitForSelector('#panel:not([hidden])');
-    await ap.waitForFunction(() => /^Moved \d+ old posters/.test(document.getElementById('msg').textContent), null, { timeout: 60000 });
-    const after9 = await EMU.owner('GET', '/programs');
-    const movedAll = oldOnes.map(([id]) => [id, after9[id].posters.p1]);
-    const islahi = oldOnes.filter(([, p]) => p.posters.p1.path === 'posters/islahi-program-5-roza.jpg').map(([id]) => after9[id].posters.p1.path);
-    chk('opening the admin page moves every old poster into its programme\'s folder (' + oldOnes.length + '), and says so', (await ap.textContent('#msg')) === 'Moved ' + oldOnes.length + ' old posters into storage.' &&
-      oldOnes.length === 18 && movedAll.every(([id, x]) => NEW_POSTER(id).test(x.path) && x.width > 0 && x.height > 0) && oldOnes.every(([id, p]) => after9[id].updatedAt > p.updatedAt), { msg: await ap.textContent('#msg'), bad: movedAll.filter(([id, x]) => !NEW_POSTER(id).test(x.path)) });
-    chk('...a file used by 3 programmes: each gets its own copy', islahi.length === 3 && new Set(islahi).size === 3, islahi);
-    const halqaMoved = after9[HALQA].posters.p1, repoFile = fs.readFileSync(path.join(__dirname, '..', 'posters', 'halqa-zikr-e-ilahi-2026-12-17.jpg'));
-    const hf = await fetch(W.url + '/' + halqaMoved.path);
-    chk('...the same file, with its size; the Sunni Ijtema poster gets its size too (it had none)', hf.status === 200 && Buffer.compare(Buffer.from(await hf.arrayBuffer()), repoFile) === 0 && halqaMoved.width === 1000 && halqaMoved.height === 1498);
-    await ap.reload(); await ap.waitForSelector('#panel:not([hidden])'); await ap.waitForTimeout(1500);
-    chk('...only once: opening the page again moves nothing', !/Moved/.test(await ap.textContent('#msg')) && JSON.stringify(await EMU.owner('GET', '/programs')) === JSON.stringify(after9));
+    await ap.waitForTimeout(2000);
+    chk('opening the admin page changes no programme (nothing is moved any more)', JSON.stringify(await EMU.owner('GET', '/programs')) === JSON.stringify(before9) && !(await ap.textContent('#msg')));
     chk('the stray poster (uploaded now, used by nothing) is kept for now: a send may still be on its way', (await file(stray)).status === 200);
 
     // ---- 10. New programmes: their posters; approve keeps them, reject deletes them ----
@@ -254,7 +247,7 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     const approved = await EMU.owner('GET', '/programs/' + pend[0]);
     chk('approving a new programme: live with its posters (same folder, same files)', !!approved && JSON.stringify(approved.posters) === JSON.stringify(pp) && (await file(pp.p1.path)).status === 200);
 
-    // ---- 11. Changes: posters side by side; the old poster named in a change sent before the move is swapped for its copy ----
+    // ---- 11. Changes: posters side by side; approve and reject ----
     await ap.click('#tab-e');
     const peCard = ap.locator('.item', { hasText: 'Halqa-e-Zikr-e-Ilahi' });
     await ap.waitForFunction(() => [...document.querySelectorAll('#tp-e .diff .thumbs img')].length >= 3);
@@ -267,7 +260,14 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     await ap.setViewportSize({ width: 420, height: 900 }); await ap.click('#tab-e'); await ap.waitForTimeout(300);
     await peCard.locator('[data-act="approveE"]').click(); await yes(); await ap.waitForTimeout(1500);
     const hq = (await EMU.owner('GET', '/programs/' + HALQA)).posters;
-    chk('approved: the old poster is now the programme\'s copy, the new one added', !!hq && hq.p1.path === halqaMoved.path && hq.p2.path === pep.p2.path, hq);
+    chk('approved: its poster kept, the new one added', !!hq && hq.p1.path === halqaPoster && hq.p2.path === pep.p2.path && Object.keys(hq).join() === 'p1,p2', hq);
+    // a change sent before the old posters were moved can still name one where it was (posters/<name>.jpg): approving it keeps the copy there
+    await EMU.owner('PUT', '/programEdits/15151515-aaaa-4aaa-8aaa-151515151515', { program: HALQA, changes: { posters: { p1: { path: 'posters/halqa-zikr-e-ilahi-2026-12-17.jpg' }, p2: pep.p2 } }, submitter: who, createdAt: Date.now() });
+    await ap.click('#refresh'); await ap.waitForTimeout(1500); await ap.click('#tab-e');
+    await ap.locator('.item', { hasText: 'Halqa-e-Zikr-e-Ilahi' }).locator('[data-act="approveE"]').click(); await yes(); await ap.waitForTimeout(1500);
+    const hq2 = (await EMU.owner('GET', '/programs/' + HALQA)).posters;
+    chk('...approving a change that names an old poster address: the programme keeps its copy there, nothing is deleted', JSON.stringify(hq2) === JSON.stringify(hq) &&
+      (await file(halqaPoster)).status === 200 && (await file(pep.p2.path)).status === 200, hq2);
     const xCard = ap.locator('.item', { hasText: 'Dars with a poster' });
     await xCard.locator('[data-act="rejectE"]').click(); await yes(); await ap.waitForTimeout(1500);
     chk('rejecting a change deletes only the posters sent with it (the programme\'s own stay)', (await file(extra)).status === 404 && (await file(ep.p1.path)).status === 200);
@@ -303,7 +303,7 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     ap.on('pageerror', e => aerrs.push(e.message));
     await ap.clock.install({ time: new Date(Date.now() + 2 * 864e5) });
     await ap.goto(SITE + '/admin'); await ap.waitForSelector('#panel:not([hidden])'); await ap.waitForTimeout(3000);
-    const kept = [pp.p1.path, pp.p2.path, ep.p1.path, ep.p2.path, halqaMoved.path, pep.p2.path];
+    const kept = [pp.p1.path, pp.p2.path, ep.p1.path, ep.p2.path, halqaPoster, pep.p2.path];
     const keptOk = await Promise.all(kept.map(file));
     chk('the stray poster is deleted; every poster a programme shows stays', (await file(stray)).status === 404 && keptOk.every(f => f.status === 200), keptOk.map(f => f.status));
     chk('proof photos are never tidied away', await adminGet(me.proof.path) === 200 && await adminGet(pm[1].proof.path) === 200);

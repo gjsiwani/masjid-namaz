@@ -14,7 +14,11 @@
      POST /api/upload?kind=poster|proof&for=<programme or masjid id>   body: the JPEG   ->  { path, width, height }
           headers X-Label (programme or masjid name) and X-Sender (who sends a proof), URL-encoded; at most 20 a day per phone
      POST /api/delete  { paths }              deletes posters their programme does not show; proofs are never deleted
-     GET  /api/files?in=posters|proofs        every file with its label (admins) */
+     GET  /api/files?in=posters|proofs        every file with its label (admins)
+     POST /api/notify  { kind }               emails the admins that something waits for them (see notify below)
+
+   Emails (binding EMAIL, Cloudflare Email Service): sent from MAIL_FROM to the addresses in the secret ADMIN_EMAILS, which
+   must be verified destination addresses in the Cloudflare account (the free plan sends only to those). */
 
 const MAX_BYTES = 2 * 1024 * 1024;   // the app sends about 150-400 KB (it shrinks photos first)
 const MAX_SIDE = 5000;
@@ -25,6 +29,14 @@ const OLD_RE = /^posters\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.jpg$/;   // an old poste
 const ID_KEYS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const APP_CHECK_KEYS = 'https://firebaseappcheck.googleapis.com/v1/jwks';
 const IMMUTABLE = 'public, max-age=31536000, immutable';   // a file's name never changes, a new photo gets a new name
+const NOTIFY = {   // what waits for the admins: the email's subject
+  masjid: 'A new masjid is waiting for approval',
+  program: 'A new programme is waiting for approval',
+  masjidEdit: 'Changes to a masjid are waiting for approval',
+  programEdit: 'Changes to a programme are waiting for approval',
+  removal: 'A request to remove a masjid is waiting'
+};
+const NOTIFY_WITHIN = 10 * 60000;   // a send this recent can be told about
 
 export default {
   async fetch(req, env) {
@@ -88,7 +100,8 @@ function json(body, status, extra) {
 const ROUTES = {
   '/api/upload': ['POST', upload],
   '/api/delete': ['POST', remove],
-  '/api/files': ['GET', files]
+  '/api/files': ['GET', files],
+  '/api/notify': ['POST', notify]
 };
 async function api(req, env, url) {
   const r = ROUTES[url.pathname];
@@ -159,6 +172,44 @@ async function files(req, env, url, user) {
     cursor = r.cursor;
   }
   return json({ files: out });
+}
+
+/* Emails the admins that something waits for them on the admin page. Only right after this phone's own send to the admins
+   (every such send writes submitTries/<uid>/last, as the database rules ask), and once for each send. The email says only
+   what kind of thing it is: what was sent, and who sent it, is on the admin page. */
+async function notify(req, env, url, user) {
+  const b = await readJson(req, 1024), kind = b && b.kind;
+  if (typeof kind !== 'string' || !Object.prototype.hasOwnProperty.call(NOTIFY, kind)) return json({ error: 'bad-request' }, 400);
+  const to = adminEmails(env);
+  if (!env.EMAIL || !env.MAIL_FROM || !to.length) return json({ error: 'not-set-up' }, 503);
+  const r = await db(env, 'GET', '/submitTries/' + encodeURIComponent(user.uid), user);
+  const last = !r.denied && r.value && typeof r.value.last === 'number' ? r.value.last : 0, age = Date.now() - last;
+  if (!last || age > NOTIFY_WITHIN || age < -60000) return json({ error: 'nothing-sent' }, 409);
+  const key = 'notified/' + user.uid + '/' + last;
+  if (await env.FILES.get(key)) return json({ sent: 0 });   // already told about this send
+  await env.FILES.put(key, kind, { expirationTtl: 86400 });
+  const when = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(last);
+  const admin = new URL('/admin', url).href, subject = NOTIFY[kind];
+  const textBody = 'Assalamu alaikum,\n\n' + subject + ' on Jamat Finder (sent from the app on ' + when + ', India time).\n\n' +
+    'Open the admin page to see it and decide: ' + admin + '\n\nThis email is sent by the site when something needs an admin.\n';
+  let sent = 0, failed = null;
+  for (const addr of to) {   // one email each: an address that cannot get it does not stop the others
+    try {
+      await env.EMAIL.send({ from: { email: env.MAIL_FROM, name: 'Jamat Finder' }, to: addr, subject: 'Jamat Finder: ' + subject, text: textBody });
+      sent++;
+    } catch (e) {
+      failed = (e && e.code) || (e && e.message) || 'error';
+      console.error('email failed', failed);
+    }
+  }
+  if (!sent) {   // nobody got it: this send can be told about again
+    await env.FILES.delete(key);
+    return json({ error: 'email', code: String(failed).slice(0, 80) }, 502);
+  }
+  return json({ sent });
+}
+function adminEmails(env) {   // the secret ADMIN_EMAILS: addresses separated by commas, spaces or semicolons
+  return Array.from(new Set(String(env.ADMIN_EMAILS || '').split(/[\s,;]+/).filter(function (a) { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a) && a.length <= 254; }))).slice(0, 20);
 }
 
 /* ---- Who is asking: the Firebase ID token, checked with Google's public keys ---- */

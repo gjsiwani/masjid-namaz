@@ -153,6 +153,9 @@
           "madrasa": {
             ".validate": "newData.isBoolean()"
           },
+          "noMic": {
+            ".validate": "newData.isBoolean()"
+          },
           "$other": {
             ".validate": "false"
           }
@@ -672,6 +675,9 @@
             "madrasa": {
               ".validate": "newData.isBoolean()"
             },
+            "noMic": {
+              ".validate": "newData.isBoolean()"
+            },
             "$other": {
               ".validate": "false"
             }
@@ -1136,6 +1142,9 @@
               ".validate": "newData.isBoolean()"
             },
             "madrasa": {
+              ".validate": "newData.isBoolean()"
+            },
+            "noMic": {
               ".validate": "newData.isBoolean()"
             },
             "$other": {

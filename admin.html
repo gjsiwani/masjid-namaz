@@ -716,7 +716,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   function specialLines(sp) {
     return Object.keys(sp || {}).map(function (k) {
       var x = sp[k] || {}, j = x.jamaats || {};
-      return [SPT[x.type] || x.type, x.title, day(x.date) + (x.until ? ' to ' + day(x.until) : ''), Object.keys(j).sort().map(function (n) { return t12(j[n]); }).join(', '), x.note].filter(Boolean).join(' · ');
+      return [x.title || SPT[x.type] || x.type, day(x.date) + (x.until ? ' to ' + day(x.until) : ''), Object.keys(j).sort().map(function (n) { return t12(j[n]); }).join(', '), x.note].filter(Boolean).join(' · ');
     }).sort();
   }
   function meRows(e, m, nz) {   /* [what, now, sent] for each change to a masjid */

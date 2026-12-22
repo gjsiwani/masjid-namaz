@@ -13,6 +13,8 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
   await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
   await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
+  const told = [];   // the emails to the admins the page asks for (POST /api/notify): the kind, and whether it was signed in
+  await ctx.route('**/api/notify', r => { const q = r.request(); told.push((JSON.parse(q.postData() || '{}').kind || '?') + (/^Bearer \S+$/.test(q.headers().authorization || '') ? '' : ' (not signed in)')); r.fulfill({ status: 200, contentType: 'application/json', body: '{"sent":1}' }); });
   await EMU.route(ctx);
   const sent = [];   // everything the page sends to Firebase (address and body)
   ctx.on('request', r => { if (/firebasedatabase|googleapis/.test(r.url())) sent.push(r.url() + ' ' + (r.postData() || '')); });
@@ -83,11 +85,13 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     /Thank you/.test(await pg.textContent('#uDoneT')) && !(await pg.isVisible('#uSave')) && Object.keys(sentEdits).length === 1 && ed.masjid === other && ed.changes.imam === 'Maulana Yusuf' &&
     ed.changes.prayers.fajr.jamaats.j1 === '06:05' && !ed.changes.name && ed.submitter.email === 'ahmed@example.com' && ed.note === 'Fajr changes from Monday' &&
     JSON.stringify(await EMU.owner('GET', '/masjid/' + other)) === JSON.stringify(otherBefore), ed);
+  chk('...and the admins are emailed (not for the changes saved with the PIN before)', told.join() === 'masjidEdit', told);
   await pg.click('#updCancel');
   await open(other); await pg.click('#uTabD'); await pg.click('#uRemove summary'); await pg.fill('#u-reason', 'It is a duplicate'); await pg.click('#uRemoveSend'); await pg.waitForTimeout(150);
   await pg.fill('#u-you', 'Ahmed'); await pg.fill('#u-phone', '98765 43210'); await pg.fill('#u-email', 'ahmed@example.com'); await save();
   const rq = Object.values(await EMU.owner('GET', '/requests') || {})[0] || {};
   chk('a request to remove the masjid without the PIN: sent with the reason and the sender\'s details', /Request sent/.test(await pg.textContent('#uDoneT')) && rq.masjid === other && rq.reason === 'It is a duplicate' && rq.submitter.name === 'Ahmed', rq);
+  chk('...and the admins are emailed', told.join() === 'masjidEdit,removal', told);
   await pg.click('#updCancel');
 
   // the admin gives the masjid a new PIN: the phone is asked again, and the new PIN works
@@ -98,6 +102,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('after a new PIN: "the masjid PIN has changed", and the PIN box shows again', /PIN has changed/.test(await pg.textContent('#uMsg')) && await pg.isVisible('#pinRow'), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '777777'); await save();
   chk('the new PIN saves', (await nz()).prayers.fajr.jamaats.j1 === '05:50' && !(await pg.isVisible('#updBox')));
+
+  // a request to remove the masjid with its PIN (this phone has it): sent at once, counted like the other sends, the admins emailed
+  await open(ILAHI); await pg.click('#uTabD'); await pg.click('#uRemove summary'); await pg.fill('#u-reason', 'Being rebuilt'); await pg.click('#uRemoveSend');
+  await pg.waitForFunction(() => !document.getElementById('uRemoveSend').disabled, null, { timeout: 15000 }); await pg.waitForTimeout(1000);
+  const pinRq = Object.values(await EMU.owner('GET', '/requests') || {}).find(x => x.reason === 'Being rebuilt'), triesNow = Object.values(await EMU.owner('GET', '/submitTries') || {})[0] || {};
+  chk('a request to remove the masjid with its PIN: sent at once (no sender details needed), counted like the other sends, and the admins are emailed',
+    !!pinRq && pinRq.masjid === ILAHI && !pinRq.submitter && triesNow.count === 3 && told.join() === 'masjidEdit,removal,removal', { pinRq, triesNow, told });
+  await pg.click('#updCancel');
 
   // no PIN or PIN hash is in the site's code (they live only in the database, which nobody can read)
   const src = fs.readFileSync(INDEX, 'utf8') + fs.readFileSync(require('path').join(__dirname, '..', 'admin.html'), 'utf8');

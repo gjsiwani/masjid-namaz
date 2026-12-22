@@ -14,6 +14,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const ctx = await b.newContext({ viewport: { width: 400, height: 860 } });
   await EMU.route(ctx);
   await ctx.route('https://unpkg.com/**', r => r.abort());
+  const told = [];   // the emails to the admins the page asks for (POST /api/notify): the kind, and whether it was signed in
+  await ctx.route('**/api/notify', r => { const q = r.request(); told.push((JSON.parse(q.postData() || '{}').kind || '?') + (/^Bearer \S+$/.test(q.headers().authorization || '') ? '' : ' (not signed in)')); r.fulfill({ status: 200, contentType: 'application/json', body: '{"sent":1}' }); });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('http://localhost:8818/'); await ready(pg);
   const msg = sel => pg.textContent(sel);
@@ -162,6 +164,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.fill('#p-date', ymd(4)); await next('p'); await next('p');
   await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
   chk('the 6th in a day is refused, with a message', /5|limit|tomorrow|today/i.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1, await msg('#pMsg'));
+  chk('the admins are emailed after each thing sent to them (2 new masajid, a new programme, a change), not after saving with the PIN or a send that was refused',
+    told.join() === 'masjid,masjid,program,programEdit', told);
   chk('no page errors', !errs.length, errs);
   console.log(`\n${ok} passed, ${bad} failed`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

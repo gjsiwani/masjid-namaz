@@ -2413,7 +2413,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Database ki rows se page ka data (CITIES, MASJIDS, PROGRAMS) ---- */
   var CITIES = [], MASJIDS = [], PROGRAMS = [];
-  var FACILITIES = ['women', 'wudu', 'washroom', 'parking', 'wheelchair', 'ac', 'janazah', 'madrasa'];   /* masjid ki suvidhayein (haan / nahi) */
+  var FACILITIES = ['women', 'wudu', 'washroom', 'parking', 'wheelchair', 'ac', 'janazah', 'madrasa', 'noMic'];   /* masjid ki suvidhayein (haan / nahi) */
   /* { j1: x, j2: y } / { c1: .., c2: .. } ki list, number ke hisaab se (Firebase mein list nahi, aisi keys hoti hain) */
   function listOf(o) {
     if (!o || typeof o !== 'object') return [];
@@ -2867,7 +2867,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       namesH: 'Name in other scripts', nameUr: 'In Urdu', nameGu: 'In Gujarati', nameHi: 'In Hindi',
       removeH: 'Remove this masjid', removeHint: 'Closed for good, or listed twice? Send a request. An admin checks it before the masjid is removed.',
       reasonLbl: 'Why should it be removed?', removeSend: 'Send removal request', removeSent: 'Request sent. An admin will check it.',
-      f_women: 'Place for women', f_wudu: 'Wudu area', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair access', f_ac: 'AC', f_janazah: 'Janazah facility', f_madrasa: 'Madrasa',
+      f_women: 'Place for women', f_wudu: 'Wudu area', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair access', f_ac: 'AC', f_janazah: 'Janazah facility', f_madrasa: 'Madrasa', f_noMic: 'Namaz without mic',
       needName: 'Write the name.', needArea: 'Write the area.', needReason: 'Write why it should be removed.', badPhone: 'This phone number does not look right.',
       badEmail: 'This email does not look right.', needCity: 'Choose the city.', needPin: 'Put the masjid on the map: use your location, tap the map or paste a link.',
       needYou: 'Write your name.', needTitle: 'Write the programme name.', needMasjid: 'Choose the masjid.',
@@ -2938,7 +2938,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       namesH: 'Doosri likhawat mein naam', nameUr: 'Urdu mein', nameGu: 'Gujarati mein', nameHi: 'Hindi mein',
       removeH: 'Yeh masjid hatao', removeHint: 'Hamesha ke liye band hai, ya do baar likhi hai? Darkhwast bhejein. Admin dekh kar hi masjid hataata hai.',
       reasonLbl: 'Kyun hatani hai?', removeSend: 'Hatane ki darkhwast bhejo', removeSent: 'Darkhwast bhej di. Admin dekhega.',
-      f_women: 'Auraton ke liye jagah', f_wudu: 'Wazu khana', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair ke liye raasta', f_ac: 'AC', f_janazah: 'Janaze ki suvidha', f_madrasa: 'Madrasa',
+      f_women: 'Auraton ke liye jagah', f_wudu: 'Wazu khana', f_washroom: 'Washroom', f_parking: 'Parking', f_wheelchair: 'Wheelchair ke liye raasta', f_ac: 'AC', f_janazah: 'Janaze ki suvidha', f_madrasa: 'Madrasa', f_noMic: 'Bina mic ki namaz',
       needName: 'Naam likhein.', needArea: 'Area likhein.', needReason: 'Hatane ki wajah likhein.', badPhone: 'Yeh phone number sahi nahi lagta.',
       badEmail: 'Yeh email sahi nahi lagta.', needCity: 'Shehar chunein.', needPin: 'Masjid ko map par lagayein: apni location lein, map par tap karein ya link paste karein.',
       needYou: 'Apna naam likhein.', needTitle: 'Program ka naam likhein.', needMasjid: 'Masjid chunein.',
@@ -3009,7 +3009,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       namesH: 'دوسری تحریر میں نام', nameUr: 'اردو میں', nameGu: 'گجراتی میں', nameHi: 'ہندی میں',
       removeH: 'یہ مسجد ہٹائیں', removeHint: 'ہمیشہ کے لیے بند ہے، یا دو بار لکھی ہے؟ درخواست بھیجیں۔ ایڈمن دیکھ کر ہی مسجد ہٹاتا ہے۔',
       reasonLbl: 'کیوں ہٹانی ہے؟', removeSend: 'ہٹانے کی درخواست بھیجیں', removeSent: 'درخواست بھیج دی گئی۔ ایڈمن دیکھے گا۔',
-      f_women: 'خواتین کے لیے جگہ', f_wudu: 'وضو خانہ', f_washroom: 'واش روم', f_parking: 'پارکنگ', f_wheelchair: 'وہیل چیئر کا راستہ', f_ac: 'اے سی', f_janazah: 'جنازے کی سہولت', f_madrasa: 'مدرسہ',
+      f_women: 'خواتین کے لیے جگہ', f_wudu: 'وضو خانہ', f_washroom: 'واش روم', f_parking: 'پارکنگ', f_wheelchair: 'وہیل چیئر کا راستہ', f_ac: 'اے سی', f_janazah: 'جنازے کی سہولت', f_madrasa: 'مدرسہ', f_noMic: 'بغیر مائیک کی نماز',
       needName: 'نام لکھیں۔', needArea: 'علاقہ لکھیں۔', needReason: 'ہٹانے کی وجہ لکھیں۔', badPhone: 'یہ فون نمبر درست نہیں لگتا۔',
       badEmail: 'یہ ای میل درست نہیں لگتا۔', needCity: 'شہر منتخب کریں۔', needPin: 'مسجد کو نقشے پر لگائیں: اپنی لوکیشن لیں، نقشے پر ٹیپ کریں یا لنک لگائیں۔',
       needYou: 'اپنا نام لکھیں۔', needTitle: 'پروگرام کا نام لکھیں۔', needMasjid: 'مسجد منتخب کریں۔',
@@ -3080,7 +3080,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       namesH: 'બીજી લિપિમાં નામ', nameUr: 'ઉર્દૂમાં', nameGu: 'ગુજરાતીમાં', nameHi: 'હિન્દીમાં',
       removeH: 'આ મસ્જિદ કાઢો', removeHint: 'હંમેશ માટે બંધ છે, કે બે વાર લખેલી છે? વિનંતી મોકલો. એડમિન જોઈને જ મસ્જિદ કાઢે છે.',
       reasonLbl: 'કેમ કાઢવી છે?', removeSend: 'કાઢવાની વિનંતી મોકલો', removeSent: 'વિનંતી મોકલાઈ ગઈ. એડમિન જોશે.',
-      f_women: 'સ્ત્રીઓ માટે જગ્યા', f_wudu: 'વઝૂ ખાનું', f_washroom: 'વોશરૂમ', f_parking: 'પાર્કિંગ', f_wheelchair: 'વ્હીલચેર માટે રસ્તો', f_ac: 'એસી', f_janazah: 'જનાઝાની સુવિધા', f_madrasa: 'મદ્રસા',
+      f_women: 'સ્ત્રીઓ માટે જગ્યા', f_wudu: 'વઝૂ ખાનું', f_washroom: 'વોશરૂમ', f_parking: 'પાર્કિંગ', f_wheelchair: 'વ્હીલચેર માટે રસ્તો', f_ac: 'એસી', f_janazah: 'જનાઝાની સુવિધા', f_madrasa: 'મદ્રસા', f_noMic: 'માઇક વગરની નમાઝ',
       needName: 'નામ લખો.', needArea: 'વિસ્તાર લખો.', needReason: 'કાઢવાનું કારણ લખો.', badPhone: 'આ ફોન નંબર સાચો નથી લાગતો.',
       badEmail: 'આ ઈમેલ સાચો નથી લાગતો.', needCity: 'શહેર પસંદ કરો.', needPin: 'મસ્જિદને નકશા પર મૂકો: તમારું લોકેશન લો, નકશા પર ટેપ કરો કે લિંક પેસ્ટ કરો.',
       needYou: 'તમારું નામ લખો.', needTitle: 'કાર્યક્રમનું નામ લખો.', needMasjid: 'મસ્જિદ પસંદ કરો.',

@@ -294,6 +294,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('Taraweeh as a daily prayer', false, 'PUT', '/namaz/' + A, row({ taraweeh: { jamaats: { j1: '20:45' } } }), admin);
   await expect('a date like 10-03-2027', false, 'PUT', '/namaz/' + A, sp({ type: 'nafil', date: '10-03-2027', jamaats: { j1: '20:15' } }), admin);
   await expect('a contact phone with letters', false, 'PATCH', '/masjid/' + A, { contacts: { c1: { name: 'X', phone: 'call me' } }, updatedAt: NOW }, admin);
+  await expect('the "Namaz without mic" facility', true, 'PATCH', '/masjid/' + A, { facilities: { noMic: true }, updatedAt: NOW }, admin);
   await expect('a facility that is not on the list', false, 'PATCH', '/masjid/' + A, { facilities: { pool: true }, updatedAt: NOW }, admin);
   await expect('a photo outside the photos folder', false, 'PATCH', '/masjid/' + A, { photos: { p1: { path: '../index.html' } }, updatedAt: NOW }, admin);
   await expect('a photo in the photos folder', true, 'PATCH', '/masjid/' + A, { photos: { p1: { path: 'photos/masjid-a-1.jpg', caption: 'Front', width: 1200, height: 800 } }, updatedAt: NOW }, admin);

@@ -41,8 +41,8 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   chk('times that are given are still checked: a 2nd jamat before the 1st is refused', /2nd jamat should be after/.test(await msg('#aMsg')) && /Step 3 of 5/.test(await msg('#aStepT')), await msg('#aMsg'));
   await setTime(pg, 'a:isha.j2', '-'); await next('a');
   chk('step 4: more details (all optional)', /Step 4 of 5/.test(await msg('#aStepT')) && !(await msg('#aMsg')), await msg('#aStepT'));
-  await pg.click('[data-fac="wudu"]'); await next('a');
-  chk('step 5: your details, and a summary to check', /Step 5 of 5/.test(await msg('#aStepT')) && /Masjid Noor E Islam/.test(await msg('#aReview')) && /Fajr 6:15 AM/.test(await msg('#aReview')) && /Wudu area/.test(await msg('#aReview')), await msg('#aReview'));
+  await pg.click('[data-fac="wudu"]'); await pg.click('[data-fac="noMic"]'); await next('a');
+  chk('step 5: your details, and a summary to check', /Step 5 of 5/.test(await msg('#aStepT')) && /Masjid Noor E Islam/.test(await msg('#aReview')) && /Fajr 6:15 AM/.test(await msg('#aReview')) && /Wudu area/.test(await msg('#aReview')) && /Namaz without mic/.test(await msg('#aReview')), await msg('#aReview'));
   await next('a');
   chk('the sender\'s name is needed', await msg('#aMsg') === 'Write your name.', await msg('#aMsg'));
   await pg.fill('#a-you', 'Ahmed'); await pg.fill('#a-phone', '12'); await next('a');
@@ -54,7 +54,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   chk('the thank-you message and the Close button are in the middle', await centred('#aBack', '#aDone .done-t'));
   const pend = await EMU.owner('GET', '/pendingMasjid'), pid = Object.keys(pend || {})[0], pm = pid && pend[pid];
   chk('what is sent: the masjid, its times, the map pin and facilities, and the sender (for the admin only)',
-    !!pm && pm.masjid.name === 'Masjid Noor E Islam' && pm.masjid.area === 'Station Road' && pm.masjid.location.lat === 19.1402 && pm.masjid.facilities.wudu === true &&
+    !!pm && pm.masjid.name === 'Masjid Noor E Islam' && pm.masjid.area === 'Station Road' && pm.masjid.location.lat === 19.1402 && pm.masjid.facilities.wudu === true && pm.masjid.facilities.noMic === true &&
     pm.namaz.prayers.fajr.jamaats.j1 === '06:15' && !pm.namaz.prayers.jumuah && pm.submitter.name === 'Ahmed' && pm.submitter.email === 'ahmed@example.com' && typeof pm.createdAt === 'number', pm);
   chk('a masjid sent for approval is not in the app yet', !(await pg.evaluate(() => /Noor E Islam/.test(document.getElementById('list').textContent))));
   const anon = await EMU.signUp();

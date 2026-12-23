@@ -61,8 +61,8 @@ main { padding: 20px 0 48px; }
 .uid code { padding: 10px 12px; border-radius: 10px; background: var(--well); border: 1px solid var(--line); font-size: 1rem; word-break: break-all; }
 
 .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px; border-radius: 16px; background: rgba(0, 0, 0, .25); }
-.tabs .tab:last-child { grid-column: 1 / -1; }   /* five tabs on a phone: the last one takes the whole row */
-@media (min-width: 720px) { .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tabs .tab:last-child { grid-column: auto; } }
+@media (min-width: 600px) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 940px) { .tabs { grid-template-columns: repeat(6, auto); } }   /* each tab as wide as its words, the room left shared */
 .tab { min-height: 46px; padding: 4px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font-weight: 700; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--accent-grad); color: var(--on-accent); }
 .tab .n { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: rgba(255, 255, 255, .14); font-size: .85rem; }
@@ -136,7 +136,84 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 .pin { margin: 14px 0; padding: 14px; border-radius: 14px; background: var(--well); border: 1px solid rgba(244, 195, 90, .45); text-align: center; font-size: 2.2rem; font-weight: 800; letter-spacing: .12em; color: var(--accent-2); font-variant-numeric: tabular-nums; }
 .dlg-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .dlg-btns .btn { flex: 1 1 auto; }
-@media (prefers-reduced-motion: no-preference) { .btn, .tab { transition: background-color .15s, filter .15s; } }
+/* ---- History: each action type has its colour (--c) and a soft background (--cb) ---- */
+.a-create, .a-approve { --c: #3EE6A9; --cb: rgba(62, 230, 169, .14); }
+.a-update { --c: #8CCBFF; --cb: rgba(140, 203, 255, .14); }
+.a-submit { --c: #CDB4FF; --cb: rgba(205, 180, 255, .14); }
+.a-delete { --c: #FF9C8F; --cb: rgba(255, 156, 143, .14); }
+.a-reject { --c: #FFB77D; --cb: rgba(255, 183, 125, .14); }
+.a-restore { --c: #6EE7D8; --cb: rgba(110, 231, 216, .14); }
+.a-pin { --c: #F4C35A; --cb: rgba(244, 195, 90, .16); }
+.a-close, .a-cleanup { --c: #B4C8BE; --cb: rgba(180, 200, 190, .12); }
+.h-tools { display: grid; gap: 12px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.h-search { position: relative; }
+.h-search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.h-search input { width: 100%; min-height: 48px; padding: 0 14px 0 42px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); }
+.h-search input::placeholder { color: var(--text-3); opacity: 1; }
+.h-filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.h-f { display: block; min-width: 0; }
+.h-f > span { display: block; margin-bottom: 4px; color: var(--text-3); font-size: .85rem; font-weight: 700; }
+.h-f select, .h-f input { width: 100%; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); }
+.h-f select option { background: var(--card); }
+.h-f input[type="date"] { color-scheme: dark; }
+.h-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.h-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font-size: .92rem; font-weight: 700; cursor: pointer; }
+.h-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+.h-chip b { color: var(--text-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+.h-chip[aria-pressed="true"] { background: var(--cb); border-color: var(--c); color: var(--text); }
+.h-chip[aria-pressed="true"] b { color: var(--text-2); }
+.h-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 2px 6px; }
+.h-sum { margin: 0; color: var(--text-2); font-weight: 700; }
+.h-link { min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--accent-2); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#hList .h-day { margin: 18px 4px 8px; color: var(--text-3); font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+#hList .h-day:first-child { margin-top: 4px; }
+.h-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.h-row { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px 12px; align-items: start; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: inherit; text-align: left; cursor: pointer; }
+.h-row:hover { background: var(--card-2); border-color: var(--line-2); }
+.h-ico { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--cb); color: var(--c); }
+.h-ico svg { width: 20px; height: 20px; }
+.h-main { display: grid; gap: 2px; min-width: 0; }
+.h-l1 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.h-t { font-weight: 800; }
+.h-time { color: var(--text-3); font-size: .9rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h-n { overflow-wrap: anywhere; }
+.h-m { color: var(--text-3); font-size: .92rem; overflow-wrap: anywhere; }
+.h-tag { display: inline-block; margin-right: 4px; padding: 0 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: var(--text-2); font-size: .8rem; font-weight: 800; vertical-align: 1px; }
+.h-tag.r-admin { background: rgba(244, 195, 90, .16); color: var(--warn-fg); }
+.h-tag.r-pin { background: rgba(140, 203, 255, .14); color: #C9E6FF; }
+.h-tag.r-public { background: rgba(205, 180, 255, .14); color: #E6DAFF; }
+@media (max-width: 599px) {   /* a phone: the action types in one row that scrolls sideways; a narrower label column in an entry */
+  .h-acts { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px 4px; scrollbar-width: none; }
+  .h-acts::-webkit-scrollbar { display: none; }
+  .h-chip { flex: none; }
+  .h-db .facts div { grid-template-columns: 6.2em minmax(0, 1fr); }
+  .h-dh { padding: 14px 16px; }
+  .h-db { padding: 4px 16px 18px; }
+}
+.h-pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 16px; }
+.h-pager button { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); font-weight: 700; cursor: pointer; }
+.h-pager button[aria-current="page"] { background: var(--accent-grad); border-color: transparent; color: var(--on-accent); }
+.h-pager button:disabled { opacity: .45; cursor: default; }
+.h-pager .gap { color: var(--text-3); padding: 0 4px; }
+.h-more { display: flex; justify-content: center; margin-top: 12px; }
+dialog.h-dlg { width: min(96vw, 780px); max-height: 92vh; padding: 0; overflow: hidden; }
+.h-dlg[open] { display: flex; flex-direction: column; }
+.h-dh { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.h-dh h2 { margin: 0; font-size: 1.2rem; }
+.h-dh p { margin: 2px 0 0; color: var(--text-2); overflow-wrap: anywhere; }
+.h-x { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.h-db { overflow-y: auto; padding: 6px 20px 22px; overscroll-behavior: contain; }
+.h-db h3 { margin: 18px 0 6px; font-size: 1rem; color: var(--text-2); }
+.h-db .facts { margin-top: 10px; }
+.h-db .note { margin-top: 10px; }
+.h-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; color: var(--text-3); word-break: break-all; }
+.h-files { display: grid; gap: 8px; }   /* deleted files, one under another */
+.h-cmp td { vertical-align: top; }
+.h-cmp td.b { background: rgba(255, 156, 143, .07); color: var(--text-2); }
+.h-cmp td.a { background: rgba(62, 230, 169, .07); font-weight: 700; }
+.h-cmp .none { color: var(--text-3); font-weight: 400; font-style: italic; }
+.h-empty { margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) { .btn, .tab, .h-row, .h-chip { transition: background-color .15s, border-color .15s, filter .15s; } }
 </style>
 </head>
 <body>
@@ -179,6 +256,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       <button type="button" class="tab" role="tab" id="tab-e" aria-controls="tp-e" aria-selected="false" tabindex="-1">Changes<span class="n" id="n-e">0</span></button>
       <button type="button" class="tab" role="tab" id="tab-r" aria-controls="tp-r" aria-selected="false" tabindex="-1">Removal requests<span class="n" id="n-r">0</span></button>
       <button type="button" class="tab" role="tab" id="tab-a" aria-controls="tp-a" aria-selected="false" tabindex="-1">All masjids</button>
+      <button type="button" class="tab" role="tab" id="tab-h" aria-controls="tp-h" aria-selected="false" tabindex="-1">History</button>
     </div>
     <div role="tabpanel" id="tp-m" aria-labelledby="tab-m"></div>
     <div role="tabpanel" id="tp-p" aria-labelledby="tab-p" hidden></div>
@@ -190,6 +268,28 @@ dialog p { color: var(--text-2); margin: 8px 0; }
         <input id="aQ" type="search" placeholder="Search masjid or area" aria-label="Search masjid or area" autocomplete="off">
       </div>
       <div class="list" id="aList"></div>
+    </div>
+    <div role="tabpanel" id="tp-h" aria-labelledby="tab-h" hidden>
+      <div class="h-tools">
+        <div class="h-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="hQ" type="search" placeholder="Search masjids, programmes, people, changes" aria-label="Search the history" autocomplete="off"></div>
+        <div class="h-filters">
+          <label class="h-f"><span>When</span><select id="hRange">
+            <option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option>
+            <option value="365">Last 12 months</option><option value="all">All time</option><option value="custom">Choose dates</option></select></label>
+          <label class="h-f" id="hFromF" hidden><span>From</span><input id="hFrom" type="date"></label>
+          <label class="h-f" id="hToF" hidden><span>To</span><input id="hTo" type="date"></label>
+          <label class="h-f"><span>Section</span><select id="hSec">
+            <option value="">All sections</option><option value="masjid">Masjids</option><option value="times">Namaz times</option><option value="programme">Programmes</option>
+            <option value="city">Cities</option><option value="request">Removal requests</option><option value="photos">Photos</option></select></label>
+          <label class="h-f"><span>Person</span><select id="hWho"><option value="">Everyone</option></select></label>
+        </div>
+        <div class="h-acts" id="hActs" role="group" aria-label="Action types"></div>
+      </div>
+      <div class="h-bar"><p class="h-sum" id="hSum" role="status" aria-live="polite"></p><button type="button" class="h-link" id="hClear" hidden>Clear filters</button></div>
+      <div id="hList"></div>
+      <nav class="h-pager" id="hPager" aria-label="History pages"></nav>
+      <div class="h-more" id="hMoreBox" hidden><button type="button" class="btn" id="hMore">Load older entries</button></div>
     </div>
   </section>
   <p class="rc-note">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
@@ -206,6 +306,11 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     <a class="btn" id="pinCall" hidden></a>
   </div>
   <div class="dlg-btns"><button type="button" class="btn primary" id="pinDone">Done</button></div>
+</dialog>
+
+<dialog id="hDlg" class="h-dlg" aria-labelledby="hDlgT">
+  <div class="h-dh"><span class="h-ico" id="hDlgIco"></span><div><h2 id="hDlgT"></h2><p id="hDlgSub" dir="auto"></p></div><button type="button" class="h-x" id="hDlgX" aria-label="Close">×</button></div>
+  <div class="h-db" id="hDlgBody"></div>
 </dialog>
 
 <dialog id="askDlg" aria-labelledby="askT">
@@ -332,12 +437,12 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   }
 
   /* ---- Database (REST) ---- */
-  function db(method, path, body) {
+  function db(method, path, body, query) {   /* query: more of the address, e.g. orderBy="at"&startAt=... */
     return Promise.all([idToken(), appCheck()]).then(function (got) {
       var token = got[0], pass = got[1], opts = { method: method, cache: 'no-store' };
       if (pass) opts.headers = { 'X-Firebase-AppCheck': pass };
       if (body !== undefined) opts.body = JSON.stringify(body);
-      return fetch(FIREBASE_URL + path + '.json?auth=' + encodeURIComponent(token), opts);
+      return fetch(FIREBASE_URL + path + '.json?' + (query ? query + '&' : '') + 'auth=' + encodeURIComponent(token), opts);
     }).then(function (r) {
       return r.text().then(function (txt) {
         var j = null;
@@ -1009,8 +1114,271 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     else if (act === 'remove') setStatus(card.getAttribute('data-m'), 'deleted', b);
   });
 
+  /* ---- History: everything recorded in history/<id>, newest first. The chosen dates are loaded (at most H_LIMIT entries at
+     a time, then "Load older"); search and the other filters work on this page, 25 entries to a page. An entry opens with
+     who did it, when, and each change before and after. ---- */
+  var H_LIMIT = 2000, H_PAGE = 25;
+  var H = { rows: [], loaded: false, busy: null, again: false, denied: false, more: false, oldest: 0, page: 1, acts: {}, from: null, gen: 0 };
+  function svg(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var H_ACT = {
+    create: { label: 'Created', icon: '<path d="M12 5v14M5 12h14"/>' },
+    update: { label: 'Updated', icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>' },
+    submit: { label: 'Sent for approval', icon: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>' },
+    approve: { label: 'Approved', icon: '<path d="M20 6 9 17l-5-5"/>' },
+    reject: { label: 'Rejected', icon: '<path d="M18 6 6 18M6 6l12 12"/>' },
+    'delete': { label: 'Removed', icon: '<path d="M3 6h18"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>' },
+    restore: { label: 'Brought back', icon: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>' },
+    pin: { label: 'New PIN', icon: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>' },
+    close: { label: 'Request closed', icon: '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>' },
+    cleanup: { label: 'Cleanup', icon: '<path d="m12 3-1.9 5.8L4 10.6l4.9 3.6L7.1 20 12 16.4 16.9 20l-1.8-5.8 4.9-3.6-6.1-1.8Z"/>' }
+  };
+  var H_SEC = { masjid: 'Masjids', times: 'Namaz times', programme: 'Programmes', city: 'Cities', request: 'Removal requests', photos: 'Photos' };
+  var H_ROLE = { admin: 'Admin', pin: 'PIN holder', 'public': 'From the app' };
+  var timeFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+  var dayFmtH = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  var fullFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  function istDay(ms) { var d = new Date(ms + 330 * 6e4); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 330 * 6e4; }   /* India's midnight before ms */
+  function ymdAt(ms) { var d = new Date(ms + 330 * 6e4); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function ymdStart(v) { var p = String(v || '').split('-'); return p.length === 3 ? Date.UTC(+p[0], +p[1] - 1, +p[2]) - 330 * 6e4 : NaN; }
+  function hDay(ms) { var t = istDay(Date.now()), d = istDay(ms); return d === t ? 'Today' : (d === t - 864e5 ? 'Yesterday' : dayFmtH.format(new Date(ms))); }
+  function hFresh(r) { return r.isNew === true || r.action === 'create'; }   /* about a new record, not changes to one */
+  function hTitle(r) {
+    var a = r.action, s = r.section, fresh = hFresh(r), what = s === 'times' ? 'namaz times' : (s === 'programme' ? 'a programme' : (s === 'city' ? 'a city' : 'a masjid'));
+    if (a === 'create') return 'Created ' + what;
+    if (a === 'update') return s === 'times' ? (r.changes ? 'Changed namaz times' : 'Confirmed namaz times') : 'Changed ' + (s === 'programme' ? 'a programme' : 'masjid details');
+    if (a === 'submit') return s === 'request' ? 'Asked to remove a masjid' : 'Sent ' + (fresh ? 'a new ' + (s === 'programme' ? 'programme' : 'masjid') : 'changes to ' + what) + ' for approval';
+    if (a === 'approve') return 'Approved ' + (fresh ? 'a new ' + (s === 'programme' ? 'programme' : 'masjid') : 'changes to ' + what);
+    if (a === 'reject') return 'Rejected ' + (fresh ? 'a new ' + (s === 'programme' ? 'programme' : 'masjid') : 'changes to ' + what);
+    if (a === 'delete') return 'Removed a masjid';
+    if (a === 'restore') return 'Brought back a masjid';
+    if (a === 'pin') return 'Made a new PIN';
+    if (a === 'close') return 'Kept a masjid (request closed)';
+    if (a === 'cleanup') return 'Deleted unused posters';
+    return a;
+  }
+  function hWho(r) {   /* who did it: { short (next to the role badge), label (the Person filter), key, group } */
+    var w = r.who || {}, dev = 'device …' + String(r.by || '').slice(-6), c = [w.phone, w.email].filter(Boolean).join(', ');
+    if (r.role === 'admin') return { short: w.name || w.email || 'Admin', label: (w.name || 'Admin') + (w.email && w.email !== w.name ? ' (' + w.email + ')' : ''), key: 'admin:' + (w.email || r.by), group: 'Admins' };
+    if (r.role === 'pin') { var m = D.masjid[r.masjid], mn = m ? m.name : r.name; return { short: mn + ' · ' + dev, label: mn + ' (' + dev + ')', key: 'pin:' + r.by, group: 'PIN holders' }; }
+    return { short: (w.name || 'Someone') + (c ? ' (' + c + ')' : ''), label: (w.name || 'Someone') + (c ? ' (' + c + ')' : ''), key: 'public:' + (w.phone || w.email || w.name || r.by), group: 'From the app' };
+  }
+  function hLabel(r, k) {
+    if (r.section === 'programme' && P_LABEL[k]) return P_LABEL[k];
+    var L = { name: r.section === 'city' ? 'City name' : 'Masjid name', city: 'City', status: 'Status', prayers: 'Namaz times', special: 'Special namaz', proof: 'Proof photo',
+      newCity: 'New city asked for', mapUrl: 'Map link', label: 'Name shown in the app', location: 'Map pin', files: 'Files' };
+    return L[k] || M_LABEL[k] || P_LABEL[k] || k;
+  }
+  function hPrep(id, r) {
+    r.id = id; r.title = hTitle(r); r.w = hWho(r);
+    var parts = [r.title, r.name, r.w.label, (r.who || {}).email, r.note, H_SEC[r.section], (H_ACT[r.action] || {}).label];
+    Object.keys(r.changes || {}).forEach(function (k) { var c = r.changes[k] || {}; parts.push(hLabel(r, k), c.b, c.a); });
+    r.text = parts.filter(Boolean).join(' \n ').toLowerCase();
+    return r;
+  }
+  function hRange() {   /* [from, to] in ms for the chosen dates */
+    var v = $('hRange').value, now = Date.now(), end = now + 6e4;
+    if (v === 'all') return [0, end];
+    if (v === 'custom') { var a = ymdStart($('hFrom').value), b = ymdStart($('hTo').value); return [isNaN(a) ? 0 : a, isNaN(b) ? end : b + 864e5 - 1]; }
+    if (v === '1') return [istDay(now), end];
+    return [now - (+v) * 864e5, end];
+  }
+  function hLoad(older) {
+    if (H.busy) { if (!older) H.again = true; return H.busy; }
+    var r = hRange(), end = older ? H.oldest - 1 : r[1], gen = H.gen;
+    if (!older) $('hSum').textContent = 'Loading…';
+    $('hMore').disabled = true;
+    var q = 'orderBy=' + encodeURIComponent('"at"') + '&startAt=' + r[0] + '&endAt=' + end + '&limitToLast=' + H_LIMIT;
+    H.busy = db('GET', '/history', undefined, q).then(function (o) {
+      if (gen !== H.gen) return;   /* signed out meanwhile: dropped */
+      var got = Object.keys(o || {}).filter(function (id) { return o[id] && typeof o[id].at === 'number'; }).map(function (id) { return hPrep(id, o[id]); });
+      H.denied = false;
+      H.rows = (older ? H.rows : []).concat(got).sort(function (a, b) { return b.at - a.at || (a.id < b.id ? -1 : 1); });
+      H.more = got.length >= H_LIMIT;
+      H.oldest = H.rows.length ? H.rows[H.rows.length - 1].at : 0;
+      if (!older) H.page = 1;
+      H.loaded = true;
+      hPeople();
+    }, function (e) {
+      if (gen !== H.gen) return;
+      if (e && e.denied) { H.denied = true; H.rows = []; H.loaded = true; return; }
+      say('Could not load the history. Check the internet and press Refresh.', true);
+    }).then(function () {
+      if (gen !== H.gen) return;
+      H.busy = null; $('hMore').disabled = false;
+      if (H.again) { H.again = false; return hLoad(false); }
+      hRender();
+    });
+    return H.busy;
+  }
+  function hReset() {   /* signed out: nothing of the history stays on the page, and a load still on its way is dropped */
+    H.gen++; H.busy = null; H.again = false; H.rows = []; H.loaded = false; H.denied = false; H.more = false; H.oldest = 0; H.page = 1; H.acts = {};
+    $('hQ').value = ''; $('hSec').value = ''; $('hRange').value = '30'; $('hFromF').hidden = $('hToF').hidden = true;
+    $('hWho').innerHTML = '<option value="">Everyone</option>';
+    $('hList').innerHTML = ''; $('hSum').textContent = ''; $('hActs').innerHTML = ''; $('hPager').innerHTML = '';
+    $('hMoreBox').hidden = true; $('hClear').hidden = true; $('hMore').disabled = false;
+    if ($('hDlg').open) $('hDlg').close();
+  }
+  function hPeople() {   /* the Person filter: everyone in the loaded entries, by group */
+    var sel = $('hWho'), cur = sel.value, seen = {}, groups = {};
+    H.rows.forEach(function (r) { if (!seen[r.w.key]) { seen[r.w.key] = r.w; (groups[r.w.group] = groups[r.w.group] || []).push(r.w); } });
+    sel.innerHTML = '<option value="">Everyone</option>' + ['Admins', 'PIN holders', 'From the app'].filter(function (g) { return groups[g]; }).map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + groups[g].sort(function (a, b) { return a.label.localeCompare(b.label); }).map(function (w) { return '<option value="' + esc(w.key) + '">' + esc(w.label) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    sel.value = seen[cur] ? cur : '';
+  }
+  function hActs() { return Object.keys(H.acts).filter(function (k) { return H.acts[k]; }); }
+  function hFiltering() { return !!($('hQ').value.trim() || $('hSec').value || $('hWho').value || hActs().length); }
+  function hMatch(r) {   /* the search (every word) and the Section and Person filters; the action types are counted apart */
+    var q = $('hQ').value.trim().toLowerCase(), sec = $('hSec').value, who = $('hWho').value;
+    if (sec && r.section !== sec) return false;
+    if (who && r.w.key !== who) return false;
+    return !q || q.split(/\s+/).every(function (w) { return r.text.indexOf(w) > -1; });
+  }
+  function hSummary(r) {   /* "3 changes: Imam, Map pin, Namaz times" */
+    var ks = Object.keys(r.changes || {});
+    if (!ks.length || r.action === 'cleanup') return '';
+    var labels = ks.map(function (k) { return hLabel(r, k); });
+    return ' · ' + (hFresh(r) ? '' : ks.length + (ks.length === 1 ? ' change: ' : ' changes: ')) + labels.slice(0, 3).join(', ') + (labels.length > 3 ? ' and ' + (labels.length - 3) + ' more' : '');
+  }
+  function hRender() {
+    if (!H.loaded) return;
+    if (H.denied) {
+      $('hSum').textContent = ''; $('hActs').innerHTML = ''; $('hPager').innerHTML = ''; $('hMoreBox').hidden = true; $('hClear').hidden = true;
+      $('hList').innerHTML = '<p class="warn">The history cannot be read yet: publish the new database rules (database.rules.json) in the Firebase console, then press Refresh.</p>';
+      return;
+    }
+    var base = H.rows.filter(hMatch), counts = {}, acts = hActs();
+    base.forEach(function (r) { counts[r.action] = (counts[r.action] || 0) + 1; });
+    $('hActs').innerHTML = Object.keys(H_ACT).filter(function (k) { return counts[k] || H.acts[k]; }).map(function (k) {
+      return '<button type="button" class="h-chip a-' + k + '" data-hact="' + k + '" aria-pressed="' + !!H.acts[k] + '"><i></i>' + esc(H_ACT[k].label) + ' <b>' + (counts[k] || 0) + '</b></button>';
+    }).join('');
+    var all = acts.length ? base.filter(function (r) { return acts.indexOf(r.action) > -1; }) : base;
+    var pages = Math.max(1, Math.ceil(all.length / H_PAGE));
+    H.page = Math.min(Math.max(1, H.page), pages);
+    var start = (H.page - 1) * H_PAGE, rows = all.slice(start, start + H_PAGE), html = '', day = '';
+    $('hClear').hidden = !hFiltering();
+    $('hSum').textContent = all.length ? (all.length > H_PAGE ? 'Showing ' + (start + 1) + '–' + (start + rows.length) + ' of ' : '') + all.length + (H.more && !hFiltering() ? '+' : '') + (all.length === 1 ? ' entry' : ' entries') : '';
+    rows.forEach(function (r) {
+      var d = hDay(r.at), act = H_ACT[r.action] || { label: r.action, icon: '' };
+      if (d !== day) { html += (html ? '</ol>' : '') + '<h2 class="h-day">' + esc(d) + '</h2><ol class="h-list">'; day = d; }
+      html += '<li><button type="button" class="h-row a-' + esc(r.action) + '" data-h="' + esc(r.id) + '"><span class="h-ico">' + svg(act.icon) + '</span><span class="h-main">' +
+        '<span class="h-l1"><span class="h-t">' + esc(r.title) + '</span><span class="h-time">' + esc(timeFmt.format(new Date(r.at))) + '</span></span>' +
+        '<span class="h-n" dir="auto">' + esc(r.name) + '</span>' +
+        '<span class="h-m"><span class="h-tag r-' + esc(r.role) + '">' + esc(H_ROLE[r.role] || r.role) + '</span><span dir="auto">' + esc(r.w.short) + '</span> · ' + esc(H_SEC[r.section] || r.section) + esc(hSummary(r)) + '</span>' +
+        '</span></button></li>';
+    });
+    $('hList').innerHTML = html ? html + '</ol>' : '<p class="empty h-empty">' + (H.rows.length ? 'Nothing matches these filters.' : 'Nothing recorded in these dates. Everything done from now on is recorded here.') + '</p>';
+    hPager(pages);
+    $('hMoreBox').hidden = !H.more;
+  }
+  function hPager(pages) {
+    if (pages < 2) { $('hPager').innerHTML = ''; return; }
+    var p = H.page, out = '<button type="button" data-hpage="' + (p - 1) + '"' + (p === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>', last = 0;
+    for (var n = 1; n <= pages; n++) {
+      if (n !== 1 && n !== pages && Math.abs(n - p) > 1) continue;
+      if (n - last > 1) out += '<span class="gap" aria-hidden="true">…</span>';
+      out += '<button type="button" data-hpage="' + n + '"' + (n === p ? ' aria-current="page"' : '') + ' aria-label="Page ' + n + '">' + n + '</button>';
+      last = n;
+    }
+    $('hPager').innerHTML = out + '<button type="button" data-hpage="' + (p + 1) + '"' + (p === pages ? ' disabled' : '') + ' aria-label="Next page">›</button>';
+  }
+  function hParse(s) { if (s === undefined) return undefined; try { return JSON.parse(s); } catch (e) { return s; } }
+  function hShow(r, k, v) {   /* a recorded value as HTML ('' when empty) */
+    if (v === undefined || v === null || v === '') return '';
+    if (r.section === 'programme' && P_LABEL[k]) return pVal(k, v);
+    if (k === 'city' && r.section !== 'city') return esc(cityName(v));
+    if (k === 'status') return esc({ active: 'In the app', closed: 'Closed', deleted: 'Removed from the app' }[v] || v);
+    if (k === 'mapUrl') return safeUrl(v);
+    if (k === 'proof') return proofThumb(v);
+    if (k === 'files') return '<span class="h-files">' + [].concat(v).map(function (f) { return '<span class="h-mono">' + esc(f) + '</span>'; }).join('') + '</span>';
+    if (k === 'newCity') return esc(v.name + (v.state ? ', ' + v.state : ''));
+    if (k === 'special') return specialLines(v).map(esc).join('<br>');
+    if (k === 'location') return mapLink(v);
+    if (M_LABEL[k]) return mVal(k, v);
+    if (typeof v === 'object') return '<span class="h-mono">' + esc(JSON.stringify(v)) + '</span>';
+    return esc(v);
+  }
+  function hRows(r) {   /* [what, before, after] as HTML; namaz times line by line */
+    var out = [], c = r.changes || {};
+    Object.keys(c).forEach(function (k) {
+      var b = hParse((c[k] || {}).b), a = hParse((c[k] || {}).a);
+      if (k === 'prayers') {
+        var pb = prayerLines(b), pa = prayerLines(a);
+        Object.keys(Object.assign({}, pb, pa)).forEach(function (x) { if (pb[x] !== pa[x]) out.push([x, esc(pb[x] || ''), esc(pa[x] || '')]); });
+        return;
+      }
+      out.push([hLabel(r, k), hShow(r, k, b), hShow(r, k, a)]);
+    });
+    return out;
+  }
+  function hOpen(id, from) {
+    var r = H.rows.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    H.from = from || null;
+    var act = H_ACT[r.action] || { label: r.action, icon: '' }, fresh = hFresh(r), rows = hRows(r), who = r.who || {};
+    var asked = r.action === 'submit' || r.action === 'reject', none = '<span class="none">empty</span>', gone = r.action === 'cleanup';
+    var one = fresh ? 2 : (gone ? 1 : 0);   /* one column: the values sent or set (something new), or what was deleted */
+    var contact = [who.email ? '<a href="mailto:' + esc(who.email) + '">' + esc(who.email) + '</a>' : '', who.phone ? '<a href="' + esc(telHref(who.phone)) + '">' + esc(who.phone) + '</a>' : ''].filter(Boolean).join(' · ');
+    var m = r.masjid ? D.masjid[r.masjid] : null, p = r.program ? D.programs[r.program] : null;
+    $('hDlg').className = 'h-dlg a-' + r.action;
+    $('hDlgIco').innerHTML = svg(act.icon);
+    $('hDlgT').textContent = r.title;
+    $('hDlgSub').textContent = r.name;
+    $('hDlgBody').innerHTML = '<dl class="facts">' +
+      fact('What', '<span class="h-tag">' + esc(act.label) + '</span> ' + esc(H_SEC[r.section] || r.section)) +
+      fact('When', esc(fullFmt.format(new Date(r.at)) + ' (India time)')) +
+      fact('By', '<span class="h-tag r-' + esc(r.role) + '">' + esc(H_ROLE[r.role] || r.role) + '</span>' +
+        (r.role === 'admin' && who.email && who.name === who.email ? '' : ' <span dir="auto">' + esc(r.role === 'pin' ? r.w.short : who.name || 'Someone') + '</span>') + (contact ? '<br>' + contact : '')) +
+      fact('Masjid', r.masjid ? (m ? esc(m.name + ', ' + m.area) + (m.status !== 'active' ? ' <span class="badge off">Removed from the app</span>' : '') : (r.section === 'masjid' && (r.action === 'submit' || r.action === 'reject') ? 'Not in the app' : 'No longer in the list')) : '') +
+      fact('Programme', r.program ? (p ? esc(p.title) : (r.action === 'submit' || r.action === 'reject' ? 'Not in the app' : 'No longer in the list')) : '') +
+      fact('Account', '<span class="h-mono">' + esc(r.by) + '</span>') +
+      fact('Entry', '<span class="h-mono">' + esc(r.id) + '</span>') + '</dl>' +
+      (r.note ? '<p class="note" dir="auto">' + esc(r.note) + '</p>' : '') +
+      (rows.length ? '<h3>' + (fresh ? (asked ? 'What was sent' : 'Details') : (gone ? 'What was deleted' : 'What changed')) + '</h3><div class="scroll"><table class="times h-cmp"><thead><tr><th scope="col">What</th>' +
+        (one ? '<th scope="col">' + (gone ? 'Deleted' : (asked ? 'Sent' : 'Value')) + '</th>' : '<th scope="col">' + (asked ? 'In the app then' : 'Before') + '</th><th scope="col">' + (asked ? 'Asked for' : 'After') + '</th>') + '</tr></thead><tbody>' +
+        rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td>' + (one ? '<td class="' + (gone ? 'b' : 'a') + '" dir="auto">' + (x[one] || none) + '</td>' : '<td class="b" dir="auto">' + (x[1] || none) + '</td><td class="a" dir="auto">' + (x[2] || none) + '</td>') + '</tr>'; }).join('') +
+        '</tbody></table></div>' : '');
+    fillProofs();
+    $('hDlg').showModal();
+    $('hDlgX').focus();
+  }
+  $('hList').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-h]') : null; if (b) hOpen(b.getAttribute('data-h'), b); });
+  $('hDlgX').addEventListener('click', function () { $('hDlg').close(); });
+  $('hDlg').addEventListener('click', function (e) { if (e.target === this) this.close(); });   /* a tap outside the window */
+  $('hDlg').addEventListener('close', function () { if (H.from && document.body.contains(H.from)) H.from.focus(); H.from = null; });
+  $('hActs').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hact]') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-hact');
+    H.acts[k] = !H.acts[k]; H.page = 1; hRender();
+    var again = $('hActs').querySelector('[data-hact="' + k + '"]');
+    if (again) again.focus();
+  });
+  $('hPager').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hpage]') : null;
+    if (!b || b.disabled) return;
+    H.page = +b.getAttribute('data-hpage'); hRender();
+    $('hSum').scrollIntoView({ block: 'start' });
+    var first = $('hList').querySelector('.h-row');
+    if (first) first.focus({ preventScroll: true });
+  });
+  var hTimer = 0;
+  $('hQ').addEventListener('input', function () { clearTimeout(hTimer); hTimer = setTimeout(function () { H.page = 1; hRender(); }, 150); });
+  $('hSec').addEventListener('change', function () { H.page = 1; hRender(); });
+  $('hWho').addEventListener('change', function () { H.page = 1; hRender(); });
+  $('hRange').addEventListener('change', function () {
+    var c = this.value === 'custom';
+    $('hFromF').hidden = $('hToF').hidden = !c;
+    if (c && !$('hFrom').value) { $('hFrom').value = ymdAt(Date.now() - 30 * 864e5); $('hTo').value = todayYMD(); }
+    hLoad(false);
+  });
+  $('hFrom').addEventListener('change', function () { hLoad(false); });
+  $('hTo').addEventListener('change', function () { hLoad(false); });
+  $('hMore').addEventListener('click', function () { hLoad(true); });
+  $('hClear').addEventListener('click', function () { $('hQ').value = ''; $('hSec').value = ''; $('hWho').value = ''; H.acts = {}; H.page = 1; hRender(); $('hQ').focus(); });
+
   /* ---- Tabs (arrow keys, Home and End too) ---- */
-  var TABS = ['m', 'p', 'e', 'r', 'a'];
+  var TABS = ['m', 'p', 'e', 'r', 'a', 'h'];
   function showTab(k, focus) {
     TABS.forEach(function (x) {
       var on = x === k, tab = $('tab-' + x);
@@ -1018,6 +1386,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       $('tp-' + x).hidden = !on;
     });
     if (focus) $('tab-' + k).focus();
+    if (k === 'h' && !H.loaded) hLoad(false);   /* the history loads when it is first opened */
   }
   TABS.forEach(function (k) { $('tab-' + k).addEventListener('click', function () { showTab(k, false); }); });
   document.querySelector('.tabs').addEventListener('keydown', function (e) {
@@ -1032,7 +1401,12 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 
   /* ---- Start: who is signed in, is that account an admin, then load everything ---- */
   function render() { renderPM(); renderPP(); renderED(); renderRQ(); renderAll(); fillProofs(); }
-  function refresh() { return load().then(loadFiles).then(render, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); }); }
+  function refresh() {
+    return load().then(loadFiles).then(function () {
+      render();
+      if ($('tp-h').hidden) H.loaded = false; else return hLoad(false);   /* the history: again now if it is open, else when it opens */
+    }, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); });
+  }
   function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; }
   function busy(text, retry) { show('busy'); $('busyTxt').textContent = text; $('retry').hidden = !retry; }
   function same(u) { var c = fb && fb.auth.currentUser; return !!c && c.uid === u.uid; }   /* still the account that started */
@@ -1057,6 +1431,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     FILES.posters = FILES.proofs = null; openProofs = {};
     Object.keys(proofUrls).forEach(function (p) { URL.revokeObjectURL(proofUrls[p]); delete proofUrls[p]; });
     proofGets = {};
+    hReset();
     render();
     show('signin');
   }

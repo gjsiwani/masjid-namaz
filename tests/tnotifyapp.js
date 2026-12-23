@@ -2,6 +2,7 @@
 // time for all"), city news, Islamic days, the PIN holder's one-time question, the topics sent to the Cloudflare code, and the
 // alerts themselves as the service worker (sw.js) shows them, in the phone's language, merged, with their buttons and taps.
 // The Cloudflare code (/api/notify/*) and Firebase's messaging script are played by the test.
+/* global PushEvent, NotificationEvent */   // used inside sw.evaluate(): they run in the service worker
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { serve, dbMock, ready, data, CITY, ILAHI, listOrder, chooseLang } = require('./helpers');

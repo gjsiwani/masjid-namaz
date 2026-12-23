@@ -3,8 +3,10 @@
 // under /admins (set in the Firebase console). It approves or rejects new masjids (a new PIN is made and shown once; a new city is made when
 // asked for), new programmes, changes sent without a PIN and removal requests, makes a new PIN for a masjid, and brings a removed masjid back.
 // Each of these writes a history row in the same save; the History tab lists them (search, filters, pages) with each entry's details.
+// "Alerts on this device" (when the site's notifications are set up) puts the device on the admins' alerts.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
+const fs = require('fs'), path = require('path');
 const { serve, ready, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash } = require('./helpers');
 const { EMU, LIVE_DB, CORS, firebaseAuthMock } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
@@ -305,6 +307,42 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await app.click('.tab[data-view="programs"] >> visible=true'); await app.waitForTimeout(500);
   chk('the approved programme is on the Programs page, the rejected one is not', await app.locator('.pc', { hasText: 'Mehfil-e-Naat' }).count() === 1 && await app.locator('.pc', { hasText: 'Spam programme' }).count() === 0);
   chk('no errors in the app', !aerrs.length, aerrs);
+
+  // 7. alerts on this device: shown only when the site's notifications are set up; on and off through the site's Cloudflare code
+  {
+    const c2 = await b.newContext({ viewport: { width: 420, height: 900 } });
+    await EMU.route(c2); await firebaseAuthMock(c2, G);
+    await c2.route('https://unpkg.com/**', r => r.abort());
+    const MSG = "export function getMessaging(app) { return { app }; } export async function getToken(m, o) { window.__alertTok = { scope: o.serviceWorkerRegistration && o.serviceWorkerRegistration.scope, sender: m.app.options.messagingSenderId }; return 'adminTok:APA91b' + 'q'.repeat(140); }";
+    await c2.route('https://www.gstatic.com/firebasejs/12.19.0/firebase-messaging.js', r => r.fulfill({ status: 200, headers: CORS, contentType: 'text/javascript', body: MSG }));
+    await c2.route('**/sw.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8') }));
+    let cfgOn = false; const calls = [];
+    await c2.route('**/api/notify/config', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ on: cfgOn, vapid: null }) }));
+    await c2.route('**/api/notify/admin', r => { calls.push({ body: JSON.parse(r.request().postData() || '{}'), auth: r.request().headers().authorization }); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); });
+    await c2.addInitScript(() => {   // headless Chromium reports "denied" whatever is allowed: report what a browser does (and remembers)
+      Object.defineProperty(Notification, 'permission', { get: () => localStorage.getItem('test-perm') || 'default', configurable: true });
+      Object.defineProperty(Notification, 'requestPermission', { value: () => { localStorage.setItem('test-perm', 'granted'); return Promise.resolve('granted'); }, configurable: true });
+    });
+    let ap = await c2.newPage(); const e2 = []; ap.on('pageerror', e => e2.push(e.message));
+    await ap.goto('http://localhost:8819/admin'); await ap.waitForSelector('#signin:not([hidden])'); await ap.click('#google'); await ap.waitForSelector('#panel:not([hidden])'); await ap.waitForTimeout(400);
+    chk('alerts: not offered while the site\'s notifications are not set up', await ap.isHidden('#alerts'));
+    await ap.close(); cfgOn = true;
+    ap = await c2.newPage(); ap.on('pageerror', e => e2.push(e.message));
+    await ap.goto('http://localhost:8819/admin'); await ap.waitForSelector('#panel:not([hidden])'); await ap.waitForSelector('#alerts:not([hidden])');
+    const l0 = [await ap.textContent('#alerts'), await ap.getAttribute('#alerts', 'aria-pressed')];
+    await ap.click('#alerts'); await ap.waitForTimeout(1200);
+    const l1 = [await ap.textContent('#alerts'), await ap.getAttribute('#alerts', 'aria-pressed'), await ap.textContent('#msg')], tk = await ap.evaluate(() => window.__alertTok);
+    chk('set up: "Alerts on this device: off"; turning it on asks the browser, gets this device\'s token (with the site\'s service worker) and tells the Cloudflare code, with the admin\'s sign-in',
+      l0.join() === 'Alerts on this device: off,false' && l1[0] === 'Alerts on this device: on' && l1[1] === 'true' && /on for this device/.test(l1[2]) && tk && /\/$/.test(tk.scope) && tk.sender === '144927432598' &&
+      calls.length === 1 && calls[0].body.on === true && /^adminTok:/.test(calls[0].body.token) && calls[0].auth === 'Bearer ' + G.token, { l0, l1, tk, calls });
+    await ap.reload(); await ap.waitForSelector('#alerts:not([hidden])');
+    chk('...still on after a reload (kept on this device)', (await ap.getAttribute('#alerts', 'aria-pressed')) === 'true');
+    await ap.click('#alerts'); await ap.waitForTimeout(800);
+    chk('...and off again: the same token taken off', calls.length === 2 && calls[1].body.on === false && calls[1].body.token === calls[0].body.token && (await ap.getAttribute('#alerts', 'aria-pressed')) === 'false' &&
+      /off for this device/.test(await ap.textContent('#msg')), calls);
+    chk('no errors (alerts)', !e2.length, e2);
+    await c2.close();
+  }
   console.log(`\n${ok} passed, ${bad} failed`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

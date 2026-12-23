@@ -15,10 +15,18 @@
           headers X-Label (programme or masjid name) and X-Sender (who sends a proof), URL-encoded; at most 20 a day per phone
      POST /api/delete  { paths }              deletes posters their programme does not show; proofs are never deleted
      GET  /api/files?in=posters|proofs        every file with its label (admins)
-     POST /api/notify  { kind }               emails the admins that something waits for them (see notify below)
+     POST /api/notify  { kind }               emails the admins that something waits for them (see notify below), and
+                                              alerts the admin devices that turned alerts on
+   Notifications (worker/notify.js, Firebase Cloud Messaging):
+     GET  /api/notify/config                  { on, vapid }: whether the site can send notifications (no sign-in needed)
+     POST /api/notify/topics { token, topics } this phone's notification topics become exactly these
+     POST /api/notify/admin  { token, on }     an admin's device gets (or stops getting) the admins' alerts
+   and the every-minute job (scheduled, wrangler.jsonc "triggers"), which sends the alerts.
 
    Emails (binding EMAIL, Cloudflare Email Service): sent from MAIL_FROM to the addresses in the secret ADMIN_EMAILS, which
    must be verified destination addresses in the Cloudflare account (the free plan sends only to those). */
+
+import { notifyReady, notifyConfig, apiTopics, apiAdmin, pushAdmins, tick } from './notify.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;   // the app sends about 150-400 KB (it shrinks photos first)
 const MAX_SIDE = 5000;
@@ -50,6 +58,10 @@ export default {
       console.error('failed', req.method, p, e && e.message);
       return p.startsWith('/api/') ? json({ error: 'server' }, 500) : new Response('Something went wrong', { status: 500, headers: { 'cache-control': 'no-store' } });
     }
+  },
+  // Every minute (wrangler.jsonc "triggers"): the notifications that are due (worker/notify.js)
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(tick(env, event.scheduledTime).catch(function (e) { console.error('notifications', e && e.message); }));
   }
 };
 
@@ -97,13 +109,20 @@ async function proof(req, env, url) {
 function json(body, status, extra) {
   return new Response(JSON.stringify(body), { status: status || 200, headers: Object.assign({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }, extra) });
 }
+const TOOLS = { json: json, readJson: readJson, isAdmin: isAdmin };   // for worker/notify.js
 const ROUTES = {
   '/api/upload': ['POST', upload],
   '/api/delete': ['POST', remove],
   '/api/files': ['GET', files],
-  '/api/notify': ['POST', notify]
+  '/api/notify': ['POST', notify],
+  '/api/notify/topics': ['POST', function (req, env) { return apiTopics(req, env, TOOLS); }],
+  '/api/notify/admin': ['POST', function (req, env, url, user) { return apiAdmin(req, env, user, TOOLS); }]
 };
 async function api(req, env, url) {
+  if (url.pathname === '/api/notify/config') {   // public: the app asks before it offers notifications
+    if (req.method !== 'GET') return json({ error: 'method' }, 405, { allow: 'GET' });
+    return json(notifyConfig(env), 200, { 'cache-control': 'public, max-age=300' });
+  }
   const r = ROUTES[url.pathname];
   if (!r) return json({ error: 'not-found' }, 404);
   if (req.method !== r[0]) return json({ error: 'method' }, 405, { allow: r[0] });
@@ -174,20 +193,26 @@ async function files(req, env, url, user) {
   return json({ files: out });
 }
 
-/* Emails the admins that something waits for them on the admin page. Only right after this phone's own send to the admins
-   (every such send writes submitTries/<uid>/last, as the database rules ask), and once for each send. The email says only
-   what kind of thing it is: what was sent, and who sent it, is on the admin page. */
+/* Emails the admins that something waits for them on the admin page, and alerts the admin devices that turned alerts on (when
+   notifications are set up). Only right after this phone's own send to the admins (every such send writes
+   submitTries/<uid>/last, as the database rules ask), and once for each send. The email and the alert say only what kind of
+   thing it is: what was sent, and who sent it, is on the admin page. */
 async function notify(req, env, url, user) {
   const b = await readJson(req, 1024), kind = b && b.kind;
   if (typeof kind !== 'string' || !Object.prototype.hasOwnProperty.call(NOTIFY, kind)) return json({ error: 'bad-request' }, 400);
-  const to = adminEmails(env);
-  if (!env.EMAIL || !env.MAIL_FROM || !to.length) return json({ error: 'not-set-up' }, 503);
+  const to = adminEmails(env), mail = !!(env.EMAIL && env.MAIL_FROM && to.length), push = notifyReady(env);
+  if (!mail && !push) return json({ error: 'not-set-up' }, 503);
   const r = await db(env, 'GET', '/submitTries/' + encodeURIComponent(user.uid), user);
   const last = !r.denied && r.value && typeof r.value.last === 'number' ? r.value.last : 0, age = Date.now() - last;
   if (!last || age > NOTIFY_WITHIN || age < -60000) return json({ error: 'nothing-sent' }, 409);
   const key = 'notified/' + user.uid + '/' + last;
   if (await env.FILES.get(key)) return json({ sent: 0 });   // already told about this send
   await env.FILES.put(key, kind, { expirationTtl: 86400 });
+  let pushed = false;
+  if (push) {
+    try { pushed = await pushAdmins(env, kind); } catch (e) { console.error('admin alert failed', e && e.message); }
+  }
+  if (!mail) return json({ sent: 0, pushed: pushed });
   const when = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(last);
   const admin = new URL('/admin', url).href, subject = NOTIFY[kind];
   const textBody = 'Assalamu alaikum,\n\n' + subject + ' on Jamat Finder (sent from the app on ' + when + ', India time).\n\n' +
@@ -202,11 +227,11 @@ async function notify(req, env, url, user) {
       console.error('email failed', failed);
     }
   }
-  if (!sent) {   // nobody got it: this send can be told about again
+  if (!sent && !pushed) {   // nobody got it: this send can be told about again
     await env.FILES.delete(key);
     return json({ error: 'email', code: String(failed).slice(0, 80) }, 502);
   }
-  return json({ sent });
+  return json(push ? { sent: sent, pushed: pushed } : { sent });
 }
 function adminEmails(env) {   // the secret ADMIN_EMAILS: addresses separated by commas, spaces or semicolons
   return Array.from(new Set(String(env.ADMIN_EMAILS || '').split(/[\s,;]+/).filter(function (a) { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a) && a.length <= 254; }))).slice(0, 20);

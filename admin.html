@@ -349,6 +349,42 @@ dialog p { color: var(--text-2); margin: 8px 0; }
   }
   function save(body) { return db('PATCH', '/', body); }   /* one save, all paths together (or none) */
 
+  /* ---- History: every action on this page adds a row to the same save (history/<id>; both are saved, or neither): what was
+     done, to which record, by whom (this admin's Google account, checked by the database rules), when (Firebase's time),
+     and each changed field before (b) and after (a), as JSON. Rows are only added: nobody can change or delete them. ---- */
+  function hVal(v) { return v === undefined || v === null || v === '' || (typeof v === 'object' && !Object.keys(v).length) ? null : JSON.stringify(v).slice(0, 20000); }
+  function hChanges(before, after, keys) {   /* { field: { b, a } }, only what really changed */
+    var out = {};
+    keys.forEach(function (k) {
+      var b = hVal(before ? before[k] : null), a = hVal(after ? after[k] : null);
+      if (b === a) return;
+      out[k] = {};
+      if (b !== null) out[k].b = b;
+      if (a !== null) out[k].a = a;
+    });
+    return out;
+  }
+  function hAdd(body, o) {   /* o: { action, section, masjid, program, city, name, changes, note } */
+    var u = fb.auth.currentUser, r = { at: SV, by: u.uid, role: 'admin', action: o.action, section: o.section, name: String(o.name || '').trim().slice(0, 200) || '?',
+      who: { name: String(u.displayName || u.email || 'Admin').slice(0, 120), email: u.email } };
+    if (o.masjid) r.masjid = o.masjid;
+    if (o.program) r.program = o.program;
+    if (o.city) r.city = o.city;
+    if (o.isNew) r.isNew = true;
+    if (o.changes && Object.keys(o.changes).length) r.changes = o.changes;
+    if (o.note) r.note = String(o.note).slice(0, 1000);
+    body['history/' + newId()] = r;
+    return body;
+  }
+  function sentBy(s, at, note) {   /* "Sent from the app by Ahmed (98765 43210, ahmed@example.com) on 22 Dec 2026, 9:41 pm." */
+    var c = s ? [s.phone, s.email].filter(Boolean).join(', ') : '';
+    note = String(note || '').trim();
+    return 'Sent from the app' + (s ? ' by ' + s.name + (c ? ' (' + c + ')' : '') : ' with the masjid PIN') + (at ? ' on ' + when(at) : '') + '.' +
+      (note ? ' Their note: ' + note + (/[.!?\u06D4\u0964]$/.test(note) ? '' : '.') : '');
+  }
+  var M_REC = ['name', 'area', 'city', 'address', 'landmark', 'location', 'mapUrl', 'hours', 'imam', 'contacts', 'facilities', 'names'];
+  function recKeys(r) { return Object.keys(r || {}).filter(function (k) { return ['status', 'createdAt', 'updatedAt', 'order', 'h'].indexOf(k) < 0; }); }
+
   var D = { cities: {}, masjid: {}, namaz: {}, programs: {}, pm: {}, pp: {}, me: {}, pe: {}, rq: {}, idx: {} };
   var editsOff = false;   /* the database refused the lists of changes sent without a PIN (its new rules are not published yet) */
   function load() {
@@ -436,7 +472,13 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       var old = FILES.posters.filter(function (f) { return !used[f.path] && typeof f.d === 'number' && Date.now() - f.d > 864e5; }).map(function (f) { return f.path; });
       var chunks = [];
       for (var i = 0; i < old.length; i += 20) chunks.push(old.slice(i, i + 20));
-      return chunks.reduce(function (c, ps) { return c.then(function () { return dropPosters(ps); }); }, Promise.resolve());
+      return chunks.reduce(function (c, ps) {
+        return c.then(function () { return dropPosters(ps); }).then(function (j) {
+          var gone = j && Array.isArray(j.deleted) ? j.deleted : [];
+          if (gone.length) return save(hAdd({}, { action: 'cleanup', section: 'photos', name: 'Unused posters', changes: { files: { b: JSON.stringify(gone) } },
+            note: 'Deleted ' + gone.length + ' unused ' + (gone.length === 1 ? 'poster' : 'posters') + ' from storage (not shown by any programme, programme waiting for approval or change; uploaded over a day ago).' })).catch(function () { /* the posters are gone either way */ });
+        });
+      }, Promise.resolve());
     }).catch(function () { /* next time */ }).then(function () { tidying = false; });
   }
 
@@ -606,6 +648,10 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       body['namaz/' + id] = { prayers: (p.namaz && p.namaz.prayers) || {}, confirmedAt: SV, createdAt: SV, updatedAt: SV };
       body['pendingMasjid/' + id] = null;
       idxPaths(id).forEach(function (k) { body[k] = null; });
+      var rec = Object.assign({}, m, { prayers: p.namaz && p.namaz.prayers, proof: p.proof });
+      hAdd(body, { action: 'approve', section: 'masjid', masjid: id, name: name, isNew: true, changes: hChanges(null, rec, M_REC.concat(['prayers', 'proof'])),
+        note: sentBy(p.submitter, p.createdAt, p.note) + ' A new PIN was made.' + (body['cities/' + city] ? ' It is in a new city: ' + clabel + '.' : '') });
+      if (body['cities/' + city]) hAdd(body, { action: 'create', section: 'city', city: city, name: clabel, isNew: true, changes: hChanges(null, body['cities/' + city], ['name', 'label', 'location']), note: 'Made for the new masjid ' + name + '.' });
       btn.disabled = true;
       return sha256(id + ':' + pin).then(function (h) { body['pins/' + id] = h; return save(body); }).then(function () {
         say('Approved: ' + name + '. It now shows in the app.');
@@ -618,9 +664,10 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var m = D.pm[id].masjid || {};
     return ask('Reject ' + m.name + '?', 'It is deleted and not shown in the app. Tell the person who sent it, if needed.', 'Reject', true).then(function (ok) {
       if (!ok) return;
-      var body = { };
+      var body = { }, p = D.pm[id], rec = Object.assign({}, m, { prayers: p.namaz && p.namaz.prayers, newCity: p.newCity, proof: p.proof });
       body['pendingMasjid/' + id] = null;
       idxPaths(id).forEach(function (k) { body[k] = null; });
+      hAdd(body, { action: 'reject', section: 'masjid', masjid: id, name: m.name, isNew: true, changes: hChanges(null, rec, M_REC.concat(['prayers', 'newCity', 'proof'])), note: 'Not added. ' + sentBy(p.submitter, p.createdAt, p.note) });
       btn.disabled = true;
       return save(body).then(function () { say('Rejected: ' + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
@@ -667,16 +714,19 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       var body = {};
       body['programs/' + id] = r;
       body['pendingPrograms/' + id] = null;
+      hAdd(body, { action: 'approve', section: 'programme', program: id, masjid: r.masjid, name: r.title, isNew: true, changes: hChanges(null, r, recKeys(r)), note: sentBy(p.submitter, p.createdAt, p.note) });
       btn.disabled = true;
       return save(body).then(function () { say('Approved: ' + r.title + '. It now shows in the app.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
   }
   function rejectP(id, btn) {
-    var r = D.pp[id].program || {};
+    var p = D.pp[id], r = p.program || {};
     return ask('Reject ' + r.title + '?', 'It is deleted and not shown in the app, with its posters.', 'Reject', true).then(function (ok) {
       if (!ok) return;
-      var body = {};
+      var body = {}, np = paths(r.posters).length;
       body['pendingPrograms/' + id] = null;
+      hAdd(body, { action: 'reject', section: 'programme', program: id, masjid: r.masjid, name: r.title, isNew: true, changes: hChanges(null, r, recKeys(r)),
+        note: 'Not added' + (np ? '; its ' + (np === 1 ? 'poster was' : np + ' posters were') + ' deleted from storage' : '') + '. ' + sentBy(p.submitter, p.createdAt, p.note) });
       btn.disabled = true;
       return save(body).then(function () { say('Rejected: ' + r.title + '.'); return dropPosters(paths(r.posters)).then(refresh); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
@@ -807,14 +857,21 @@ dialog p { color: var(--text-2); margin: 8px 0; }
           }
         }
         body['masjidEdits/' + id] = null;
+        var mk = Object.keys(ch).concat(Object.keys(cl)), dk = mk.filter(function (k) { return k !== 'prayers' && k !== 'special'; }), tk = mk.filter(function (k) { return k === 'prayers' || k === 'special'; });
+        var to = Object.assign({}, ch), note = sentBy(e.submitter, e.createdAt, e.note);
+        Object.keys(cl).forEach(function (k) { to[k] = null; });
+        if (dk.length) hAdd(body, { action: 'approve', section: 'masjid', masjid: key, name: name, changes: hChanges(D.masjid[key], to, dk), note: note });
+        if (tk.length) hAdd(body, { action: 'approve', section: 'times', masjid: key, name: name, changes: hChanges(nz, to, tk), note: note });
       } else {
-        var was = paths(D.programs[key].posters);
-        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = k === 'posters' ? withCopies(D.programs[key].posters, ch[k]) : ch[k]; });
-        Object.keys(cl).forEach(function (k) { body['programs/' + key + '/' + k] = null; });
+        var was = paths(D.programs[key].posters), pto = {};
+        Object.keys(ch).forEach(function (k) { body['programs/' + key + '/' + k] = pto[k] = k === 'posters' ? withCopies(D.programs[key].posters, ch[k]) : ch[k]; });
+        Object.keys(cl).forEach(function (k) { body['programs/' + key + '/' + k] = pto[k] = null; });
         body['programs/' + key + '/updatedAt'] = SV;
         body['programEdits/' + id] = null;
         var now = 'posters' in ch ? paths(body['programs/' + key + '/posters']) : (cl.posters ? [] : was);
         var gone = was.filter(function (p) { return now.indexOf(p) < 0; });   /* posters taken out: deleted from storage */
+        hAdd(body, { action: 'approve', section: 'programme', program: key, masjid: D.programs[key].masjid, name: name, changes: hChanges(D.programs[key], pto, Object.keys(pto)),
+          note: sentBy(e.submitter, e.createdAt, e.note) + (gone.length ? ' ' + (gone.length === 1 ? 'The poster taken out was' : 'The ' + gone.length + ' posters taken out were') + ' deleted from storage.' : '') });
       }
       btn.disabled = true;
       return save(body).then(function () { say('Approved: the changes to ' + name + ' now show in the app.'); return dropPosters(gone || []).then(refresh); }, function (err) { btn.disabled = false; say(failText(err), true); });
@@ -825,8 +882,15 @@ dialog p { color: var(--text-2); margin: 8px 0; }
     var live = x ? paths(x.posters) : [], sent = kind === 'pe' ? paths((e.changes || {}).posters).filter(function (p) { return live.indexOf(p) < 0; }) : [];   /* posters sent with it */
     return ask('Reject the changes to ' + name + '?', 'They are deleted. The app stays as it is.', 'Reject', true).then(function (ok) {
       if (!ok) return;
-      var body = {};
+      var body = {}, ch = e.changes || {}, cl = e.cleared || {}, keys = Object.keys(ch).concat(Object.keys(cl)), to = Object.assign({}, ch);
       body[(kind === 'me' ? 'masjidEdits/' : 'programEdits/') + id] = null;
+      Object.keys(cl).forEach(function (k) { to[k] = null; });
+      if (x) {
+        var cur = kind === 'me' ? Object.assign({}, x, { prayers: (D.namaz[e.masjid] || {}).prayers, special: (D.namaz[e.masjid] || {}).special }) : x;
+        var times = kind === 'me' && keys.every(function (k) { return k === 'prayers' || k === 'special'; });
+        hAdd(body, { action: 'reject', section: kind === 'me' ? (times ? 'times' : 'masjid') : 'programme', masjid: kind === 'me' ? e.masjid : x.masjid, program: kind === 'pe' ? e.program : '',
+          name: name, changes: hChanges(cur, to, keys), note: 'Not applied' + (sent.length ? '; the ' + (sent.length === 1 ? 'poster sent with it was' : sent.length + ' posters sent with it were') + ' deleted from storage' : '') + '. ' + sentBy(e.submitter, e.createdAt, e.note) });
+      }
       btn.disabled = true;
       return save(body).then(function () { say('Rejected: the changes to ' + name + '.'); return dropPosters(sent).then(refresh); }, function (err) { btn.disabled = false; say(failText(err), true); });
     });
@@ -856,13 +920,16 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       body['masjid/' + q.masjid + '/status'] = 'deleted';
       body['masjid/' + q.masjid + '/updatedAt'] = SV;
       Object.keys(D.rq).forEach(function (k) { if (D.rq[k] && D.rq[k].masjid === q.masjid) body['requests/' + k] = null; });   /* and any other request for it */
+      hAdd(body, { action: 'delete', section: 'masjid', masjid: q.masjid, name: m.name, changes: hChanges(m, { status: 'deleted' }, ['status']),
+        note: 'Removed after a request. ' + sentBy(q.submitter, q.createdAt) + ' Reason given: ' + q.reason });
       btn.disabled = true;
       return save(body).then(function () { say('Removed: ' + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
   }
   function rejectR(id, btn) {
-    var body = {};
+    var body = {}, q = D.rq[id], m = D.masjid[q.masjid];
     body['requests/' + id] = null;
+    hAdd(body, { action: 'close', section: 'request', masjid: q.masjid, name: m ? m.name : 'A masjid no longer in the list', note: 'Kept the masjid. ' + sentBy(q.submitter, q.createdAt) + ' Reason given: ' + q.reason });
     btn.disabled = true;
     return save(body).then(function () { say('Request closed. The masjid stays in the app.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
   }
@@ -901,7 +968,10 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       if (!ok) return;
       var pin = makePin();
       btn.disabled = true;
-      return sha256(id + ':' + pin).then(function (h) { var body = {}; body['pins/' + id] = h; return save(body); }).then(function () {
+      return sha256(id + ':' + pin).then(function (h) {
+        var body = {}; body['pins/' + id] = h;
+        return save(hAdd(body, { action: 'pin', section: 'masjid', masjid: id, name: m.name, note: 'Made a new PIN. The old PIN stopped working.' }));
+      }).then(function () {
         btn.disabled = false; say('New PIN made for ' + m.name + '.'); showPin(m, pin, null);
       }, function (e) { btn.disabled = false; say(failText(e), true); });
     });
@@ -913,6 +983,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
       var body = {};
       body['masjid/' + id + '/status'] = status;
       body['masjid/' + id + '/updatedAt'] = SV;
+      hAdd(body, { action: on ? 'restore' : 'delete', section: 'masjid', masjid: id, name: m.name, changes: hChanges(m, { status: status }, ['status']), note: on ? 'Brought back into the app.' : 'Removed from the app.' });
       btn.disabled = true;
       return save(body).then(function () { say((on ? 'Back in the app: ' : 'Removed: ') + m.name + '.'); return refresh(); }, function (e) { btn.disabled = false; say(failText(e), true); });
     });

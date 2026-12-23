@@ -362,6 +362,21 @@ function googleServer(pub) {
   x = await tick(noon);
   check('a History row 3 hours old (the job was stopped): no alert about it, the plan is built again all the same', !byTopic(x.sent)['m_' + A] && (await owner('GET', '/notify/state/plan/built')) === noon, x.sent.map(m => m.topic));
 
+  // A burst (8 programmes added at once): 6 History rows a run, the rest the next minute, none lost
+  await owner('DELETE', '/history');
+  await owner('PUT', '/notify/state', { tick: noon + 9 * MIN, hist: { at: Date.now() - 1000, keys: [] }, plan: { day: ymdOf(noon), v: 1, built: noon } });
+  const burst = [];
+  for (let i = 0; i < 8; i++) {
+    const id = uuid(); burst.push(id);
+    await owner('PUT', '/programs/' + id, { title: 'Dars ' + i, city: CITY, masjid: A, date: ymdOf(Date.now() + 3 * DAY), status: 'scheduled', createdAt: Date.now(), updatedAt: Date.now() });
+    await hist({ action: 'create', section: 'programme', masjid: A, program: id, name: 'Dars ' + i, isNew: true });
+  }
+  const b1 = byTopic((await tick(noon + 10 * MIN)).sent), b2 = byTopic((await tick(noon + 11 * MIN)).sent), b3 = await tick(noon + 12 * MIN);
+  const names = m => m ? items(m).map(x => x[3]) : [];
+  check('8 programmes added at once: 6 in one minute\'s message, the other 2 the next minute, none twice',
+    JSON.stringify(names(b1['m_' + A])) === JSON.stringify(['Dars 0', 'Dars 1', 'Dars 2', 'Dars 3', 'Dars 4', 'Dars 5']) && JSON.stringify(names(b2['m_' + A])) === JSON.stringify(['Dars 6', 'Dars 7']) &&
+    !b3.sent.some(m => m.topic === 'm_' + A), { b1: names(b1['m_' + A]), b2: names(b2['m_' + A]) });
+
   // Many reminders in one minute: up to 5 topics in one message, so the run stays within Cloudflare's limit
   const MTK = 'manyPhone:APA91b' + 'w'.repeat(140);
   const manyTopics = many.map(id => 'j_' + id + '_asr_30');

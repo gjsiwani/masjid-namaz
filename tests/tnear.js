@@ -2,16 +2,16 @@
 // or drag on the map, a pasted link, place search and masjids from OpenStreetMap (all faked here). Nothing is saved in this
 // test; saving a location with the masjid PIN is in tpin.js (emulator).
 const { chromium } = require('playwright'); const fs = require('fs');
-const { STUB, serve, dbMock, ready, DATA, CITY, BUNDLED, BUNDLED_NANDED, eachPage, pick } = require('./helpers');
+const { STUB, serve, dbMock, ready, data, DATA, CITY, BUNDLED, BUNDLED_NANDED, eachPage, pick } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8791); const URL = 'http://localhost:8791/';
   const b = await chromium.launch();
-  async function mk(geo, perms) {
+  async function mk(geo, perms, d) {   // d: other data in place of the usual
     const ctx = await b.newContext({ viewport: { width: 400, height: 900 }, geolocation: geo, permissions: perms ? ['geolocation'] : [] });
     await ctx.route('https://unpkg.com/**', r => r.request().url().endsWith('.css') ? r.fulfill({ contentType: 'text/css', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(STUB, 'utf8') }));
     await ctx.route('https://tile.openstreetmap.org/**', r => r.abort());
-    await dbMock(ctx);
+    await dbMock(ctx, d);
     ctx.nomReq = []; ctx.ovReq = [];
     await ctx.route('https://nominatim.openstreetmap.org/**', r => { ctx.nomReq.push(r.request().url()); r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ lat: '19.15', lon: '77.31', display_name: 'Vazirabad, Nanded <b>x</b>' }, { lat: '51.5', lon: '-0.1', display_name: 'London' }]) }); });
     await ctx.route('https://overpass-api.de/**', r => { ctx.ovReq.push(r.request().postData()); r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ elements: [{ type: 'node', lat: 19.1401, lon: 77.3222, tags: { name: '<img src=x onerror=alert(1)>Masjid A' } }, { type: 'way', center: { lat: 19.1405, lon: 77.3230 }, tags: {} }] }) }); });
@@ -147,6 +147,20 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     const on = await state();
     chk('1:52 PM, Near me: banner does not claim Zuhr is over at all masjids (masjids without a location still count)', !/over at all/.test(on.banner), on.banner);
     await ctx.close();
+  }
+  // Near me keeps the Facilities filter (Sort and Area are off there): "the nearest masjid with parking"
+  {
+    const d = data(), pins = Object.keys(d.masjid).filter(k => d.masjid[k].city === CITY.Nanded && d.masjid[k].location);
+    d.masjid[pins[0]].facilities = { parking: true }; d.masjid[pins[1]].facilities = { parking: true, women: true }; d.masjid[pins[2]].facilities = { wudu: true };
+    const fpg = await mk({ latitude: 19.13865, longitude: 77.32135, accuracy: 20 }, true, d);
+    await fpg.click('#nearBtn'); await fpg.waitForTimeout(600);
+    const off = await fpg.evaluate(() => ({ sort: document.getElementById('sortPick').disabled, area: document.getElementById('areaPick').disabled, fac: document.getElementById('facPick').disabled }));
+    await pick(fpg, 'fac', 'parking'); await fpg.waitForTimeout(200);
+    const nf = await fpg.evaluate(() => ({ keys: [...document.querySelectorAll('#list .card')].map(c => c.getAttribute('data-key')), km: [...document.querySelectorAll('#list .card .dist')].map(e => parseFloat(e.textContent)),
+      near: !document.getElementById('nearBar').hidden, clear: !document.getElementById('clearAll').hidden }));
+    chk('Near me: Sort and Area are off but Facilities works; "Parking" lists only the 2 masajid with it, nearest first',
+      off.sort && off.area && !off.fac && nf.near && nf.keys.slice().sort().join() === [pins[0], pins[1]].sort().join() && nf.km.length === 2 && nf.km[0] <= nf.km[1] && nf.clear && !fpg.errs.length, { off, nf, errs: fpg.errs });
+    await fpg.ctx.close();
   }
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();
   process.exitCode = bad ? 1 : 0;

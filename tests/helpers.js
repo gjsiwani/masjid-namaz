@@ -144,6 +144,14 @@ async function pick(pg, id, value) {
   await pg.waitForTimeout(150);
 }
 
+// The list opens sorted by the nearest jamat time, which changes with the clock. A test that looks for a masjid on the first page,
+// or checks which masajid a page shows, puts it in list order first: the sort set as its picker does (the change redraws the list
+// and the picker's button), without opening the picker, so it works on the Programs view too.
+async function listOrder(pg) {
+  await pg.evaluate(() => { const s = document.getElementById('sort'); if (s.value !== 'order') { s.value = 'order'; s.dispatchEvent(new Event('change')); } });
+  await pg.waitForTimeout(100);
+}
+
 // The forms' time picker: set a time to "HH:MM" (24 h) or '-' (not known) by tapping: hour, the 5-minute step, then +1 minute
 // as needed, then Done. key: 'fajr', 'zuhr', 'asr', 'isha', 'jumuah' (the 1st jamat on the Update form), 'jumuah2' (its 2nd),
 // or a full key like 'u:isha.j2', 'u:fajr.azan', 'a:zuhr.j1' (Add a masjid), 'p:prog.start' (Add a programme).
@@ -165,4 +173,4 @@ async function ready(pg) {
   await pg.waitForFunction(() => { const b = document.getElementById('bootLoad'); return b && b.hidden && document.querySelector('#list .card, #pvList .pc, #empty:not([hidden])'); }, null, { timeout: 15000 });
 }
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, POSTER_FILE, POSTER_PATH, serve, dbMock, eachPage, pick, setTime, ready };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, POSTER_FILE, POSTER_PATH, serve, dbMock, eachPage, pick, listOrder, setTime, ready };

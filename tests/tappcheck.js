@@ -2,7 +2,7 @@
 // and the site still works when reCAPTCHA cannot load, never gets ready or is turned down. Also the reCAPTCHA notice in every
 // language and the admin page. reCAPTCHA and Firebase's pass exchange are stand-ins (appCheckMock in emu.js).
 const { chromium } = require('playwright');
-const { serve, dbMock, ready, data, ILAHI, TEST_PIN, setTime } = require('./helpers');
+const { serve, dbMock, ready, listOrder, data, ILAHI, TEST_PIN, setTime } = require('./helpers');
 const { APP_CHECK, firebaseAuthMock } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const STORE = 'mjt-appcheck-v1', SITE_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJuAuQD0';
@@ -23,6 +23,7 @@ const STORE = 'mjt-appcheck-v1', SITE_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJu
     await pg.goto('http://localhost:8840' + (path || '/'));
     if (!path) await ready(pg);
     pg.took = Date.now() - t0;
+    if (!path) await listOrder(pg);   /* Masjid-E-Ilahi on the first page */
     return pg;
   }
   const passes = ctx => ctx.db.appCheck.passes;

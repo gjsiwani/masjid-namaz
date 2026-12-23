@@ -1,7 +1,7 @@
 // Programs & Gatherings: the Programs tab (#programs), its day-by-day list, the poster popup, "Show this masjid",
 // the rule that a programme shows only for a masjid in the list that has namaz times, and the full message page.
 const { chromium } = require('playwright');
-const { serve, dbMock, ready, data, DATA, CITY, masjidId, pick } = require('./helpers');
+const { serve, dbMock, ready, listOrder, data, DATA, CITY, masjidId, pick } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8796, BASE = `http://localhost:${PORT}/`;
 const ILAHI = masjidId('Masjid-E-Ilahi', 'Nanded'), GHOUSIYA = masjidId('Masjid-E-Ghousiya', 'Nanded'), SULEMAN = masjidId('Masjid E Suleman', 'Nanded');
@@ -35,6 +35,7 @@ const FIXED = () => {
     pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(iso) });
     await pg.goto(BASE + (opts.hash || '')); await ready(pg);
+    await listOrder(pg);   /* the masajid in list order, so each is on the page these checks expect */
     return pg;
   }
   const navSel = pg => pg.evaluate(() => innerWidth >= 1024 ? '.tabs-top' : '.tabs-bottom');

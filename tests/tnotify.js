@@ -354,6 +354,14 @@ function googleServer(pub) {
   check('...sent at 7 AM, and the queue is empty', t['c_' + CITY] && JSON.stringify(items(t['c_' + CITY])) === JSON.stringify([['p', P2, 'Dars', ymdOf(Date.now() + 9 * DAY)]]) &&
     !(await owner('GET', '/notify/state/queue')), t['c_' + CITY]);
 
+  // Old news (the job was stopped for hours, then runs again): not sent, but the plan still follows it
+  await owner('DELETE', '/history');   /* only the old row */
+  await owner('PUT', '/notify/state', { tick: noon - MIN, hist: { at: Date.now() - 4 * 3600000, keys: [] }, plan: { day: ymdOf(noon), v: 1, built: noon - MIN } });   /* today's plan, fresh */
+  await owner('PUT', '/history/' + uuid(), { at: Date.now() - 3 * 3600000, by: 'x', role: 'pin', action: 'update', section: 'times', masjid: A, name: 'Masjid A',
+    changes: { prayers: { b: JSON.stringify(P), a: JSON.stringify(Object.assign({}, P, { asr: { jamaats: { j1: '16:45' } } })) } } });
+  x = await tick(noon);
+  check('a History row 3 hours old (the job was stopped): no alert about it, the plan is built again all the same', !byTopic(x.sent)['m_' + A] && (await owner('GET', '/notify/state/plan/built')) === noon, x.sent.map(m => m.topic));
+
   // Many reminders in one minute: up to 5 topics in one message, so the run stays within Cloudflare's limit
   const MTK = 'manyPhone:APA91b' + 'w'.repeat(140);
   const manyTopics = many.map(id => 'j_' + id + '_asr_30');

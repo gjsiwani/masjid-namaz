@@ -2053,6 +2053,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           <div class="f-field"><label for="u-phone" data-i="youPhone">Your phone number</label><input id="u-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
           <div class="f-field f-wide"><label for="u-email" data-i="youEmail">Your email</label><input id="u-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
         </div>
+        <p class="hint" data-i="contactOne">A phone number or an email is enough: you do not need both.</p>
         <div id="uNoteBox"><label for="u-anote"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
         <input id="u-anote" type="text" maxlength="500" autocomplete="off"></div>
         <div id="uProofBox">
@@ -2129,6 +2130,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           <div class="f-field"><label for="a-phone" data-i="youPhone">Your phone number</label><input id="a-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
           <div class="f-field f-wide"><label for="a-email" data-i="youEmail">Your email</label><input id="a-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
         </div>
+        <p class="hint" data-i="contactOne">A phone number or an email is enough: you do not need both.</p>
         <label for="a-note"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
         <input id="a-note" type="text" maxlength="500" autocomplete="off">
         <p class="f-h" id="aProofH"><span data-i="proofH">Proof photo</span> <span class="opt" data-i="optional">(optional)</span></p>
@@ -2243,6 +2245,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
             <div class="f-field"><label for="p-phone" data-i="youPhone">Your phone number</label><input id="p-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" dir="ltr"></div>
             <div class="f-field f-wide"><label for="p-email" data-i="youEmail">Your email</label><input id="p-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></div>
           </div>
+          <p class="hint" data-i="contactOne">A phone number or an email is enough: you do not need both.</p>
           <label for="p-anote"><span data-i="noteAdmin">Note for the admin</span> <span class="opt" data-i="optional">(optional)</span></label>
           <input id="p-anote" type="text" maxlength="500" autocomplete="off">
         </div>
@@ -2891,7 +2894,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       addTimesHint: 'All the times are optional: add the ones you know. They can also be added later with the masjid PIN.',
       addPinHint: 'The map pin is optional. It can also be added later with the masjid PIN.', addPinNewCity: 'A new city needs the masjid on the map: the city\'s prayer times are worked out from it.',
       addMoreHint: 'All of this is optional. It can also be added later with the masjid PIN.', youHint: 'Only admins see these, to confirm the masjid with you.',
-      youName: 'Your name', youPhone: 'Your phone number', youEmail: 'Your email', noteAdmin: 'Note for the admin', reviewH: 'Check before sending',
+      youName: 'Your name', youPhone: 'Your phone number', youEmail: 'Your email', contactOne: 'A phone number or an email is enough: you do not need both.', needContact: 'Write a phone number or an email.', noteAdmin: 'Note for the admin', reviewH: 'Check before sending',
       addDone: 'Thank you! The masjid has been sent. An admin will check it and contact you.',
       addS1: 'Name and area', addS2: 'Location', addS3: 'Namaz times', addS4: 'More details', addS5: 'Your details',
       dupLive: 'This masjid is already listed: {m}.', dupPending: 'This masjid has already been sent and is waiting for approval.',
@@ -2962,7 +2965,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       addTimesHint: 'Koi bhi waqt zaroori nahi: jo pata hon woh daalein. Baad mein masjid ke PIN se bhi jod sakte hain.',
       addPinHint: 'Map par jagah zaroori nahi. Baad mein masjid ke PIN se bhi jod sakte hain.', addPinNewCity: 'Naye shehar ke liye masjid ka map par hona zaroori hai: shehar ke namaz ke waqt wahin se nikalte hain.',
       addMoreHint: 'Yeh sab zaroori nahi. Baad mein masjid ke PIN se bhi jod sakte hain.', youHint: 'Yeh sirf admin dekhte hain, masjid ki tasdeeq ke liye.',
-      youName: 'Aapka naam', youPhone: 'Aapka phone number', youEmail: 'Aapka email', noteAdmin: 'Admin ke liye note', reviewH: 'Bhejne se pehle dekh lein',
+      youName: 'Aapka naam', youPhone: 'Aapka phone number', youEmail: 'Aapka email', contactOne: 'Phone number ya email, koi ek kaafi hai: dono zaroori nahi.', needContact: 'Phone number ya email likhein.', noteAdmin: 'Admin ke liye note', reviewH: 'Bhejne se pehle dekh lein',
       addDone: 'Shukriya! Masjid bhej di gayi. Admin dekh kar aapse rabta karega.',
       addS1: 'Naam aur area', addS2: 'Jagah', addS3: 'Namaz ke waqt', addS4: 'Aur jaankari', addS5: 'Aapki jaankari',
       dupLive: 'Yeh masjid pehle se list mein hai: {m}.', dupPending: 'Yeh masjid pehle hi bheji ja chuki hai aur manzoori ke intezar mein hai.',
@@ -3033,7 +3036,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       addTimesHint: 'کوئی بھی وقت ضروری نہیں: جو معلوم ہوں وہ لکھیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔',
       addPinHint: 'نقشے پر جگہ ضروری نہیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔', addPinNewCity: 'نئے شہر کے لیے مسجد کا نقشے پر ہونا ضروری ہے: شہر کے نماز کے اوقات وہیں سے نکالے جاتے ہیں۔',
       addMoreHint: 'یہ سب ضروری نہیں۔ بعد میں مسجد کے پن سے بھی شامل کر سکتے ہیں۔', youHint: 'یہ صرف ایڈمن دیکھتے ہیں، مسجد کی تصدیق کے لیے۔',
-      youName: 'آپ کا نام', youPhone: 'آپ کا فون نمبر', youEmail: 'آپ کا ای میل', noteAdmin: 'ایڈمن کے لیے نوٹ', reviewH: 'بھیجنے سے پہلے دیکھ لیں',
+      youName: 'آپ کا نام', youPhone: 'آپ کا فون نمبر', youEmail: 'آپ کا ای میل', contactOne: 'فون نمبر یا ای میل، کوئی ایک کافی ہے: دونوں ضروری نہیں۔', needContact: 'فون نمبر یا ای میل لکھیں۔', noteAdmin: 'ایڈمن کے لیے نوٹ', reviewH: 'بھیجنے سے پہلے دیکھ لیں',
       addDone: 'شکریہ! مسجد بھیج دی گئی۔ ایڈمن دیکھ کر آپ سے رابطہ کرے گا۔',
       addS1: 'نام اور علاقہ', addS2: 'جگہ', addS3: 'نماز کے اوقات', addS4: 'مزید معلومات', addS5: 'آپ کی معلومات',
       dupLive: 'یہ مسجد پہلے سے فہرست میں ہے: {m}۔', dupPending: 'یہ مسجد پہلے ہی بھیجی جا چکی ہے اور منظوری کے انتظار میں ہے۔',
@@ -3104,7 +3107,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       addTimesHint: 'કોઈ પણ સમય જરૂરી નથી: જે ખબર હોય તે લખો. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.',
       addPinHint: 'નકશા પર જગ્યા જરૂરી નથી. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.', addPinNewCity: 'નવા શહેર માટે મસ્જિદ નકશા પર હોવી જરૂરી છે: શહેરના નમાજના સમય ત્યાંથી જ ગણાય છે.',
       addMoreHint: 'આ બધું જરૂરી નથી. પછી મસ્જિદના PINથી પણ ઉમેરી શકો છો.', youHint: 'આ ફક્ત એડમિન જુએ છે, મસ્જિદની ખાતરી માટે.',
-      youName: 'તમારું નામ', youPhone: 'તમારો ફોન નંબર', youEmail: 'તમારો ઈમેલ', noteAdmin: 'એડમિન માટે નોંધ', reviewH: 'મોકલતા પહેલાં જોઈ લો',
+      youName: 'તમારું નામ', youPhone: 'તમારો ફોન નંબર', youEmail: 'તમારો ઈમેલ', contactOne: 'ફોન નંબર કે ઈમેલ, કોઈ એક પૂરતું છે: બંને જરૂરી નથી.', needContact: 'ફોન નંબર કે ઈમેલ લખો.', noteAdmin: 'એડમિન માટે નોંધ', reviewH: 'મોકલતા પહેલાં જોઈ લો',
       addDone: 'આભાર! મસ્જિદ મોકલાઈ ગઈ. એડમિન જોઈને તમારો સંપર્ક કરશે.',
       addS1: 'નામ અને વિસ્તાર', addS2: 'જગ્યા', addS3: 'નમાજના સમય', addS4: 'વધુ માહિતી', addS5: 'તમારી માહિતી',
       dupLive: 'આ મસ્જિદ પહેલેથી યાદીમાં છે: {m}.', dupPending: 'આ મસ્જિદ પહેલેથી મોકલાઈ છે અને મંજૂરીની રાહમાં છે.',
@@ -4934,12 +4937,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (!on) uYou = null; else { updBox.scrollTop = 0; $('u-you').focus({ preventScroll: true }); }
   }
   function uSendYou() {
-    var y = uYou, you = { name: $('u-you').value.trim(), phone: $('u-phone').value.trim(), email: $('u-email').value.trim() }, note = $('u-anote').value.trim();
+    var y = uYou, yf = youFrom('u'), you = yf.you, note = $('u-anote').value.trim();
     var msg = $('uMsg'), btn = $('uSave'), id = newId(), path, row;
     msg.textContent = '';
-    if (!you.name) { msg.textContent = t('needYou'); $('u-you').focus(); return; }
-    if (!PHONE_RE.test(you.phone)) { msg.textContent = t('badPhone'); $('u-phone').focus(); return; }
-    if (!EMAIL_RE.test(you.email)) { msg.textContent = t('badEmail'); $('u-email').focus(); return; }
+    if (!you) { msg.textContent = t(yf.msg); yf.el.focus(); return; }
     if (y.kind === 'edit') {
       path = 'masjidEdits/'; row = { masjid: y.m.key, submitter: you, createdAt: SV };
       if (Object.keys(y.changes).length) row.changes = y.changes;
@@ -6144,6 +6145,18 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return pk;
   }
   var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  /* Bhejne wale ki jaankari (form ke khane: <f>-you, <f>-phone, <f>-email): naam, aur phone ya email, koi ek kaafi.
+     Jo likha ho woh sahi hona chahiye. Jawab: { you: { name, phone?, email? } } ya { msg, el } (galti aur uska khana) */
+  function youFrom(f) {
+    var name = $(f + '-you').value.trim(), phone = $(f + '-phone').value.trim(), email = $(f + '-email').value.trim(), you = { name: name };
+    if (!name) return { msg: 'needYou', el: $(f + '-you') };
+    if (!phone && !email) return { msg: 'needContact', el: $(f + '-phone') };
+    if (phone && !PHONE_RE.test(phone)) return { msg: 'badPhone', el: $(f + '-phone') };
+    if (email && !EMAIL_RE.test(email)) return { msg: 'badEmail', el: $(f + '-email') };
+    if (phone) you.phone = phone;
+    if (email) you.email = email;
+    return { you: you };
+  }
   function norm(x) { return String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); }   /* sirf akshar aur ank: "Masjid-E-Ilahi" = "masjideilahi" */
   function nameKey(name, area) { return (norm(name) + '~' + norm(area)).slice(0, 380); }
   /* Bhejna, phone ki din ki ginti ke saath (ek hi save mein). Ginti poori ho to { msg: 'sendLimit' } */
@@ -6282,9 +6295,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (hb) return Promise.resolve(aFail(hb.msg, document.querySelector('.tc[data-tk="' + hb.k + '"]')));
       return Promise.resolve(cb > -1 ? aFail(t('badPhone'), $('aContacts').querySelectorAll('.ct-p')[cb]) : true);
     }
-    if (!$('a-you').value.trim()) return Promise.resolve(aFail(t('needYou'), $('a-you')));
-    if (!PHONE_RE.test($('a-phone').value.trim())) return Promise.resolve(aFail(t('badPhone'), $('a-phone')));
-    if (!EMAIL_RE.test($('a-email').value.trim())) return Promise.resolve(aFail(t('badEmail'), $('a-email')));
+    var yf = youFrom('a');
+    if (!yf.you) return Promise.resolve(aFail(t(yf.msg), yf.el));
     return Promise.resolve(true);
   }
   function aMasjid() {   /* bhejne wali masjid (pendingMasjid.masjid) */
@@ -6309,7 +6321,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function aSend() {
     var btn = $('aNext'), txt = btn.textContent, m = aMasjid(), id = aNewId, prayers = prayersFrom('a', {});
-    var pm = { masjid: m, submitter: { name: $('a-you').value.trim(), phone: $('a-phone').value.trim(), email: $('a-email').value.trim() }, createdAt: SV };
+    var pm = { masjid: m, submitter: youFrom('a').you, createdAt: SV };
     if (Object.keys(prayers).length) pm.namaz = { prayers: prayers };   /* waqt sirf jab diye hon */
     if (aCity === 'new') { pm.newCity = { name: $('a-ncity').value.trim() }; if ($('a-nstate').value.trim()) pm.newCity.state = $('a-nstate').value.trim(); }
     if ($('a-note').value.trim()) pm.note = $('a-note').value.trim();
@@ -6488,9 +6500,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       return true;
     }
     if (pv.via === 'pin') return /^\d{6}$/.test($('p-pin').value.trim()) ? true : pFail(t('needPinCode'), $('p-pin'));
-    if (!$('p-you').value.trim()) return pFail(t('needYou'), $('p-you'));
-    if (!PHONE_RE.test($('p-phone').value.trim())) return pFail(t('badPhone'), $('p-phone'));
-    return EMAIL_RE.test($('p-email').value.trim()) ? true : pFail(t('badEmail'), $('p-email'));
+    var yf = youFrom('p');
+    return yf.you ? true : pFail(t(yf.msg), yf.el);
   }
   function pRow() {   /* program ki row (programs / pendingPrograms.program) */
     var r = { title: $('p-title').value.trim(), city: pv.city, date: $('p-date').value };
@@ -6557,7 +6568,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (pEdit && !d) d = { changes: {}, cleared: {} };
     var busyTxt = t(pv.via === 'pin' ? (pEdit ? 'saving' : 'publishing') : 'sending');
     btn.disabled = true; btn.textContent = busyTxt;
-    var job, you = { name: $('p-you').value.trim(), phone: $('p-phone').value.trim(), email: $('p-email').value.trim() }, pid = pEdit ? pEdit.id : pNewId;
+    var job, you = youFrom('p').you, pid = pEdit ? pEdit.id : pNewId;
     var gone = pEdit ? listOf(pEdit.row.posters).map(function (x) { return x && x.path; }).filter(function (p) { return p && pPk.paths().indexOf(p) < 0; }) : [];
     function posters() {   /* naye poster bhejo (ek ek karke), phir unki list program mein */
       return pPk.upload(pid, r.title, '', function (n, all) { btn.textContent = t('photoSending', { n: dg(n), t: dg(all) }); }).then(function () {

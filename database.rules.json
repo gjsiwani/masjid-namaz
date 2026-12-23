@@ -875,7 +875,7 @@
           }
         },
         "submitter": {
-          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          ".validate": "newData.hasChildren(['name']) && (newData.hasChild('phone') || newData.hasChild('email'))",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
           },
@@ -1027,7 +1027,7 @@
           }
         },
         "submitter": {
-          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          ".validate": "newData.hasChildren(['name']) && (newData.hasChild('phone') || newData.hasChild('email'))",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
           },
@@ -1387,7 +1387,7 @@
           }
         },
         "submitter": {
-          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          ".validate": "newData.hasChildren(['name']) && (newData.hasChild('phone') || newData.hasChild('email'))",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
           },
@@ -1597,7 +1597,7 @@
           }
         },
         "submitter": {
-          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          ".validate": "newData.hasChildren(['name']) && (newData.hasChild('phone') || newData.hasChild('email'))",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
           },
@@ -1637,7 +1637,7 @@
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
         },
         "submitter": {
-          ".validate": "newData.hasChildren(['name', 'phone', 'email'])",
+          ".validate": "newData.hasChildren(['name']) && (newData.hasChild('phone') || newData.hasChild('email'))",
           "name": {
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
           },

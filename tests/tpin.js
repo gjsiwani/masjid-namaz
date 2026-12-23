@@ -1,7 +1,8 @@
 // The masjid PIN on the Edit form, checked by Firebase (needs the emulator, see emu.js). Masjid-E-Ilahi has the PIN 123456;
 // one other masjid has none. With the PIN the times, the location and the details are saved at once; each phone gets 5 tries a
 // day per masjid; the PIN itself never leaves the phone (only SHA-256 of "<masjid id>:<PIN>" is compared, by the database rules).
-// Without the PIN, a change (or a request to remove the masjid) goes to the admin with the sender's name, phone and email.
+// Without the PIN, a change (or a request to remove the masjid) goes to the admin with the sender's name and a phone number or
+// an email (one is enough). Each save and each send is written with its history row (what changed, before and after), in one save.
 const { chromium } = require('playwright'); const fs = require('fs');
 const { STUB, INDEX, serve, ready, data, setTime, ILAHI, TEST_PIN, pinHash } = require('./helpers');
 const { EMU } = require('./emu');
@@ -26,6 +27,8 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const save = async () => { await pg.click('#uSave'); await pg.waitForFunction(() => !document.getElementById('uSave').disabled, null, { timeout: 15000 }); await pg.waitForTimeout(200); };
   const nz = () => EMU.owner('GET', '/namaz/' + ILAHI);
   const before = await nz();
+  const hist = async () => Object.entries(await EMU.owner('GET', '/history') || {}).map(([id, r]) => Object.assign({ id }, r));
+  const val = (r, k, ba) => JSON.parse(((r.changes || {})[k] || {})[ba] || 'null');
 
   await open(ILAHI);
   chk('PIN box shows for a masjid this phone has not opened yet', await pg.isVisible('#pinRow'));
@@ -44,6 +47,10 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('right PIN: the times are saved, with the time they were confirmed', after.prayers.fajr.jamaats.j1 === '05:55' && after.confirmedAt > before.confirmedAt, after.prayers.fajr);
   chk('form closed after saving, and the card shows the new time', !(await pg.isVisible('#updBox')) && (await pg.textContent(`#list [data-key="${ILAHI}"]`)).includes('5:55'));
   chk('the PIN itself is never sent anywhere (only its SHA-256 hash)', sent.length > 0 && !sent.some(s => s.includes(TEST_PIN)) && sent.some(s => s.includes(pinHash(ILAHI, TEST_PIN))), sent.filter(s => s.includes(TEST_PIN)));
+  const phone = Object.keys(await EMU.owner('GET', '/pinTries/' + ILAHI) || {})[0], h1 = await hist(), t1 = h1[0] || {};
+  chk('the history has the save: the PIN holder (this phone) changed the namaz times, at the time it was saved, Fajr before and after',
+    h1.length === 1 && t1.role === 'pin' && t1.action === 'update' && t1.section === 'times' && t1.masjid === ILAHI && t1.by === phone && after.h === t1.id &&
+    Math.abs(t1.at - after.updatedAt) < 1000 && val(t1, 'prayers', 'b').fajr.jamaats.j1 === before.prayers.fajr.jamaats.j1 && val(t1, 'prayers', 'a').fajr.jamaats.j1 === '05:55' && !t1.who, h1);
 
   await open(ILAHI);
   chk('PIN box is hidden once the right PIN was entered on this phone', !(await pg.isVisible('#pinRow')));
@@ -55,6 +62,10 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const m = await EMU.owner('GET', '/masjid/' + ILAHI);
   chk('the location saves without asking again (same phone)', m.location && m.location.lat === 19.14321 && !(await pg.isVisible('#updBox')), m.location);
   chk('changing only the location keeps the date the times were confirmed', (await nz()).confirmedAt === (await nz()).confirmedAt && (await nz()).confirmedAt === after.confirmedAt);
+  const h2 = await hist(), l2 = h2.find(r => r.section === 'masjid') || {};
+  chk('...and the history has it: the masjid details (the map pin, before and after), nothing about the times',
+    h2.length === 2 && l2.role === 'pin' && l2.action === 'update' && l2.masjid === ILAHI && m.h === l2.id && Object.keys(l2.changes).join() === 'location' &&
+    val(l2, 'location', 'a').lat === 19.14321 && (val(l2, 'location', 'b') || {}).lat !== 19.14321, h2);
 
   // one masjid's PIN does not open another (this one has no PIN at all)
   await pg.fill('#q', ''); await pg.waitForTimeout(300);
@@ -77,20 +88,27 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await setTime(pg, 'fajr', '06:05'); await pg.click('#uTabD'); await pg.fill('#u-imam', 'Maulana Yusuf');
   await pg.fill('#u-pin', ''); await save();
   chk('no PIN: "Send to the admin", saying what changed', await pg.isVisible('#uPaneY') && (await pg.textContent('#uWhat')) === 'Changes: Times, Details', await pg.textContent('#uWhat'));
-  await pg.fill('#u-you', 'Ahmed'); await pg.fill('#u-phone', '98765 43210'); await save();
-  chk('the sender\'s email is needed', /email/i.test(await pg.textContent('#uMsg')) && !(await EMU.owner('GET', '/masjidEdits')), await pg.textContent('#uMsg'));
-  await pg.fill('#u-email', 'ahmed@example.com'); await pg.fill('#u-anote', 'Fajr changes from Monday'); await save();
+  chk('a phone number or an email is enough (the form says so)', await pg.isVisible('#uPaneY .hint[data-i="contactOne"]') && /phone number or an email is enough/.test(await pg.textContent('#uPaneY .hint[data-i="contactOne"]')));
+  await pg.fill('#u-you', 'Ahmed'); await save();
+  chk('a name alone is not enough: "Write a phone number or an email.", nothing sent', (await pg.textContent('#uMsg')) === 'Write a phone number or an email.' && !(await EMU.owner('GET', '/masjidEdits')), await pg.textContent('#uMsg'));
+  await pg.fill('#u-phone', '98765 43210'); await pg.fill('#u-anote', 'Fajr changes from Monday'); await save();
   const sentEdits = await EMU.owner('GET', '/masjidEdits') || {}, ed = Object.values(sentEdits)[0] || {};
   chk('sent: "Thank you", only Close left; the database has the change for the admin (only what changed) and the masjid itself is unchanged',
     /Thank you/.test(await pg.textContent('#uDoneT')) && !(await pg.isVisible('#uSave')) && Object.keys(sentEdits).length === 1 && ed.masjid === other && ed.changes.imam === 'Maulana Yusuf' &&
-    ed.changes.prayers.fajr.jamaats.j1 === '06:05' && !ed.changes.name && ed.submitter.email === 'ahmed@example.com' && ed.note === 'Fajr changes from Monday' &&
+    ed.changes.prayers.fajr.jamaats.j1 === '06:05' && !ed.changes.name && ed.submitter.phone === '98765 43210' && !ed.submitter.email && ed.note === 'Fajr changes from Monday' &&
     JSON.stringify(await EMU.owner('GET', '/masjid/' + other)) === JSON.stringify(otherBefore), ed);
+  const eid = Object.keys(sentEdits)[0], he = (await hist()).find(r => r.id === eid) || {};
+  chk('...and its history row (the same id): sent from the app by Ahmed (phone only), the imam and Fajr before and after, the note',
+    he.role === 'public' && he.action === 'submit' && he.section === 'masjid' && he.masjid === other && he.by === phone && JSON.stringify(he.who) === '{"name":"Ahmed","phone":"98765 43210"}' &&
+    val(he, 'imam', 'a') === 'Maulana Yusuf' && val(he, 'prayers', 'a').fajr.jamaats.j1 === '06:05' && he.note === 'Fajr changes from Monday', he);
   chk('...and the admins are emailed (not for the changes saved with the PIN before)', told.join() === 'masjidEdit', told);
   await pg.click('#updCancel');
   await open(other); await pg.click('#uTabD'); await pg.click('#uRemove summary'); await pg.fill('#u-reason', 'It is a duplicate'); await pg.click('#uRemoveSend'); await pg.waitForTimeout(150);
-  await pg.fill('#u-you', 'Ahmed'); await pg.fill('#u-phone', '98765 43210'); await pg.fill('#u-email', 'ahmed@example.com'); await save();
-  const rq = Object.values(await EMU.owner('GET', '/requests') || {})[0] || {};
-  chk('a request to remove the masjid without the PIN: sent with the reason and the sender\'s details', /Request sent/.test(await pg.textContent('#uDoneT')) && rq.masjid === other && rq.reason === 'It is a duplicate' && rq.submitter.name === 'Ahmed', rq);
+  await pg.fill('#u-you', 'Ahmed'); await pg.fill('#u-phone', ''); await pg.fill('#u-email', 'ahmed@example.com'); await save();
+  const rqs = await EMU.owner('GET', '/requests') || {}, rq = Object.values(rqs)[0] || {}, hr = (await hist()).find(r => r.id === Object.keys(rqs)[0]) || {};
+  chk('a request to remove the masjid without the PIN: sent with the reason and the sender\'s details (an email only is enough)', /Request sent/.test(await pg.textContent('#uDoneT')) && rq.masjid === other && rq.reason === 'It is a duplicate' &&
+    JSON.stringify(rq.submitter) === '{"email":"ahmed@example.com","name":"Ahmed"}', rq);
+  chk('...and its history row (the same id), with the reason', hr.role === 'public' && hr.action === 'submit' && hr.section === 'request' && hr.masjid === other && hr.note === 'Asked to remove the masjid: It is a duplicate' && hr.who.email === 'ahmed@example.com', hr);
   chk('...and the admins are emailed', told.join() === 'masjidEdit,removal', told);
   await pg.click('#updCancel');
 

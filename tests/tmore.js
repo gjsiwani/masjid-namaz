@@ -8,6 +8,17 @@ const { ROOT, INDEX, STUB, out, serve, dbMock, ready, data, DATA, ILAHI, BUNDLED
 const { LIVE_DB } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
+// The page saves the rows of one change together, in one PATCH at the database's root ({ 'masjid/<id>/location': ..., 'namaz/<id>': ...,
+// 'history/<id>': ... }): each row it touched, as [path, what was written, 'fields' (some of its fields) or 'row' (the whole row)]
+const rowsOf = ws => ws.flatMap(([m, p, b]) => {
+  if (m !== 'PATCH' || p !== '/') return [[p, b, m === 'PATCH' ? 'fields' : 'row']];
+  const g = {};
+  Object.keys(b || {}).forEach(k => {
+    const s = k.split('/'), row = '/' + s.slice(0, 2).join('/');
+    if (s.length > 2) { g[row] = g[row] || [{}, 'fields']; g[row][0][s.slice(2).join('/')] = b[k]; } else g[row] = [b[k], 'row'];
+  });
+  return Object.entries(g).map(([row, v]) => [row, v[0], v[1]]);
+});
 // static parity of i18n keys (every string, read from index.html)
 const ids = ['hing','en','ur','gu'];
 const html = fs.readFileSync(INDEX, 'utf8');
@@ -62,12 +73,24 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
   };
   let n0 = pg.ctx.db.writes.length;
   await saveLoc(free[0], '19.2, 77.4');
-  const w1 = pg.ctx.db.writes.slice(n0).filter(x => /^\/(masjid|namaz)\//.test(x[1]));
-  chk('a new location from the Update form: one save to /masjid/<id> with the location and the time it was saved; the times are not touched',
-    w1.length === 1 && w1[0][0] === 'PATCH' && w1[0][1] === '/masjid/' + free[0] && w1[0][2].location.lat === 19.2 && w1[0][2].location.lng === 77.4 && typeof w1[0][2].updatedAt === 'number' && !('prayers' in w1[0][2]), w1);
+  const saves = pg.ctx.db.writes.slice(n0).filter(x => x[0] === 'PATCH' && x[1] === '/'), w1 = rowsOf(saves).filter(x => /^\/(masjid|namaz)\//.test(x[0])), h1 = rowsOf(saves).filter(x => /^\/history\//.test(x[0]));
+  chk('a new location from the Update form: one save (all together, after the PIN check) with the location, the time it was saved and its history entry; the times are not touched',
+    saves.length === 1 && w1.length === 1 && w1[0][0] === '/masjid/' + free[0] && w1[0][2] === 'fields' && w1[0][1].location.lat === 19.2 && w1[0][1].location.lng === 77.4 &&
+    typeof w1[0][1].updatedAt === 'number' && !('prayers' in w1[0][1]) && h1.length === 1 && h1[0][0] === '/history/' + w1[0][1].h, { saves });
+  const hrow = (h1[0] || [])[1] || {}, hl = JSON.parse(((hrow.changes || {}).location || {}).a || 'null');
+  chk('...its history entry: the PIN holder changed the masjid details (map pin before and after), at Firebase\'s time, by this phone',
+    hrow.role === 'pin' && hrow.action === 'update' && hrow.section === 'masjid' && hrow.masjid === free[0] && typeof hrow.at === 'number' && hrow.by === 'test-uid' &&
+    !!hl && hl.lat === 19.2 && hl.lng === 77.4 && Object.keys(hrow.changes).join() === 'location', hrow);
   chk('toast says it is shared, and the card has the new location at once', /Everyone will now see this/.test(await pg.textContent('#toastMsg')) &&
     (await pg.getAttribute(`#list [data-key="${free[0]}"] .btn.map`, 'href')).includes('19.20000,77.40000'), await pg.textContent('#toastMsg'));
-  await pg.ctx.route(LIVE_DB + '/masjid/**', r => r.request().method() === 'PATCH' ? r.fulfill({ status: 500, headers: CORS, contentType: 'application/json', body: '{}' }) : r.fallback());
+  // saved, but reading the row back fails (the internet drops just then): still saved, and the card has what was written
+  const failRead = r => r.request().method() === 'GET' ? r.fulfill({ status: 500, headers: CORS, contentType: 'application/json', body: '{}' }) : r.fallback();
+  await pg.ctx.route(LIVE_DB + '/masjid/' + free[2] + '.json**', failRead);
+  await saveLoc(free[2], '19.25, 77.45');
+  chk('saved, but reading it back fails: the form closes as saved, and the card has the new location as it was written',
+    await pg.isHidden('#updBox') && (await pg.getAttribute(`#list [data-key="${free[2]}"] .btn.map`, 'href')).includes('19.25000,77.45000') && !pg.errs.length, { open: await pg.isVisible('#updBox'), errs: pg.errs });
+  await pg.ctx.unroute(LIVE_DB + '/masjid/' + free[2] + '.json**', failRead);
+  await pg.ctx.route(LIVE_DB + '/.json**', r => r.request().method() === 'PATCH' ? r.fulfill({ status: 500, headers: CORS, contentType: 'application/json', body: '{}' }) : r.fallback());
   await saveLoc(free[1], '19.3, 77.5');
   chk('a failed save: the form stays open with a message, Save can be pressed again, the card is unchanged', await pg.isVisible('#updBox') && (await pg.textContent('#uMsg')).length > 5 && !(await pg.isDisabled('#uSave')) &&
     !(await pg.getAttribute(`#list [data-key="${free[1]}"] .btn.map`, 'href')).includes('19.30000'), await pg.textContent('#uMsg'));
@@ -183,13 +206,16 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
   n0 = upg.ctx.db.writes.length; await upg.click('#uSave'); await saved()(upg);
   const us = await upg.evaluate(k => ({ closed: document.getElementById('updBox').hidden, card: (document.querySelector('#list [data-key="' + k + '"]') || {}).textContent || '' }), ukey);
   chk('Update opens the masjid\'s form on Times, asks for the masjid PIN once (number keypad), and saves a picked time', uf.open && uf.focus === 'uTabT' && uf.pin && uf.pinType === 'numeric' && us.closed && us.card.includes('5:55') && !upg.errs.length, { uf, closed: us.closed, errs: upg.errs });
-  const nzw = upg.ctx.db.writes.slice(n0).find(x => x[1] === '/namaz/' + ukey) || [];
+  const tw = rowsOf(upg.ctx.db.writes.slice(n0)), nzw = tw.find(x => x[0] === '/namaz/' + ukey) || [], th = (tw.find(x => x[0] === '/history/' + (nzw[1] || {}).h) || [])[1] || {};
   const um = await upg.evaluate(() => ({ cells: [...document.querySelectorAll('#uTimes .tc')].map(e => e.getAttribute('data-tk')), typing: document.querySelectorAll('#uPaneT input').length, mg: !!document.querySelector('#uTimes [data-mg]') || !!document.getElementById('uMgTxt') }));
-  const body = nzw[2] || {}, prayers = Object.keys(body.prayers || {});
+  const body = nzw[1] || {}, prayers = Object.keys(body.prayers || {});
   chk('times are picked, not typed (azan, jamat, 2nd jamat; bayan and khutbah for Jumuah); Maghrib has no time of its own (minutes after the azan), and none is saved',
-    nzw[0] === 'PUT' && um.typing === 0 && um.mg && !um.cells.some(k => /maghrib/.test(k)) && ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].every(p => um.cells.includes('u:' + p + '.j1') && um.cells.includes('u:' + p + '.azan')) &&
+    nzw[2] === 'row' && um.typing === 0 && um.mg && !um.cells.some(k => /maghrib/.test(k)) && ['fajr', 'zuhr', 'asr', 'isha', 'jumuah'].every(p => um.cells.includes('u:' + p + '.j1') && um.cells.includes('u:' + p + '.azan')) &&
     um.cells.includes('u:jumuah.khutbah') && body.prayers.fajr.jamaats.j1 === '05:55' && (!body.prayers.maghrib || Object.keys(body.prayers.maghrib).every(k => /AfterStart$/.test(k))) &&
-    typeof body.confirmedAt === 'number' && typeof body.updatedAt === 'number', { um, prayers, write: nzw.slice(0, 2) });
+    typeof body.confirmedAt === 'number' && typeof body.updatedAt === 'number', { um, prayers, write: nzw.slice(0, 1) });
+  const fb = JSON.parse(((th.changes || {}).prayers || {}).b || '{}'), fa = JSON.parse(((th.changes || {}).prayers || {}).a || '{}');
+  chk('...saved with its history entry: the namaz times before and after (Fajr 5:55 AM after), in the same save',
+    th.role === 'pin' && th.action === 'update' && th.section === 'times' && th.masjid === ukey && fa.fajr.jamaats.j1 === '05:55' && fb.fajr.jamaats.j1 !== '05:55', th);
   await upg.click(`#list [data-upd="${ukey}"]`); await upg.waitForTimeout(100); await upg.keyboard.press('Escape'); await upg.waitForTimeout(100);
   chk('Escape closes the form and focus goes back to the masjid\'s Update button', await upg.evaluate(k => document.getElementById('updBox').hidden && document.activeElement.getAttribute('data-upd') === k, ukey));
   // the picker offers only times inside each prayer's own time (Nanded, 2 Dec 2026); a 2nd jamat before the 1st is refused
@@ -309,14 +335,14 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     chk('a Nafil left as "Nafil namaz - " is listed as "Nafil namaz"', l3.length === 5 && l3[4] === 'Nafil namaz | 24 Dec 2026 | 10:00 PM', l3);
     // Save: into the masjid's times, /namaz/<id>.special
     await spg.fill('#u-pin', '123456'); n0 = spg.ctx.db.writes.length; await spg.click('#uSave'); await saved()(spg);
-    const spw = spg.ctx.db.writes.slice(n0).find(x => x[1] === '/namaz/' + ILAHI) || [], got = (spw[2] || {}).special || {};
+    const spw = rowsOf(spg.ctx.db.writes.slice(n0)).find(x => x[0] === '/namaz/' + ILAHI) || [], got = (spw[1] || {}).special || {};
     const canon = v => v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
     const SP_WANT = [{ type: 'taraweeh', date: '2026-12-02', until: '2026-12-31', jamaats: { j1: '21:00' }, note: '20 rakat' }, { type: 'other', title: 'Salatul Tasbeeh', date: '2026-12-03', jamaats: { j1: '22:15' } },
       { type: 'eidUlFitr', date: '2026-12-05', jamaats: { j1: '07:30', j2: '08:30' } }, { type: 'nafil', title: 'Nafil namaz - Shab-e-Barat', date: '2026-12-10', jamaats: { j1: '22:30' } },
       { type: 'nafil', date: '2026-12-24', jamaats: { j1: '22:00' } }].map(canon).sort();
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
     chk('Save puts them in the masjid\'s times (special): one day or a first and last day, 1 or 2 jamats, a name only when it is more than the button\'s name, a note only when given; the edited one keeps its id; the one that is over and the old shape are dropped',
-      spw[0] === 'PUT' && Object.values(got).map(canon).sort().join() === SP_WANT.join() && !!got[SP_NAFIL] && got[SP_NAFIL].jamaats.j1 === '22:30' && !got[SP_OVER] && !got[SP_OLDSHAPE] &&
+      spw[2] === 'row' && Object.values(got).map(canon).sort().join() === SP_WANT.join() && !!got[SP_NAFIL] && got[SP_NAFIL].jamaats.j1 === '22:30' && !got[SP_OVER] && !got[SP_OLDSHAPE] &&
       Object.keys(got).every(k => UUID.test(k)) && !(await spg.isVisible('#updBox')), { write: spw.slice(0, 2), got });
     const c1 = await strips();
     chk('the card shows each special namaz till its last day, in date order; the one going on today is lit (Taraweeh: "every day till ...")',

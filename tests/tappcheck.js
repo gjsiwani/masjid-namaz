@@ -49,8 +49,8 @@ const STORE = 'mjt-appcheck-v1', SITE_KEY = '6LdEQ0ouAAAAAKtrvLfryzfe8er7P3WORJu
   await setTime(pg, 'fajr', '05:55'); await pg.fill('#u-pin', TEST_PIN); await pg.click('#uSave');
   await pg.waitForSelector('#updBox', { state: 'hidden', timeout: 10000 }).catch(() => {});
   const writes = passes(ctx).filter(p => p[0] !== 'GET');
-  chk('saving with the PIN: the PIN try, the PIN check and the new times all carry the pass',
-    writes.some(p => /^\/pinTries\//.test(p[1])) && writes.some(p => /^\/pinChecks\//.test(p[1])) && writes.some(p => p[1] === '/namaz/' + ILAHI + '.json') && all(writes, APP_CHECK) && !pg.errs.length,
+  chk('saving with the PIN: the PIN try, the PIN check and the new times (one save with their history entry) all carry the pass',
+    writes.some(p => /^\/pinTries\//.test(p[1])) && writes.some(p => /^\/pinChecks\//.test(p[1])) && writes.some(p => p[0] === 'PATCH' && p[1] === '/.json') && all(writes, APP_CHECK) && !pg.errs.length,
     { writes, errs: pg.errs });
   await ctx.close();
 

@@ -307,6 +307,9 @@ const HALQA = 'd093d25e-7df7-4c27-990f-09725b0335a6';   // at Masjid-E-Ilahi, ev
     const keptOk = await Promise.all(kept.map(file));
     chk('the stray poster is deleted; every poster a programme shows stays', (await file(stray)).status === 404 && keptOk.every(f => f.status === 200), keptOk.map(f => f.status));
     chk('proof photos are never tidied away', await adminGet(me.proof.path) === 200 && await adminGet(pm[1].proof.path) === 200);
+    const cl = Object.values(await EMU.owner('GET', '/history') || {}).filter(r => r.action === 'cleanup'), cf = cl.length ? JSON.parse(cl[0].changes.files.b) : [];
+    chk('...and the history has it: one "cleanup" row in the admin\'s name, the file deleted (before, none after) and why',
+      cl.length === 1 && cl[0].role === 'admin' && cl[0].section === 'photos' && cf.join() === stray && !cl[0].changes.files.a && /Deleted 1 unused poster from storage/.test(cl[0].note), cl);
     chk('no errors on the admin page (a day later)', aerrs.length === 0, aerrs);
   } finally {
     await b.close();

@@ -6977,7 +6977,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function nPerm() { return 'Notification' in window ? Notification.permission : 'default'; }
   function nConfig() {   /* site par notifications set up hain? (Cloudflare ka jawab browser 5 minute rakhta hai) */
-    if (!nCfg) nCfg = (typeof fetch === 'function' ? fetch('/api/notify/config').then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
+    if (!nCfg) nCfg = (typeof fetch === 'function' && /^https?:$/.test(location.protocol) ? fetch('/api/notify/config').then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))   /* file:// (page kholi file se): site nahi */
       .then(function (j) { return { on: !!(j && j.on === true), vapid: j && typeof j.vapid === 'string' ? j.vapid : '' }; }, function () { nCfg = null; return null; });
     return nCfg;
   }

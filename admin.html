@@ -196,7 +196,7 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 .h-pager button:disabled { opacity: .45; cursor: default; }
 .h-pager .gap { color: var(--text-3); padding: 0 4px; }
 .h-more { display: flex; justify-content: center; margin-top: 12px; }
-dialog.h-dlg { width: min(96vw, 780px); max-height: 92vh; padding: 0; overflow: hidden; }
+dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; }   /* the screen as it is seen: on a phone vh also counts the space behind the browser's bars, which hid the window's top and bottom */
 .h-dlg[open] { display: flex; flex-direction: column; }
 .h-dh { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .h-dh h2 { margin: 0; font-size: 1.2rem; }

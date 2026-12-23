@@ -229,7 +229,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     dsp.namaz[ILAHI].special = {
       [SP_OVER]: { type: 'nafil', title: 'Over', date: '2026-11-20', jamaats: { j1: '21:00' } },   // its day is over
       [SP_OLDSHAPE]: { type: 'ramzan', from: '2026-12-01', to: '2026-12-30', prayers: { isha: { jamaats: { j1: '20:15' } } } },   // the old Ramzan & Eid shape
-      [SP_NAFIL]: { type: 'nafil', title: 'Shab-e-Barat', date: '2026-12-10', jamaats: { j1: '22:00' } }
+      [SP_NAFIL]: { type: 'nafil', title: 'Nafil namaz - Shab-e-Barat', date: '2026-12-10', jamaats: { j1: '22:00' } }
     };
     const spg = await mk({ data: dsp, writes: true, time: '2026-12-02T04:30:00Z' });   // Wed 2 Dec 2026, 10 AM IST
     const strips = () => spg.evaluate(k => [...document.querySelectorAll(`#list .card[data-key="${k}"] .sp-strip`)].map(x => (x.classList.contains('now') ? '* ' : '') + x.innerText.replace(/\s+/g, ' ').trim()), ILAHI);
@@ -242,7 +242,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     };
     const c0 = await strips();
     chk('special namaz on the card: the one coming up (Shab-e-Barat), not one whose day is over, nor one in the old Ramzan & Eid shape',
-      c0.join('|') === 'Special namaz · Thu, 10 Dec · 10:00 PM Nafil namaz · Shab-e-Barat', c0);
+      c0.join('|') === 'Special namaz · Thu, 10 Dec · 10:00 PM Nafil namaz - Shab-e-Barat', c0);
     await spg.click(`#list [data-upd="${ILAHI}"]`); await spg.waitForSelector('#updBox:not([hidden])');
     await spg.click('#uTabS'); await spg.waitForTimeout(100);
     const s0 = await spg.evaluate(() => ({ tabs: [...document.querySelectorAll('#updBox [role="tab"]')].map(b => b.textContent.trim()).join(), chips: [...document.querySelectorAll('#uSpNew [data-sp-add]')].map(b => b.textContent.trim()).join(),
@@ -250,76 +250,88 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     const l0 = await spList();
     chk('the Update form has a "Special namaz" tab (no Ramzan & Eid tab): the coming one is listed, and Taraweeh, Eid-ul-Fitr, Eid-ul-Adha, Nafil or Other can be added',
       s0.tabs === 'Times,Special namaz,Location,Details' && s0.chips === 'Taraweeh,Eid-ul-Fitr namaz,Eid-ul-Adha namaz,Nafil namaz,Other' && !s0.editor && !s0.ramzan &&
-      l0.join('/') === 'Nafil namaz · Shab-e-Barat | 10 Dec 2026 | 10:00 PM', { s0, l0 });
+      l0.join('/') === 'Nafil namaz - Shab-e-Barat | 10 Dec 2026 | 10:00 PM', { s0, l0 });
     // Taraweeh: from today, every day till the end of the month
     await spg.click('[data-sp-add="taraweeh"]'); await spg.waitForTimeout(100);
     const e0 = await spg.evaluate(() => ({ focus: document.activeElement.id, until: !!document.getElementById('s-until'), list: document.getElementById('uSpList').hidden,
+      box: document.getElementById('s-title').value, ph: document.getElementById('s-title').placeholder,
       head: document.querySelector('#uSpEd .sp-ed-h').textContent, cells: [...document.querySelectorAll('#uSpEd .tc')].map(e => e.getAttribute('data-tk')).join(),
       daysAround: /days? (before|after)/i.test(document.getElementById('uSpEd').innerText) }));
     await spg.fill('#s-date', '2026-12-02'); await spg.dispatchEvent('#s-date', 'change'); await spg.fill('#s-until', '2026-12-31');
     await spg.click('#sDone'); const m1 = await spMsg();
     const ht = await spHours('s:taraweeh.j1');
-    chk('Taraweeh: a first day and "Every day till" (no "days before / after" to show it), a 1st and 2nd jamat picked after Isha (6 to 11 PM); with no time it is refused, with the focus on the time',
-      e0.focus === 's-date' && e0.until && e0.list && e0.head === 'Taraweeh' && e0.cells === 's:taraweeh.j1,s:taraweeh.j2' && !e0.daysAround && m1.msg === 'Add the jamat time.' && m1.focus === 's:taraweeh.j1' &&
+    chk('Taraweeh: its name already in the name box, a first day and "Every day till" (no "days before / after" to show it), a 1st and 2nd jamat picked after Isha (6 to 11 PM); with no time it is refused, with the focus on the time',
+      e0.box === 'Taraweeh' && e0.ph === 'Taraweeh' && e0.focus === 's-date' && e0.until && e0.list && e0.head === 'Taraweeh' && e0.cells === 's:taraweeh.j1,s:taraweeh.j2' && !e0.daysAround && m1.msg === 'Add the jamat time.' && m1.focus === 's:taraweeh.j1' &&
       ht.head === 'Hour (PM)' && ht.h === '18,19,20,21,22,23', { e0, m1, ht });
     await setTime(spg, 's:taraweeh.j1', '21:00'); await spg.fill('#s-note', '20 rakat'); await spg.click('#sDone'); await spg.waitForTimeout(80);
     // Eid: one day, two jamats
     await spg.click('[data-sp-add="eidUlFitr"]'); await spg.waitForTimeout(100);
-    const e1 = await spg.evaluate(() => ({ until: !!document.getElementById('s-until'), cells: [...document.querySelectorAll('#uSpEd .tc')].map(e => e.getAttribute('data-tk')).join() }));
+    const e1 = await spg.evaluate(() => ({ box: document.getElementById('s-title').value, until: !!document.getElementById('s-until'), cells: [...document.querySelectorAll('#uSpEd .tc')].map(e => e.getAttribute('data-tk')).join() }));
     await spg.fill('#s-date', '2026-12-05'); await spg.dispatchEvent('#s-date', 'change');
     const he = await spHours('s:eid.j1');
     await setTime(spg, 's:eid.j1', '07:30'); await setTime(spg, 's:eid.j2', '07:00'); await spg.click('#sDone'); const m2 = await spMsg();
-    chk('Eid: one day only (no "Every day till"), picked after sunrise and before Zuhr (6 AM to 12 PM); a 2nd jamat before the 1st is refused, with the focus on it',
-      !e1.until && e1.cells === 's:eid.j1,s:eid.j2' && he.h === '6,7,8,9,10,11,12' && /2nd jamat should be after the jamat before it\.$/.test(m2.msg) && m2.focus === 's:eid.j2', { e1, he, m2 });
+    chk('Eid: its name already in the name box, one day only (no "Every day till"), picked after sunrise and before Zuhr (6 AM to 12 PM); a 2nd jamat before the 1st is refused, with the focus on it',
+      e1.box === 'Eid-ul-Fitr namaz' && !e1.until && e1.cells === 's:eid.j1,s:eid.j2' && he.h === '6,7,8,9,10,11,12' && /2nd jamat should be after the jamat before it\.$/.test(m2.msg) && m2.focus === 's:eid.j2', { e1, he, m2 });
     await setTime(spg, 's:eid.j2', '08:30'); await spg.click('#sDone'); await spg.waitForTimeout(80);
     // Other: needs its name; a day that is over, or a last day before the first, is refused
     await spg.click('[data-sp-add="other"]'); await spg.waitForTimeout(100);
-    const f0 = await spg.evaluate(() => document.activeElement.id);
+    const f0 = await spg.evaluate(() => document.activeElement.id), b0 = await spg.evaluate(() => ({ box: document.getElementById('s-title').value, ph: document.getElementById('s-title').placeholder }));
     await spg.click('#sDone'); const m3 = await spMsg();
     await spg.fill('#s-title', 'Salatul Tasbeeh'); await spg.fill('#s-date', '2026-11-30'); await spg.click('#sDone'); const m4 = await spMsg();
     await spg.fill('#s-date', '2026-12-03'); await spg.fill('#s-until', '2026-12-01'); await spg.click('#sDone'); const m5 = await spMsg();
     await spg.fill('#s-until', ''); await spg.dispatchEvent('#s-date', 'change');
     const ho = await spHours('s:other.j1');
-    chk('Other: its name comes first and is needed; a day that is over, or a last day before the first, is refused; any hour of the day can be picked',
-      f0 === 's-title' && m3.msg === 'Write the name of the namaz.' && m3.focus === 's-title' && m4.msg === 'This date has already passed.' && m4.focus === 's-date' &&
-      m5.msg === 'The last day should be after the first day.' && m5.focus === 's-until' && ho.h === Array.from({ length: 24 }, (_, i) => i).join(), { f0, m3, m4, m5, ho });
+    chk('Other: its name comes first, in an empty box ("Example: Salatul Tasbeeh"), and is needed; a day that is over, or a last day before the first, is refused; any hour of the day can be picked',
+      f0 === 's-title' && b0.box === '' && b0.ph === 'Example: Salatul Tasbeeh' && m3.msg === 'Write the name of the namaz.' && m3.focus === 's-title' && m4.msg === 'This date has already passed.' && m4.focus === 's-date' &&
+      m5.msg === 'The last day should be after the first day.' && m5.focus === 's-until' && ho.h === Array.from({ length: 24 }, (_, i) => i).join(), { f0, b0, m3, m4, m5, ho });
     await setTime(spg, 's:other.j1', '22:15'); await spg.click('#sDone'); await spg.waitForTimeout(80);
     // Edit the one from the database; Cancel adds nothing; Remove takes one off
     await spg.click(`#uSpList [data-sp-edit="${SP_NAFIL}"]`); await spg.waitForTimeout(100);
     const ed = await spg.evaluate(() => ({ title: document.getElementById('s-title').value, date: document.getElementById('s-date').value, time: document.querySelector('.tc[data-tk="s:nafil.j1"] .tc-v').textContent }));
     await setTime(spg, 's:nafil.j1', '22:30'); await spg.click('#sDone'); await spg.waitForTimeout(80);
-    await spg.click('[data-sp-add="nafil"]'); await spg.waitForTimeout(80); await spg.click('#sCancel'); await spg.waitForTimeout(80);
+    await spg.click('[data-sp-add="nafil"]'); await spg.waitForTimeout(80);
+    const nf = await spg.evaluate(() => { const b = document.getElementById('s-title'); return { box: b.value, focus: document.activeElement.id, caret: b.selectionStart === b.value.length && b.selectionEnd === b.value.length }; });
+    await spg.click('#sCancel'); await spg.waitForTimeout(80);
     await spg.click('[data-sp-add="eidUlAdha"]'); await spg.waitForTimeout(80);
     await spg.fill('#s-date', '2026-12-20'); await spg.dispatchEvent('#s-date', 'change'); await setTime(spg, 's:eid.j1', '07:00'); await spg.click('#sDone'); await spg.waitForTimeout(80);
     const l1 = await spList();
     const adha = await spg.evaluate(() => { const c = [...document.querySelectorAll('#uSpList .sp-card')].find(x => /Adha/.test(x.textContent)); return c ? c.querySelector('[data-sp-del]').getAttribute('data-sp-del') : ''; });
     await spg.click(`#uSpList [data-sp-del="${adha}"]`); await spg.waitForTimeout(80);
     const l2 = await spList(), fRm = await spg.evaluate(() => document.activeElement.id);
-    const L2 = ['Taraweeh | 2 Dec 2026 – 31 Dec 2026 | 9:00 PM · 20 rakat', 'Salatul Tasbeeh | 3 Dec 2026 | 10:15 PM', 'Eid-ul-Fitr namaz | 5 Dec 2026 | 7:30 AM, 8:30 AM', 'Nafil namaz · Shab-e-Barat | 10 Dec 2026 | 10:30 PM'];
+    const L2 = ['Taraweeh | 2 Dec 2026 – 31 Dec 2026 | 9:00 PM · 20 rakat', 'Salatul Tasbeeh | 3 Dec 2026 | 10:15 PM', 'Eid-ul-Fitr namaz | 5 Dec 2026 | 7:30 AM, 8:30 AM', 'Nafil namaz - Shab-e-Barat | 10 Dec 2026 | 10:30 PM'];
+    chk('a new Nafil starts as "Nafil namaz - ", with the cursor after it to write the occasion', nf.box === 'Nafil namaz - ' && nf.focus === 's-title' && nf.caret, nf);
     chk('Edit opens one with its name, day and time; Cancel adds nothing; Remove takes one off (focus back on the tab); the list is in date order',
-      ed.title === 'Shab-e-Barat' && ed.date === '2026-12-10' && ed.time === '10:00 PM' && l1.length === 5 && !!adha && l2.join('/') === L2.join('/') && fRm === 'uTabS', { ed, l1, l2, fRm });
+      ed.title === 'Nafil namaz - Shab-e-Barat' && ed.date === '2026-12-10' && ed.time === '10:00 PM' && l1.length === 5 && !!adha && l2.join('/') === L2.join('/') && fRm === 'uTabS', { ed, l1, l2, fRm });
+    // A nafil whose box is left as it was ("Nafil namaz - "): no name is saved, so the button's name shows (in each reader's language)
+    await spg.click('[data-sp-add="nafil"]'); await spg.waitForTimeout(80);
+    await spg.fill('#s-date', '2026-12-24'); await spg.dispatchEvent('#s-date', 'change'); await setTime(spg, 's:nafil.j1', '22:00'); await spg.click('#sDone'); await spg.waitForTimeout(80);
+    const l3 = await spList();
+    chk('a Nafil left as "Nafil namaz - " is listed as "Nafil namaz"', l3.length === 5 && l3[4] === 'Nafil namaz | 24 Dec 2026 | 10:00 PM', l3);
     // Save: into the masjid's times, /namaz/<id>.special
     await spg.fill('#u-pin', '123456'); n0 = spg.ctx.db.writes.length; await spg.click('#uSave'); await saved()(spg);
     const spw = spg.ctx.db.writes.slice(n0).find(x => x[1] === '/namaz/' + ILAHI) || [], got = (spw[2] || {}).special || {};
     const canon = v => v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v);
     const SP_WANT = [{ type: 'taraweeh', date: '2026-12-02', until: '2026-12-31', jamaats: { j1: '21:00' }, note: '20 rakat' }, { type: 'other', title: 'Salatul Tasbeeh', date: '2026-12-03', jamaats: { j1: '22:15' } },
-      { type: 'eidUlFitr', date: '2026-12-05', jamaats: { j1: '07:30', j2: '08:30' } }, { type: 'nafil', title: 'Shab-e-Barat', date: '2026-12-10', jamaats: { j1: '22:30' } }].map(canon).sort();
+      { type: 'eidUlFitr', date: '2026-12-05', jamaats: { j1: '07:30', j2: '08:30' } }, { type: 'nafil', title: 'Nafil namaz - Shab-e-Barat', date: '2026-12-10', jamaats: { j1: '22:30' } },
+      { type: 'nafil', date: '2026-12-24', jamaats: { j1: '22:00' } }].map(canon).sort();
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-    chk('Save puts them in the masjid\'s times (special): one day or a first and last day, 1 or 2 jamats, a name and note only when given; the edited one keeps its id; the one that is over and the old shape are dropped',
+    chk('Save puts them in the masjid\'s times (special): one day or a first and last day, 1 or 2 jamats, a name only when it is more than the button\'s name, a note only when given; the edited one keeps its id; the one that is over and the old shape are dropped',
       spw[0] === 'PUT' && Object.values(got).map(canon).sort().join() === SP_WANT.join() && !!got[SP_NAFIL] && got[SP_NAFIL].jamaats.j1 === '22:30' && !got[SP_OVER] && !got[SP_OLDSHAPE] &&
       Object.keys(got).every(k => UUID.test(k)) && !(await spg.isVisible('#updBox')), { write: spw.slice(0, 2), got });
     const c1 = await strips();
     chk('the card shows each special namaz till its last day, in date order; the one going on today is lit (Taraweeh: "every day till ...")',
       c1.join('|') === ['* Special namaz · every day till Thu, 31 Dec · 9:00 PM Taraweeh 20 rakat', 'Special namaz · Tomorrow · 10:15 PM Salatul Tasbeeh',
-        'Special namaz · Sat, 5 Dec · 7:30 AM, 8:30 AM Eid-ul-Fitr namaz', 'Special namaz · Thu, 10 Dec · 10:30 PM Nafil namaz · Shab-e-Barat'].join('|'), c1);
+        'Special namaz · Sat, 5 Dec · 7:30 AM, 8:30 AM Eid-ul-Fitr namaz', 'Special namaz · Thu, 10 Dec · 10:30 PM Nafil namaz - Shab-e-Barat', 'Special namaz · Thu, 24 Dec · 10:00 PM Nafil namaz'].join('|'), c1);
     await spg.clock.fastForward(2 * 864e5); await spg.waitForTimeout(300);   // Fri 4 Dec
     const c2 = await strips();
     chk('two days later: the one on 3 Dec is gone from the card, Eid on 5 Dec says "Tomorrow", Taraweeh goes on',
       c2.join('|') === ['* Special namaz · every day till Thu, 31 Dec · 9:00 PM Taraweeh 20 rakat', 'Special namaz · Tomorrow · 7:30 AM, 8:30 AM Eid-ul-Fitr namaz',
-        'Special namaz · Thu, 10 Dec · 10:30 PM Nafil namaz · Shab-e-Barat'].join('|'), c2);
+        'Special namaz · Thu, 10 Dec · 10:30 PM Nafil namaz - Shab-e-Barat', 'Special namaz · Thu, 24 Dec · 10:00 PM Nafil namaz'].join('|'), c2);
     await spg.click('#langBtn'); await spg.waitForTimeout(60); await spg.click('.lang-opt[data-l="ur"]'); await spg.waitForTimeout(150);
     const c3 = await strips();
-    chk('in Urdu the card says "خاص نماز", with no placeholder left; no page errors (special namaz)', c3.length === 3 && c3.every(x => x.includes('خاص نماز') && !/\{\w+\}/.test(x)) && !spg.errs.length, { c3, errs: spg.errs });
+    chk('in Urdu the card says "خاص نماز", with no placeholder left; a name left as the button\'s shows in Urdu, a name written in the box as it was written; no page errors (special namaz)',
+      c3.length === 4 && c3.every(x => x.includes('خاص نماز') && !/\{\w+\}/.test(x)) && c3.some(x => x.includes('تراویح')) && c3.some(x => x.includes('عید الفطر کی نماز')) &&
+      c3.some(x => x.includes('Nafil namaz - Shab-e-Barat')) && c3.some(x => /نفل نماز$/.test(x)) && !spg.errs.length, { c3, errs: spg.errs });
     await spg.ctx.close();
   }
 

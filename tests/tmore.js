@@ -4,7 +4,7 @@
 // no dummy data; the logo, icons, link preview and app manifest. The database is a stand-in (helpers.js) that accepts any PIN:
 // the PIN rules themselves are tested on the emulator (tpin.js, trules.js).
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, dbMock, ready, data, DATA, ILAHI, BUNDLED_NANDED, eachPage, pick, setTime } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, dbMock, ready, data, DATA, ILAHI, BUNDLED_NANDED, eachPage, pick, listOrder, setTime } = require('./helpers');
 const { LIVE_DB } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
@@ -51,7 +51,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); pg.ctx = ctx;
     if (opts.time) await pg.clock.install({ time: new Date(opts.time) });
     await pg.goto('http://localhost:8792/');
-    if (opts.wait !== false) { await ready(pg); await pg.waitForTimeout(200); }
+    if (opts.wait !== false) { await ready(pg); await listOrder(pg); await pg.waitForTimeout(200); }   /* the masajid it opens on the first page */
     return pg;
   }
   const saved = () => pg => pg.waitForFunction(() => !document.getElementById('uSave').disabled, null, { timeout: 10000 }).then(() => pg.waitForTimeout(300));

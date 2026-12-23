@@ -1,6 +1,6 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { serve, eachPage, pick, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
+const { serve, eachPage, pick, listOrder, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8793); const b = await chromium.launch();
@@ -278,6 +278,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
       shown: !document.getElementById('allDone').hidden,
       title: ((document.querySelector('#allDone .ad-t') || {}).textContent || '').trim(), next: ((document.querySelector('#allDone .ad-n') || {}).textContent || '').replace(/\u00a0/g, ' ').trim()
     }));
+    await listOrder(pg);   // the list opens sorted by the nearest time: read it in list order, as the message picks
     const pages = await eachPage(pg, p => p.evaluate(() => ({   // every page of the list, in list order
       boxes: document.querySelectorAll('#list .missed').length,
       cards: [...document.querySelectorAll('#list .card')].map(c => ({ name: c.querySelector('h2').textContent.trim(),

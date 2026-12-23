@@ -1,7 +1,7 @@
 // Masjid list pages (10 masjids at a time, 9 when there are three columns, so the last row is full) and same-size cards when
 // the list has more than one column.
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
-const { INDEX, serve, dbMock, ready, data, CITY, pick, setTime } = require('./helpers');
+const { INDEX, serve, dbMock, ready, data, CITY, pick, listOrder, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // page buttons for a long list: first and last always, "…" for the ones left out, at most 7 in all (read from index.html)
 const html = fs.readFileSync(INDEX, 'utf8'), from = html.indexOf('  function pageSlots('), to = html.indexOf('\n  }\n', from);
@@ -22,7 +22,7 @@ const PAGED = (() => {
   const srv = await serve(8797); const b = await chromium.launch();
   chk('page buttons for long lists: first and last always, "…" in between, never more than 7', !slotCases.length, slotCases);
   // the page on Wed 2 Dec 2026, 10 AM IST (or opts.time), in Nanded (27 masjids). Reduced motion unless asked, so the cards can be measured.
-  // opts.save: the database accepts saves (any PIN).
+  // opts.save: the database accepts saves (any PIN). The list in list order, unless opts.nearest (the default: nearest time first).
   async function at(w, h, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, opts.lang || 'en');
@@ -30,6 +30,7 @@ const PAGED = (() => {
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(opts.time || '2026-12-02T04:30:00Z') });
     await pg.goto('http://localhost:8797/'); await ready(pg);
+    if (!opts.nearest) await listOrder(pg);
     return pg;
   }
   // what the list and the pager show right now
@@ -183,7 +184,7 @@ const PAGED = (() => {
   await pg.context().close();
 
   // 7. the page's own dropdowns (city, sort, area, Programs city) instead of the browser's list
-  pg = await at(390, 844);
+  pg = await at(390, 844, { nearest: true });
   const btns = () => pg.evaluate(() => ['city', 'sort', 'area', 'pvCity'].map(id => document.getElementById(id + 'Pick').textContent));
   const d0 = { btns: await btns(), sort: await pg.evaluate(() => document.getElementById('sort').value), hidden: await pg.evaluate(() => ['city', 'sort', 'area', 'pvCity'].every(id => document.getElementById(id).hidden)) };
   await pg.click('#cityPick'); await pg.waitForTimeout(150);
@@ -196,7 +197,7 @@ const PAGED = (() => {
   await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(250);
   const d2 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id, city: document.getElementById('city').value, nz: document.getElementById('nzCity').textContent }));
   chk('arrow key and Enter choose Mumbra: the popup closes, focus is back on the button, the page changes city (Programs city too)',
-    !d2.open && d2.focus === 'cityPick' && d2.city === CITY.Mumbra && d2.nz === 'Mumbra' && JSON.stringify(await btns()) === '["Mumbra, Thane","List Order","All Areas","Mumbra, Thane"]', { d2, btns: await btns() });
+    !d2.open && d2.focus === 'cityPick' && d2.city === CITY.Mumbra && d2.nz === 'Mumbra' && JSON.stringify(await btns()) === '["Mumbra, Thane","Nearest Time","All Areas","Mumbra, Thane"]', { d2, btns: await btns() });
   await pg.click('#areaPick'); await pg.waitForTimeout(150);
   const many = await pg.evaluate(() => ({ search: !document.getElementById('pickQ').hidden, n: document.querySelectorAll('#pickList [data-v]').length }));
   await pg.fill('#pickQ', 'kausa'); await pg.waitForTimeout(80);

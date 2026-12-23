@@ -855,7 +855,6 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .nb-btns button:disabled { opacity: .6; }
 /* beech mein: namaz ka filter, phir sort aur area (bahut chaudi screen par ek hi qatar mein) */
 .tb-mid { display: grid; gap: 12px; }
-@media (min-width: 1180px) { .tb-mid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; } }
 /* Namaz filter: ek control; chuni hui chip ke peeche sunehri patti khisak kar aati hai (script rakhta hai) */
 .filters { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px; border-radius: 22px; background: var(--track); border: 1px solid var(--line); }
 @media (min-width: 560px) { .filters { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
@@ -870,7 +869,8 @@ h1 .acc::after {   /* "Jamaat" ke neeche haath se bani jaisi lakeer */
 .seg-ind { position: absolute; top: 0; left: 0; z-index: 0; border-radius: 17px; background: var(--accent-grad); box-shadow: var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, .55); pointer-events: none; }
 .filters:not(.js-ind) .seg-ind { display: none; }
 .selects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }   /* phone par ek ke neeche ek, taaki poora naam dikhe */
-@media (min-width: 560px) { .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 560px) { .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sel-fac { grid-column: 1 / -1; } }   /* Suvidha neeche poori chaudai mein */
+@media (min-width: 768px) { .selects { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sel-fac { grid-column: auto; } .selects:has(> .sel-fac[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* teeno ek qatar mein (suvidha na ho to do) */
 .sel { position: relative; min-width: 0; }
 /* naam ("SORT", "AREA") box ke andar upar, chhote akshar mein: alag line ki jagah nahi lagti */
 .sel label { position: absolute; z-index: 1; top: 10px; inset-inline-start: 19px; margin: 0; pointer-events: none; color: var(--text-3); font-weight: 700; font-size: .68rem; line-height: 1; letter-spacing: .14em; text-transform: uppercase; }
@@ -1902,6 +1902,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <select id="area" hidden><option value="all">All Areas</option></select>
         <button type="button" class="pk-btn" id="areaPick" aria-haspopup="dialog" aria-labelledby="areaLbl areaPick"></button>
       </div>
+      <div class="sel sel-fac">
+        <label id="facLbl" for="facPick" data-i="fac">Facilities</label>
+        <select id="fac" hidden><option value="all">All Facilities</option></select>
+        <button type="button" class="pk-btn" id="facPick" aria-haspopup="dialog" aria-labelledby="facLbl facPick"></button>
+      </div>
     </div>
     </div>
 
@@ -1921,7 +1926,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   <nav class="pager" id="pager" aria-label="Masjid list ke page" data-al="pgNav" hidden></nav>
   <div class="empty" id="empty" hidden>
     <p data-i="emptyTxt">Koi masjid nahi mili. Dusra naam ya area try karein.</p>
-    <button type="button" id="clear" data-i="clear">Search aur Area saaf karein</button>
+    <button type="button" id="clear" data-i="clear">Search aur filter saaf karein</button>
   </div>
   </section>
 
@@ -2515,8 +2520,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ist: 'India Standard Time (IST)', nowAria: 'Abhi ka samay', h1: 'Abhi Kahan Jamat Milegi?',
       lead: 'Apni masjid ya area ka naam likhein, aur jamat ka waqt dekhein.', ph: 'Masjid ya area ka naam',
       fAria: 'Namaz ke hisaab se filter', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
-      areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Rang ka matlab', legG: 'Hara: 15 min ke andar jamat', legY: 'Peela: 30 min ke andar jamat', legX: 'Grey: jamat ho gayi',
-      emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur Area saaf karein',
+      areaLbl: 'Area', allAreas: 'All Areas', facAll: 'All Facilities', legAria: 'Rang ka matlab', legG: 'Hara: 15 min ke andar jamat', legY: 'Peela: 30 min ke andar jamat', legX: 'Grey: jamat ho gayi',
+      emptyTxt: 'Koi masjid nahi mili. Dusra naam ya area try karein.', clear: 'Search aur filter saaf karein',
       foot: 'Namaz se pehle masjid se waqt confirm karein.', tagline: 'Namaz jamat ke saath padhein',
       rcNote: 'Yeh site reCAPTCHA se mehfooz hai, aur Google ki {p} aur {t} laagu hoti hain.', rcPrivacy: 'Privacy Policy', rcTerms: 'Terms of Service',
       total: 'Total Masjids: {n}',
@@ -2568,8 +2573,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ist: 'India Standard Time (IST)', nowAria: 'Current time', h1: 'Where Can I Find Jamat Now?',
       lead: 'Type your masjid or area name and see the jamat times.', ph: 'Masjid or area name',
       fAria: 'Filter by prayer', all: 'All', sortLbl: 'Sort', sOrder: 'List Order', sTime: 'Nearest Time', sName: 'Name', sArea: 'Area',
-      areaLbl: 'Area', allAreas: 'All Areas', legAria: 'Colour meaning', legG: 'Green: jamat within 15 min', legY: 'Yellow: jamat within 30 min', legX: 'Grey: jamat is over',
-      emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and area',
+      areaLbl: 'Area', allAreas: 'All Areas', facAll: 'All Facilities', legAria: 'Colour meaning', legG: 'Green: jamat within 15 min', legY: 'Yellow: jamat within 30 min', legX: 'Grey: jamat is over',
+      emptyTxt: 'No masjid found. Try another name or area.', clear: 'Clear search and filters',
       foot: 'Please confirm the time with the masjid before prayer.', tagline: 'Pray namaz with jamat',
       rcNote: 'This site is protected by reCAPTCHA and the Google {p} and {t} apply.', rcPrivacy: 'Privacy Policy', rcTerms: 'Terms of Service',
       total: 'Total Masjids: {n}',
@@ -2621,8 +2626,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ist: 'انڈین اسٹینڈرڈ ٹائم (IST)', nowAria: 'اس وقت کا وقت', h1: 'ابھی جماعت کہاں ملے گی؟',
       lead: 'اپنی مسجد یا علاقے کا نام لکھیں اور جماعت کا وقت دیکھیں۔', ph: 'مسجد یا علاقے کا نام',
       fAria: 'نماز کے حساب سے فلٹر', all: 'سب', sortLbl: 'ترتیب', sOrder: 'فہرست کی ترتیب', sTime: 'قریب ترین وقت', sName: 'نام', sArea: 'علاقہ',
-      areaLbl: 'علاقہ', allAreas: 'تمام علاقے', legAria: 'رنگوں کا مطلب', legG: 'سبز: 15 منٹ کے اندر جماعت', legY: 'پیلا: 30 منٹ کے اندر جماعت', legX: 'گرے: جماعت ہو چکی',
-      emptyTxt: 'کوئی مسجد نہیں ملی۔ کوئی دوسرا نام یا علاقہ آزمائیں۔', clear: 'تلاش اور علاقہ صاف کریں',
+      areaLbl: 'علاقہ', allAreas: 'تمام علاقے', facAll: 'تمام سہولیات', legAria: 'رنگوں کا مطلب', legG: 'سبز: 15 منٹ کے اندر جماعت', legY: 'پیلا: 30 منٹ کے اندر جماعت', legX: 'گرے: جماعت ہو چکی',
+      emptyTxt: 'کوئی مسجد نہیں ملی۔ کوئی دوسرا نام یا علاقہ آزمائیں۔', clear: 'تلاش اور فلٹر صاف کریں',
       foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔', tagline: 'نماز باجماعت ادا کریں',
       rcNote: 'یہ سائٹ reCAPTCHA سے محفوظ ہے، اور Google کی {p} اور {t} لاگو ہوتی ہیں۔', rcPrivacy: 'پرائیویسی پالیسی', rcTerms: 'سروس کی شرائط',
       total: 'کل مساجد: {n}',
@@ -2674,8 +2679,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ist: 'ઇન્ડિયન સ્ટાન્ડર્ડ ટાઈમ (IST)', nowAria: 'અત્યારનો સમય', h1: 'હમણાં જમાત ક્યાં મળશે?',
       lead: 'તમારી મસ્જિદ અથવા વિસ્તારનું નામ લખો અને જમાતનો સમય જુઓ.', ph: 'મસ્જિદ અથવા વિસ્તારનું નામ',
       fAria: 'નમાજ પ્રમાણે ફિલ્ટર', all: 'બધા', sortLbl: 'ગોઠવણ', sOrder: 'યાદીનો ક્રમ', sTime: 'સૌથી નજીકનો સમય', sName: 'નામ', sArea: 'વિસ્તાર',
-      areaLbl: 'વિસ્તાર', allAreas: 'બધા વિસ્તાર', legAria: 'રંગનો અર્થ', legG: 'લીલો: 15 મિનિટમાં જમાત', legY: 'પીળો: 30 મિનિટમાં જમાત', legX: 'રાખોડી: જમાત થઈ ગઈ',
-      emptyTxt: 'કોઈ મસ્જિદ મળી નથી. બીજું નામ અથવા વિસ્તાર અજમાવો.', clear: 'શોધ અને વિસ્તાર સાફ કરો',
+      areaLbl: 'વિસ્તાર', allAreas: 'બધા વિસ્તાર', facAll: 'બધી સુવિધાઓ', legAria: 'રંગનો અર્થ', legG: 'લીલો: 15 મિનિટમાં જમાત', legY: 'પીળો: 30 મિનિટમાં જમાત', legX: 'રાખોડી: જમાત થઈ ગઈ',
+      emptyTxt: 'કોઈ મસ્જિદ મળી નથી. બીજું નામ અથવા વિસ્તાર અજમાવો.', clear: 'શોધ અને ફિલ્ટર સાફ કરો',
       foot: 'નમાજ પહેલાં મસ્જિદમાંથી સમય ખાતરી કરી લો.', tagline: 'નમાજ જમાત સાથે પઢો',
       rcNote: 'આ સાઇટ reCAPTCHA થી સુરક્ષિત છે, અને Google ની {p} અને {t} લાગુ પડે છે.', rcPrivacy: 'ગોપનીયતા નીતિ', rcTerms: 'સેવાની શરતો',
       total: 'કુલ મસ્જિદ: {n}',
@@ -3747,6 +3752,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var qEl = document.getElementById('q');
   var sortEl = document.getElementById('sort');
   var areaEl = document.getElementById('area');
+  var facEl = document.getElementById('fac');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
   chips.forEach(function (b) { b.insertAdjacentHTML('afterbegin', ICON[b.getAttribute('data-p')] || ''); });
   var mode = 'all';
@@ -3767,7 +3773,19 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       areas.map(function (a) { return '<option value="' + esc(a) + '">' + esc(a) + '</option>'; }).join('');
     areaEl.value = areas.indexOf(keep) > -1 ? keep : 'all';
   }
-  fillAreas();
+  /* Suvidha ka filter: is shehar ki masjidon mein jo suvidhayein hain, sirf unki list (FACILITIES ki tarteeb mein).
+     Kisi masjid ki koi suvidha darj nahi to filter chhupa rehta hai. */
+  function fillFacs() {
+    var keep = facEl.value || 'all', have = {};
+    cityMasjids().forEach(function (m) { m.facilities.forEach(function (f) { have[f] = true; }); });
+    var list = FACILITIES.filter(function (f) { return have[f]; });
+    facEl.innerHTML = '<option value="all">' + esc(t('facAll')) + '</option>' +
+      list.map(function (f) { return '<option value="' + f + '">' + esc(t('f_' + f)) + '</option>'; }).join('');
+    facEl.value = list.indexOf(keep) > -1 ? keep : 'all';
+    facEl.closest('.sel').hidden = !list.length;
+  }
+  function fillFilters() { fillAreas(); fillFacs(); }
+  fillFilters();
 
   function nearPool() {
     return MASJIDS.filter(hasLL);
@@ -4160,7 +4178,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function revealMasjid(key) {
     if (pageKeys.indexOf(key) < 0) {   /* search, area ya "mere paas" ki wajah se list mein nahi */
-      qEl.value = ''; areaEl.value = 'all';
+      qEl.value = ''; areaEl.value = 'all'; facEl.value = 'all';
       if (near) { near = false; userPos = null; nearErr = ''; }
       render();
     }
@@ -4210,14 +4228,14 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (!started) return;   /* data abhi nahi aaya */
     var now = istNow();
     var q = qEl.value.trim().toLowerCase();
-    var area = areaEl.value, sort = sortEl.value;
+    var area = areaEl.value, fac = facEl.value, sort = sortEl.value;
     var on = !!(near && userPos);
     var pool = on ? nearPool() : null;
     var p = focusPrayer(mode, now, pool);
     var ctx = { mode: mode, now: now, sort: on ? 'near' : sort, near: on, pb: progBadgeMap() };
     var rows = (on ? pool : cityMasjids()).filter(function (m) {
       var hit = !q || m.name.toLowerCase().indexOf(q) > -1 || m.area.toLowerCase().indexOf(q) > -1;
-      return hit && (on || area === 'all' || areaTokens(m.area).indexOf(area) > -1);
+      return hit && (on || area === 'all' || areaTokens(m.area).indexOf(area) > -1) && (fac === 'all' || m.facilities.indexOf(fac) > -1);   /* suvidha "mere paas" mein bhi */
     }).map(function (m) {
       var r = { m: m, n: nextFor(m, mode === 'all' ? PRAYERS : [mode], now), f: focusInfo(m, p, now) };
       if (on) r.dist = distKm(userPos, m);
@@ -4236,7 +4254,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       ? alternatives(p, now, pool.map(function (m) { return { m: m, d: distKm(userPos, m) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 10).map(function (x) { return x.m; }))
       : alternatives(p, now);
     ctx.rows = rows; showTotal();
-    var sig = [cityId, mode, q, area, sort, on ? 'near' : ''].join('|');
+    var sig = [cityId, mode, q, area, fac, sort, on ? 'near' : ''].join('|');
     if (sig !== pageSig) { pageSig = sig; pageFirst = 0; }   /* naya filter / search / shehar: pehla page */
     var cols = listCols(), size = pageSize(cols), pages = Math.max(1, Math.ceil(rows.length / size)), page = Math.min(Math.floor(pageFirst / size), pages - 1);
     colsNow = cols; pageSizeNow = size; ctx.first = page * size;
@@ -4254,7 +4272,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     countEl.textContent = rows.length ? (pages > 1 ? t('countRange', { a: ctx.first + 1, b: Math.min(rows.length, ctx.first + size), n: rows.length }) : tn('count', rows.length, { n: rows.length })) +
       (mode === 'all' ? '' : t('countP', { p: pn(NAMES[mode]) })) : '';
     renderPager(page, pages, cols === 1);
-    clearEl.hidden = !(q || mode !== 'all' || (!on && area !== 'all'));
+    clearEl.hidden = !(q || mode !== 'all' || fac !== 'all' || (!on && area !== 'all'));
     nearUI(pool);
   }
 
@@ -4320,8 +4338,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   qEl.addEventListener('input', render);
   var clearEl = document.getElementById('clearAll');
-  clearEl.addEventListener('click', function () {   /* search, namaz aur area ek saath saaf; focus "All" par (button chhup jata hai) */
-    qEl.value = ''; areaEl.value = 'all'; mode = 'all';
+  clearEl.addEventListener('click', function () {   /* search, namaz, area aur suvidha ek saath saaf; focus "All" par (button chhup jata hai) */
+    qEl.value = ''; areaEl.value = 'all'; facEl.value = 'all'; mode = 'all';
     chips.forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === 'all' ? 'true' : 'false'); });
     placeInd();
     render(); animateList();
@@ -4329,8 +4347,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   sortEl.addEventListener('change', function () { render(); animateList(); });
   areaEl.addEventListener('change', function () { render(); animateList(); });
+  facEl.addEventListener('change', function () { render(); animateList(); });
   document.getElementById('clear').addEventListener('click', function () {
-    qEl.value = ''; areaEl.value = 'all'; render(); animateList(); qEl.focus();
+    qEl.value = ''; areaEl.value = 'all'; facEl.value = 'all'; render(); animateList(); qEl.focus();
   });
 
   /* ---- Timings Update Karo: form (koi bhi bhar sakta hai) ---- */
@@ -4547,8 +4566,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var sel = $('city'); if (sel) sel.value = id;
     var pv = $('pvCity'); if (pv) pv.value = id;
     setTitle();
-    areaEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area na rahe */
-    fillAreas();
+    areaEl.value = 'all'; facEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area / suvidha na rahe */
+    fillFilters();
   }
   function fillCities() {   /* shehar ki list (database ke cities): dono hisson ke dropdown */
     $('city').innerHTML = $('pvCity').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>'; }).join('');
@@ -4562,11 +4581,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   $('city').addEventListener('change', function () { changeCity($('city').value); });
   $('pvCity').addEventListener('change', function () { changeCity($('pvCity').value); });
 
-  /* ---- Apna dropdown (shehar, sort, area, Program wala shehar): browser ki list ki jagah app jaisa popup, dono theme mein.
+  /* ---- Apna dropdown (shehar, sort, area, suvidha, Program wala shehar): browser ki list ki jagah app jaisa popup, dono theme mein.
      Asli <select> chhupa rehta hai aur value / 'change' wahi rakhta hai, isliye baaki code waisa hi chalta hai. ---- */
   var pickFor = '';
   function syncPicks() {
-    ['city', 'sort', 'area', 'pvCity'].forEach(function (id) {
+    ['city', 'sort', 'area', 'fac', 'pvCity'].forEach(function (id) {
       var sel = document.getElementById(id), b = document.getElementById(id + 'Pick'), o = sel.options[sel.selectedIndex], txt = o ? o.textContent : '';
       if (b.textContent !== txt) b.textContent = txt;
       b.disabled = sel.disabled;
@@ -4589,7 +4608,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pickFor = '';
     if (id) $(id + 'Pick').focus({ preventScroll: true });
   }
-  ['city', 'sort', 'area', 'pvCity'].forEach(function (id) { $(id + 'Pick').addEventListener('click', function () { openSel(id); }); });
+  ['city', 'sort', 'area', 'fac', 'pvCity'].forEach(function (id) { $(id + 'Pick').addEventListener('click', function () { openSel(id); }); });
   $('pickClose').addEventListener('click', closeSel);
   $('pickList').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('[data-v]') : null;
@@ -5051,8 +5070,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       var upd = findMasjid(id), q = qEl.value.trim().toLowerCase();
       if (!upd) { closeOverlays(); return; }
       if (upd.city !== cityId) setCity(upd.city);
-      fillAreas();
+      fillFilters();
       if (areaEl.value !== 'all' && areaTokens(upd.area).indexOf(areaEl.value) < 0) areaEl.value = 'all';
+      if (facEl.value !== 'all' && upd.facilities.indexOf(facEl.value) < 0) facEl.value = 'all';   /* badla hua card dikhe */
       if (q && upd.name.toLowerCase().indexOf(q) < 0 && upd.area.toLowerCase().indexOf(q) < 0) qEl.value = '';
       render();
       closeOverlays();
@@ -5830,7 +5850,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
     document.getElementById('date').textContent = dg(dateFmt.format(new Date()));
     setSync(syncState);   /* sandesh nayi bhasha mein */
-    fillAreas();
+    fillFilters();
     setTitle();
     render();
   }
@@ -6787,7 +6807,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var keep = cityId;
     fillCities();
     if (cityKnown(keep)) { cityId = keep; $('city').value = $('pvCity').value = keep; } else setCity(loadCity());
-    fillAreas();
+    fillFilters();
     render();
     saveOffline();
   }

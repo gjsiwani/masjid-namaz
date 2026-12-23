@@ -218,8 +218,10 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
   const notify = (who, body, e, method) => mod.default.fetch(new Request('https://jamatfinder.com/api/notify', { method: method || 'POST',
     headers: Object.assign({ 'content-type': 'application/json' }, who ? { authorization: 'Bearer ' + who.token } : {}), body: method === 'GET' ? undefined : JSON.stringify(body) }), e || mailEnv);
   const sender = await EMU.signUp(), who = { name: 'Ahmed', phone: '9876543210', email: 'ahmed@example.com' }, NOW = { '.sv': 'timestamp' };
-  const sendRemoval = async n => (await EMU.req('PATCH', '/', { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: A, reason: 'Closed for good', submitter: who, createdAt: NOW },
-    ['submitTries/' + sender.uid]: n === 1 ? { count: 1, since: NOW, last: NOW } : { count: n, since: (await EMU.owner('GET', '/submitTries/' + sender.uid)).since, last: NOW } }, sender)).ok;
+  // a request to remove a masjid, as the app sends it: the request, its history row (the same id) and the phone's count, in one save
+  const sendRemoval = async n => { const rq = uuid(); return (await EMU.req('PATCH', '/', { ['requests/' + rq]: { type: 'removeMasjid', masjid: A, reason: 'Closed for good', submitter: who, createdAt: NOW },
+    ['history/' + rq]: { at: NOW, by: sender.uid, role: 'public', action: 'submit', section: 'request', masjid: A, name: 'Masjid A', who, note: 'Asked to remove the masjid: Closed for good' },
+    ['submitTries/' + sender.uid]: n === 1 ? { count: 1, since: NOW, last: NOW } : { count: n, since: (await EMU.owner('GET', '/submitTries/' + sender.uid)).since, last: NOW } }, sender)).ok; };
   r = await notify(null, { kind: 'removal' });
   check('notify: without signing in 401', r.status === 401);
   check('notify: only POST', (await notify(sender, null, null, 'GET')).status === 405);

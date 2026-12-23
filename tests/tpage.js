@@ -1,7 +1,7 @@
 // Masjid list pages (10 masjids at a time, 9 when there are three columns, so the last row is full) and same-size cards when
 // the list has more than one column.
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm');
-const { INDEX, serve, dbMock, ready, data, CITY, pick, listOrder, setTime } = require('./helpers');
+const { INDEX, serve, dbMock, ready, data, CITY, pick, chooseLang, listOrder, setTime } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 // page buttons for a long list: first and last always, "…" for the ones left out, at most 7 in all (read from index.html)
 const html = fs.readFileSync(INDEX, 'utf8'), from = html.indexOf('  function pageSlots('), to = html.indexOf('\n  }\n', from);
@@ -138,7 +138,7 @@ const PAGED = (() => {
     s.count === '27 میں سے 1 تا 9 مساجد نظر آ رہی ہیں' && s.label === 'مساجد کی فہرست کے صفحات' && s.curLabel === 'صفحہ 1' && s.prev.name === 'پچھلا' && s.next.name === 'اگلا' &&
     s.prev.flip === 'matrix(-1, 0, 0, 1, 0, 0)' && s.next.flip === 'matrix(-1, 0, 0, 1, 0, 0)' && s.pagerFits && !s.sideways, s);
   await pg.click('#pager .pager-next');
-  await pg.click('#langBtn'); await pg.waitForTimeout(60); await pg.click('.lang-opt[data-l="en"]'); await pg.waitForTimeout(150); s = await state(pg);
+  await chooseLang(pg, 'en'); s = await state(pg);
   chk('changing the language keeps the page and changes the labels',
     s.cur === '2' && s.count === 'Showing 10–18 of 27 masjids' && s.label === 'Masjid list pages' && s.prev.name === 'Previous' && s.prev.flip === 'none' && !pg.errs.length, { s, errs: pg.errs });
   await pg.context().close();

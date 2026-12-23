@@ -155,6 +155,18 @@ async function listOrder(pg) {
 // The forms' time picker: set a time to "HH:MM" (24 h) or '-' (not known) by tapping: hour, the 5-minute step, then +1 minute
 // as needed, then Done. key: 'fajr', 'zuhr', 'asr', 'isha', 'jumuah' (the 1st jamat on the Update form), 'jumuah2' (its 2nd),
 // or a full key like 'u:isha.j2', 'u:fajr.azan', 'a:zuhr.j1' (Add a masjid), 'p:prog.start' (Add a programme).
+// Settings (the gear in the top bar): choose a language or a theme there, then close Settings, as a person would.
+async function chooseLang(pg, id) {
+  await pg.click('#setBtn'); await pg.waitForTimeout(100);
+  await pg.click(`#langMain [data-l="${id}"]`); await pg.waitForTimeout(150);
+  await pg.click('#setClose'); await pg.waitForTimeout(100);
+}
+async function chooseTheme(pg, id) {
+  await pg.click('#setBtn'); await pg.waitForTimeout(100);
+  await pg.click(`#themeMain [data-th="${id}"]`); await pg.waitForTimeout(150);
+  await pg.click('#setClose'); await pg.waitForTimeout(100);
+}
+
 async function setTime(pg, key, v) {
   const k = key.includes(':') ? key : 'u:' + (key === 'jumuah2' ? 'jumuah.j2' : key + '.j1'), pop = '.tp-pop:not([hidden])';
   await pg.click(`.tc[data-tk="${k}"]`);
@@ -173,4 +185,4 @@ async function ready(pg) {
   await pg.waitForFunction(() => { const b = document.getElementById('bootLoad'); return b && b.hidden && document.querySelector('#list .card, #pvList .pc, #empty:not([hidden])'); }, null, { timeout: 15000 });
 }
 
-module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, POSTER_FILE, POSTER_PATH, serve, dbMock, eachPage, pick, listOrder, setTime, ready };
+module.exports = { ROOT, INDEX, PAGE_URL, STUB, out, DATA, data, CITY, masjidId, ILAHI, TEST_PIN, pinHash, BUNDLED, BUNDLED_NANDED, POSTER_FILE, POSTER_PATH, serve, dbMock, eachPage, pick, chooseLang, chooseTheme, listOrder, setTime, ready };

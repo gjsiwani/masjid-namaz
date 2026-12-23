@@ -1,6 +1,6 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { INDEX, serve, eachPage, pick, listOrder, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
+const { INDEX, serve, eachPage, pick, chooseLang, listOrder, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
 const fs = require('fs');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
@@ -225,7 +225,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     out.year = [txt($('yearMonth')), [...row.querySelectorAll('.tt-dd > *')].map(txt).join(' ')].join(' | '); out.times = [...row.querySelectorAll('td')].map(txt).join(' '); $('yearClose').click(); await wait(50);
     return out;
   });
-  const switchTo = async l => { await sw.click('#langBtn'); await sw.waitForTimeout(150); await sw.click(`.lang-opt[data-l="${l}"]`); await sw.waitForTimeout(300); return dates(); };
+  const switchTo = async l => { await chooseLang(sw, l); await sw.waitForTimeout(150); return dates(); };
   const dEn = await dates(), dUr = await switchTo('ur'), dGu = await switchTo('gu'), dHi = await switchTo('hing'), dEn2 = await switchTo('en');
   const only = (o, re) => Object.entries(o).filter(([k]) => k !== 'times').every(([, v]) => !re.test(v));
   chk('after changing the language, dates in the header, calendar and timetable use its digits (Urdu ۲۰۲۶, Gujarati ૨૦૨૬; English and Hinglish 2026); clock times stay 0-9',

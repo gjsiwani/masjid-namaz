@@ -151,13 +151,13 @@ const wrapped = sels => {
 
   // 9. spoken names match what is shown
   {
-    const names = {};
+    const names = {}, want = { hing: 'Settings', en: 'Settings', ur: 'ترتیبات', gu: 'સેટિંગ્સ' };
     for (const lang of LANGS) {
       const pg = await page({ lang, w: 1440, h: 900 });
-      names[lang] = await pg.evaluate(() => ({ shown: document.getElementById('langCur').textContent, name: document.getElementById('langBtn').getAttribute('aria-label') }));
+      names[lang] = await pg.evaluate(() => { const b = document.getElementById('setBtn'); return { name: b.getAttribute('aria-label'), tip: b.title, shown: b.textContent.trim() }; });
       await pg.done();
     }
-    chk('language button: its spoken name contains the language shown on it', LANGS.every(l => names[l].shown && names[l].name.includes(names[l].shown) && names[l].name.startsWith('Language')), names);
+    chk('Settings button (only a gear): its spoken name and its tooltip say "Settings" in the chosen language', LANGS.every(l => names[l].name === want[l] && names[l].tip === want[l] && names[l].shown === ''), names);
     const pg = await page();
     const cal = async (open, grid) => {
       await pg.click(open); await pg.waitForTimeout(300);

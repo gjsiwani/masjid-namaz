@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { PAGE_URL, out, pick, dbMock, ready } = require('./helpers');
+const { PAGE_URL, out, pick, chooseLang, dbMock, ready } = require('./helpers');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 900 } });
@@ -12,8 +12,7 @@ const { PAGE_URL, out, pick, dbMock, ready } = require('./helpers');
   const ids = ['hing','en','ur','gu'];
   const hinglishWords = /Karein|Dekho|Galat|Jamaa?t|Waqt|Abhi|Masjid ya|Peela|Hara|dikh|mein\b/;
   for (const id of ids) {
-    await pg.click('#langBtn'); await pg.waitForTimeout(80);
-    await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
+    await chooseLang(pg, id);
     const body = await pg.evaluate(() => document.body.innerText);
     const ov = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     const raw = (body.match(/\{\w+\}/g) || []);
@@ -22,7 +21,7 @@ const { PAGE_URL, out, pick, dbMock, ready } = require('./helpers');
     if (id==='ur'||id==='gu') await pg.screenshot({ path: out(`l_${id}.png`) });
   }
   // persistence + Mumbra cards in Urdu
-  await pg.click('#langBtn'); await pg.click('.lang-opt[data-l="ur"]'); await pg.waitForTimeout(100);
+  await chooseLang(pg, 'ur');
   await pick(pg, 'city', 'Mumbra');
   await pg.locator('#list > *').first().screenshot({ path: out('l_ur_card.png') });
   await pg.reload(); await ready(pg);

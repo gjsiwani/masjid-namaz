@@ -79,7 +79,7 @@ Everything is in one Firebase **Realtime Database**. Its shape is checked by the
 | `requests` | admins / the masjid's PIN holder, or anyone with their details | Requests to remove a masjid |
 | `masjidIndex` | everyone / added with a new masjid, removed by admins | Names of masajid waiting for approval, so the same one is not sent twice |
 | `pins/<masjid id>` | nobody / admins | SHA-256 of `<masjid id>:<PIN>`; the PINs themselves are never stored anywhere |
-| `pinTries`, `pinChecks`, `submitTries` | each phone its own | Each phone's PIN tries (5 a day per masjid) and how much it sent today (5 a day) |
+| `pinTries`, `pinChecks`, `submitTries` | each phone its own | Each phone's PIN tries (5 a day per masjid) and how much it sent today (5 a day; the site's Cloudflare code reads it before emailing the admins) |
 | `uploadTries` | each phone its own (written by the site's Cloudflare code, with the phone's own sign-in) | How many photos (posters, proofs) the phone sent today: 20 a day |
 | `admins/<uid>` | each admin its own / only in the Firebase console | `true` for each admin's Google account (its ID) |
 
@@ -113,6 +113,23 @@ Posters and proof photos are kept in **Cloudflare Workers KV** (the free plan, n
 - **App Check**: with `APP_CHECK` set to `"required"` in `wrangler.jsonc`, uploads need the App Check pass too (turn it on together with the database's Enforce).
 - **To look at the files**: Cloudflare dashboard → Storage & databases → Workers KV → `jamat_finder_posters`.
 
+## Emails to the admins
+
+When something is sent to the admins (a new masjid or programme, changes sent without the PIN, or a request to remove a masjid), the app asks the site's Cloudflare code (`POST /api/notify`) to email them.
+
+- **Checked first**: the code emails only right after this phone's own send to the admins (each such send writes the phone's `submitTries`, as the database rules ask), and once for each send. A request to remove a masjid with its PIN is counted in `submitTries` too, so it is emailed as well.
+- **What it says**: the subject says what waits ("A new programme is waiting for approval"), with the time and a link to the admin page. Nothing that was sent (names, phone numbers, emails, reasons) is in it: that is on the admin page.
+- **If it cannot go**: nothing else changes; the admin page shows everything as before.
+- **Sending**: Cloudflare Email Service, from `MAIL_FROM` in `wrangler.jsonc` (`notify@jamatfinder.com`), one email to each address in the secret `ADMIN_EMAILS`. On the free plan it sends only to verified addresses, and those emails are free.
+
+Setting it up (once):
+
+1. Cloudflare dashboard → Compute → Email Service → Email Sending → Onboard Domain → `jamatfinder.com`. Cloudflare adds the DNS records itself (for bounces, SPF, DKIM and DMARC); they take about 5 to 15 minutes.
+2. Email Service → Email Routing → Destination Addresses: add each admin's email address. Each admin opens the email from Cloudflare and presses "Verify email address".
+3. Workers & Pages → `masjid-namaz` → Settings → Variables and Secrets → Add: type Secret, name `ADMIN_EMAILS`, value the admins' addresses separated by commas; save it.
+
+A new admin: add their address in steps 2 and 3.
+
 ## Logo and icons
 
 The logo is a masjid with a clock in two colours: `icons/icon-green.svg` (the Green theme, everyone's first look) and `icons/icon.svg` (Classic). The page and its tab icon show the one for the chosen theme. The app icons, `favicon.ico` and the link preview image are built from the green one: after changing it or the site name, rebuild them with `node icons/make.js` (it needs Playwright, see Tests). Then raise the `?v=` number on the app icon addresses (in `manifest.webmanifest`, the `apple-touch-icon` link of `index.html`, and the `CORE` list and `VERSION` in `sw.js`), so phones fetch the new icon instead of a saved one; installed Android apps then update their icon on their own, while on an iPhone the home screen icon only changes after removing it and adding it again. The site name on the preview image is set at the top of `icons/make.js`.
@@ -134,7 +151,7 @@ Each page defines its colours only in its CSS: the night colours in `:root`, the
 
 ## Deploying
 
-- The site is the Cloudflare Worker `masjid-namaz` (Workers Builds publishes every push to `main`). `wrangler.jsonc` holds its settings: the site's files are the repository root, served as they are; `worker/index.js` answers only `/api/*`, `/posters/*` and `/proofs/*`; `FILES` is the Workers KV namespace for the photos. No build command is needed. `/admin` opens `admin.html`.
+- The site is the Cloudflare Worker `masjid-namaz` (Workers Builds publishes every push to `main`). `wrangler.jsonc` holds its settings: the site's files are the repository root, served as they are; `worker/index.js` answers only `/api/*`, `/posters/*` and `/proofs/*`; `FILES` is the Workers KV namespace for the photos; `EMAIL` sends the emails to the admins (see Emails to the admins). No build command is needed. `/admin` opens `admin.html`.
 - Other static hosts (Netlify, GitHub Pages) still show the site, but without sending photos or the photos kept by Cloudflare.
 - Publish the database rules (`database.rules.json`) before a change that needs them goes live.
 - The link preview needs the site's full address in `index.html` (`og:url` and `og:image`). Update both if the address changes.
@@ -151,7 +168,7 @@ Each page defines its colours only in its CSS: the night colours in `:root`, the
 | `favicon.ico`, `manifest.webmanifest` | Browser tab icon, and the app details used by "Add to Home Screen" |
 | `sky.js` | Day or night colours and the sky through the day (dawn, sunrise, sunset, dusk), for `index.html` (see Colours through the day) |
 | `sw.js` | Service worker: installable app and offline use (see Install and offline) |
-| `worker/index.js` | The site's Cloudflare code: sending, showing and deleting photos (see Photos) |
+| `worker/index.js` | The site's Cloudflare code: sending, showing and deleting photos (see Photos), and the emails to the admins |
 | `wrangler.jsonc` | Cloudflare settings: the Worker's name, the site's files, the Workers KV namespace and the Firebase project |
 | `icons/` | The logo in two colours (`icon-green.svg` for the Green theme, `icon.svg` for Classic), app icons, the link preview image (`og-image.jpg`) and `make.js`, which builds them from the green logo |
 | `tests/fixtures/db.json` | The data the tests use (cities, masajid, times and programmes; no PINs) |

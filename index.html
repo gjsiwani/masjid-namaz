@@ -4954,7 +4954,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (pf && pf.path) row.proof = { path: pf.path, width: pf.width, height: pf.height };
       return sendCounted(function (tries) { var b = {}; b[path + id] = row; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
     }).then(function () {
-      uSent = true; uPk.saved();
+      uSent = true; uPk.saved(); tellAdmins(y.kind === 'edit' ? 'masjidEdit' : 'removal');
       $('uPaneY').hidden = true; $('uPaneDone').hidden = false; $('uSave').hidden = true;
       $('uDoneT').textContent = t(y.kind === 'edit' ? 'editDone' : 'removeSent');
       if (y.kind === 'remove') { $('u-reason').value = ''; $('uRemove').open = false; }
@@ -5034,6 +5034,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     }).then(function () {
       $('u-reason').value = ''; $('uRemove').open = false; $('pinRow').hidden = isUnlocked(m.key);
       toast(t('removeSent'));
+      /* admin ko email: yeh darkhwast bhi is phone ki din ki 5 cheezon mein ginti hoti hai (Cloudflare code ginti dekh kar hi email bhejta hai) */
+      sendCounted(function (tries) { return dbWrite('PUT', '/submitTries/' + auth.uid, tries); }).then(function () { tellAdmins('removal'); }, function () { /* aaj ki ginti poori: email nahi */ });
     }, function (err) {
       $('uMsg').textContent = errText(err);
       if (err && err.msg && err.msg !== 'noKey') { $('pinRow').hidden = false; $('u-pin').focus(); }
@@ -6059,6 +6061,11 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       });
     });
   }
+  /* Admins ko email (site ka Cloudflare code bhejta hai): kuch unki manzoori ke liye aaya. kind: masjid, program, masjidEdit,
+     programEdit ya removal. Email na jaye to koi baat nahi: admin page par sab dikhta hai. */
+  function tellAdmins(kind) {
+    apiCall('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind }) }).catch(function () { /* email nahi gaya */ });
+  }
   function uploadPhoto(p, kind, forId, label, sender) {   /* jawab { path, width, height }; galti { msg } */
     var h = { 'Content-Type': 'image/jpeg' };
     if (label) h['X-Label'] = encodeURIComponent(String(label).slice(0, 100));
@@ -6319,7 +6326,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         b['submitTries/' + auth.uid] = tries;
         return dbWrite('PATCH', '/', b);
       });
-    }).then(function () { aSent = true; draft = null; aPk.saved(); }, function (err) { $('aMsg').textContent = errText(err); }).then(function () {
+    }).then(function () { aSent = true; draft = null; aPk.saved(); tellAdmins('masjid'); }, function (err) { $('aMsg').textContent = errText(err); }).then(function () {
       btn.disabled = false; btn.textContent = txt;
       if (aSent) { aShow(5); $('aBack').focus(); }
     });
@@ -6594,7 +6601,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         return sendCounted(function (tries) { var b = {}; b['pendingPrograms/' + pid] = pp; b['submitTries/' + auth.uid] = tries; return dbWrite('PATCH', '/', b); });
       });
     }
-    job.then(function () { pSent = true; pPk.saved(); }, function (err) {
+    job.then(function () { pSent = true; pPk.saved(); if (pv.via !== 'pin') tellAdmins(pEdit ? 'programEdit' : 'program'); }, function (err) {
       $('pMsg').textContent = errText(err);
       if (pv.via === 'pin' && err && /^(pin|needPin)/.test(err.msg || '')) $('p-pin').focus();   /* PIN ki galti: PIN par; photo ki galti: wahin */
     }).then(function () {

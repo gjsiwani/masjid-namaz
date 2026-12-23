@@ -1,11 +1,12 @@
 // The site's Cloudflare code (worker/index.js): uploads of posters and proof photos into Workers KV, who may see and delete
-// them, the daily limit of 20 photos per phone, signatures (Firebase sign-in and App Check) and the old posters' addresses.
+// them, the daily limit of 20 photos per phone, signatures (Firebase sign-in and App Check), the old posters' addresses and
+// the emails to the admins when something waits for approval.
 // It runs `wrangler dev` (see worker.js) next to Firebase's emulator, from the repository root:
 // npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/tworker.js"
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { EMU, DB_HOST } = require('./emu');
+const { EMU, DB_HOST, PROJECT } = require('./emu');
 const { startWorker, keyServer, POSTER } = require('./worker');
 
 let pass = 0, fail = 0;
@@ -206,6 +207,54 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
   check('an old poster that was moved: sent to its new address (302, not kept)', r.status === 302 && r.headers.get('location') === '/' + to && r.headers.get('cache-control') === 'no-store');
   r = await mod.default.fetch(new Request('https://jamatfinder.com/posters/never-was.jpg'), env);
   check('an old poster that was never moved: 404', r.status === 404);
+
+  // ---- 12. Emails to the admins (POST /api/notify { kind }): only right after the phone's own send to the admins, once ----
+  const kv = new Map(), kvTtl = new Map(), mails = [];
+  let refuse = 0;   // the next n emails fail, as Cloudflare would for an address that is not verified
+  const FILES = { get: async k => (kv.has(k) ? kv.get(k) : null), put: async (k, v, o) => { kv.set(k, v); kvTtl.set(k, o && o.expirationTtl); }, delete: async k => { kv.delete(k); } };
+  const EMAIL = { send: async m => { if (refuse > 0) { refuse--; const e = new Error('not verified'); e.code = 'E_RECIPIENT_PLAN_RESTRICTED'; throw e; } mails.push(m); return { messageId: 'm' + mails.length }; } };
+  const mailEnv = { AUTH_EMULATOR: '1', FIREBASE_URL: 'http://' + DB_HOST, FIREBASE_NS: EMU.NS, FIREBASE_PROJECT_ID: PROJECT, APP_CHECK: 'optional', FILES, EMAIL,
+    MAIL_FROM: 'notify@example.com', ADMIN_EMAILS: 'admin1@example.com, admin2@example.com; not-an-address, admin1@example.com' };
+  const notify = (who, body, e, method) => mod.default.fetch(new Request('https://jamatfinder.com/api/notify', { method: method || 'POST',
+    headers: Object.assign({ 'content-type': 'application/json' }, who ? { authorization: 'Bearer ' + who.token } : {}), body: method === 'GET' ? undefined : JSON.stringify(body) }), e || mailEnv);
+  const sender = await EMU.signUp(), who = { name: 'Ahmed', phone: '9876543210', email: 'ahmed@example.com' }, NOW = { '.sv': 'timestamp' };
+  const sendRemoval = async n => (await EMU.req('PATCH', '/', { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: A, reason: 'Closed for good', submitter: who, createdAt: NOW },
+    ['submitTries/' + sender.uid]: n === 1 ? { count: 1, since: NOW, last: NOW } : { count: n, since: (await EMU.owner('GET', '/submitTries/' + sender.uid)).since, last: NOW } }, sender)).ok;
+  r = await notify(null, { kind: 'removal' });
+  check('notify: without signing in 401', r.status === 401);
+  check('notify: only POST', (await notify(sender, null, null, 'GET')).status === 405);
+  r = await notify(sender, { kind: 'party' });
+  check('notify: an unknown kind is refused (400)', r.status === 400);
+  r = await notify(sender, { kind: 'removal' });
+  check('notify: a phone that has sent nothing: no email (409)', r.status === 409 && (await r.json()).error === 'nothing-sent' && mails.length === 0);
+  check('...a real send to the admins (a request to remove a masjid, counted)', await sendRemoval(1));
+  r = await notify(sender, { kind: 'removal' }, Object.assign({}, mailEnv, { ADMIN_EMAILS: '' }));
+  check('notify: no admin addresses set up: 503, nothing sent', r.status === 503 && mails.length === 0);
+  r = await notify(sender, { kind: 'removal' }, Object.assign({}, mailEnv, { EMAIL: undefined }));
+  check('notify: no email binding: 503', r.status === 503);
+  r = await notify(sender, { kind: 'removal' });
+  const j12 = await r.json(), m0 = mails[0] || {};
+  check('notify right after the send: one email to each admin address (the wrong one and the repeat left out)', r.status === 200 && j12.sent === 2 && mails.map(m => m.to).join() === 'admin1@example.com,admin2@example.com', JSON.stringify(j12));
+  check('...from the site\'s address, named Jamat Finder; the subject says what waits', m0.from && m0.from.email === 'notify@example.com' && m0.from.name === 'Jamat Finder' &&
+    m0.subject === 'Jamat Finder: A request to remove a masjid is waiting', JSON.stringify(m0.from) + ' ' + m0.subject);
+  check('...the text links the admin page and names nobody (no sender name, phone or email, no reason)', /https:\/\/jamatfinder\.com\/admin\b/.test(m0.text) && /India time/.test(m0.text) &&
+    !/Ahmed|9876543210|ahmed@example\.com|Closed for good/.test(m0.text) && !m0.html, m0.text);
+  r = await notify(sender, { kind: 'removal' });
+  check('notify again for the same send: no second email', r.status === 200 && (await r.json()).sent === 0 && mails.length === 2);
+  check('...a second send is told about too', await sendRemoval(2) && (await (await notify(sender, { kind: 'removal' })).json()).sent === 2 && mails.length === 4);
+  await EMU.owner('PATCH', '/submitTries/' + sender.uid, { last: Date.now() - 11 * 6e4 });
+  r = await notify(sender, { kind: 'removal' });
+  check('notify about a send older than 10 minutes: refused (409)', r.status === 409 && mails.length === 4);
+  check('...another send', await sendRemoval(3));
+  refuse = 2;
+  r = await notify(sender, { kind: 'masjid' });
+  check('the email fails for every admin: 502, and the send can be told about again', r.status === 502 && (await r.json()).code === 'E_RECIPIENT_PLAN_RESTRICTED' && mails.length === 4);
+  r = await notify(sender, { kind: 'masjid' });
+  check('...then it goes', r.status === 200 && (await r.json()).sent === 2 && mails[4].subject === 'Jamat Finder: A new masjid is waiting for approval');
+  check('...a send is marked as told (in KV, for a day only)', kv.size === 3 && [...kv.keys()].every(k => /^notified\/[^/]+\/\d+$/.test(k) && k.startsWith('notified/' + sender.uid + '/') && kvTtl.get(k) === 86400), JSON.stringify([...kvTtl]));
+  const other = await EMU.signUp();
+  r = await notify(other, { kind: 'program' });
+  check('another phone cannot use this phone\'s send (409)', r.status === 409 && mails.length === 6);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

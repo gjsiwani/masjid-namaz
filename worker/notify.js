@@ -40,6 +40,7 @@ const AT = { iTonight: 10 * 60, pin: 10 * 60 + 30, iTomorrow: 20 * 60, eve: 21 *
 const PLAN_V = 1;                  // the plan's shape; a new number makes every phone's plan be built again
 const PLAN_AGE = 6 * 3600000;      // the plan is built again at least this often (changes made outside the apps)
 const STALE = 30 * DAY, PIN_AGAIN = 7 * DAY;   // "please confirm" after 30 days, again every 7 days
+const OLD_NEWS = 2 * 3600000;      // a History row older than this (the job was stopped for a while) only updates the plan
 
 // The same as index.html (a test compares them): Maghrib's jamat after the azan when a masjid did not give its own, the Islamic
 // date's adjustment, and the Islamic days. A night (Meraj, Barat, Qadr) is told on its day: it begins at that day's Maghrib.
@@ -393,6 +394,7 @@ async function readEvents(env, B, rows, now) {
     if (!r || typeof r !== 'object') continue;
     const ch = r.changes || {}, mid = typeof r.masjid === 'string' && /^[A-Za-z0-9-]{8,40}$/.test(r.masjid) ? r.masjid : '';
     if (r.section === 'times' || r.section === 'masjid' || r.section === 'city') out.replan = true;
+    if (r.at < Date.now() - OLD_NEWS) continue;   // old news is not sent (by the real clock: the History's times are Firebase's)
     if (r.section === 'times' && mid && (r.action === 'update' || r.action === 'approve')) {
       if (ch.prayers) { const d = timesDiff(ch.prayers); if (d.length) for (const x of d) await follow(mid, ['t'].concat(x), r.name); else await follow(mid, ['t'], r.name); }
       if (ch.special) for (const x of specialDiff(ch.special, T.ymd)) await follow(mid, x, r.name);

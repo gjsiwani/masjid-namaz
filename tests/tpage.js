@@ -23,10 +23,11 @@ const PAGED = (() => {
   chk('page buttons for long lists: first and last always, "…" in between, never more than 7', !slotCases.length, slotCases);
   // the page on Wed 2 Dec 2026, 10 AM IST (or opts.time), in Nanded (27 masjids). Reduced motion unless asked, so the cards can be measured.
   // opts.save: the database accepts saves (any PIN). The list in list order, unless opts.nearest (the default: nearest time first).
+  // opts.data: other data in place of PAGED.
   async function at(w, h, opts = {}) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
     await ctx.addInitScript(l => { try { localStorage.setItem('mjt-lang', l); } catch (e) {} }, opts.lang || 'en');
-    await dbMock(ctx, JSON.parse(JSON.stringify(PAGED)), { writes: !!opts.save });
+    await dbMock(ctx, JSON.parse(JSON.stringify(opts.data || PAGED)), { writes: !!opts.save });
     const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
     await pg.clock.install({ time: new Date(opts.time || '2026-12-02T04:30:00Z') });
     await pg.goto('http://localhost:8797/'); await ready(pg);
@@ -208,6 +209,45 @@ const PAGED = (() => {
   const d3 = await pg.evaluate(() => ({ open: !document.getElementById('pickBox').hidden, focus: document.activeElement.id }));
   chk('a long list (areas) has a search box that filters, says when nothing matches; Escape closes with the focus back on the button',
     many.search && many.n > 10 && hits.length > 0 && hits.every(v => /kausa/i.test(v)) && none && !d3.open && d3.focus === 'areaPick' && !pg.errs.length, { many, hits, none, d3, errs: pg.errs });
+  await pg.context().close();
+
+  // 8. Facilities: only what the city's masajid have (in the usual order); a facility shows only the masajid that have it; "Clear
+  // filters", "Clear search and filters" and a new city reset it; a city where no masjid has a facility shows no Facilities picker
+  const FACD = JSON.parse(JSON.stringify(PAGED));
+  const nk = Object.keys(FACD.masjid).filter(k => FACD.masjid[k].city === CITY.Nanded).sort((x, y) => FACD.masjid[x].order - FACD.masjid[y].order);
+  FACD.masjid[nk[0]].facilities = { women: true, parking: true }; FACD.masjid[nk[1]].facilities = { parking: true, ac: true }; FACD.masjid[nk[2]].facilities = { wudu: true, women: false };
+  const fx = () => pg.evaluate(() => ({ shown: !document.querySelector('.sel-fac').hidden, lbl: document.getElementById('facLbl').textContent, btn: document.getElementById('facPick').textContent,
+    opts: [...document.getElementById('fac').options].map(o => o.value + '=' + o.textContent), keys: [...document.querySelectorAll('#list .card')].map(c => c.getAttribute('data-key')),
+    count: document.getElementById('count').textContent.replace(/\u00a0/g, ' ').trim(), clear: !document.getElementById('clearAll').hidden }));
+  pg = await at(390, 844, { data: FACD });
+  const x0 = await fx();
+  chk('Facilities: a third picker, on "All Facilities", listing only what the city\'s masajid have, in the usual order',
+    x0.shown && x0.lbl === 'Facilities' && x0.btn === 'All Facilities' && x0.opts.join() === 'all=All Facilities,women=Place for women,wudu=Wudu area,parking=Parking,ac=AC' && !x0.clear, x0);
+  await pick(pg, 'fac', 'parking'); const x1 = await fx();
+  chk('...choosing one shows only the masajid that have it, and "Clear filters" appears',
+    x1.btn === 'Parking' && x1.keys.slice().sort().join() === [nk[0], nk[1]].sort().join() && x1.count === 'Showing 2 masjids' && x1.clear, x1);
+  await pg.click('#clearAll'); await pg.waitForTimeout(100); const x2 = await fx();
+  chk('..."Clear filters" puts it back on All Facilities', x2.btn === 'All Facilities' && /of 27 masjids$/.test(x2.count) && !x2.clear, x2);
+  await pick(pg, 'fac', 'women'); await pg.fill('#q', 'zzzz'); await pg.waitForTimeout(150);
+  const clearTxt = await pg.textContent('#clear'); await pg.click('#clear'); await pg.waitForTimeout(100); const x3 = await fx();
+  chk('...nothing found: "Clear search and filters" clears the facility too', clearTxt === 'Clear search and filters' && x3.btn === 'All Facilities' && /of 27 masjids$/.test(x3.count), { clearTxt, x3 });
+  await pick(pg, 'fac', 'wudu'); await pick(pg, 'city', 'Mumbra'); const x4 = await fx();
+  chk('...a city where no masjid has a facility: no Facilities picker, and the filter is off', !x4.shown && x4.opts.join() === 'all=All Facilities' && /of 17 masjids$/.test(x4.count), x4);
+  await pick(pg, 'city', 'Nanded'); const x5 = await fx();
+  chk('...back in Nanded: the picker again, on All Facilities', x5.shown && x5.btn === 'All Facilities' && !pg.errs.length, { x5, errs: pg.errs });
+  await pg.context().close();
+  pg = await at(390, 844, { data: FACD, lang: 'ur' });
+  const xu = await fx();
+  chk('...in Urdu: the label, "all" and every facility in Urdu', xu.lbl === 'سہولیات' && xu.btn === 'تمام سہولیات' &&
+    xu.opts.join() === 'all=تمام سہولیات,women=خواتین کے لیے جگہ,wudu=وضو خانہ,parking=پارکنگ,ac=اے سی', xu);
+  await pg.context().close();
+  pg = await at(1280, 900, { data: FACD });
+  const lay = () => pg.evaluate(() => ({ chips: Math.round(document.querySelector('.filters').getBoundingClientRect().bottom),
+    sels: [...document.querySelectorAll('.selects > .sel')].filter(e => !e.hidden).map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.width)]; }) }));
+  const l1 = await lay(); await pick(pg, 'city', 'Mumbra'); const l2 = await lay();
+  chk('laptop: Sort, Area and Facilities side by side under the namaz buttons; without facilities Sort and Area share the row',
+    l1.sels.length === 3 && new Set(l1.sels.map(x => x[0])).size === 1 && l1.sels[0][0] > l1.chips && Math.abs(l1.sels[0][1] - l1.sels[2][1]) <= 1 &&
+    l2.sels.length === 2 && new Set(l2.sels.map(x => x[0])).size === 1 && l2.sels[0][1] > l1.sels[0][1] * 1.3, { l1, l2 });
   await pg.context().close();
 
   console.log(`\n${ok} passed, ${bad} failed`); await b.close(); srv.close();

@@ -1322,6 +1322,42 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .set-langs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* chaar bhashayein: do do ki do qatar */
 .set-langs .lang-opt { position: relative; justify-content: center; padding-inline: 34px; }   /* naam beech mein (Urdu bhi), ✓ kinare par */
 .set-langs .lang-opt > [aria-hidden] { position: absolute; inset-inline-end: 16px; }
+/* Notifications: masjid card ka "Alerts lein", aur Settings mein unka hissa (follow ki hui masjidein, switch, minute) */
+.c-follow { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(var(--fg-rgb) / .06); color: var(--text); font: 700 .92rem var(--font-body); cursor: pointer; }
+.c-follow svg { width: 18px; height: 18px; flex: none; color: var(--accent-2); }
+.c-follow.on { border-color: var(--accent-line); background: rgb(var(--accent-rgb) / .14); }
+.n-hint { margin: 0 0 12px; }
+.n-warn { margin: 0 0 12px; color: var(--err); font-weight: 700; font-size: .95rem; }
+.n-on, .n-off, .nm-unf { width: 100%; }
+.n-on[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.n-off { margin-top: 14px; }
+.nm-h { margin: 14px 0 8px; color: var(--text-2); font-weight: 700; font-size: .95rem; }
+.nm { margin-bottom: 10px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: rgb(var(--fg-rgb) / .04); }
+.nm > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; min-height: 56px; padding: 10px 16px; cursor: pointer; border-radius: inherit; }
+.nm > summary::-webkit-details-marker { display: none; }
+.nm > summary::after { content: ""; grid-row: 1 / span 2; grid-column: 2; width: 8px; height: 8px; margin-inline-end: 4px; border-right: 2.5px solid var(--accent-2); border-bottom: 2.5px solid var(--accent-2); transform: rotate(45deg); }
+.nm[open] > summary::after { transform: rotate(-135deg); }
+.nm-name { font-weight: 700; overflow-wrap: anywhere; }
+.nm-st { grid-column: 1; color: var(--text-2); font-size: .88rem; line-height: 1.3; }
+.nm-in { padding: 0 16px 16px; }
+.nm-in .hint { margin: 10px 0 0; }
+.nm-what { margin-top: 0 !important; }
+.nm-ps { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+.nm-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+.nm-lead { justify-content: flex-end; }
+.nm-p { font-weight: 700; }
+.nm-unf { margin-top: 12px; min-height: 46px; }
+.n-step output { min-width: 72px; font: 700 1rem var(--font-num); }
+.n-sws { display: grid; }
+.n-sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: none; color: var(--text); font: 700 1rem var(--font-body); text-align: start; cursor: pointer; }
+.n-sw + .n-sw { border-top: 1px solid var(--line); }
+.n-sw-t { min-width: 0; overflow-wrap: anywhere; }
+.n-sw-i { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: rgb(var(--fg-rgb) / .16); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.n-sw-i::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text-2); }
+.n-sw[aria-checked="true"] .n-sw-i { background: var(--accent-grad); box-shadow: none; }
+.n-sw[aria-checked="true"] .n-sw-i::after { inset-inline-start: 23px; background: var(--on-accent); }
+.n-msg { min-height: 0; margin: 8px 0 0; color: var(--err); font-weight: 700; font-size: .92rem; }
+.n-msg:empty { display: none; }
 
 /* ---- Toast (neeche chhota "save ho gaya" sandesh) ---- */
 .toast {
@@ -1539,6 +1575,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   .pv-list.enter .pv-day { animation: rise .7s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
   .overlay:not([hidden]) { animation: fade .25s ease-out; }
   .overlay:not([hidden]) > .dialog { animation: sheet .55s var(--ease-out); }
+  .n-sw-i::after { transition: inset-inline-start .2s var(--ease-out), background-color .2s; }
   .toast:not([hidden]) > div { animation: toast-in .55s var(--ease-spring); }
   .card.flash, .pc.flash { animation: flash 1.6s ease-out; }
   .more::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--ease-out), content-visibility .35s var(--ease-out); transition-behavior: allow-discrete; }
@@ -2294,7 +2331,23 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
         <div class="langs" id="themeMain"></div>
         <p class="hint" data-i="themeHint">Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.</p>
       </div>
+      <div class="set-sec" role="group" aria-labelledby="nHead" id="nSec" hidden>
+        <h3 class="set-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5l-1.6 2.5h15.2z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/></svg><span id="nHead" data-i="nHead">Notifications</span></h3>
+        <div id="nBody"></div>
+        <p class="n-msg" id="nMsg" role="status"></p>
+      </div>
       <div class="btn-row"><button class="ghost" type="button" id="setClose" data-i="close">Band Karo</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pinAskBox" role="dialog" aria-modal="true" aria-labelledby="pinAskTitle" aria-describedby="pinAskText" hidden>
+    <div class="dialog">
+      <h2 id="pinAskTitle" data-i="nPinAskT">Waqt confirm karne ki yaad dilayein?</h2>
+      <p class="hint" id="pinAskText"></p>
+      <div class="btn-row two">
+        <button class="ghost" type="button" id="pinAskNo" data-i="nPinNo">Nahi, shukriya</button>
+        <button class="save" type="button" id="pinAskYes" data-i="nPinYes">Haan, yaad dilayein</button>
+      </div>
     </div>
   </div>
 
@@ -2549,6 +2602,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
       settings: 'Settings', theme: 'Theme', themeGreen: 'Green', themeGreenSub: 'Gehra hara aur sunehra', themeClassic: 'Classic', themeClassicSub: 'Raat jaisa neela aur sunehra',
+      nHead: 'Notifications', nIntro: 'Jin masjidon ko follow karein unki khabar, jamaat se pehle yaad-dihani, aur Islami din.', nTurnOn: 'Notifications on karein', nBusy: 'On ho rahi hain...',
+      nAllOff: 'Saari notifications band karein', nIos: 'iPhone par: pehle Jamat Finder ko Home Screen par jodein (Safari mein Share dabayein, phir "Add to Home Screen"), wahan se kholein, phir notifications on karein.',
+      nNoSupport: 'Is browser mein notifications nahi aa sakti.', nBlocked: 'Is site ki notifications blocked hain. Browser ki site settings mein allow karein, phir dobara koshish karein.',
+      nFail: 'Notifications on nahi ho saki. Dobara koshish karein.', nSaveFail: 'Aapki pasand abhi save nahi hui. Internet aane par save ho jaayegi.', nMine: 'Meri masjidein',
+      nNone: 'Masjid follow karne ke liye uske card par "Alerts lein" dabayein.', nWhat: 'Jamaat ke waqt badlein, khaas namaz aur program', nUnfollow: 'Unfollow karein',
+      nRem: 'Jamaat se pehle yaad-dihani', nSame: 'Sab ke liye ek hi waqt', nMin: '{n} min pehle', nLess: 'Kam minute', nMore: 'Zyada minute', nRemOff: 'Yaad-dihani band',
+      nRemHint: 'Jumme ko Zuhr ki jagah Jumuah. Khaas namaz: ek din pehle shaam ko bhi.', nCity: '{c} mein naye masjid aur program', nIdays: 'Islami din',
+      nIdaysHint: 'Shab-e-Barat, Eid waghaira: ek din pehle (raat wale din usi din). Tareekh Islami calendar se; chand dekhne par ek din aage-peeche ho sakti hai.',
+      nQuiet: 'Shehar ki khabar aur Islami din raat 10 baje ke baad aayein to subah 7 baje milte hain. Jamaat ki yaad-dihani hamesha waqt par.',
+      nPinHead: 'Waqt confirm karne ki yaad', nPinHint: 'Jin masjidon ka PIN is phone par laga: jab waqt 30 din se confirm na hue hon to yaad-dihani.',
+      nPinAskT: 'Waqt confirm karne ki yaad dilayein?', nPinAskB: '{m}: jab iske waqt 30 din tak confirm na hon, is phone par yaad aayegi. Tap karne par form khulega; "{s}" dabane se waqt abhi bhi sahi confirm ho jaate hain.',
+      nPinYes: 'Haan, yaad dilayein', nPinNo: 'Nahi, shukriya', nGet: 'Alerts lein', nOnCard: 'Alerts on hain', nToastOn: 'Notifications on ho gayi', nToastFollow: '{m} ko follow kar rahe hain',
+      nToastUnfollow: '{m} ke alerts band', nToastOff: 'Notifications band ho gayi',
+      nJ: '{p} ki jamaat {n} min mein', nJNow: '{p} ki jamaat abhi', nAlso: '{t} par bhi', nTimesChg: '{p} ki jamaat ab {b} (pehle {a})', nTimesNew: '{p} ki jamaat: {b}',
+      nTimesGone: '{p} ki jamaat ka waqt hataya gaya', nTimesUpd: 'Namaz ke waqt update hue', nMgGap: 'Maghrib ki jamaat azaan ke {n} min baad', nSpAdd: '{s} jodi gayi: {d}',
+      nSpChg: '{s} badli: {d}', nSpDel: '{s} hatayi gayi', nPNew: 'Naya program: {t}', nPChg: 'Program badla: {t}', nPPost: 'Program aage badha: {t}', nPCan: 'Program radd: {t}',
+      nPDel: 'Program hataya gaya: {t}', nCityT: '{c} mein naya', nNewM: 'Nayi masjid: {m}', nEveT: 'Kal: khaas namaz', nTonight: 'Aaj raat', nTomorrow: 'Kal',
+      nMoon: 'agar chand nazar aaye', nPinT: 'Waqt confirm karein', nPinB: '{m}: {n} din se confirm nahi hue. Dekh kar save karne ke liye tap karein.', nOpen: 'Kholein',
       themeHint: 'Dono mein rang apne aap badalte hain: din mein ujle, raat mein gehre.',
       close: 'Band Karo',
       pinLbl: 'Masjid ka PIN', badPin: 'PIN galat hai. Apne masjid ka sahi PIN daalein.', pinNoCheck: 'Is browser mein PIN check nahi ho sakta. Chrome ya Safari mein kholein.', updTitle: 'Masjid Edit Karo', uTimes: 'Waqt', uLoc: 'Location',
@@ -2602,6 +2673,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       min: 'min', hr: 'hr', p_fajr: 'Fajr', p_zuhr: 'Zuhr', p_asr: 'Asr', p_maghrib: 'Maghrib', p_isha: 'Isha', p_jumuah: 'Jumuah',
       langTitle: 'Language / ભાષા / زبان',
       settings: 'Settings', theme: 'Theme', themeGreen: 'Green', themeGreenSub: 'Deep green with gold', themeClassic: 'Classic', themeClassicSub: 'Night blue with gold',
+      nHead: 'Notifications', nIntro: 'Alerts from the masajid you follow, reminders before jamat, and Islamic days.', nTurnOn: 'Turn on notifications', nBusy: 'Turning on...',
+      nAllOff: 'Turn off all notifications', nIos: 'On iPhone: first add Jamat Finder to the Home Screen (in Safari, tap Share, then "Add to Home Screen"), open it from there, then turn notifications on.',
+      nNoSupport: 'This browser cannot show notifications.', nBlocked: 'Notifications are blocked for this site. Allow them in the browser\'s site settings, then try again.',
+      nFail: 'Notifications could not be turned on. Please try again.', nSaveFail: 'Your choices are not saved yet. They will be saved when the internet is back.', nMine: 'My masjids',
+      nNone: 'To follow a masjid, tap "Get alerts" on its card.', nWhat: 'Jamat time changes, special namaz and programmes', nUnfollow: 'Unfollow',
+      nRem: 'Reminders before jamat', nSame: 'Same time for all', nMin: '{n} min before', nLess: 'Fewer minutes', nMore: 'More minutes', nRemOff: 'No reminders',
+      nRemHint: 'On Fridays Jumuah comes in place of Zuhr. Special namaz: also the evening before.', nCity: 'New masajid and programmes in {c}', nIdays: 'Islamic days',
+      nIdaysHint: 'Shab-e-Barat, Eid and the others: the day before (for a night, on its day). Dates follow the Islamic calendar; the moon sighting can move them by a day.',
+      nQuiet: 'City news and Islamic days that come after 10 PM arrive at 7 AM. Jamat reminders always come on time.',
+      nPinHead: 'Reminders to confirm times', nPinHint: 'For masajid whose PIN was used on this phone: a reminder when the times have not been confirmed for 30 days.',
+      nPinAskT: 'Remind you to confirm the times?', nPinAskB: '{m}: when its times have not been confirmed for 30 days, this phone gets a reminder. A tap opens the form; "{s}" confirms the times are still right.',
+      nPinYes: 'Yes, remind me', nPinNo: 'No thanks', nGet: 'Get alerts', nOnCard: 'Alerts on', nToastOn: 'Notifications are on', nToastFollow: 'Following {m}',
+      nToastUnfollow: 'Stopped alerts from {m}', nToastOff: 'Notifications are off',
+      nJ: '{p} jamat in {n} min', nJNow: '{p} jamat now', nAlso: 'also {t}', nTimesChg: '{p} jamat now {b} (was {a})', nTimesNew: '{p} jamat: {b}',
+      nTimesGone: '{p} jamat time removed', nTimesUpd: 'Namaz times updated', nMgGap: 'Maghrib jamat {n} min after the azan', nSpAdd: '{s} added: {d}',
+      nSpChg: '{s} changed: {d}', nSpDel: '{s} removed', nPNew: 'New programme: {t}', nPChg: 'Programme changed: {t}', nPPost: 'Programme postponed: {t}', nPCan: 'Programme cancelled: {t}',
+      nPDel: 'Programme removed: {t}', nCityT: 'New in {c}', nNewM: 'New masjid: {m}', nEveT: 'Tomorrow: special namaz', nTonight: 'Tonight', nTomorrow: 'Tomorrow',
+      nMoon: 'if the moon is sighted', nPinT: 'Please confirm the times', nPinB: '{m}: not confirmed for {n} days. Tap to check and save.', nOpen: 'Open',
       themeHint: 'In both, the colours change on their own: bright by day, darker at night.',
       close: 'Close',
       pinLbl: 'Masjid PIN', badPin: 'Wrong PIN. Enter the correct PIN of your masjid.', pinNoCheck: 'The PIN cannot be checked in this browser. Open the site in Chrome or Safari.', updTitle: 'Edit masjid', uTimes: 'Times', uLoc: 'Location',
@@ -2655,6 +2744,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       min: 'منٹ', hr: 'گھنٹے', p_fajr: 'فجر', p_zuhr: 'ظہر', p_asr: 'عصر', p_maghrib: 'مغرب', p_isha: 'عشاء', p_jumuah: 'جمعہ',
       langTitle: 'Language / ભાષા / زبان',
       settings: 'ترتیبات', theme: 'تھیم', themeGreen: 'سبز', themeGreenSub: 'گہرا سبز اور سنہری', themeClassic: 'کلاسک', themeClassicSub: 'رات جیسا نیلا اور سنہری',
+      nHead: 'اطلاعات', nIntro: 'جن مساجد کو آپ فالو کریں ان کی خبریں، جماعت سے پہلے یاد دہانی، اور اسلامی دن۔', nTurnOn: 'اطلاعات آن کریں', nBusy: 'آن ہو رہی ہیں...',
+      nAllOff: 'تمام اطلاعات بند کریں', nIos: 'آئی فون پر: پہلے Jamat Finder کو ہوم اسکرین پر لگائیں (Safari میں Share دبائیں، پھر "Add to Home Screen")، وہاں سے کھولیں، پھر اطلاعات آن کریں۔',
+      nNoSupport: 'اس براؤزر میں اطلاعات نہیں آ سکتیں۔', nBlocked: 'اس سائٹ کی اطلاعات بلاک ہیں۔ براؤزر کی سائٹ سیٹنگز میں اجازت دیں، پھر دوبارہ کوشش کریں۔',
+      nFail: 'اطلاعات آن نہیں ہو سکیں۔ دوبارہ کوشش کریں۔', nSaveFail: 'آپ کی پسند ابھی محفوظ نہیں ہوئی۔ انٹرنیٹ آنے پر محفوظ ہو جائے گی۔', nMine: 'میری مساجد',
+      nNone: 'مسجد فالو کرنے کے لیے اس کے کارڈ پر "اطلاعات لیں" دبائیں۔', nWhat: 'جماعت کے وقت میں تبدیلی، خاص نماز اور پروگرام', nUnfollow: 'فالو ختم کریں',
+      nRem: 'جماعت سے پہلے یاد دہانی', nSame: 'سب کے لیے ایک ہی وقت', nMin: '{n} منٹ پہلے', nLess: 'کم منٹ', nMore: 'زیادہ منٹ', nRemOff: 'یاد دہانی بند',
+      nRemHint: 'جمعہ کے دن ظہر کی جگہ جمعہ۔ خاص نماز: ایک دن پہلے شام کو بھی۔', nCity: '{c} میں نئی مساجد اور پروگرام', nIdays: 'اسلامی دن',
+      nIdaysHint: 'شبِ برات، عید وغیرہ: ایک دن پہلے (رات والے دن اسی دن)۔ تاریخ اسلامی کیلنڈر سے؛ چاند دیکھنے پر ایک دن آگے پیچھے ہو سکتی ہے۔',
+      nQuiet: 'شہر کی خبر اور اسلامی دن رات 10 بجے کے بعد آئیں تو صبح 7 بجے ملتے ہیں۔ جماعت کی یاد دہانی ہمیشہ وقت پر۔',
+      nPinHead: 'وقت کی تصدیق کی یاد دہانی', nPinHint: 'جن مساجد کا PIN اس فون پر لگا: جب وقت 30 دن سے تصدیق نہ ہوئے ہوں تو یاد دہانی۔',
+      nPinAskT: 'وقت کی تصدیق کی یاد دلائیں؟', nPinAskB: '{m}: جب اس کے وقت 30 دن تک تصدیق نہ ہوں، اس فون پر یاد دہانی آئے گی۔ ٹیپ کرنے پر فارم کھلے گا؛ "{s}" دبانے سے تصدیق ہو جاتی ہے کہ وقت ابھی بھی درست ہیں۔',
+      nPinYes: 'ہاں، یاد دلائیں', nPinNo: 'نہیں، شکریہ', nGet: 'اطلاعات لیں', nOnCard: 'اطلاعات آن ہیں', nToastOn: 'اطلاعات آن ہو گئیں', nToastFollow: '{m} کو فالو کر رہے ہیں',
+      nToastUnfollow: '{m} کی اطلاعات بند', nToastOff: 'اطلاعات بند ہو گئیں',
+      nJ: '{p} کی جماعت {n} منٹ میں', nJNow: '{p} کی جماعت ابھی', nAlso: '{t} پر بھی', nTimesChg: '{p} کی جماعت اب {b} (پہلے {a})', nTimesNew: '{p} کی جماعت: {b}',
+      nTimesGone: '{p} کی جماعت کا وقت ہٹا دیا گیا', nTimesUpd: 'نماز کے اوقات اپ ڈیٹ ہوئے', nMgGap: 'مغرب کی جماعت اذان کے {n} منٹ بعد', nSpAdd: '{s} شامل کی گئی: {d}',
+      nSpChg: '{s} میں تبدیلی: {d}', nSpDel: '{s} ہٹا دی گئی', nPNew: 'نیا پروگرام: {t}', nPChg: 'پروگرام میں تبدیلی: {t}', nPPost: 'پروگرام ملتوی: {t}', nPCan: 'پروگرام منسوخ: {t}',
+      nPDel: 'پروگرام ہٹا دیا گیا: {t}', nCityT: '{c} میں نیا', nNewM: 'نئی مسجد: {m}', nEveT: 'کل: خاص نماز', nTonight: 'آج رات', nTomorrow: 'کل',
+      nMoon: 'اگر چاند نظر آئے', nPinT: 'براہ کرم وقت کی تصدیق کریں', nPinB: '{m}: {n} دن سے تصدیق نہیں ہوئی۔ دیکھ کر محفوظ کرنے کے لیے ٹیپ کریں۔', nOpen: 'کھولیں',
       themeHint: 'دونوں میں رنگ خود بخود بدلتے ہیں: دن میں روشن، رات میں گہرے۔',
       close: 'بند کریں',
       pinLbl: 'مسجد کا پن', badPin: 'پن غلط ہے۔ اپنی مسجد کا صحیح پن لکھیں۔', pinNoCheck: 'اس براؤزر میں پن چیک نہیں ہو سکتا۔ Chrome یا Safari میں کھولیں۔', updTitle: 'مسجد میں ترمیم کریں', uTimes: 'اوقات', uLoc: 'لوکیشن',
@@ -2708,6 +2815,24 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       min: 'મિનિટ', hr: 'કલાક', p_fajr: 'ફજર', p_zuhr: 'ઝુહર', p_asr: 'અસર', p_maghrib: 'મગરિબ', p_isha: 'ઇશા', p_jumuah: 'જુમ્આ',
       langTitle: 'Language / ભાષા / زبان',
       settings: 'સેટિંગ્સ', theme: 'થીમ', themeGreen: 'લીલો', themeGreenSub: 'ઘેરો લીલો અને સોનેરી', themeClassic: 'ક્લાસિક', themeClassicSub: 'રાત જેવો વાદળી અને સોનેરી',
+      nHead: 'સૂચનાઓ', nIntro: 'તમે ફોલો કરો તે મસ્જિદોના સમાચાર, જમાત પહેલાં યાદ અને ઇસ્લામી દિવસો.', nTurnOn: 'સૂચનાઓ ચાલુ કરો', nBusy: 'ચાલુ થઈ રહી છે...',
+      nAllOff: 'બધી સૂચનાઓ બંધ કરો', nIos: 'iPhone પર: પહેલાં Jamat Finder ને હોમ સ્ક્રીન પર ઉમેરો (Safari માં Share દબાવો, પછી "Add to Home Screen"), ત્યાંથી ખોલો, પછી સૂચનાઓ ચાલુ કરો.',
+      nNoSupport: 'આ બ્રાઉઝરમાં સૂચનાઓ આવી શકતી નથી.', nBlocked: 'આ સાઇટની સૂચનાઓ બ્લૉક છે. બ્રાઉઝરની સાઇટ સેટિંગ્સમાં મંજૂરી આપો, પછી ફરી પ્રયાસ કરો.',
+      nFail: 'સૂચનાઓ ચાલુ ન થઈ શકી. ફરી પ્રયાસ કરો.', nSaveFail: 'તમારી પસંદ હજી સેવ થઈ નથી. ઇન્ટરનેટ આવશે ત્યારે સેવ થઈ જશે.', nMine: 'મારી મસ્જિદો',
+      nNone: 'મસ્જિદ ફોલો કરવા તેના કાર્ડ પર "સૂચનાઓ મેળવો" દબાવો.', nWhat: 'જમાતના સમયમાં ફેરફાર, ખાસ નમાઝ અને કાર્યક્રમો', nUnfollow: 'ફોલો બંધ કરો',
+      nRem: 'જમાત પહેલાં યાદ', nSame: 'બધા માટે એક જ સમય', nMin: '{n} મિનિટ પહેલાં', nLess: 'ઓછી મિનિટ', nMore: 'વધુ મિનિટ', nRemOff: 'યાદ બંધ',
+      nRemHint: 'શુક્રવારે ઝુહરની જગ્યાએ જુમ્આ. ખાસ નમાઝ: એક દિવસ પહેલાં સાંજે પણ.', nCity: '{c} માં નવી મસ્જિદો અને કાર્યક્રમો', nIdays: 'ઇસ્લામી દિવસો',
+      nIdaysHint: 'શબે બરાત, ઈદ વગેરે: એક દિવસ પહેલાં (રાતવાળા દિવસે એ જ દિવસે). તારીખ ઇસ્લામી કેલેન્ડર મુજબ; ચાંદ દેખાવા પર એક દિવસ આગળ-પાછળ થઈ શકે.',
+      nQuiet: 'શહેરના સમાચાર અને ઇસ્લામી દિવસો રાત્રે 10 વાગ્યા પછી આવે તો સવારે 7 વાગ્યે મળે છે. જમાતની યાદ હંમેશાં સમયસર.',
+      nPinHead: 'સમયની પુષ્ટિની યાદ', nPinHint: 'જે મસ્જિદોનો PIN આ ફોન પર વપરાયો: સમયની 30 દિવસથી પુષ્ટિ ન થઈ હોય ત્યારે યાદ.',
+      nPinAskT: 'સમયની પુષ્ટિની યાદ અપાવીએ?', nPinAskB: '{m}: તેના સમયની 30 દિવસ સુધી પુષ્ટિ ન થાય ત્યારે આ ફોન પર યાદ આવશે. ટૅપ કરવાથી ફોર્મ ખુલશે; "{s}" દબાવવાથી સમય હજી સાચા છે તેની પુષ્ટિ થાય છે.',
+      nPinYes: 'હા, યાદ અપાવો', nPinNo: 'ના, આભાર', nGet: 'સૂચનાઓ મેળવો', nOnCard: 'સૂચનાઓ ચાલુ', nToastOn: 'સૂચનાઓ ચાલુ થઈ', nToastFollow: '{m} ને ફોલો કરો છો',
+      nToastUnfollow: '{m} ની સૂચનાઓ બંધ', nToastOff: 'સૂચનાઓ બંધ થઈ',
+      nJ: '{p} ની જમાત {n} મિનિટમાં', nJNow: '{p} ની જમાત હમણાં', nAlso: '{t} એ પણ', nTimesChg: '{p} ની જમાત હવે {b} (પહેલાં {a})', nTimesNew: '{p} ની જમાત: {b}',
+      nTimesGone: '{p} ની જમાતનો સમય હટાવ્યો', nTimesUpd: 'નમાઝના સમય અપડેટ થયા', nMgGap: 'મગરિબની જમાત અઝાનના {n} મિનિટ પછી', nSpAdd: '{s} ઉમેરાઈ: {d}',
+      nSpChg: '{s} બદલાઈ: {d}', nSpDel: '{s} હટાવાઈ', nPNew: 'નવો કાર્યક્રમ: {t}', nPChg: 'કાર્યક્રમ બદલાયો: {t}', nPPost: 'કાર્યક્રમ મુલતવી: {t}', nPCan: 'કાર્યક્રમ રદ: {t}',
+      nPDel: 'કાર્યક્રમ હટાવ્યો: {t}', nCityT: '{c} માં નવું', nNewM: 'નવી મસ્જિદ: {m}', nEveT: 'આવતીકાલે: ખાસ નમાઝ', nTonight: 'આજે રાત્રે', nTomorrow: 'આવતીકાલે',
+      nMoon: 'જો ચાંદ દેખાય તો', nPinT: 'કૃપા કરીને સમયની પુષ્ટિ કરો', nPinB: '{m}: {n} દિવસથી પુષ્ટિ થઈ નથી. તપાસીને સેવ કરવા ટૅપ કરો.', nOpen: 'ખોલો',
       themeHint: 'બંનેમાં રંગ જાતે બદલાય છે: દિવસે ઉજળા, રાત્રે ઘેરા.',
       close: 'બંધ કરો',
       pinLbl: 'મસ્જિદનો PIN', badPin: 'PIN ખોટો છે. તમારી મસ્જિદનો સાચો PIN લખો.', pinNoCheck: 'આ બ્રાઉઝરમાં PIN ચેક થઈ શકતો નથી. Chrome કે Safari માં ખોલો.', updTitle: 'મસ્જિદમાં ફેરફાર કરો', uTimes: 'સમય', uLoc: 'લોકેશન',
@@ -3499,7 +3624,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
           '<div class="sub">' + esc(t('noTimeSub')) + '</div></div>';
     return '<article class="card st-' + f.st + '" style="--i:' + Math.min(idx - (ctx.first || 0), 9) + '" data-key="' + esc(m.key) + '">' +
       '<div class="c-head"><div class="tags">' + tags + '</div>' +
-        '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div></div>' +
+        '<h2 dir="auto">' + esc(m.name) + '</h2><div class="area">' + PIN + '<span dir="auto">' + esc(m.area) + '</span></div>' + nPill(m) + '</div>' +
       (f.st === 'done' && ctx.alts.length ? missedBox(ctx.alts) : '') +   /* kahin bhi baaki na ho to upar ek hi sandesh (showAllDone) */
       '<div class="c-body">' + nextBox + '<div class="times ' + cols + '">' + c.html + '</div>' + specialStrip(m) + (ctx.pb && ctx.pb[m.key] ? progStrip(ctx.pb[m.key]) : '') + '</div>' +
       moreHTML(m, ctx.open[m.key]) +
@@ -4117,10 +4242,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       i = PROGRAMS.map(function (p) { return p.id; }).indexOf(m[1]);
       return i < 0 ? { view: 'programs' } : { view: 'programs', prog: i, city: PROGRAMS[i].city };
     }
-    m = /^#m-(.+)$/.exec(h);
+    m = /^#([mu])-(.+)$/.exec(h);   /* #u-<masjid>: notification se, us masjid ka Update form (waqt confirm karna) */
     if (m) {
-      mm = findMasjid(m[1]);
-      return mm ? { view: 'namaz', masjid: mm.key, city: mm.city } : { view: 'namaz' };
+      mm = findMasjid(m[2]);
+      return mm ? { view: 'namaz', masjid: mm.key, city: mm.city, upd: m[1] === 'u' } : { view: 'namaz' };
     }
     return { view: h === '#programs' ? 'programs' : 'namaz' };
   }
@@ -4167,7 +4292,13 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (view !== rt.view) showView(rt.view); else render();
     if (rt.prog !== undefined) {
       if (upcomingPrograms(cityId).some(function (x) { return x.i === rt.prog; })) showProg(rt.prog); else toast(t('progPast'));
-    } else if (rt.masjid) revealMasjid(rt.masjid);
+    } else if (rt.masjid) {
+      revealMasjid(rt.masjid);
+      if (rt.upd) {
+        try { history.replaceState(null, '', '#m-' + rt.masjid); } catch (e) { /* address waisa hi */ }
+        openUpd(rt.masjid, document.querySelector('#list [data-upd="' + rt.masjid + '"]'));
+      }
+    }
   }
   function onRoute() {   /* Back / Forward, ya address mein khud #programs ya share link likha */
     if (!started) return;
@@ -4389,7 +4520,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function openOverlay(box, focusEl) { box.hidden = false; setInert(box); document.body.style.overflow = 'hidden'; focusEl.focus(); }
   var setBox = $('setBox'), pickBox = $('pickBox'), yearBox = $('yearBox'), calBox = $('calBox'), posterBox = $('posterBox'), pcalBox = $('pcalBox');
-  function closeOverlays() { updBox.hidden = true; $('addBox').hidden = true; $('paBox').hidden = true; setBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
+  function closeOverlays() { updBox.hidden = true; $('addBox').hidden = true; $('paBox').hidden = true; setBox.hidden = true; pinAskBox.hidden = true; pickBox.hidden = true; yearBox.hidden = true; calBox.hidden = true; posterBox.hidden = true; pcalBox.hidden = true; setInert(null); document.body.style.overflow = ''; }
   var updKey = '';   /* jis masjid ka form khula hai */
 
   /* ---- Waqt chunna (har form mein): har waqt ek button (.tc); dabane par us qatar ke neeche ghanta aur minute (5-5) ke
@@ -4578,6 +4709,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     setTitle();
     areaEl.value = 'all'; facEl.value = 'all'; qEl.value = '';   /* naye shehar mein purani search / area / suvidha na rahe */
     fillFilters();
+    if (N.on && N.city) nChanged();   /* shehar ki khabar ab naye shehar ki */
   }
   function fillCities() {   /* shehar ki list (database ke cities): dono hisson ke dropdown */
     $('city').innerHTML = $('pvCity').innerHTML = CITIES.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.label) + '</option>'; }).join('');
@@ -5089,6 +5221,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       if (view !== 'namaz') goView('namaz');
       flashCard(id, true);   /* badla hua card chamakta hai aur focus usi par */
       toast(t('toastOk', { m: upd.label }) + t('toastLive'));
+      nPinAsk(id);   /* PIN wala phone: ek baar poochna, 30 din par waqt confirm ki yaad chahiye? */
     }, function (err) {
       $('uMsg').textContent = errText(err);
       if (err && err.msg && err.msg !== 'noKey') { $('pinRow').hidden = false; $('u-pin').focus(); }
@@ -5119,7 +5252,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!pickBox.hidden) closeSel(); else if (!setBox.hidden) closeSet(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
+    if (!pickBox.hidden) closeSel(); else if (!pinAskBox.hidden) closePinAsk(false); else if (!setBox.hidden) closeSet(); else if (!yearBox.hidden) closeYear(); else if (!calBox.hidden) closeCal(); else if (!posterBox.hidden) closePoster(); else if (!pcalBox.hidden) closePcal(); else if (!updBox.hidden) { if (tOpen) closePick(true); else cancel(); }
     else if (!$('addBox').hidden) { if (tOpen) closePick(true); else closeAdd(); } else if (!$('paBox').hidden) { if (tOpen) closePick(true); else closePa(); }
   });
 
@@ -5853,6 +5986,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     Array.prototype.forEach.call(document.querySelectorAll('[data-ph]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-ph'))); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-al]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $('setBtn').title = t('settings');   /* sirf nishaan wala button: mouse rakhne par naam */
+    if (N.on) nWriteSw();   /* alerts bhi nayi bhasha mein */
     try { dateFmt = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { dateFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
     try { dayShort = new Intl.DateTimeFormat(L.loc + '-u-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' }); } catch (e3) { /* purana format */ }
@@ -5910,15 +6044,21 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 
   /* ---- Settings (⚙ upar ki patti mein): bhasha aur theme ek hi popup mein. Chunte hi lag jaata hai aur popup khula rehta hai,
      taaki badlaav wahin dikhe (bhasha badle to popup bhi nayi bhasha mein); focus chune hue button par hi rehta hai. ---- */
-  function fillSettings() { fillLangList(); fillThemeList(); }
-  function closeSet() { setBox.hidden = true; setInert(null); document.body.style.overflow = ''; $('setBtn').focus({ preventScroll: true }); }
+  function fillSettings() { fillLangList(); fillThemeList(); nRender(); }
+  function closeSet() {   /* focus wapas: gear, ya card ka "Alerts lein" jisse khula tha */
+    var back = setFrom && document.querySelector(setFrom);
+    setFrom = null;
+    setBox.hidden = true; setInert(null); document.body.style.overflow = '';
+    (back || $('setBtn')).focus({ preventScroll: true });
+  }
   $('setBtn').addEventListener('click', function () {
+    setFrom = null;
     fillSettings();
     openOverlay(setBox, $('langMain').querySelector('[aria-pressed="true"]'));
   });
   $('setClose').addEventListener('click', closeSet);
   setBox.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('[data-l], [data-th]') : null, sel;
+    var b = e.target.closest ? e.target.closest('#langMain [data-l], #themeMain [data-th]') : null, sel;
     if (b && b.hasAttribute('data-l')) { sel = '[data-l="' + b.getAttribute('data-l') + '"]'; setLang(b.getAttribute('data-l')); }
     else if (b) { sel = '[data-th="' + b.getAttribute('data-th') + '"]'; setTheme(b.getAttribute('data-th')); }
     else { if (e.target === setBox) closeSet(); return; }
@@ -6779,6 +6919,316 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (b.getAttribute('data-add') === 'masjid') openAdd(b); else openPa(b);
   });
 
+  /* =====================================================================
+     NOTIFICATIONS (Settings > Notifications, aur masjid card par "Alerts lein"). Firebase Cloud Messaging (FCM): phone ek
+     token leta hai (Firebase ki script sirf tab aati hai jab notifications on hon), aur site ka Cloudflare code
+     (worker/notify.js) use "topics" par lagata hai:
+       m_<masjid>                     follow ki hui masjid ki khabar (jamaat ke waqt badle, khaas namaz, program)
+       j_<masjid>_<namaz>_<minute>    jamaat se itne minute pehle yaad (namaz: fajr ... isha, jumuah, special)
+       e_<masjid>                     khaas namaz se ek din pehle shaam ko (special ki yaad on ho to)
+       c_<shehar>                     shehar mein naye masjid aur program (jo shehar app mein chuna hai)
+       idays                          Islami din;  pin_<masjid>: PIN wale phone ko waqt confirm karne ki yaad
+     Alert ka text sw.js phone ki bhasha mein banata hai (yeh page text cache 'jf-notify' mein rakhta hai). Pasand isi phone par
+     (localStorage); Cloudflare code ke paas sirf topics. Site par notifications set up na hon (/api/notify/config) to kuch nahi dikhta.
+     ===================================================================== */
+  var N_KEY = 'mjt-notify-v1', N_CFG_KEY = 'mjt-notify-cfg', N_LEADS = [5, 10, 15, 20, 30, 45, 60], N_DEF = 15, N_DAY = 86400000;
+  var N_NAMAZ = ['fajr', 'zuhr', 'asr', 'maghrib', 'isha', 'jumuah', 'special'];
+  var FCM_SDK = 'https://www.gstatic.com/firebasejs/12.19.0/', FIREBASE_SENDER = FIREBASE_APP_ID.split(':')[1];   /* project number */
+  var N_ID = /^[A-Za-z0-9-]{8,40}$/;
+  /* sw.js ke liye text (alert phone ki bhasha mein) */
+  var N_TXT = ['nJ', 'nJNow', 'nAlso', 'nTimesChg', 'nTimesNew', 'nTimesGone', 'nTimesUpd', 'nMgGap', 'nSpAdd', 'nSpChg', 'nSpDel', 'nPNew', 'nPChg', 'nPPost', 'nPCan', 'nPDel',
+    'nCityT', 'nNewM', 'nEveT', 'nTonight', 'nTomorrow', 'nMoon', 'nPinT', 'nPinB', 'nOpen', 'dir', 'p_fajr', 'p_zuhr', 'p_asr', 'p_maghrib', 'p_isha', 'p_jumuah', 'uSpecial',
+    'sp_taraweeh', 'sp_eidUlFitr', 'sp_eidUlAdha', 'sp_nafil', 'sp_other', 'hMonths', 'hEra'].concat(OCCASIONS.map(function (o) { return o.k; }));
+  function nLoad() {
+    var d = { on: false, token: '', checked: 0, m: {}, city: false, idays: false, pin: {}, synced: '' }, s = null;
+    try { s = JSON.parse(localStorage.getItem(N_KEY) || 'null'); } catch (e) { s = null; }
+    if (s && typeof s === 'object') Object.keys(d).forEach(function (k) { if (s[k] !== undefined && typeof s[k] === typeof d[k] && s[k] !== null) d[k] = s[k]; });
+    Object.keys(d.m).forEach(function (id) {   /* kharab entry chhod do */
+      var f = d.m[id];
+      if (!N_ID.test(id) || !f || typeof f !== 'object') { delete d.m[id]; return; }
+      f.same = f.same !== false; f.lead = N_LEADS.indexOf(f.lead) > -1 ? f.lead : N_DEF; f.n = String(f.n || '');
+      var p = {};
+      N_NAMAZ.forEach(function (k) { if (f.p && N_LEADS.indexOf(f.p[k]) > -1) p[k] = f.p[k]; });
+      f.p = p;
+    });
+    Object.keys(d.pin).forEach(function (id) { if (!N_ID.test(id) || typeof d.pin[id] !== 'boolean') delete d.pin[id]; });
+    return d;
+  }
+  var N = nLoad(), nAvail = false, nCfg = null, nBusyNow = false, nOpenSet = {}, nT = 0;
+  try { nAvail = localStorage.getItem(N_CFG_KEY) === '1'; } catch (e) { nAvail = false; }   /* pichhli baar ka jawab: card ka button turant */
+  function nSave() { try { localStorage.setItem(N_KEY, JSON.stringify(N)); } catch (e) { /* is baar ke liye memory mein */ } }
+  function nTopics() {   /* is phone ko jin topics par hona chahiye */
+    if (!N.on) return [];
+    var out = [];
+    Object.keys(N.m).forEach(function (id) {
+      var f = N.m[id];
+      out.push('m_' + id);
+      N_NAMAZ.forEach(function (p) { if (f.p[p]) out.push('j_' + id + '_' + p + '_' + (f.same ? f.lead : f.p[p])); });
+      if (f.p.special) out.push('e_' + id);
+    });
+    if (N.city && N_ID.test(cityId)) out.push('c_' + cityId);
+    if (N.idays) out.push('idays');
+    Object.keys(N.pin).forEach(function (id) { if (N.pin[id] === true) out.push('pin_' + id); });
+    return out.sort();
+  }
+  function nSupport() {   /* 'ok', 'ios' (iPhone / iPad: sirf Home Screen se kholi app mein), ya 'no' */
+    if ('serviceWorker' in navigator && window.PushManager && window.Notification) return 'ok';
+    return isIOS() && !appMode() ? 'ios' : 'no';
+  }
+  function nPerm() { return 'Notification' in window ? Notification.permission : 'default'; }
+  function nConfig() {   /* site par notifications set up hain? (Cloudflare ka jawab browser 5 minute rakhta hai) */
+    if (!nCfg) nCfg = (typeof fetch === 'function' ? fetch('/api/notify/config').then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null))
+      .then(function (j) { return { on: !!(j && j.on === true), vapid: j && typeof j.vapid === 'string' ? j.vapid : '' }; }, function () { nCfg = null; return null; });
+    return nCfg;
+  }
+  /* Firebase ki script (sirf ab): is phone ka FCM token, site ke service worker (sw.js) ke saath */
+  var nSdk = null, nImport = null;
+  function nImp(u) {   /* import() bina page ki script mein likhe: bahut purana browser use samajh na paaye to bhi baaki app chalti hai */
+    if (!nImport) nImport = new Function('u', 'return import(u);');
+    return nImport(u);
+  }
+  function nMessaging() {
+    if (!nSdk) nSdk = Promise.all([nImp(FCM_SDK + 'firebase-app.js'), nImp(FCM_SDK + 'firebase-messaging.js')]).then(function (m) {
+      var app = m[0].getApps().filter(function (a) { return a.name === 'jf'; })[0] ||
+        m[0].initializeApp({ apiKey: FIREBASE_API_KEY, projectId: FIREBASE_PROJECT_ID, appId: FIREBASE_APP_ID, messagingSenderId: FIREBASE_SENDER }, 'jf');
+      return { getToken: m[1].getToken, msg: m[1].getMessaging(app) };
+    }).catch(function (e) { nSdk = null; throw e; });
+    return nSdk;
+  }
+  function nGetToken() {
+    var sw = new Promise(function (ok, no) { navigator.serviceWorker.ready.then(ok); setTimeout(function () { no(new Error('service worker')); }, 15000); });
+    return Promise.all([nMessaging(), sw, nConfig()]).then(function (r) {
+      var o = { serviceWorkerRegistration: r[1] };
+      if (r[2] && r[2].vapid) o.vapidKey = r[2].vapid;
+      return r[0].getToken(r[0].msg, o);
+    }).then(function (tk) { if (typeof tk !== 'string' || !tk) throw new Error('token'); return tk; });
+  }
+  /* sw.js ke liye: alert ka text is bhasha mein, aur phone ke topics (ek message mein kai masjidon ki yaad aaye to apni wali hi dikhe) */
+  function nWriteSw() {
+    if (!('caches' in window)) return;
+    var L = langObj(), s = {};
+    N_TXT.forEach(function (k) { s[k] = t(k); });
+    var body = JSON.stringify({ v: 1, lang: L.id === 'hing' ? 'hi-Latn' : L.id, loc: L.loc, dir: L.rtl ? 'rtl' : 'ltr', nu: NU_DIGITS[L.nu] || '', s: s, topics: nTopics() });
+    caches.open('jf-notify').then(function (c) { return c.put('/__notify', new Response(body, { headers: { 'content-type': 'application/json' } })); }).catch(function () { /* agli baar */ });
+  }
+  /* Cloudflare code ke paas is phone ke topics wahi jo nTopics(); na ho sake (internet) to agli baar app khulne par */
+  var nSyncing = null, nAgain = false;
+  function nSync() {
+    if (nSyncing) { nAgain = true; return nSyncing; }
+    var want = nTopics(), sig = want.join(',');
+    if (!N.token || sig === N.synced) return Promise.resolve(true);
+    nSyncing = (function go(n) {
+      return apiCall('/api/notify/topics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: N.token, topics: want }) }, 30000).then(function (r) {
+        if (r.ok && r.j && r.j.ok && r.j.more && n < 8) return go(n + 1);   /* bahut badlaav: kai baar mein */
+        if (r.ok && r.j && r.j.ok) return true;
+        if (r.status === 400 && r.j && r.j.error === 'token' && n < 8) return nGetToken().then(function (tk) { N.token = tk; nSave(); return go(n + 1); });
+        throw new Error('sync ' + r.status);
+      });
+    })(0).then(function () { N.synced = sig; nSave(); nSay(''); return true; }, function () { nSay(t('nSaveFail')); return false; })
+      .then(function (ok) { nSyncing = null; if (nAgain) { nAgain = false; return nSync(); } return ok; });
+    return nSyncing;
+  }
+  function nChanged() {   /* pasand badli: yaad rakho, sw.js ko batao, thodi der baad Cloudflare ko */
+    nSave(); nWriteSw();
+    clearTimeout(nT); nT = setTimeout(nSync, 700);
+  }
+  function nSay(msg) { var el = $('nMsg'); if (el) el.textContent = msg; }
+  function nAsk() {   /* ijazat: click ke andar sabse pehle (iPhone sirf tab poochta hai) */
+    if (nPerm() === 'granted') return Promise.resolve('granted');
+    return new Promise(function (done) {
+      try { var p = Notification.requestPermission(function (x) { done(x); }); if (p && p.then) p.then(done, function () { done('default'); }); } catch (e) { done('default'); }
+    });
+  }
+  /* Notifications on: ijazat, token, phir then() (jaise masjid follow), topics. Hamesha kisi click se. */
+  function nTurnOn(then, focusKey) {
+    if (nBusyNow) return;
+    var ask = nAsk();
+    nBusyNow = true; nRender(); nSay('');
+    ask.then(function (perm) {
+      if (perm !== 'granted') throw { msg: perm === 'denied' ? 'nBlocked' : 'nFail' };
+      return nGetToken();
+    }).then(function (tk) {
+      if (tk !== N.token) N.synced = '';
+      N.on = true; N.token = tk; N.checked = Date.now();
+      if (then) then();
+      nSave(); nWriteSw();
+      toast(t('nToastOn'));
+      return nSync();
+    }).catch(function (e) { nSay(t(e && e.msg ? e.msg : 'nFail')); })
+      .then(function () { nBusyNow = false; nRender(focusKey); render(); });
+  }
+  function nName(p) { return p === 'special' ? t('uSpecial') : t('p_' + p); }
+  var BELL = svgIcon('<path d="M18 15.5V11a6 6 0 0 0-12 0v4.5l-1.6 2.5h15.2z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/>');
+  var BELL_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15.5V11a6 6 0 0 0-12 0v4.5l-1.6 2.5h15.2z" fill="currentColor"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M12 3v2"/></svg>';
+  function nPill(m) {   /* masjid card par: "Alerts lein" / "Alerts on hain" (Settings mein us masjid ki pasand khulti hai) */
+    if (!nAvail) return '';
+    var on = N.on && !!N.m[m.key], txt = t(on ? 'nOnCard' : 'nGet');
+    return '<button type="button" class="c-follow' + (on ? ' on' : '') + '" data-follow="' + esc(m.key) + '" aria-haspopup="dialog" aria-label="' + esc(txt + ': ' + m.label) + '">' +
+      (on ? BELL_ON : BELL) + '<span>' + esc(txt) + '</span></button>';
+  }
+  /* ---- Settings ka Notifications wala hissa ---- */
+  function nSwitch(k, label, on, act, id) {
+    return '<button type="button" class="n-sw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-n="' + act + '"' + (id ? ' data-m="' + id + '"' : '') + ' data-k="' + k + '">' +
+      '<span class="n-sw-t" dir="auto">' + esc(label) + '</span><span class="n-sw-i" aria-hidden="true"></span></button>';
+  }
+  function nStepper(k, id, p, v, label) {
+    var i = N_LEADS.indexOf(v), at = ' data-n="lead" data-m="' + id + '" data-p="' + p + '"';
+    return '<span class="stepper n-step" role="group" aria-label="' + esc(label) + '">' +
+      '<button type="button"' + at + ' data-d="-1" data-k="' + k + '-" aria-label="' + esc(t('nLess')) + '"' + (i <= 0 ? ' disabled' : '') + '>−</button>' +
+      '<output aria-live="polite">' + esc(dg(v) + ' ' + t('min')) + '</output>' +
+      '<button type="button"' + at + ' data-d="1" data-k="' + k + '+" aria-label="' + esc(t('nMore')) + '"' + (i >= N_LEADS.length - 1 ? ' disabled' : '') + '>+</button></span>';
+  }
+  function nEntry(id) {
+    var f = N.m[id], m = findMasjid(id), name = m ? m.label : f.n, on = N_NAMAZ.filter(function (p) { return f.p[p]; });
+    var st = on.length ? on.map(nName).join(', ') + DOT + (f.same ? t('nMin', { n: dg(f.lead) }) : '') : t('nRemOff');
+    if (on.length && !f.same) st = on.map(function (p) { return nName(p) + ' ' + dg(f.p[p]); }).join(', ') + ' ' + t('min');
+    return '<details class="nm" data-m="' + id + '"' + (nOpenSet[id] ? ' open' : '') + '><summary data-k="s-' + id + '"><span class="nm-name" dir="auto">' + esc(name) + '</span>' +
+      '<span class="nm-st">' + esc(st) + '</span></summary><div class="nm-in">' +
+      '<p class="hint nm-what">' + esc(t('nWhat')) + '</p>' +
+      '<p class="nm-h">' + esc(t('nRem')) + '</p>' +
+      nSwitch('same-' + id, t('nSame'), f.same, 'same', id) +
+      (f.same ? '<div class="nm-row nm-lead">' + nStepper('lead-' + id, id, '', f.lead, t('nRem')) + '</div>' : '') +
+      '<div class="nm-ps" role="group" aria-label="' + esc(t('nRem') + ': ' + name) + '">' + N_NAMAZ.map(function (p) {
+        return '<button type="button" class="opt-chip sm" data-n="p" data-m="' + id + '" data-p="' + p + '" data-k="p-' + id + '-' + p + '" aria-pressed="' + (f.p[p] ? 'true' : 'false') + '">' + esc(nName(p)) + '</button>';
+      }).join('') + '</div>' +
+      (f.same ? '' : on.map(function (p) { return '<div class="nm-row"><span class="nm-p">' + esc(nName(p)) + '</span>' + nStepper('lead-' + id + '-' + p, id, p, f.p[p], nName(p)) + '</div>'; }).join('')) +
+      '<p class="hint">' + esc(t('nRemHint')) + '</p>' +
+      '<button type="button" class="ghost nm-unf" data-n="unf" data-m="' + id + '" data-k="unf-' + id + '">' + esc(t('nUnfollow')) + '</button>' +
+      '</div></details>';
+  }
+  function nRender(focusKey) {
+    var sec = $('nSec');
+    if (!sec) return;
+    sec.hidden = !nAvail;
+    if (!nAvail) return;
+    var a = document.activeElement, was = (a && sec.contains(a) && a.getAttribute('data-k')) || '';
+    var sup = nSupport(), perm = nPerm(), h = '';
+    if (sup === 'ios') h = '<p class="hint n-hint">' + esc(t('nIos')) + '</p>';
+    else if (sup === 'no') h = '<p class="hint n-hint">' + esc(t('nNoSupport')) + '</p>';
+    else if (!N.on || perm !== 'granted') {
+      h = '<p class="hint n-hint">' + esc(t('nIntro')) + '</p>' + (perm === 'denied' ? '<p class="n-warn">' + esc(t('nBlocked')) + '</p>' : '') +
+        '<button type="button" class="save n-on" data-n="on" data-k="on"' + (perm === 'denied' ? ' disabled' : nBusyNow ? ' aria-disabled="true"' : '') + '>' + esc(t(nBusyNow ? 'nBusy' : 'nTurnOn')) + '</button>';
+    } else {
+      var ids = Object.keys(N.m), pins = Object.keys(N.pin).filter(function (id) { return findMasjid(id); }), c = cityObj();
+      h = '<p class="nm-h">' + esc(t('nMine')) + '</p>' + (ids.length ? ids.map(nEntry).join('') : '<p class="hint n-hint">' + esc(t('nNone')) + '</p>') +
+        '<div class="n-sws">' + (c.label ? nSwitch('city', t('nCity', { c: c.label }), N.city, 'city') : '') + nSwitch('idays', t('nIdays'), N.idays, 'idays') + '</div>' +
+        '<p class="hint">' + esc(t('nIdaysHint')) + '</p>' +
+        (pins.length ? '<p class="nm-h">' + esc(t('nPinHead')) + '</p><div class="n-sws">' + pins.map(function (id) { return nSwitch('pin-' + id, findMasjid(id).label, N.pin[id], 'pin', id); }).join('') +
+          '</div><p class="hint">' + esc(t('nPinHint')) + '</p>' : '') +
+        '<p class="hint">' + esc(t('nQuiet')) + '</p>' +
+        '<button type="button" class="ghost n-off" data-n="alloff" data-k="alloff">' + esc(t('nAllOff')) + '</button>';
+    }
+    $('nBody').innerHTML = h;
+    if (!focusKey && !was) return;
+    var el = null;
+    [focusKey, was].forEach(function (k) {
+      if (el || !k) return;
+      var x = sec.querySelector('[data-k="' + k + '"]');
+      if (x && x.disabled) x = x.parentNode.querySelector('button:not([disabled])');   /* stepper ke kinare par: doosra button */
+      el = x;
+    });
+    if (!el) { el = $('nHead'); el.setAttribute('tabindex', '-1'); }
+    el.focus({ preventScroll: true });
+  }
+  $('nBody').addEventListener('toggle', function (e) {   /* khuli / band masjid yaad rahe (dobara banne par bhi) */
+    var d = e.target;
+    if (d && d.classList && d.classList.contains('nm')) nOpenSet[d.getAttribute('data-m')] = d.open;
+  }, true);
+  $('nBody').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-n]') : null;
+    if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return;
+    var act = b.getAttribute('data-n'), id = b.getAttribute('data-m'), f = id ? N.m[id] : null, key = b.getAttribute('data-k');
+    if (act === 'on') { nTurnOn(null, 'on'); return; }
+    if (act === 'alloff') { N.on = false; nChanged(); toast(t('nToastOff')); nRender('on'); render(); return; }
+    if (act === 'city') N.city = !N.city;
+    else if (act === 'idays') N.idays = !N.idays;
+    else if (act === 'pin' && id) N.pin[id] = !N.pin[id];
+    else if (!f) return;
+    else if (act === 'unf') {
+      var m = findMasjid(id);
+      delete N.m[id]; delete nOpenSet[id];
+      toast(t('nToastUnfollow', { m: m ? m.label : f.n }));
+      key = 'idays';
+      render();
+    } else if (act === 'same') {
+      f.same = !f.same;
+      if (!f.same) N_NAMAZ.forEach(function (p) { if (f.p[p]) f.p[p] = f.lead; });   /* har namaz ka apna waqt, abhi ke waqt se shuru */
+    } else if (act === 'p') {
+      var p = b.getAttribute('data-p');
+      if (f.p[p]) delete f.p[p]; else f.p[p] = f.lead;
+    } else if (act === 'lead') {
+      var pp = b.getAttribute('data-p'), cur = pp ? f.p[pp] : f.lead, i = N_LEADS.indexOf(cur) + (+b.getAttribute('data-d'));
+      if (i < 0 || i >= N_LEADS.length) return;
+      if (pp) f.p[pp] = N_LEADS[i]; else f.lead = N_LEADS[i];
+    }
+    nChanged();
+    nRender(key);
+  });
+  /* Card ka "Alerts lein": follow (pehli baar ijazat bhi), phir Settings mein usi masjid ki pasand. Follow ho to seedhe wahi. */
+  function nFollow(id, btn) {
+    var m = findMasjid(id);
+    if (!m) return;
+    var open = function () { nOpenSet[id] = true; nShowSettings('s-' + id, btn); };
+    if (N.on && N.m[id] && nPerm() === 'granted') { open(); return; }
+    var add = function () { if (!N.m[id]) N.m[id] = { n: m.name, same: true, lead: N_DEF, p: {} }; };   /* yaad-dihani band se shuru: khud chunein */
+    if (nSupport() !== 'ok' || nPerm() === 'denied') { nShowSettings('', btn); return; }   /* wahan likha hai kyun nahi */
+    if (N.on && N.token && nPerm() === 'granted') { add(); nChanged(); toast(t('nToastFollow', { m: m.label })); render(); open(); return; }
+    nOpenSet[id] = true;
+    nShowSettings('', btn);   /* pehle Settings (isi click mein), phir ijazat: ho jaane par us masjid ki pasand par focus */
+    nTurnOn(add, 's-' + id);
+  }
+  var setFrom = null;   /* Settings kis button se khula (band hone par focus wahin) */
+  function nShowSettings(focusKey, btn) {
+    setFrom = btn && btn.getAttribute('data-follow') ? '[data-follow="' + btn.getAttribute('data-follow') + '"]' : null;
+    if (setBox.hidden) { fillSettings(); openOverlay(setBox, $('langMain').querySelector('[aria-pressed="true"]')); }
+    else nRender();
+    var el = (focusKey && $('nSec').querySelector('[data-k="' + focusKey + '"]')) || $('nSec').querySelector('[data-n="on"]') || $('nHead');
+    if (el === $('nHead')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) { /* purana browser */ }
+  }
+  listEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-follow]') : null;
+    if (b) nFollow(b.getAttribute('data-follow'), b);
+  });
+  /* ---- PIN wala phone: ek baar poochna (Save ke baad), kya 30 din par waqt confirm karne ki yaad chahiye ---- */
+  var pinAskBox = $('pinAskBox'), pinAskFor = '';
+  function nPinAsk(id) {
+    var m = findMasjid(id);
+    if (!m || !nAvail || nSupport() !== 'ok' || nPerm() === 'denied' || typeof N.pin[id] === 'boolean') return;
+    pinAskFor = id;
+    $('pinAskText').textContent = t('nPinAskB', { m: m.label, s: t('save') });
+    setTimeout(function () { if (!document.querySelector('.overlay:not([hidden])')) openOverlay(pinAskBox, $('pinAskYes')); }, 600);
+  }
+  function closePinAsk(yes) {
+    var id = pinAskFor;
+    pinAskBox.hidden = true; setInert(null); document.body.style.overflow = '';
+    if (!id) return;
+    var back = document.querySelector('#list [data-upd="' + id + '"]');
+    if (back) back.focus({ preventScroll: true });
+    if (!yes) { N.pin[id] = false; nSave(); return; }
+    if (N.on && N.token && nPerm() === 'granted') { N.pin[id] = true; nChanged(); return; }
+    nTurnOn(function () { N.pin[id] = true; });
+  }
+  $('pinAskYes').addEventListener('click', function () { closePinAsk(true); });
+  $('pinAskNo').addEventListener('click', function () { closePinAsk(false); });
+  pinAskBox.addEventListener('click', function (e) { if (e.target === pinAskBox) closePinAsk(false); });
+  /* ---- App khulne par: site par notifications hain? Token din mein ek baar taaza; topics Cloudflare ke saath barabar ---- */
+  function nStart() {
+    nConfig().then(function (c) {
+      if (!c) return;   /* internet nahi: pichhla jawab hi */
+      var was = nAvail;
+      nAvail = c.on;
+      try { localStorage.setItem(N_CFG_KEY, nAvail ? '1' : '0'); } catch (e) { /* chalega */ }
+      if (was !== nAvail) { render(); if (!setBox.hidden) nRender(); }
+      if (!nAvail || !N.on || nSupport() !== 'ok' || nPerm() !== 'granted') return;
+      nWriteSw();
+      var fresh = Date.now() - N.checked > N_DAY || !N.token;
+      (fresh ? nGetToken().then(function (tk) { if (tk !== N.token) { N.token = tk; N.synced = ''; } N.checked = Date.now(); nSave(); }) : Promise.resolve())
+        .catch(function () { /* kal phir */ }).then(nSync);
+    });
+  }
+
   /* ---- Shuruaat: data (phone ki copy, ya pehli baar internet se) aate hi page. Internet na mile to "Dobara koshish karein". ---- */
   var started = false, dataVer = 0;
   function bootWait() { VIEWS.namaz.hidden = true; VIEWS.programs.hidden = true; $('bootLoad').hidden = false; $('bootTxt').textContent = t('loading'); $('bootRetry').hidden = true; }
@@ -6796,6 +7246,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     animateList();   /* pehli baar page khulne par */
     applyLang();
     if (bootRoute.prog !== undefined || bootRoute.masjid) setTimeout(function () { openRoute(bootRoute); }, 500);
+    nStart();
   }
   /* Nayi rows aayin (pehli baar, sync mein kuch badla, ya apna save): page dobara */
   function dataChanged() {

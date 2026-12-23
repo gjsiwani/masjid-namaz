@@ -225,6 +225,18 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.locator('#hList .h-row', { hasText: 'Approved a new masjid' }).filter({ hasText: 'Masjid Noor E Islam' }).click(); await pg.waitForSelector('#hDlg[open]');
   const da = await pg.evaluate(() => ({ head: [...document.querySelectorAll('#hDlgBody .h-cmp th')].map(x => x.textContent), h3: (document.querySelector('#hDlgBody h3') || {}).textContent }));
   chk('a new masjid\'s entry: one column of what was approved ("Details", What and Value), no before', da.head.join() === 'What,Value' && da.h3 === 'Details', da);
+  // on a short phone screen the window fits what is seen: its title and Close at the top, and its last line reached by scrolling inside it
+  await pg.setViewportSize({ width: 360, height: 560 }); await pg.waitForTimeout(200);
+  const fit = await pg.evaluate(async () => {
+    const d = document.getElementById('hDlg'), body = document.getElementById('hDlgBody'), r = d.getBoundingClientRect(), x = document.getElementById('hDlgX').getBoundingClientRect();
+    body.scrollTop = body.scrollHeight; await new Promise(res => setTimeout(res, 50));
+    const last = body.lastElementChild.getBoundingClientRect(), b = body.getBoundingClientRect();
+    const rule = [...document.styleSheets].flatMap(ss => { try { return [...ss.cssRules]; } catch (e) { return []; } }).find(c => c.selectorText === 'dialog.h-dlg');
+    return { top: r.top, bottom: r.bottom, h: innerHeight, x: x.top, scrolls: body.scrollHeight > body.clientHeight, lastIn: last.bottom <= b.bottom + 1, rule: rule ? rule.style.maxHeight : '' };
+  });
+  chk('History details on a short phone screen: the whole window is on the screen (title and Close at its top), and its last line is reached by scrolling inside it; sized to the screen as it is seen (dvh), not vh, which on a phone counts the space behind the browser\'s bars',
+    fit.top >= 0 && fit.bottom <= fit.h && fit.x >= fit.top && fit.scrolls && fit.lastIn && /100dvh/.test(fit.rule), fit);
+  await pg.setViewportSize({ width: 420, height: 900 }); await pg.waitForTimeout(150);
   await pg.click('#hDlgX'); await pg.waitForTimeout(100);
   // many entries: 40 saves with a PIN in the last 5 days and 2001 more than 30 days ago (put in as the console would)
   const old = {}, tNow = Date.now();

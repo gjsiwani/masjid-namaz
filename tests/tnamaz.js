@@ -1,6 +1,7 @@
 // Islamic date, today's namaz times, full-year timetable and calendar.
 const { chromium } = require('playwright');
-const { serve, eachPage, pick, listOrder, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
+const { INDEX, serve, eachPage, pick, listOrder, dbMock, ready, data, CITY, ILAHI } = require('./helpers');
+const fs = require('fs');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 (async () => {
   const srv = await serve(8793); const b = await chromium.launch();
@@ -165,6 +166,47 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await cal.click('#calBtn'); await cal.waitForTimeout(100); await cal.mouse.click(5, 5); await cal.waitForTimeout(100);
   chk('tapping outside closes the calendar', await cal.isHidden('#calBox') && !cal.errs.length, cal.errs);
   await cal.context().close();
+  // Islamic days: marked on the month (and the day's name says which), and the month's ones listed under the chosen day's box;
+  // a listed day opens when tapped. A year of months, against Umm al-Qura worked out here as the app does it (India: HIJRI_ADJUST).
+  const ADJ = +(fs.readFileSync(INDEX, 'utf8').match(/var HIJRI_ADJUST = (-?\d+)/) || [])[1];
+  const hf = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'numeric', year: 'numeric' });
+  const hij = (y, m, d) => { const o = {}; hf.formatToParts(new Date(Date.UTC(y, m - 1, d, 6, 30) + ADJ * 864e5)).forEach(p => { o[p.type] = p.value; }); return { d: +o.day, m: +o.month }; };
+  const OCC = { '1-1': 'Islamic New Year', '1-10': 'Ashura', '3-12': 'Eid Milad-un-Nabi', '7-26': 'Shab-e-Meraj', '8-14': 'Shab-e-Barat', '9-1': 'Ramadan begins',
+    '9-26': 'Shab-e-Qadr', '10-1': 'Eid ul Fitr', '12-9': 'Day of Arafah', '12-10': 'Eid ul Adha' };
+  const HM = 'Muharram|Safar|Rabi al-Awwal|Rabi al-Thani|Jumada al-Ula|Jumada al-Akhirah|Rajab|Shaban|Ramadan|Shawwal|Dhul Qadah|Dhul Hijjah'.split('|');
+  const MO = 'January February March April May June July August September October November December'.split(' ');
+  const occ = await at('2026-12-01T04:30:00Z');
+  await occ.click('#calBtn'); await occ.waitForTimeout(200);
+  const seen = {}, occBad = [];
+  for (let i = 0; i < 13; i++) {   // December 2026 to December 2027
+    const g = await occ.evaluate(() => ({ month: document.getElementById('calMonth').textContent,
+      marked: [...document.querySelectorAll('#calGrid .cd.occ')].map(b => [b.dataset.d, b.getAttribute('aria-label')]),
+      list: document.getElementById('calOcc').hidden ? null : [...document.querySelectorAll('#calOcc .co')].map(b => [b.dataset.d, b.querySelector('.co-n').textContent, b.querySelector('.co-d').textContent.replace(/\u00a0/g, ' ')]) }));
+    const [mn, yr] = g.month.split(' '), mo = MO.indexOf(mn) + 1, y = +yr, want = [];
+    for (let d = 1; d <= new Date(Date.UTC(y, mo, 0)).getUTCDate(); d++) { const h = hij(y, mo, d), name = OCC[h.m + '-' + h.d]; if (name) want.push([String(d), name, h]); }
+    const okGrid = JSON.stringify(g.marked.map(x => x[0])) === JSON.stringify(want.map(x => x[0])) && g.marked.every((x, k) => x[1].endsWith(', ' + want[k][1]));
+    const okList = want.length ? !!g.list && JSON.stringify(g.list.map(x => [x[0], x[1]])) === JSON.stringify(want.map(x => [x[0], x[1]])) &&
+      g.list.every((x, k) => x[2].endsWith(' · ' + want[k][2].d + ' ' + HM[want[k][2].m - 1])) : g.list === null;
+    if (!okGrid || !okList) occBad.push({ month: g.month, got: g, want });
+    want.forEach(x => { seen[x[1]] = (seen[x[1]] || 0) + 1; });
+    await occ.click('#calNext'); await occ.waitForTimeout(80);
+  }
+  chk('Islamic days are marked on the month (the day\'s name says which) and listed under the chosen day, on their Islamic dates, December 2026 to December 2027; none listed in a month without one',
+    !occBad.length && Object.values(OCC).every(n => seen[n] >= 1), { occBad, seen });
+  await occ.click('#calToday'); await occ.click('#calNext'); await occ.waitForTimeout(100);   // January 2027: Shab-e-Meraj and Shab-e-Barat
+  const firstOcc = await occ.$eval('#calOcc .co', b => b.dataset.d);
+  await occ.click('#calOcc .co'); await occ.waitForTimeout(100);
+  const tap = await occ.evaluate(() => ({ sel: document.querySelector('#calGrid [aria-pressed="true"]').dataset.d, dayG: document.getElementById('calDayG').textContent,
+    pressed: [...document.querySelectorAll('#calOcc .co')].map(b => b.getAttribute('aria-pressed')).join(), focus: document.activeElement.classList.contains('co') && document.activeElement.dataset.d,
+    label: document.getElementById('calOcc').getAttribute('aria-label') }));
+  chk('tapping a listed Islamic day opens that day (marked in the list too) and the focus stays on it; the list is named for screen readers',
+    tap.sel === firstOcc && /January 2027$/.test(tap.dayG) && tap.pressed === 'true,false' && tap.focus === firstOcc && tap.label === 'Islamic days this month' && !occ.errs.length, { tap, errs: occ.errs });
+  await occ.context().close();
+  const occUr = await at('2026-12-01T04:30:00Z', 'ur');
+  await occUr.click('#calBtn'); await occUr.click('#calNext'); await occUr.waitForTimeout(150);
+  const urNames = await occUr.$$eval('#calOcc .co-n', xs => xs.map(x => x.textContent));
+  chk('in Urdu the Islamic days have their Urdu names', JSON.stringify(urNames) === JSON.stringify(['شبِ معراج', 'شبِ برات']), urNames);
+  await occUr.context().close();
   // Urdu (right to left): the left arrow key goes to the next day
   const calUr = await at('2026-12-01T04:30:00Z', 'ur');
   await calUr.click('#calBtn'); await calUr.waitForTimeout(150); await calUr.keyboard.press('ArrowLeft');
@@ -209,7 +251,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   const tall = await at('2027-01-02T04:30:00Z', '', '', { viewport: { width: 390, height: 844 } });
   await tall.click('#calBtn'); await tall.waitForTimeout(200);
   const to = await tall.evaluate(calLayout);
-  chk('on a 390 x 844 phone the whole calendar fits the screen, even a 6-row month', to.height <= 844 - 16 && to.buttons, to);
+  const occN = await tall.evaluate(() => document.querySelectorAll('#calOcc:not([hidden]) .co').length);
+  await tall.evaluate(() => { document.getElementById('calOcc').hidden = true; });
+  const toBare = await tall.evaluate(calLayout);   // the calendar without the list of Islamic days
+  await tall.evaluate(() => { document.getElementById('calOcc').hidden = false; });
+  chk('on a 390 x 844 phone the whole calendar fits the screen, even a 6-row month; the month\'s Islamic days come below it', toBare.height <= 844 - 16 && occN === 2 && to.buttons, { to, toBare, occN });
+  await tall.focus('#calOcc li:last-child .co'); await tall.waitForTimeout(150);
+  const vis = await tall.evaluate(() => ({ item: document.querySelector('#calOcc li:last-child .co').getBoundingClientRect().bottom, bar: document.querySelector('#calBox .btn-row').getBoundingClientRect().top }));
+  chk('...a scroll away: the last one, reached with Tab, shows above Today and Close', vis.item <= vis.bar + 1, vis);
   await tall.context().close();
 
   // 5. Maghrib: no masjid has its own time. At every masjid the jamat is the city's Maghrib (azaan) + 6 minutes,

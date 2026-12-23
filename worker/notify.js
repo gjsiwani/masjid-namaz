@@ -41,6 +41,7 @@ const PLAN_V = 1;                  // the plan's shape; a new number makes every
 const PLAN_AGE = 6 * 3600000;      // the plan is built again at least this often (changes made outside the apps)
 const STALE = 30 * DAY, PIN_AGAIN = 7 * DAY;   // "please confirm" after 30 days, again every 7 days
 const OLD_NEWS = 2 * 3600000;      // a History row older than this (the job was stopped for a while) only updates the plan
+const ROWS_A_RUN = 6;              // History rows read in one run (each may need two reads); more wait for the next minute
 
 // The same as index.html (a test compares them): Maghrib's jamat after the azan when a masjid did not give its own, the Islamic
 // date's adjustment, and the Islamic days. A night (Meraj, Barat, Qadr) is told on its day: it begins at that day's Maghrib.
@@ -442,7 +443,7 @@ export async function tick(env, at) {
     const h = await adb(env, B, 'GET', '/history', { query: { orderBy: '"at"', startAt: String(cur.at), limitToFirst: '40' } });
     const seen = new Set(cur.keys || []);
     rows = Object.entries(h.value || {}).filter(function (e) { return e[1] && typeof e[1].at === 'number' && !(e[1].at === cur.at && seen.has(e[0])); })
-      .sort(function (a, b) { return a[1].at - b[1].at; }).slice(0, 12);
+      .sort(function (a, b) { return a[1].at - b[1].at; }).slice(0, ROWS_A_RUN);
     if (rows.length) {
       const last = rows[rows.length - 1][1].at, keys = rows.filter(function (e) { return e[1].at === last; }).map(function (e) { return e[0]; });
       cur = { at: last, keys: last === cur.at ? Array.from(seen).concat(keys) : keys };

@@ -27,6 +27,7 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(120% 60% at 50%
 a { color: var(--accent-2); }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 button, input, select { font: inherit; color: inherit; }
+::placeholder { color: var(--text-3); opacity: 1; }   /* hint text in a box, easy to read (the browser's own grey is too faint here) */
 :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .wrap { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 16px; }
@@ -149,7 +150,6 @@ dialog p { color: var(--text-2); margin: 8px 0; }
 .h-search { position: relative; }
 .h-search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
 .h-search input { width: 100%; min-height: 48px; padding: 0 14px 0 42px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .06); }
-.h-search input::placeholder { color: var(--text-3); opacity: 1; }
 .h-filters { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .h-f { display: block; min-width: 0; }
 .h-f > span { display: block; margin-bottom: 4px; color: var(--text-3); font-size: .85rem; font-weight: 700; }

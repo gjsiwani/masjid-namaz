@@ -23,7 +23,7 @@ const ymdOf = ms => new Date(ms + IST).toISOString().slice(0, 10);
 
 // ---- Google, played by a test server: the sign-in (checks the service account's signed JWT) and FCM ----
 function googleServer(pub) {
-  const st = { tokens: 0, badJwt: [], subs: new Map(), sent: [], calls: [], refuse: 0, auth: [] };
+  const st = { tokens: 0, badJwt: [], subs: new Map(), sent: [], every: [], calls: [], refuse: 0, auth: [] };
   const srv = http.createServer(async (req, res) => {
     let body = '';
     for await (const c of req) body += c;
@@ -55,7 +55,7 @@ function googleServer(pub) {
     }
     if (req.method === 'POST' && u.pathname === '/v1/projects/demo-jamat/messages:send') {
       const msg = JSON.parse(body).message;
-      st.sent.push(msg);
+      st.sent.push(msg); st.every.push(msg);
       return out(200, { name: 'projects/demo-jamat/messages/' + st.sent.length });
     }
     out(404, { error: 'not here' });
@@ -421,6 +421,9 @@ function googleServer(pub) {
     check('in Cloudflare\'s runtime: the minute trigger sends the due reminder (Masjid B, Isha at 7:30 PM), and the app sees notifications on',
       rr.ok && G.sent.length === 1 && G.sent[0].topic === 'j_' + Bm + '_isha_15' && cf.on === true && (await owner('GET', '/notify/state/tick')) === ist('2027-01-07', '19:15'), { status: rr.status, sent: G.sent.map(m => m.topic), cf, log: W.log().slice(-400) });
   } finally { await W.stop(); }
+  check('every kind of alert goes as urgent, so a sleeping phone shows it at once (it holds a "normal" one back)',
+    [...new Set(G.every.map(m => m.data.k))].sort().join() === 'a,c,e,i,j,pin,u' && G.every.every(m => m.webpush.headers.Urgency === 'high' && Number(m.webpush.headers.TTL) >= 60),
+    G.every.filter(m => m.webpush.headers.Urgency !== 'high').map(m => m.data.k));
 
   await G.close();
   console.log(`\n${pass} passed, ${fail} failed`);

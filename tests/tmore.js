@@ -357,6 +357,9 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     chk('in Urdu the card says "خاص نماز", with no placeholder left; a name left as the button\'s shows in Urdu, a name written in the box as it was written; no page errors (special namaz)',
       c3.length === 4 && c3.every(x => x.includes('خاص نماز') && !/\{\w+\}/.test(x)) && c3.some(x => x.includes('تراویح')) && c3.some(x => x.includes('عید الفطر کی نماز')) &&
       c3.some(x => x.includes('Nafil namaz - Shab-e-Barat')) && c3.some(x => /نفل نماز$/.test(x)) && !spg.errs.length, { c3, errs: spg.errs });
+    const urDots = await spg.evaluate(() => document.body.innerText.match(/.{0,12}·.{0,12}/g) || []);
+    chk('in Urdu no "·" shows anywhere (next to a number it looks like the Urdu zero ۰): the card says "خاص نماز، ..."',
+      !urDots.length && c3.every(x => x.includes('خاص نماز، ')), { urDots, c3 });
     await spg.ctx.close();
   }
 

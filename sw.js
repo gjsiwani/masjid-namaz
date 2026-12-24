@@ -11,7 +11,7 @@
      alert banta hai, phone ki bhasha mein.
    Is file mein kuch badlein (jaise CORE list) to VERSION badha dein: purani saved files apne aap hat jaati hain.
    index.html aur posters badalne par VERSION badhane ki zaroorat nahi. */
-var VERSION = 'v7';   /* v7: notifications ka chhota nishaan (badge). v6: naye poster (Cloudflare se) ek hi baar; /api/ aur /proofs/ kabhi save nahi. v5: sky.js (rang suraj ke saath). v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
+var VERSION = 'v8';   /* v8: Urdu alerts mein "·" ki jagah "،". v7: notifications ka chhota nishaan (badge). v6: naye poster (Cloudflare se) ek hi baar; /api/ aur /proofs/ kabhi save nahi. v5: sky.js (rang suraj ke saath). v4: app ka hara icon (naya address), manifest internet se pehle. v3: Green theme aur naya font. v2: app ka naam Jamat Finder */
 var CACHE = 'mjt-' + VERSION;
 var CORE = ['./', 'sky.js', 'manifest.webmanifest', 'favicon.ico', 'icons/icon.svg', 'icons/icon-green.svg', 'icons/icon-192.png?v=2', 'icons/icon-512.png?v=2', 'icons/icon-maskable-512.png?v=2', 'icons/apple-touch-icon.png?v=2', 'icons/badge-96.png'];
 var FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -146,6 +146,7 @@ function nText(L) {   /* is phone ki bhasha ke text, tareekh aur ank */
   var loc = (L && L.loc) || 'en-IN', nu = (L && L.nu) || '', fmt;
   try { fmt = new Intl.DateTimeFormat(loc + '-u-nu-latn', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }); }
   T.dg = function (x) { return nu ? String(x).replace(/[0-9]/g, function (c) { return nu.charAt(+c); }) : String(x); };   /* tareekh aur ginti (ghadi ka waqt 0-9 hi) */
+  T.dot = L && L.dir === 'rtl' ? '، ' : ' · ';   /* beech ka nishaan: Urdu mein "·" sifr "۰" jaisa dikhta hai, wahan "،" (page ka dot() bhi yahi) */
   T.day = function (ymd) { var a = String(ymd || '').split('-'); return a.length === 3 ? T.dg(fmt.format(new Date(Date.UTC(+a[0], +a[1] - 1, +a[2])))) : ''; };
   return T;
 }
@@ -172,7 +173,7 @@ function nBuild(d, L) {
     var x = items[0], at = +x[8] || 0, mins = Math.round((at - Date.now()) / 60000), pName = nPName(T, x[2], x[7]);
     var lines = items.map(function (y) {
       var all = String(y[5] || '').split(',').filter(function (z) { return z && z !== y[3]; });
-      return y[1] + ' · ' + t12(y[3]) + (all.length ? ' (' + nFill(T.nAlso, { t: all.map(t12).join(', ') }) + ')' : '');
+      return y[1] + T.dot + t12(y[3]) + (all.length ? ' (' + nFill(T.nAlso, { t: all.map(t12).join(', ') }) + ')' : '');
     });
     var one = items.length === 1;
     return { kind: 'j', tag: 'j-' + x[2] + '-' + x[3], title: mins > 0 ? nFill(T.nJ, { p: pName, n: T.dg(mins) }) : nFill(T.nJNow, { p: pName }), lines: lines,
@@ -190,11 +191,11 @@ function nBuild(d, L) {
         else if (b) out.push(nFill(T.nTimesNew, { p: p, b: times12(b) }));
         else out.push(nFill(T.nTimesGone, { p: p }));
       } else if (y[0] === 's') {
-        var nm = nSpName(T, y[2], y[3]), when = T.day(y[4]) + (y[5] ? ' – ' + T.day(y[5]) : '') + (y[6] ? ' · ' + times12(y[6]) : '');
+        var nm = nSpName(T, y[2], y[3]), when = T.day(y[4]) + (y[5] ? ' – ' + T.day(y[5]) : '') + (y[6] ? T.dot + times12(y[6]) : '');
         out.push(nFill(y[1] === 'add' ? T.nSpAdd : y[1] === 'chg' ? T.nSpChg : T.nSpDel, { s: nm, d: when }));
       } else if (y[0] === 'p') {
         var key = { 'new': 'nPNew', chg: 'nPChg', postponed: 'nPPost', cancelled: 'nPCan', deleted: 'nPDel' }[y[1]] || 'nPChg';
-        out.push(nFill(T[key], { t: y[3] + (y[4] && y[1] !== 'deleted' ? ' · ' + T.day(y[4]) : '') }));
+        out.push(nFill(T[key], { t: y[3] + (y[4] && y[1] !== 'deleted' ? T.dot + T.day(y[4]) : '') }));
         prog = prog === '' ? y[2] : null;
       }
     });
@@ -202,12 +203,12 @@ function nBuild(d, L) {
     return { kind: 'u', tag: 'm-' + d.m, title: d.mn || 'Jamat Finder', lines: out, url: prog && out.length === 1 ? './#p-' + prog : './#m-' + d.m, actions: [{ action: 'open', title: T.nOpen }] };
   }
   if (k === 'e') {   /* kal khaas namaz (ek shaam pehle) */
-    var sp = nList(d.i).map(function (y) { return nSpName(T, y[0], y[1]) + ' · ' + times12(y[2]); });
+    var sp = nList(d.i).map(function (y) { return nSpName(T, y[0], y[1]) + T.dot + times12(y[2]); });
     if (!sp.length) return null;
     return { kind: 'e', tag: 'e-' + d.d, title: T.nEveT, lines: [d.mn + ': ' + sp.join('; ')], url: './#m-' + d.m, actions: [{ action: 'open', title: T.nOpen }] };
   }
   if (k === 'c') {   /* shehar mein naya */
-    var it = nList(d.i), cl = it.map(function (y) { return y[0] === 'm' ? nFill(T.nNewM, { m: y[2] }) : nFill(T.nPNew, { t: y[2] + (y[3] ? ' · ' + T.day(y[3]) : '') }); });
+    var it = nList(d.i), cl = it.map(function (y) { return y[0] === 'm' ? nFill(T.nNewM, { m: y[2] }) : nFill(T.nPNew, { t: y[2] + (y[3] ? T.dot + T.day(y[3]) : '') }); });
     if (!cl.length) return null;
     var progs = it.every(function (y) { return y[0] === 'p'; });
     return { kind: 'c', tag: 'c-' + d.c, title: nFill(T.nCityT, { c: d.cn || '' }), lines: cl,
@@ -217,7 +218,7 @@ function nBuild(d, L) {
     var h = String(d.h || '').split('-'), months = T.hMonths.split('|');
     var hd = h.length === 3 ? T.dg(h[0]) + ' ' + (months[+h[1] - 1] || '') + ' ' + T.dg(h[2]) + ' ' + T.hEra : '';
     var moon = d.w === 'd' && N_MONTH_START.indexOf(d.o) > -1 ? ' (' + T.nMoon + ')' : '';
-    return { kind: 'i', tag: 'i-' + d.o, title: T[d.o] || d.o, lines: [(d.w === 'n' ? T.nTonight : T.nTomorrow) + moon + (hd ? ' · ' + hd : '')], url: './', actions: [] };
+    return { kind: 'i', tag: 'i-' + d.o, title: T[d.o] || d.o, lines: [(d.w === 'n' ? T.nTonight : T.nTomorrow) + moon + (hd ? T.dot + hd : '')], url: './', actions: [] };
   }
   if (k === 'pin') {   /* PIN wale phone ko: waqt confirm karein */
     return { kind: 'pin', tag: 'pin-' + d.m, title: T.nPinT, lines: [nFill(T.nPinB, { m: d.mn || '', n: T.dg(d.d || '') })], url: './#u-' + d.m, actions: [{ action: 'open', title: T.nOpen }] };

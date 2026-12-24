@@ -1352,6 +1352,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .n-sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: none; color: var(--text); font: 700 1rem var(--font-body); text-align: start; cursor: pointer; }
 .n-sw + .n-sw { border-top: 1px solid var(--line); }
 .n-sw-t { min-width: 0; overflow-wrap: anywhere; }
+.n-sw-s { display: block; margin-top: 2px; color: var(--text-2); font-weight: 400; font-size: .88rem; line-height: 1.3; }   /* naam ke neeche chhoti line, jaise "(Shab-e-Barat, Eid waghaira)" */
 .n-sw-i { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: rgb(var(--fg-rgb) / .16); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .n-sw-i::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text-2); }
 .n-sw[aria-checked="true"] .n-sw-i { background: var(--accent-grad); box-shadow: none; }
@@ -2609,8 +2610,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'Masjid follow karne ke liye uske card par "Alerts lein" dabayein.', nWhat: 'Jamaat ke waqt badlein, khaas namaz aur program', nUnfollow: 'Unfollow karein',
       nRem: 'Jamaat se pehle yaad-dihani', nSame: 'Sab ke liye ek hi waqt', nMin: '{n} min pehle', nLess: 'Kam minute', nMore: 'Zyada minute', nRemOff: 'Yaad-dihani band',
       nRemHint: 'Jumme ko Zuhr ki jagah Jumuah. Khaas namaz: ek din pehle shaam ko bhi.', nCity: '{c} mein naye masjid aur program', nIdays: 'Islami din',
-      nIdaysHint: 'Shab-e-Barat, Eid waghaira: ek din pehle (raat wale din usi din). Tareekh Islami calendar se; chand dekhne par ek din aage-peeche ho sakti hai.',
-      nQuiet: 'Shehar ki khabar aur Islami din raat 10 baje ke baad aayein to subah 7 baje milte hain. Jamaat ki yaad-dihani hamesha waqt par.',
+      nIdaysHint: '(Shab-e-Barat, Eid waghaira)',
       nPinHead: 'Waqt confirm karne ki yaad', nPinHint: 'Jin masjidon ka PIN is phone par laga: jab waqt 30 din se confirm na hue hon to yaad-dihani.',
       nPinAskT: 'Waqt confirm karne ki yaad dilayein?', nPinAskB: '{m}: jab iske waqt 30 din tak confirm na hon, is phone par yaad aayegi. Tap karne par form khulega; "{s}" dabane se waqt abhi bhi sahi confirm ho jaate hain.',
       nPinYes: 'Haan, yaad dilayein', nPinNo: 'Nahi, shukriya', nGet: 'Alerts lein', nOnCard: 'Alerts on hain', nToastOn: 'Notifications on ho gayi', nToastFollow: '{m} ko follow kar rahe hain',
@@ -2680,8 +2680,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'To follow a masjid, tap "Get alerts" on its card.', nWhat: 'Jamat time changes, special namaz and programmes', nUnfollow: 'Unfollow',
       nRem: 'Reminders before jamat', nSame: 'Same time for all', nMin: '{n} min before', nLess: 'Fewer minutes', nMore: 'More minutes', nRemOff: 'No reminders',
       nRemHint: 'On Fridays Jumuah comes in place of Zuhr. Special namaz: also the evening before.', nCity: 'New masajid and programmes in {c}', nIdays: 'Islamic days',
-      nIdaysHint: 'Shab-e-Barat, Eid and the others: the day before (for a night, on its day). Dates follow the Islamic calendar; the moon sighting can move them by a day.',
-      nQuiet: 'City news and Islamic days that come after 10 PM arrive at 7 AM. Jamat reminders always come on time.',
+      nIdaysHint: '(Shab-e-Barat, Eid and others)',
       nPinHead: 'Reminders to confirm times', nPinHint: 'For masajid whose PIN was used on this phone: a reminder when the times have not been confirmed for 30 days.',
       nPinAskT: 'Remind you to confirm the times?', nPinAskB: '{m}: when its times have not been confirmed for 30 days, this phone gets a reminder. A tap opens the form; "{s}" confirms the times are still right.',
       nPinYes: 'Yes, remind me', nPinNo: 'No thanks', nGet: 'Get alerts', nOnCard: 'Alerts on', nToastOn: 'Notifications are on', nToastFollow: 'Following {m}',
@@ -2719,10 +2718,10 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       foot: 'نماز سے پہلے مسجد سے وقت کی تصدیق کر لیں۔', tagline: 'نماز باجماعت ادا کریں',
       rcNote: 'یہ سائٹ reCAPTCHA سے محفوظ ہے، اور Google کی {p} اور {t} لاگو ہوتی ہیں۔', rcPrivacy: 'پرائیویسی پالیسی', rcTerms: 'سروس کی شرائط',
       total: 'کل مساجد: {n}',
-      count: '{n} مساجد نظر آ رہی ہیں', count1: '{n} مسجد نظر آ رہی ہے', countP: '\u00a0· {p} کی جماعت',
+      count: '{n} مساجد نظر آ رہی ہیں', count1: '{n} مسجد نظر آ رہی ہے', countP: '، {p} کی جماعت',
       syncOffline: 'انٹرنیٹ یا سرور نہیں مل رہا۔ آخری محفوظ شدہ وقت دکھا رہے ہیں۔',
       badge: 'سب سے جلد جماعت', pillSoon: '{p} کی جماعت {d} میں', pillDone: '{p} کی جماعت ہو چکی', stale: 'پرانا ہو سکتا ہے',
-      nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '\u00a0· آج', subTom: '\u00a0· کل',
+      nextLbl: 'اگلی جماعت', inFmt: '{p} — {d} میں', subToday: '، آج', subTom: '، کل',
       progShare: 'شیئر کریں', shareNamaz: 'مسجد کے جماعت کے اوقات', progPast: 'یہ پروگرام ہو چکا ہے۔', progShareMore: 'مزید پروگرام اور مساجد کے اوقات', progBadgeToday: 'آج پروگرام', progBadgeTom: 'کل پروگرام', progBadgeDays: '{n} دن میں پروگرام',
       progHead: 'پروگرام اور اجتماعات', progToday: 'آج', progTom: 'کل', progShow: 'یہ مسجد دیکھیں', progPoster: 'پورا پوسٹر دیکھیں', progFull: 'مکمل پیغام پڑھیں',
       tabNav: 'حصے', tabNamaz: 'نماز', tabProg: 'پروگرام', tabSoon: 'اگلے {d} دنوں میں {n}',
@@ -2751,8 +2750,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'مسجد فالو کرنے کے لیے اس کے کارڈ پر "اطلاعات لیں" دبائیں۔', nWhat: 'جماعت کے وقت میں تبدیلی، خاص نماز اور پروگرام', nUnfollow: 'فالو ختم کریں',
       nRem: 'جماعت سے پہلے یاد دہانی', nSame: 'سب کے لیے ایک ہی وقت', nMin: '{n} منٹ پہلے', nLess: 'کم منٹ', nMore: 'زیادہ منٹ', nRemOff: 'یاد دہانی بند',
       nRemHint: 'جمعہ کے دن ظہر کی جگہ جمعہ۔ خاص نماز: ایک دن پہلے شام کو بھی۔', nCity: '{c} میں نئی مساجد اور پروگرام', nIdays: 'اسلامی دن',
-      nIdaysHint: 'شبِ برات، عید وغیرہ: ایک دن پہلے (رات والے دن اسی دن)۔ تاریخ اسلامی کیلنڈر سے؛ چاند دیکھنے پر ایک دن آگے پیچھے ہو سکتی ہے۔',
-      nQuiet: 'شہر کی خبر اور اسلامی دن رات 10 بجے کے بعد آئیں تو صبح 7 بجے ملتے ہیں۔ جماعت کی یاد دہانی ہمیشہ وقت پر۔',
+      nIdaysHint: '(شبِ برات، عید وغیرہ)',
       nPinHead: 'وقت کی تصدیق کی یاد دہانی', nPinHint: 'جن مساجد کا PIN اس فون پر لگا: جب وقت 30 دن سے تصدیق نہ ہوئے ہوں تو یاد دہانی۔',
       nPinAskT: 'وقت کی تصدیق کی یاد دلائیں؟', nPinAskB: '{m}: جب اس کے وقت 30 دن تک تصدیق نہ ہوں، اس فون پر یاد دہانی آئے گی۔ ٹیپ کرنے پر فارم کھلے گا؛ "{s}" دبانے سے تصدیق ہو جاتی ہے کہ وقت ابھی بھی درست ہیں۔',
       nPinYes: 'ہاں، یاد دلائیں', nPinNo: 'نہیں، شکریہ', nGet: 'اطلاعات لیں', nOnCard: 'اطلاعات آن ہیں', nToastOn: 'اطلاعات آن ہو گئیں', nToastFollow: '{m} کو فالو کر رہے ہیں',
@@ -2822,8 +2820,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'મસ્જિદ ફોલો કરવા તેના કાર્ડ પર "સૂચનાઓ મેળવો" દબાવો.', nWhat: 'જમાતના સમયમાં ફેરફાર, ખાસ નમાઝ અને કાર્યક્રમો', nUnfollow: 'ફોલો બંધ કરો',
       nRem: 'જમાત પહેલાં યાદ', nSame: 'બધા માટે એક જ સમય', nMin: '{n} મિનિટ પહેલાં', nLess: 'ઓછી મિનિટ', nMore: 'વધુ મિનિટ', nRemOff: 'યાદ બંધ',
       nRemHint: 'શુક્રવારે ઝુહરની જગ્યાએ જુમ્આ. ખાસ નમાઝ: એક દિવસ પહેલાં સાંજે પણ.', nCity: '{c} માં નવી મસ્જિદો અને કાર્યક્રમો', nIdays: 'ઇસ્લામી દિવસો',
-      nIdaysHint: 'શબે બરાત, ઈદ વગેરે: એક દિવસ પહેલાં (રાતવાળા દિવસે એ જ દિવસે). તારીખ ઇસ્લામી કેલેન્ડર મુજબ; ચાંદ દેખાવા પર એક દિવસ આગળ-પાછળ થઈ શકે.',
-      nQuiet: 'શહેરના સમાચાર અને ઇસ્લામી દિવસો રાત્રે 10 વાગ્યા પછી આવે તો સવારે 7 વાગ્યે મળે છે. જમાતની યાદ હંમેશાં સમયસર.',
+      nIdaysHint: '(શબે બરાત, ઈદ વગેરે)',
       nPinHead: 'સમયની પુષ્ટિની યાદ', nPinHint: 'જે મસ્જિદોનો PIN આ ફોન પર વપરાયો: સમયની 30 દિવસથી પુષ્ટિ ન થઈ હોય ત્યારે યાદ.',
       nPinAskT: 'સમયની પુષ્ટિની યાદ અપાવીએ?', nPinAskB: '{m}: તેના સમયની 30 દિવસ સુધી પુષ્ટિ ન થાય ત્યારે આ ફોન પર યાદ આવશે. ટૅપ કરવાથી ફોર્મ ખુલશે; "{s}" દબાવવાથી સમય હજી સાચા છે તેની પુષ્ટિ થાય છે.',
       nPinYes: 'હા, યાદ અપાવો', nPinNo: 'ના, આભાર', nGet: 'સૂચનાઓ મેળવો', nOnCard: 'સૂચનાઓ ચાલુ', nToastOn: 'સૂચનાઓ ચાલુ થઈ', nToastFollow: '{m} ને ફોલો કરો છો',
@@ -3448,7 +3445,8 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return et[p].map(function (x, i) { return { time: x, label: i ? NAMES[p] + ' (' + (i + 1) + ')' : NAMES[p] }; });
   }
   /* Jamaat ka waqt (HTML) */
-  var DOT = '\u00a0· ';   /* beech ka bindu pichhle shabd ke saath rahe: nayi line kabhi bindu se shuru na ho */
+  /* Beech ka bindu: pichhle shabd ke saath rahe, nayi line kabhi bindu se shuru na ho. Urdu mein "،": wahan "·" sifr "۰" jaisa dikhta hai ("۱۵ ·" = "۱۵۰") */
+  function dot() { return langObj().rtl ? '، ' : '\u00a0· '; }
   function whenHTML(s) {
     return '<bdi dir="ltr">' + text12(s.time).replace(' ', '\u00a0') + '</bdi>';   /* "4:30 PM" kabhi do line mein na toote */
   }
@@ -3558,7 +3556,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     h += '<div class="missed-t">' + ICON.alert + '<span>' + esc(t('missed1')) + '</span></div><ul class="alts">';
     alts.forEach(function (a) {
       h += '<li><span class="who"><span class="an">' + esc(a.m.label) + '</span><span class="aa">' + esc(a.m.area) + '</span></span>' +
-        '<span class="at">' + whenHTML(a.f) + DOT + esc(t('inDur', { d: dur(a.f.d) })) + '</span>' +
+        '<span class="at">' + whenHTML(a.f) + dot() + esc(t('inDur', { d: dur(a.f.d) })) + '</span>' +
         '<a href="' + esc(dirLink(a.m)) + '" target="_blank" rel="noopener" aria-label="' + esc(t('dir') + ': ' + a.m.label) + '">' + ICON.dir + '<span>' + esc(t('dir')) + '</span></a></li>';
     });
     return h + '</ul></div>';
@@ -3595,7 +3593,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (m.khutbah) h += dRow(t('khutbahK'), text12(m.khutbah));
     if (m.imam) h += dRow(t('imam'), m.imam);
     m.contacts.forEach(function (c) {
-      var who = [c.name || '', c.role ? t('role_' + c.role) : ''].filter(Boolean).join(DOT);
+      var who = [c.name || '', c.role ? t('role_' + c.role) : ''].filter(Boolean).join(dot());
       h += dRowH(t('contact'), (who ? '<span dir="auto">' + esc(who) + '</span> ' : '') + (c.phone ? '<a href="' + esc(telHref(c.phone)) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' : ''));
     });
     if (m.facilities.length) h += dRowH(t('fac'), '<span class="facs">' + m.facilities.map(function (f) { return '<span class="fac">' + esc(t('f_' + f)) + '</span>'; }).join('') + '</span>');
@@ -3873,7 +3871,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (last && !left) {
       pool.forEach(function (m) { var n = nextFor(m, list, now); if (n && (!next || n.d < next.n.d)) next = { m: m, n: n }; });
       html = '<p class="ad-t">' + ICON.clock + '<span>' + esc(t('allDone', { p: pn(last.p === 'zuhr' && now.dow === 5 ? 'Jumuah' : NAMES[last.p]) })) + '</span></p>' +
-        (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + DOT + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + DOT + '<bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
+        (next ? '<p class="ad-n">' + esc(t('nextLbl')) + ': ' + esc(pn(next.n.label)) + dot() + whenHTML(next.n) + esc(next.n.tomorrow ? t('subTom') : '') + dot() + '<bdi class="ad-m">' + esc(next.m.label) + '</bdi></p>' : '');
     }
     if (html === allDoneShown) return;   /* har minute wahi sandesh dobara na likho (screen reader dobara na bole) */
     allDoneShown = html;
@@ -3937,7 +3935,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     pool = pool || nearPool();
     var missing = MASJIDS.filter(function (m) { return !hasLL(m); }).length;
     $('nearT').textContent = t('nearOn', { n: pool.length });
-    $('nearS').textContent = (userPos.acc >= 1 ? t('nearAcc', { m: Math.round(userPos.acc) }) + DOT : '') + t('nearLine');   /* andaza na mile to "±0 m" nahi */
+    $('nearS').textContent = (userPos.acc >= 1 ? t('nearAcc', { m: Math.round(userPos.acc) }) + dot() : '') + t('nearLine');   /* andaza na mile to "±0 m" nahi */
     var note = !pool.length ? t('nearNone') + (DB ? t('nearHow') : '') : (missing ? tn('nearMissing', missing, { n: missing }) : '');
     $('nearM').textContent = note; $('nearM').hidden = !note;
   }
@@ -4173,7 +4171,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function progStrip(x) {   /* masjid card ke neeche: "Program aaj · Isha ke baad" + program ka naam */
     var when = x.days === 0 ? t('progBadgeToday') : (x.days === 1 ? t('progBadgeTom') : t('progBadgeDays', { n: dg(x.days) }));
     var tm = progTime(x.p);
-    if (tm) when += DOT + tm;
+    if (tm) when += dot() + tm;
     return '<button type="button" class="prog-strip' + (x.days === 0 ? ' now' : '') + '" data-pgo="' + x.i + '">' +
       '<span class="ps-ico">' + ICO_CAL + '</span>' +
       '<span class="ps-txt"><span class="ps-when">' + esc(when) + '</span><span class="ps-title" dir="auto">' + esc(x.p.title) + '</span></span>' +
@@ -4190,7 +4188,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       var on = s.date <= d, last = spLast(s);
       var when = last === s.date ? spDay(s.date, d) : (on ? t('spTill', { d: spDay(last, d) }) : t('spFromTo', { a: spDay(s.date, d), b: spDay(last, d) }));
       return '<div class="sp-strip' + (on ? ' now' : '') + '"><span class="sp-ico">' + (spKey(s.type) === 'eid' ? ICON.zuhr : ICON.isha) + '</span>' +
-        '<span class="sp-txt"><span class="sp-when">' + esc(t('uSpecial') + DOT + when + DOT) + '<bdi dir="ltr">' + esc(spTimes(s)) + '</bdi></span>' +
+        '<span class="sp-txt"><span class="sp-when">' + esc(t('uSpecial') + dot() + when + dot()) + '<bdi dir="ltr">' + esc(spTimes(s)) + '</bdi></span>' +
         '<span class="sp-t" dir="auto">' + esc(spTitle(s)) + '</span>' + (s.note ? '<span class="sp-note" dir="auto">' + esc(s.note) + '</span>' : '') + '</span></div>';
     }).join('');
   }
@@ -4937,7 +4935,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     return ids.map(function (id) {
       var s = spRows[id];
       return '<div class="sp-card"><div class="sp-card-h"><span class="sp-card-t" dir="auto">' + esc(spTitle(s)) + '</span><span class="sp-card-d">' + esc(spRange(s)) + '</span></div>' +
-        '<p class="sp-card-l"><bdi dir="ltr">' + esc(spTimes(s)) + '</bdi>' + (s.note ? DOT + '<span dir="auto">' + esc(s.note) + '</span>' : '') + '</p>' +
+        '<p class="sp-card-l"><bdi dir="ltr">' + esc(spTimes(s)) + '</bdi>' + (s.note ? dot() + '<span dir="auto">' + esc(s.note) + '</span>' : '') + '</p>' +
         '<div class="sp-card-b"><button type="button" class="ghost sm" data-sp-edit="' + id + '">' + esc(t('edit')) + '</button><button type="button" class="ghost sm" data-sp-del="' + id + '">' + esc(t('remove')) + '</button></div></div>';
     }).join('');
   }
@@ -5263,7 +5261,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var x = posterSet[n], many = posterSet.length > 1, prev = $('posterPrev'), next = $('posterNext'), lost = document.activeElement;
     posterAt = n;
     $('posterImg').src = x.path;
-    $('posterImg').alt = many ? posterName + DOT + t('posterN', { n: dg(n + 1) }) : posterName;
+    $('posterImg').alt = many ? posterName + dot() + t('posterN', { n: dg(n + 1) }) : posterName;
     $('posterOpen').href = x.path;
     $('posterNav').hidden = !many;
     $('posterCount').textContent = t('posterOf', { n: dg(n + 1), t: dg(posterSet.length) });
@@ -5274,7 +5272,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     var x = upcomingPrograms(cityId).filter(function (o) { return o.i === i; })[0];
     if (!x || !x.p.image) return;
     $('posterTitle').textContent = x.p.title;
-    $('posterWhere').textContent = x.m.label + DOT + dayText(x).full;
+    $('posterWhere').textContent = x.m.label + dot() + dayText(x).full;
     posterSet = x.p.posters; posterName = x.p.title;
     posterShow(0);
     posterOpener = opener || null;
@@ -5547,7 +5545,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     if (!okLL(lat, lng)) { locMsg(t('locOut')); return false; }
     draft = { lat: round5(lat), lng: round5(lng) };
     var txt = t('locGot', { c: draft.lat.toFixed(5) + ', ' + draft.lng.toFixed(5) });
-    if (acc >= 1) txt += DOT + t('locAcc', { m: Math.round(acc) });
+    if (acc >= 1) txt += dot() + t('locAcc', { m: Math.round(acc) });
     $('locRes').textContent = txt; $('locRes').hidden = false;
     locMsg(acc && acc > 100 ? t('locWeak') : '');
     $('locCheck').href = 'https://www.google.com/maps/search/?api=1&query=' + llStr(draft.lat, draft.lng); $('locCheck').hidden = false;
@@ -6162,7 +6160,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     ol.setAttribute('aria-label', t('occList'));
     ol.innerHTML = occ.map(function (x) {
       return '<li><button type="button" class="co" data-d="' + x.d + '" aria-pressed="' + (x.d === s.d) + '"><span class="co-n" dir="auto">' + esc(x.on.join(', ')) + '</span>' +
-        '<span class="co-d" dir="auto">' + esc(sd.format(Date.UTC(s.y, s.m - 1, x.d))) + DOT + esc(dg(x.h.d) + ' ' + hijriMonth(x.h.m)) + '</span></button></li>';
+        '<span class="co-d" dir="auto">' + esc(sd.format(Date.UTC(s.y, s.m - 1, x.d))) + dot() + esc(dg(x.h.d) + ' ' + hijriMonth(x.h.m)) + '</span></button></li>';
     }).join('');
   }
   function calDayBtn() { return $('calGrid').querySelector('[aria-pressed="true"]'); }
@@ -6448,7 +6446,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   function revRow(k, v) { return v ? '<div class="r"><dt>' + esc(k) + '</dt><dd dir="auto">' + esc(v) + '</dd></div>' : ''; }
   function stepsUI(box, n, total, name) {
     Array.prototype.forEach.call(box.querySelectorAll('.steps i'), function (i, x) { i.classList.toggle('on', x < n); });
-    return t('stepOf', { n: dg(n), t: dg(total) }) + DOT + name;
+    return t('stepOf', { n: dg(n), t: dg(total) }) + dot() + name;
   }
   function timesText(f) {   /* jaanch ke liye: "Fajr 6:15 AM · Zuhr 1:30 PM ..." */
     var out = [];
@@ -6456,7 +6454,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       var js = ['j1', 'j2'].map(function (j) { return tvals[f + ':' + p + '.' + j]; }).filter(function (v) { return v && v !== '-'; });
       if (js.length) out.push(pn(p === 'jumuah' ? 'Jumuah' : NAMES[p]) + ' ' + js.map(text12).join(', '));
     });
-    return out.join(DOT);
+    return out.join(dot());
   }
 
   /* ---- Masjid jodein: 1 naam / shehar / area, 2 jagah (map), 3 waqt, 4 aur jaankari (marzi), 5 aapki jaankari + jaanch ---- */
@@ -6819,7 +6817,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function pReview() {
     var r = pRow(), m = r.masjid ? findMasjid(r.masjid) : null, p = progOf('', r);
-    var when = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ymdNum(r.date) * 864e5) + (progTime(p) ? DOT + progTime(p) : '');
+    var when = dayFmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(ymdNum(r.date) * 864e5) + (progTime(p) ? dot() + progTime(p) : '');
     $('pReview').innerHTML = '<dl>' + revRow(t('pTitleLbl'), r.title) + revRow(t('pTypeH'), r.type ? t('pt_' + r.type) : '') + revRow(t('cityH'), cityLabelOf(r.city)) +
       revRow(t('pWhere'), m ? m.name + ', ' + m.area : (r.venue ? r.venue.name + (r.venue.area ? ', ' + r.venue.area : '') : '')) + revRow(t('pDate'), when) +
       revRow(t('pRepH'), r.repeat ? everyText(r.repeat.everyDays) : '') + revRow(t('pSpeakersH'), r.speakers ? speakersText(p) : '') + revRow(t('pNote'), r.note) +
@@ -7067,9 +7065,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       (on ? BELL_ON : BELL) + '<span>' + esc(txt) + '</span></button>';
   }
   /* ---- Settings ka Notifications wala hissa ---- */
-  function nSwitch(k, label, on, act, id) {
+  function nSwitch(k, label, on, act, id, sub) {
     return '<button type="button" class="n-sw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-n="' + act + '"' + (id ? ' data-m="' + id + '"' : '') + ' data-k="' + k + '">' +
-      '<span class="n-sw-t" dir="auto">' + esc(label) + '</span><span class="n-sw-i" aria-hidden="true"></span></button>';
+      '<span class="n-sw-t" dir="auto">' + esc(label) + (sub ? ' <span class="n-sw-s">' + esc(sub) + '</span>' : '') + '</span><span class="n-sw-i" aria-hidden="true"></span></button>';
   }
   function nStepper(k, id, p, v, label) {
     var i = N_LEADS.indexOf(v), at = ' data-n="lead" data-m="' + id + '" data-p="' + p + '"';
@@ -7080,7 +7078,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   }
   function nEntry(id) {
     var f = N.m[id], m = findMasjid(id), name = m ? m.label : f.n, on = N_NAMAZ.filter(function (p) { return f.p[p]; });
-    var st = on.length ? on.map(nName).join(', ') + DOT + (f.same ? t('nMin', { n: dg(f.lead) }) : '') : t('nRemOff');
+    var st = on.length ? on.map(nName).join(', ') + dot() + (f.same ? t('nMin', { n: dg(f.lead) }) : '') : t('nRemOff');
     if (on.length && !f.same) st = on.map(function (p) { return nName(p) + ' ' + dg(f.p[p]); }).join(', ') + ' ' + t('min');
     return '<details class="nm" data-m="' + id + '"' + (nOpenSet[id] ? ' open' : '') + '><summary data-k="s-' + id + '"><span class="nm-name" dir="auto">' + esc(name) + '</span>' +
       '<span class="nm-st">' + esc(st) + '</span></summary><div class="nm-in">' +
@@ -7111,11 +7109,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     } else {
       var ids = Object.keys(N.m), pins = Object.keys(N.pin).filter(function (id) { return findMasjid(id); }), c = cityObj();
       h = '<p class="nm-h">' + esc(t('nMine')) + '</p>' + (ids.length ? ids.map(nEntry).join('') : '<p class="hint n-hint">' + esc(t('nNone')) + '</p>') +
-        '<div class="n-sws">' + (c.label ? nSwitch('city', t('nCity', { c: c.label }), N.city, 'city') : '') + nSwitch('idays', t('nIdays'), N.idays, 'idays') + '</div>' +
-        '<p class="hint">' + esc(t('nIdaysHint')) + '</p>' +
+        '<div class="n-sws">' + (c.label ? nSwitch('city', t('nCity', { c: c.label }), N.city, 'city') : '') + nSwitch('idays', t('nIdays'), N.idays, 'idays', '', t('nIdaysHint')) + '</div>' +
         (pins.length ? '<p class="nm-h">' + esc(t('nPinHead')) + '</p><div class="n-sws">' + pins.map(function (id) { return nSwitch('pin-' + id, findMasjid(id).label, N.pin[id], 'pin', id); }).join('') +
           '</div><p class="hint">' + esc(t('nPinHint')) + '</p>' : '') +
-        '<p class="hint">' + esc(t('nQuiet')) + '</p>' +
         '<button type="button" class="ghost n-off" data-n="alloff" data-k="alloff">' + esc(t('nAllOff')) + '</button>';
     }
     $('nBody').innerHTML = h;

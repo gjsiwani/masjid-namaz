@@ -88,7 +88,20 @@ export async function getToken(m, o) {
   st = await pg.evaluate(() => ({ mine: document.querySelector('#nBody .nm-h').textContent, none: document.querySelector('#nBody .n-hint').textContent,
     sw: [...document.querySelectorAll('#nBody .n-sw')].map(x => x.textContent + ':' + x.getAttribute('aria-checked')), toast: document.querySelector('.toast') && document.querySelector('.toast').textContent }));
   chk('...then: "My masjids" (none yet: how to follow), city news and Islamic days off; nothing sent while nothing is chosen',
-    st.mine === 'My masjids' && /Get alerts/.test(st.none) && JSON.stringify(st.sw) === JSON.stringify(['New masajid and programmes in Nanded:false', 'Islamic days:false']) && pg.ctx.calls.length === 0, st);
+    st.mine === 'My masjids' && /Get alerts/.test(st.none) && JSON.stringify(st.sw) === JSON.stringify(['New masajid and programmes in Nanded:false', 'Islamic days (Shab-e-Barat, Eid and others):false']) && pg.ctx.calls.length === 0, st);
+  // the examples are a small line right under "Islamic days" (at its start: left, or right in Urdu); no other notes there
+  const idaysLine = (pg) => pg.evaluate(() => {
+    const t = document.querySelector('#nBody [data-n="idays"] .n-sw-t'), s = t.querySelector('.n-sw-s'), cs = getComputedStyle(t);
+    const box = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+    const a = box(t.firstChild), b = box(s);
+    return { name: t.firstChild.textContent.trim(), sub: s.textContent, dir: cs.direction, below: b.top >= a.bottom - 1 && b.top - a.bottom < 8,
+      atStart: cs.direction === 'rtl' ? Math.abs(a.right - b.right) < 2 : Math.abs(a.left - b.left) < 2,
+      smaller: parseFloat(getComputedStyle(s).fontSize) < parseFloat(cs.fontSize), body: document.getElementById('nBody').textContent };
+  });
+  st = await idaysLine(pg);
+  const spoken = await pg.getByRole('switch', { name: 'Islamic days (Shab-e-Barat, Eid and others)', exact: true }).count();
+  chk('Islamic days: "(Shab-e-Barat, Eid and others)" in a smaller line right under its name, and said with it; the notes about 10 PM and the moon are gone',
+    st.name === 'Islamic days' && st.sub === '(Shab-e-Barat, Eid and others)' && st.below && st.atStart && st.smaller && spoken === 1 && !/10 PM|7 AM|moon/.test(st.body), { st, spoken });
   const cache = await pg.evaluate(async () => { const r = await (await caches.open('jf-notify')).match('/__notify'); return r ? r.json() : null; });
   chk('the service worker gets the alerts\' words in English and the phone\'s topics', cache && cache.lang === 'en' && cache.s.nJ === '{p} jamat in {n} min' && cache.s.oBarat === 'Shab-e-Barat' && Array.isArray(cache.topics), cache && cache.s.nJ);
   await pg.click('#setClose'); await pg.waitForTimeout(150);
@@ -188,6 +201,10 @@ export async function getToken(m, o) {
   const cu = await pg.evaluate(async () => (await (await (await caches.open('jf-notify')).match('/__notify')).json()));
   chk('in Urdu: Settings, the card\'s button, and the alerts\' words (right to left)', st.head === 'اطلاعات' && st.mine === 'میری مساجد' && /اطلاعات/.test(st.pill) &&
     cu.lang === 'ur' && cu.dir === 'rtl' && cu.s.nJ === '{p} کی جماعت {n} منٹ میں' && cu.nu === '۰۱۲۳۴۵۶۷۸۹', { st, j: cu.s.nJ });
+  st = await idaysLine(pg);
+  chk('...in Urdu the examples sit right under "اسلامی دن", from the right', st.name === 'اسلامی دن' && st.sub === '(شبِ برات، عید وغیرہ)' && st.dir === 'rtl' && st.below && st.atStart && st.smaller, st);
+  const urLine = await pg.$eval('#nBody .nm-st', x => x.textContent);
+  chk('...and the masjid\'s line reads "عشاء، ۱۵ منٹ پہلے": "،", not a "·" that turns ۱۵ into ۱۵۰', urLine === 'عشاء، ۱۵ منٹ پہلے' && !urLine.includes('·'), urLine);
   await pg.click('#langMain [data-l="gu"]'); await pg.waitForTimeout(300);
   const cg = await pg.evaluate(async () => (await (await (await caches.open('jf-notify')).match('/__notify')).json()));
   chk('...a new language reaches the alerts at once (Gujarati)', cg.lang === 'gu' && cg.s.nJ === '{p} ની જમાત {n} મિનિટમાં' && /સૂચનાઓ/.test(await pg.$eval('#nHead', x => x.textContent)), cg.s.nJ);
@@ -291,7 +308,7 @@ export async function getToken(m, o) {
   await chooseLang(pg, 'ur'); await clear();
   await push({ k: 'j', i: JSON.stringify([[ILAHI_ID, 'Masjid-E-Ilahi', 'isha', '19:30', 15, '19:30', '', '', at]]) }); await pg.waitForTimeout(400);
   s1 = await shown();
-  chk('the alert in the phone\'s language (Urdu: words and minutes in Urdu digits, clock time as on the cards)', s1.length === 1 && /^عشاء کی جماعت [۰-۹]+ منٹ میں$/.test(s1[0].title) && s1[0].body === 'Masjid-E-Ilahi · 7:30 PM', s1);
+  chk('the alert in the phone\'s language (Urdu: words and minutes in Urdu digits, clock time as on the cards, "،" in place of "·", which looks like the Urdu zero)', s1.length === 1 && /^عشاء کی جماعت [۰-۹]+ منٹ میں$/.test(s1[0].title) && s1[0].body === 'Masjid-E-Ilahi، 7:30 PM', s1);
   await pg.done();
 
   chk('no page errors', !errs.length, errs);

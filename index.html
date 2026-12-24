@@ -5906,9 +5906,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
   var P_REC = function (r) { return Object.keys(r).filter(function (k) { return k !== 'status' && k !== 'createdAt' && k !== 'updatedAt' && k !== 'h'; }); };   /* program ki cheezein (record ke liye) */
 
   /* ---- Masjid ka PIN: Firebase par jaancha jata hai (phone mein PIN ya uska hash kabhi nahi aata).
-     Har koshish pehle darj hoti hai (pinTries: is phone ki, 24 ghante mein 5 tak), phir "sahi tha?" (pinChecks).
+     Har koshish pehle darj hoti hai (pinTries: is phone ki, 24 ghante mein 10 tak), phir "sahi tha?" (pinChecks).
      Sahi PIN ke baad yeh phone us masjid ke liye khula rehta hai (PIN badla jaaye to dobara poochta hai). ---- */
-  var UNLOCK_KEY = 'mjt-unlock-v1', unlocked = {}, TRIES = 5;
+  var UNLOCK_KEY = 'mjt-unlock-v1', unlocked = {}, TRIES = 10;   /* database.rules.json ke pinTries mein bhi yahi */
   try { unlocked = JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}') || {}; } catch (e) { unlocked = {}; }
   function isUnlocked(id) { return !!(auth && unlocked[id] && unlocked[id] === auth.uid); }
   function setUnlocked(id, on) {

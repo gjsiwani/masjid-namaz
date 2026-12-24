@@ -203,6 +203,8 @@ export async function getToken(m, o) {
     cu.lang === 'ur' && cu.dir === 'rtl' && cu.s.nJ === '{p} کی جماعت {n} منٹ میں' && cu.nu === '۰۱۲۳۴۵۶۷۸۹', { st, j: cu.s.nJ });
   st = await idaysLine(pg);
   chk('...in Urdu the examples sit right under "اسلامی دن", from the right', st.name === 'اسلامی دن' && st.sub === '(شبِ برات، عید وغیرہ)' && st.dir === 'rtl' && st.below && st.atStart && st.smaller, st);
+  const urLine = await pg.$eval('#nBody .nm-st', x => x.textContent);
+  chk('...and the masjid\'s line reads "عشاء، ۱۵ منٹ پہلے": "،", not a "·" that turns ۱۵ into ۱۵۰', urLine === 'عشاء، ۱۵ منٹ پہلے' && !urLine.includes('·'), urLine);
   await pg.click('#langMain [data-l="gu"]'); await pg.waitForTimeout(300);
   const cg = await pg.evaluate(async () => (await (await (await caches.open('jf-notify')).match('/__notify')).json()));
   chk('...a new language reaches the alerts at once (Gujarati)', cg.lang === 'gu' && cg.s.nJ === '{p} ની જમાત {n} મિનિટમાં' && /સૂચનાઓ/.test(await pg.$eval('#nHead', x => x.textContent)), cg.s.nJ);
@@ -306,7 +308,7 @@ export async function getToken(m, o) {
   await chooseLang(pg, 'ur'); await clear();
   await push({ k: 'j', i: JSON.stringify([[ILAHI_ID, 'Masjid-E-Ilahi', 'isha', '19:30', 15, '19:30', '', '', at]]) }); await pg.waitForTimeout(400);
   s1 = await shown();
-  chk('the alert in the phone\'s language (Urdu: words and minutes in Urdu digits, clock time as on the cards)', s1.length === 1 && /^عشاء کی جماعت [۰-۹]+ منٹ میں$/.test(s1[0].title) && s1[0].body === 'Masjid-E-Ilahi · 7:30 PM', s1);
+  chk('the alert in the phone\'s language (Urdu: words and minutes in Urdu digits, clock time as on the cards, "،" in place of "·", which looks like the Urdu zero)', s1.length === 1 && /^عشاء کی جماعت [۰-۹]+ منٹ میں$/.test(s1[0].title) && s1[0].body === 'Masjid-E-Ilahi، 7:30 PM', s1);
   await pg.done();
 
   chk('no page errors', !errs.length, errs);

@@ -1352,6 +1352,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
 .n-sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 52px; padding: 8px 2px; border: 0; background: none; color: var(--text); font: 700 1rem var(--font-body); text-align: start; cursor: pointer; }
 .n-sw + .n-sw { border-top: 1px solid var(--line); }
 .n-sw-t { min-width: 0; overflow-wrap: anywhere; }
+.n-sw-s { display: block; margin-top: 2px; color: var(--text-2); font-weight: 400; font-size: .88rem; line-height: 1.3; }   /* naam ke neeche chhoti line, jaise "(Shab-e-Barat, Eid waghaira)" */
 .n-sw-i { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: rgb(var(--fg-rgb) / .16); box-shadow: inset 0 0 0 1.5px var(--line-2); }
 .n-sw-i::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--text-2); }
 .n-sw[aria-checked="true"] .n-sw-i { background: var(--accent-grad); box-shadow: none; }
@@ -2609,8 +2610,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'Masjid follow karne ke liye uske card par "Alerts lein" dabayein.', nWhat: 'Jamaat ke waqt badlein, khaas namaz aur program', nUnfollow: 'Unfollow karein',
       nRem: 'Jamaat se pehle yaad-dihani', nSame: 'Sab ke liye ek hi waqt', nMin: '{n} min pehle', nLess: 'Kam minute', nMore: 'Zyada minute', nRemOff: 'Yaad-dihani band',
       nRemHint: 'Jumme ko Zuhr ki jagah Jumuah. Khaas namaz: ek din pehle shaam ko bhi.', nCity: '{c} mein naye masjid aur program', nIdays: 'Islami din',
-      nIdaysHint: 'Shab-e-Barat, Eid waghaira: ek din pehle (raat wale din usi din). Tareekh Islami calendar se; chand dekhne par ek din aage-peeche ho sakti hai.',
-      nQuiet: 'Shehar ki khabar aur Islami din raat 10 baje ke baad aayein to subah 7 baje milte hain. Jamaat ki yaad-dihani hamesha waqt par.',
+      nIdaysHint: '(Shab-e-Barat, Eid waghaira)',
       nPinHead: 'Waqt confirm karne ki yaad', nPinHint: 'Jin masjidon ka PIN is phone par laga: jab waqt 30 din se confirm na hue hon to yaad-dihani.',
       nPinAskT: 'Waqt confirm karne ki yaad dilayein?', nPinAskB: '{m}: jab iske waqt 30 din tak confirm na hon, is phone par yaad aayegi. Tap karne par form khulega; "{s}" dabane se waqt abhi bhi sahi confirm ho jaate hain.',
       nPinYes: 'Haan, yaad dilayein', nPinNo: 'Nahi, shukriya', nGet: 'Alerts lein', nOnCard: 'Alerts on hain', nToastOn: 'Notifications on ho gayi', nToastFollow: '{m} ko follow kar rahe hain',
@@ -2680,8 +2680,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'To follow a masjid, tap "Get alerts" on its card.', nWhat: 'Jamat time changes, special namaz and programmes', nUnfollow: 'Unfollow',
       nRem: 'Reminders before jamat', nSame: 'Same time for all', nMin: '{n} min before', nLess: 'Fewer minutes', nMore: 'More minutes', nRemOff: 'No reminders',
       nRemHint: 'On Fridays Jumuah comes in place of Zuhr. Special namaz: also the evening before.', nCity: 'New masajid and programmes in {c}', nIdays: 'Islamic days',
-      nIdaysHint: 'Shab-e-Barat, Eid and the others: the day before (for a night, on its day). Dates follow the Islamic calendar; the moon sighting can move them by a day.',
-      nQuiet: 'City news and Islamic days that come after 10 PM arrive at 7 AM. Jamat reminders always come on time.',
+      nIdaysHint: '(Shab-e-Barat, Eid and others)',
       nPinHead: 'Reminders to confirm times', nPinHint: 'For masajid whose PIN was used on this phone: a reminder when the times have not been confirmed for 30 days.',
       nPinAskT: 'Remind you to confirm the times?', nPinAskB: '{m}: when its times have not been confirmed for 30 days, this phone gets a reminder. A tap opens the form; "{s}" confirms the times are still right.',
       nPinYes: 'Yes, remind me', nPinNo: 'No thanks', nGet: 'Get alerts', nOnCard: 'Alerts on', nToastOn: 'Notifications are on', nToastFollow: 'Following {m}',
@@ -2751,8 +2750,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'مسجد فالو کرنے کے لیے اس کے کارڈ پر "اطلاعات لیں" دبائیں۔', nWhat: 'جماعت کے وقت میں تبدیلی، خاص نماز اور پروگرام', nUnfollow: 'فالو ختم کریں',
       nRem: 'جماعت سے پہلے یاد دہانی', nSame: 'سب کے لیے ایک ہی وقت', nMin: '{n} منٹ پہلے', nLess: 'کم منٹ', nMore: 'زیادہ منٹ', nRemOff: 'یاد دہانی بند',
       nRemHint: 'جمعہ کے دن ظہر کی جگہ جمعہ۔ خاص نماز: ایک دن پہلے شام کو بھی۔', nCity: '{c} میں نئی مساجد اور پروگرام', nIdays: 'اسلامی دن',
-      nIdaysHint: 'شبِ برات، عید وغیرہ: ایک دن پہلے (رات والے دن اسی دن)۔ تاریخ اسلامی کیلنڈر سے؛ چاند دیکھنے پر ایک دن آگے پیچھے ہو سکتی ہے۔',
-      nQuiet: 'شہر کی خبر اور اسلامی دن رات 10 بجے کے بعد آئیں تو صبح 7 بجے ملتے ہیں۔ جماعت کی یاد دہانی ہمیشہ وقت پر۔',
+      nIdaysHint: '(شبِ برات، عید وغیرہ)',
       nPinHead: 'وقت کی تصدیق کی یاد دہانی', nPinHint: 'جن مساجد کا PIN اس فون پر لگا: جب وقت 30 دن سے تصدیق نہ ہوئے ہوں تو یاد دہانی۔',
       nPinAskT: 'وقت کی تصدیق کی یاد دلائیں؟', nPinAskB: '{m}: جب اس کے وقت 30 دن تک تصدیق نہ ہوں، اس فون پر یاد دہانی آئے گی۔ ٹیپ کرنے پر فارم کھلے گا؛ "{s}" دبانے سے تصدیق ہو جاتی ہے کہ وقت ابھی بھی درست ہیں۔',
       nPinYes: 'ہاں، یاد دلائیں', nPinNo: 'نہیں، شکریہ', nGet: 'اطلاعات لیں', nOnCard: 'اطلاعات آن ہیں', nToastOn: 'اطلاعات آن ہو گئیں', nToastFollow: '{m} کو فالو کر رہے ہیں',
@@ -2822,8 +2820,7 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       nNone: 'મસ્જિદ ફોલો કરવા તેના કાર્ડ પર "સૂચનાઓ મેળવો" દબાવો.', nWhat: 'જમાતના સમયમાં ફેરફાર, ખાસ નમાઝ અને કાર્યક્રમો', nUnfollow: 'ફોલો બંધ કરો',
       nRem: 'જમાત પહેલાં યાદ', nSame: 'બધા માટે એક જ સમય', nMin: '{n} મિનિટ પહેલાં', nLess: 'ઓછી મિનિટ', nMore: 'વધુ મિનિટ', nRemOff: 'યાદ બંધ',
       nRemHint: 'શુક્રવારે ઝુહરની જગ્યાએ જુમ્આ. ખાસ નમાઝ: એક દિવસ પહેલાં સાંજે પણ.', nCity: '{c} માં નવી મસ્જિદો અને કાર્યક્રમો', nIdays: 'ઇસ્લામી દિવસો',
-      nIdaysHint: 'શબે બરાત, ઈદ વગેરે: એક દિવસ પહેલાં (રાતવાળા દિવસે એ જ દિવસે). તારીખ ઇસ્લામી કેલેન્ડર મુજબ; ચાંદ દેખાવા પર એક દિવસ આગળ-પાછળ થઈ શકે.',
-      nQuiet: 'શહેરના સમાચાર અને ઇસ્લામી દિવસો રાત્રે 10 વાગ્યા પછી આવે તો સવારે 7 વાગ્યે મળે છે. જમાતની યાદ હંમેશાં સમયસર.',
+      nIdaysHint: '(શબે બરાત, ઈદ વગેરે)',
       nPinHead: 'સમયની પુષ્ટિની યાદ', nPinHint: 'જે મસ્જિદોનો PIN આ ફોન પર વપરાયો: સમયની 30 દિવસથી પુષ્ટિ ન થઈ હોય ત્યારે યાદ.',
       nPinAskT: 'સમયની પુષ્ટિની યાદ અપાવીએ?', nPinAskB: '{m}: તેના સમયની 30 દિવસ સુધી પુષ્ટિ ન થાય ત્યારે આ ફોન પર યાદ આવશે. ટૅપ કરવાથી ફોર્મ ખુલશે; "{s}" દબાવવાથી સમય હજી સાચા છે તેની પુષ્ટિ થાય છે.',
       nPinYes: 'હા, યાદ અપાવો', nPinNo: 'ના, આભાર', nGet: 'સૂચનાઓ મેળવો', nOnCard: 'સૂચનાઓ ચાલુ', nToastOn: 'સૂચનાઓ ચાલુ થઈ', nToastFollow: '{m} ને ફોલો કરો છો',
@@ -7067,9 +7064,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
       (on ? BELL_ON : BELL) + '<span>' + esc(txt) + '</span></button>';
   }
   /* ---- Settings ka Notifications wala hissa ---- */
-  function nSwitch(k, label, on, act, id) {
+  function nSwitch(k, label, on, act, id, sub) {
     return '<button type="button" class="n-sw" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" data-n="' + act + '"' + (id ? ' data-m="' + id + '"' : '') + ' data-k="' + k + '">' +
-      '<span class="n-sw-t" dir="auto">' + esc(label) + '</span><span class="n-sw-i" aria-hidden="true"></span></button>';
+      '<span class="n-sw-t" dir="auto">' + esc(label) + (sub ? ' <span class="n-sw-s">' + esc(sub) + '</span>' : '') + '</span><span class="n-sw-i" aria-hidden="true"></span></button>';
   }
   function nStepper(k, id, p, v, label) {
     var i = N_LEADS.indexOf(v), at = ' data-n="lead" data-m="' + id + '" data-p="' + p + '"';
@@ -7111,11 +7108,9 @@ a.ghost { display: flex; align-items: center; justify-content: center; padding: 
     } else {
       var ids = Object.keys(N.m), pins = Object.keys(N.pin).filter(function (id) { return findMasjid(id); }), c = cityObj();
       h = '<p class="nm-h">' + esc(t('nMine')) + '</p>' + (ids.length ? ids.map(nEntry).join('') : '<p class="hint n-hint">' + esc(t('nNone')) + '</p>') +
-        '<div class="n-sws">' + (c.label ? nSwitch('city', t('nCity', { c: c.label }), N.city, 'city') : '') + nSwitch('idays', t('nIdays'), N.idays, 'idays') + '</div>' +
-        '<p class="hint">' + esc(t('nIdaysHint')) + '</p>' +
+        '<div class="n-sws">' + (c.label ? nSwitch('city', t('nCity', { c: c.label }), N.city, 'city') : '') + nSwitch('idays', t('nIdays'), N.idays, 'idays', '', t('nIdaysHint')) + '</div>' +
         (pins.length ? '<p class="nm-h">' + esc(t('nPinHead')) + '</p><div class="n-sws">' + pins.map(function (id) { return nSwitch('pin-' + id, findMasjid(id).label, N.pin[id], 'pin', id); }).join('') +
           '</div><p class="hint">' + esc(t('nPinHint')) + '</p>' : '') +
-        '<p class="hint">' + esc(t('nQuiet')) + '</p>' +
         '<button type="button" class="ghost n-off" data-n="alloff" data-k="alloff">' + esc(t('nAllOff')) + '</button>';
     }
     $('nBody').innerHTML = h;

@@ -19,7 +19,7 @@ const CITY = {};   // CITY.Mumbra = that city's id
 Object.keys(DATA.cities).forEach(id => { CITY[DATA.cities[id].name] = id; });
 const masjidId = (name, city) => Object.keys(DATA.masjid).find(id => DATA.masjid[id].name === name && (!city || DATA.masjid[id].city === CITY[city]));
 const ILAHI = masjidId('Masjid-E-Ilahi', 'Nanded');   // the masjid the PIN tests use
-const TEST_PIN = '123456';
+const TEST_PIN = '123456';   // a PIN made earlier, with 6 digits (new ones have 8)
 const pinHash = (id, pin) => crypto.createHash('sha256').update(id + ':' + pin).digest('hex');   // as stored in /pins
 // Masjids with an exact location (map pin) in the data, in every city and in Nanded only
 const located = city => Object.keys(DATA.masjid).filter(id => { const m = DATA.masjid[id]; return m.status === 'active' && m.location && (!city || m.city === CITY[city]); }).length;

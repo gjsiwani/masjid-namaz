@@ -4,13 +4,14 @@
 // without it the change goes to the admin). The sender gives a name and a phone number or an email (one is enough); each
 // thing sent and each save with the PIN is written with its history row, in the same save.
 const { chromium } = require('playwright');
-const { serve, ready, data, setTime, ILAHI, TEST_PIN, pinHash } = require('./helpers');
+const { serve, ready, data, setTime, ILAHI, pinHash } = require('./helpers');
 const { EMU } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().slice(0, 10);   // a day from today, in India
 (async () => {
   await EMU.reset();
-  await EMU.owner('PUT', '/', Object.assign(data(), { pins: { [ILAHI]: pinHash(ILAHI, TEST_PIN) } }));
+  const PIN = '48203917';   // 8 digits, as the admin page makes them
+  await EMU.owner('PUT', '/', Object.assign(data(), { pins: { [ILAHI]: pinHash(ILAHI, PIN) } }));
   const srv = await serve(8818); const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 400, height: 860 } });
   await EMU.route(ctx);
@@ -131,9 +132,11 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.fill('#p-title', 'Dars-e-Quran'); await next('p');
   await pg.fill('#p-mq', 'ilahi'); await pg.click('#pMasjids [data-pm]'); await next('p');
   await pg.fill('#p-date', ymd(2)); await next('p'); await next('p');
-  await pg.click('#pViaPin'); await pg.fill('#p-pin', '000000'); await next('p', 2000);
+  await pg.click('#pViaPin'); await pg.fill('#p-pin', '4820391'); await next('p', 1000);
+  chk('a PIN of 7 digits: asked for 8 (or 6), and no try is used up', (await msg('#pMsg')) === 'Enter the masjid PIN: 8 digits (older PINs have 6).' && !(await EMU.owner('GET', '/pinTries')), await msg('#pMsg'));
+  await pg.fill('#p-pin', '00000000'); await next('p', 2000);
   chk('publishing with a wrong PIN is refused', /Wrong PIN/.test(await msg('#pMsg')), await msg('#pMsg'));
-  await pg.fill('#p-pin', TEST_PIN); await next('p', 2500);
+  await pg.fill('#p-pin', PIN); await next('p', 2500);
   const live = Object.values(await EMU.owner('GET', '/programs') || {}).find(p => p.title === 'Dars-e-Quran');
   chk('with the masjid\'s PIN the programme is live at once', /now shows on the Programs page/.test(await msg('#pDoneT')) && !!live && live.masjid === ILAHI && live.status === 'scheduled' && live.date === ymd(2), { done: await msg('#pDoneT'), live });
   const hc = (await hist()).find(r => r.id === (live || {}).h) || {};
@@ -149,7 +152,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   chk('Edit opens "Edit programme" filled in (name, date) with "Is it still on?"', (await msg('#paTitle')) === 'Edit programme' && (await pg.inputValue('#p-title')) === 'Dars-e-Quran' &&
     (await pg.inputValue('#p-date')) === ymd(2) && await pg.isVisible('#pStatusBox') && (await pg.getAttribute('#pStatus [aria-pressed="true"]', 'data-pstatus')) === 'scheduled');
   await next('p'); await next('p'); await next('p'); await next('p');
-  await pg.click('#pViaPin'); await pg.fill('#p-pin', TEST_PIN);
+  await pg.click('#pViaPin'); await pg.fill('#p-pin', PIN);
   chk('with the PIN the button says Save', (await msg('#pNext')) === 'Save', await msg('#pNext'));
   await next('p', 800);
   chk('nothing changed: nothing is sent', (await msg('#pMsg')) === 'Nothing has been changed yet.' && (await EMU.owner('GET', '/programs/' + liveId)).title === 'Dars-e-Quran', await msg('#pMsg'));
@@ -180,21 +183,24 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const nHist = (await hist()).length;
   await pg.click('#pBack'); await pg.waitForTimeout(300);
 
-  // ---- the daily limit: 5 things sent per phone in 24 hours ----
+  // ---- the daily limit: 10 things sent per phone in 24 hours ----
   const tries = Object.values(await EMU.owner('GET', '/submitTries') || {})[0];
   chk('the phone\'s count for today went up with each thing sent to the admin (3 new ones and 1 change)', tries && tries.count === 4, tries);
-  await EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: 5 });
+  const setCount = async n => EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: n });
+  await setCount(10);
   await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
   await pg.fill('#p-title', 'One too many'); await next('p'); await pg.click('#pAtV'); await pg.fill('#p-vname', 'Hall'); await next('p');
   await pg.fill('#p-date', ymd(4)); await next('p'); await next('p');
   await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
-  chk('the 6th in a day is refused, with a message, and nothing is added to the history', /5|limit|tomorrow|today/i.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1 &&
+  chk('the 11th in a day is refused, with a message, and nothing is added to the history', /already sent 10 today/.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1 &&
     (await hist()).length === nHist, await msg('#pMsg'));
   const thisPhone = Object.keys(await EMU.owner('GET', '/submitTries'))[0];
   chk('every history row was written by this phone, at Firebase\'s time (one each: 2 masjids, 1 programme, 1 change sent; 2 saves with the PIN)',
     nHist === 6 && (await hist()).every(r => r.by === thisPhone && typeof r.at === 'number' && r.at > Date.now() - 600000), nHist);
   chk('the admins are emailed after each thing sent to them (2 new masajid, a new programme, a change), not after saving with the PIN or a send that was refused',
     told.join() === 'masjid,masjid,program,programEdit', told);
+  await setCount(9); await next('p', 2000);
+  chk('...the 10th still goes through', Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 2 && Object.values(await EMU.owner('GET', '/submitTries'))[0].count === 10 && (await hist()).length === nHist + 1, await msg('#pMsg'));
   chk('no page errors', !errs.length, errs);
   console.log(`\n${ok} passed, ${bad} failed`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

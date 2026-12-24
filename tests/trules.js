@@ -1,5 +1,5 @@
 // Database rules (database.rules.json) on Firebase's local emulator: who can read and write what,
-// the PIN check (5 tries a day per phone), new masjids / programmes and changes without a PIN waiting for approval, the data
+// the PIN check (10 tries a day per phone), new masjids / programmes and changes without a PIN waiting for approval, the data
 // checks, and the history (a row with every change, written in the same save; saves made with the PIN need theirs).
 // Run from the repository root: npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/trules.js"
 const crypto = require('crypto');
@@ -84,7 +84,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('each admin can see their own admin entry', true, 'GET', '/admins/' + admin.uid, undefined, admin);
   await expect('...but not anyone else\'s', false, 'GET', '/admins/' + admin.uid, undefined, d1);
 
-  // ---- 2. PIN: 5 tries in 24 hours per phone, and a save only with the right PIN ----
+  // ---- 2. PIN: 10 tries in 24 hours per phone, and a save only with the right PIN ----
   const goodNamaz = { prayers: { fajr: { azan: '05:45', jamaats: { j1: '06:20', j2: '06:50' } }, maghrib: { jamaatAfterStart: 3 }, jumuah: { azan: '13:00', bayan: '13:05', khutbah: '13:20', jamaats: { j1: '13:30' } } }, confirmedAt: NOW, createdAt: t0, updatedAt: NOW };
   await expect('times cannot be saved without any PIN try', false, 'PUT', '/namaz/' + A, goodNamaz, d1);
   await expect('times cannot be saved without signing in', false, 'PUT', '/namaz/' + A, goodNamaz);
@@ -95,14 +95,14 @@ async function expect(name, want, method, path, body, who) {
   const since = JSON.parse((await EMU.req('GET', `/pinTries/${A}/${d1.uid}`, undefined, d1)).text).since;
   await expect('a phone reads its own tries', true, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d1);
   await expect('...but not another phone\'s', false, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d2);
-  for (let n = 2; n <= 5; n++) await expect('try ' + n, true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':00000' + n), count: n, since }, d1);
-  await expect('try 6 in the same 24 hours', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 6, since }, d1);
+  for (let n = 2; n <= 10; n++) await expect('try ' + n, true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':00000' + n), count: n, since }, d1);
+  await expect('try 11 in the same 24 hours', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 11, since }, d1);
   await expect('starting the count again early', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d1);
   await expect('deleting its own tries', false, 'DELETE', `/pinTries/${A}/${d1.uid}`, undefined, d1);
   await expect('skipping a number', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 2, since: NOW }, d2);
   await expect('writing another phone\'s tries', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d1);
   await expect('tries for a masjid that does not exist', false, 'PUT', `/pinTries/${uuid()}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d2);
-  await EMU.owner('PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 5, since: Date.now() - day - 1000 });
+  await EMU.owner('PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 10, since: Date.now() - day - 1000 });
   await expect('after 24 hours the count starts again', true, 'PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 1, since: NOW }, d3);
 
   await expect('right PIN: try 1 recorded', true, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d2);
@@ -208,9 +208,8 @@ async function expect(name, want, method, path, body, who) {
   await expect('...with a history row that puts it at a masjid', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }, { masjid: A }), d3);
   await expect('a new programme at a venue', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }), d3);
   await expect('a new programme pointing at an old file of the posters folder', false, 'PATCH', '/',sent(d3, { ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }), d3);
-  await expect('submission 4', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(4) }), d3);
-  await expect('submission 5', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(5) }), d3);
-  await expect('submission 6 in the same 24 hours', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(6) }), d3);
+  for (let n = 4; n <= 10; n++) await expect('submission ' + n, true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(n) }), d3);
+  await expect('submission 11 in the same 24 hours', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(11) }), d3);
   await expect('nobody but admins can read what was sent', false, 'GET', '/pendingPrograms/' + NP, undefined, d3);
 
   // ---- 4b. Changes without a PIN (Edit on a masjid or programme card): only what changed, waiting for an admin; counted like new ones ----
@@ -240,8 +239,8 @@ async function expect(name, want, method, path, body, who) {
   await expect('asking to remove a masjid without its PIN, with the sender\'s details (counted)', true, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'Closed for good', submitter: who, createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(4) }), d5);
   await expect('...without the PIN and without the sender\'s details', false, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'x', createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(5) }), d5);
   await expect('...without the PIN, not counted', false, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'x', submitter: who, createdAt: NOW } }), d5);
-  await expect('the 6th thing sent by a phone in 24 hours (a change)', true, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(5) }), d5);
-  await expect('...and the 7th', false, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(6) }), d5);
+  for (let n = 5; n <= 10; n++) await expect('thing ' + n + ' sent by a phone in 24 hours (a change)', true, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(n) }), d5);
+  await expect('...and the 11th', false, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(11) }), d5);
   for (const c of ['/masjidEdits', '/programEdits']) {
     await expect('nobody but admins can read ' + c, false, 'GET', c, undefined, d5);
     await expect('an admin reads ' + c, true, 'GET', c, undefined, admin);

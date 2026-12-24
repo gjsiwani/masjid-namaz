@@ -1,6 +1,7 @@
-// The masjid PIN on the Edit form, checked by Firebase (needs the emulator, see emu.js). Masjid-E-Ilahi has the PIN 123456;
-// one other masjid has none. With the PIN the times, the location and the details are saved at once; each phone gets 5 tries a
-// day per masjid; the PIN itself never leaves the phone (only SHA-256 of "<masjid id>:<PIN>" is compared, by the database rules).
+// The masjid PIN on the Edit form, checked by Firebase (needs the emulator, see emu.js). Masjid-E-Ilahi has the PIN 123456
+// (PINs made earlier have 6 digits, new ones 8); one other masjid has none. With the PIN the times, the location and the
+// details are saved at once; each phone gets 10 tries a day per masjid; the PIN itself never leaves the phone (only SHA-256 of
+// "<masjid id>:<PIN>" is compared, by the database rules).
 // Without the PIN, a change (or a request to remove the masjid) goes to the admin with the sender's name and a phone number or
 // an email (one is enough). Each save and each send is written with its history row (what changed, before and after), in one save.
 const { chromium } = require('playwright'); const fs = require('fs');
@@ -40,11 +41,15 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
     await pg.isVisible('#uPaneY') && !(await pg.isVisible('#uTabs')) && (await pg.textContent('#uWhat')) === 'Changes: Times' && JSON.stringify(await nz()) === JSON.stringify(before), await pg.textContent('#uWhat'));
   await pg.click('#updCancel'); await pg.waitForTimeout(100);
   chk('Back: the form again, with the PIN box and the time that was picked', await pg.isVisible('#uTabs') && await pg.isVisible('#pinRow') && (await pg.textContent('.tc[data-tk="u:fajr.j1"]')).includes('5:55'));
+  await pg.fill('#u-pin', ''); await pg.locator('#u-pin').pressSequentially('1234567890');
+  chk('the PIN box takes up to 8 digits', (await pg.inputValue('#u-pin')) === '12345678', await pg.inputValue('#u-pin'));
+  await pg.fill('#u-pin', '1234567'); await save();
+  chk('a PIN of 7 digits: asked for 8 (or 6), and no try is used up', (await pg.textContent('#uMsg')) === 'Enter the masjid PIN: 8 digits (older PINs have 6).' && !(await EMU.owner('GET', '/pinTries')), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '000000'); await save();
-  chk('wrong PIN: "4 tries left today", nothing saved, form stays open', /Wrong PIN\. 4 tries left today/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before) && await pg.isVisible('#updBox'), await pg.textContent('#uMsg'));
+  chk('wrong PIN: "9 tries left today", nothing saved, form stays open', /Wrong PIN\. 9 tries left today/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before) && await pg.isVisible('#updBox'), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', TEST_PIN); await save();
   const after = await nz();
-  chk('right PIN: the times are saved, with the time they were confirmed', after.prayers.fajr.jamaats.j1 === '05:55' && after.confirmedAt > before.confirmedAt, after.prayers.fajr);
+  chk('right PIN (an older one, 6 digits): the times are saved, with the time they were confirmed', after.prayers.fajr.jamaats.j1 === '05:55' && after.confirmedAt > before.confirmedAt, after.prayers.fajr);
   chk('form closed after saving, and the card shows the new time', !(await pg.isVisible('#updBox')) && (await pg.textContent(`#list [data-key="${ILAHI}"]`)).includes('5:55'));
   chk('the PIN itself is never sent anywhere (only its SHA-256 hash)', sent.length > 0 && !sent.some(s => s.includes(TEST_PIN)) && sent.some(s => s.includes(pinHash(ILAHI, TEST_PIN))), sent.filter(s => s.includes(TEST_PIN)));
   const phone = Object.keys(await EMU.owner('GET', '/pinTries/' + ILAHI) || {})[0], h1 = await hist(), t1 = h1[0] || {};
@@ -75,12 +80,12 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('another masjid shows the PIN box', await pg.isVisible('#pinRow'));
   await pg.click('#uTabL'); await pg.fill('#locPaste', '19.2, 77.4'); await pg.fill('#u-pin', TEST_PIN); await save();
   chk('another masjid cannot be changed with this PIN (nothing saved)', /Wrong PIN/.test(await pg.textContent('#uMsg')) && JSON.stringify(await EMU.owner('GET', '/masjid/' + other)) === JSON.stringify(otherBefore), await pg.textContent('#uMsg'));
-  for (let i = 0; i < 3; i++) { await pg.fill('#u-pin', '11111' + i); await save(); }
-  chk('the 4th wrong try: "1 try left today"', /Wrong PIN\. 1 try left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  for (let i = 0; i < 8; i++) { await pg.fill('#u-pin', (i % 2 ? '1111111' : '11111') + i); await save(); }   // of 6 and 8 digits
+  chk('the 9th wrong try: "1 try left today"', /Wrong PIN\. 1 try left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '111119'); await save();
-  chk('the 5th wrong try: no tries left today', /No tries left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  chk('the 10th wrong try: no tries left today', /No tries left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '222222'); await save();
-  chk('a 6th try is not even checked: this phone waits until the same time tomorrow', /Too many wrong PINs on this phone\. Try again after/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  chk('an 11th try is not even checked: this phone waits until the same time tomorrow', /Too many wrong PINs on this phone\. Try again after/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.click('#updCancel');
 
   // without a PIN (this masjid has none): the change goes to the admin, with the sender's details; so does a request to remove it
@@ -112,14 +117,14 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('...and the admins are emailed', told.join() === 'masjidEdit,removal', told);
   await pg.click('#updCancel');
 
-  // the admin gives the masjid a new PIN: the phone is asked again, and the new PIN works
-  await EMU.owner('PUT', '/pins/' + ILAHI, pinHash(ILAHI, '777777'));
+  // the admin gives the masjid a new PIN (8 digits): the phone is asked again, and the new PIN works
+  await EMU.owner('PUT', '/pins/' + ILAHI, pinHash(ILAHI, '77777777'));
   await pg.fill('#q', 'ilahi'); await pg.waitForTimeout(300);
   await open(ILAHI);
   await setTime(pg, 'fajr', '05:50'); await save();
   chk('after a new PIN: "the masjid PIN has changed", and the PIN box shows again', /PIN has changed/.test(await pg.textContent('#uMsg')) && await pg.isVisible('#pinRow'), await pg.textContent('#uMsg'));
-  await pg.fill('#u-pin', '777777'); await save();
-  chk('the new PIN saves', (await nz()).prayers.fajr.jamaats.j1 === '05:50' && !(await pg.isVisible('#updBox')));
+  await pg.fill('#u-pin', '77777777'); await save();
+  chk('the new PIN (8 digits) saves', (await nz()).prayers.fajr.jamaats.j1 === '05:50' && !(await pg.isVisible('#updBox')));
 
   // a request to remove the masjid with its PIN (this phone has it): sent at once, counted like the other sends, the admins emailed
   await open(ILAHI); await pg.click('#uTabD'); await pg.click('#uRemove summary'); await pg.fill('#u-reason', 'Being rebuilt'); await pg.click('#uRemoveSend');

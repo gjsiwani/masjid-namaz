@@ -46,7 +46,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:8819' });
   const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
   const yes = async () => { await pg.waitForSelector('#askDlg[open]'); await pg.click('#askYes'); };
-  const pinShown = async () => { await pg.waitForSelector('#pinDlg[open]'); const pin = (await pg.textContent('#pinV')).replace(/\s/g, ''); return pin; };
+  const pinShown = async () => { await pg.waitForSelector('#pinDlg[open]'); const pin = await pg.textContent('#pinV'); return /^\d{4} \d{4}$/.test(pin) ? pin.replace(' ', '') : 'shown as: ' + pin; };
 
   // 1. signed out: only "Sign in with Google", nothing is read; then signed in but not an admin yet: the account's ID and how to add it
   await pg.goto('http://localhost:8819/admin'); await pg.waitForSelector('#signin:not([hidden])');
@@ -83,8 +83,12 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
     (await cardA.locator('a[href^="tel:"]').count()) > 0 && (await cardA.locator('a[href^="mailto:"]').count()) > 0);
   await cardA.locator('[data-act="approveM"]').click(); await yes();
   const pinA = await pinShown();
-  chk('approving shows the new 6-digit PIN once, with Copy, "Email it" (to the sender) and "Call"', /^\d{6}$/.test(pinA) && /^mailto:ahmed%40example\.com\?subject=/.test(await pg.getAttribute('#pinMail', 'href')) &&
+  chk('approving shows the new 8-digit PIN once (as 1234 5678), with Copy, "Email it" (to the sender) and "Call"', /^\d{8}$/.test(pinA) && /^mailto:ahmed%40example\.com\?subject=/.test(await pg.getAttribute('#pinMail', 'href')) &&
     (await pg.getAttribute('#pinCall', 'href')) === 'tel:9876543210', pinA);
+  const size = pg.viewportSize(); await pg.setViewportSize({ width: 320, height: 640 });
+  chk('the PIN fits on one line on the smallest phones', await pg.evaluate(() => { const v = document.getElementById('pinV'), g = document.createRange(); g.selectNodeContents(v);
+    return v.scrollWidth <= v.clientWidth && new Set([...g.getClientRects()].map(r => Math.round(r.top))).size === 1; }));
+  await pg.setViewportSize(size);
   await pg.click('#pinCopy'); chk('Copy PIN copies it', await pg.evaluate(() => navigator.clipboard.readText()) === pinA);
   await pg.click('#pinDone');
   const mA = await EMU.owner('GET', '/masjid/' + A), nA = await EMU.owner('GET', '/namaz/' + A);
@@ -165,7 +169,7 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   await pg.selectOption('#aCity', NANDED); await pg.fill('#aQ', 'ilahi');
   await pg.locator(`[data-m="${ILAHI}"] [data-act="pin"]`).click(); await yes();
   const pinI = await pinShown(); await pg.click('#pinDone');
-  chk('"New PIN": a new 6-digit PIN is saved (its hash only), the old one no longer matches', /^\d{6}$/.test(pinI) && (await EMU.owner('GET', '/pins/' + ILAHI)) === pinHash(ILAHI, pinI) && pinI !== TEST_PIN);
+  chk('"New PIN": a new 8-digit PIN is saved (its hash only), the old one (6 digits) no longer matches', /^\d{8}$/.test(pinI) && (await EMU.owner('GET', '/pins/' + ILAHI)) === pinHash(ILAHI, pinI) && pinI !== TEST_PIN);
   chk('no PIN is ever written in clear (only SHA-256 hashes under /pins)', Object.values(await EMU.owner('GET', '/pins')).every(h => /^[0-9a-f]{64}$/.test(h)));
 
   // 5b. History: one row for each thing done above, in the admin's name, written with it; the History tab lists them (newest first,

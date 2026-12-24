@@ -30,7 +30,7 @@ import { notifyReady, notifyConfig, apiTopics, apiAdmin, pushAdmins, tick } from
 
 const MAX_BYTES = 2 * 1024 * 1024;   // the app sends about 150-400 KB (it shrinks photos first)
 const MAX_SIDE = 5000;
-const UPLOADS_A_DAY = 20;            // per phone, counted in the database (uploadTries), like the 5 sends a day
+const UPLOADS_A_DAY = 20;            // per phone, counted in the database (uploadTries), like the 10 sends a day
 const ID_RE = /^[A-Za-z0-9-]{8,40}$/;   // a row's key, as in the database rules
 const FILE_RE = /^(posters|proofs)\/([A-Za-z0-9-]{8,40})\/(20\d\d-[01]\d-[0-3]\d-[a-z0-9]{8})\.jpg$/;
 const OLD_RE = /^posters\/[A-Za-z0-9_-][A-Za-z0-9._-]*\.jpg$/;   // an old poster's address: posters/<name>.jpg

@@ -47,6 +47,8 @@ button, input, select { font: inherit; color: inherit; }
 .btn.primary:hover { filter: brightness(1.05); }
 .btn.danger { border-color: rgba(255, 156, 143, .55); color: var(--err); }
 .btn.sm { min-height: 40px; padding: 0 14px; font-size: .95rem; }
+#alerts[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-2); }
+#alerts[aria-pressed="true"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }   /* on */
 .btn.google { background: #fff; border-color: #747775; color: #1f1f1f; margin-top: 8px; }   /* Google's own light sign-in button */
 .btn.google:hover { background: #f2f2f2; }
 .btn.google svg { width: 20px; height: 20px; flex: none; }
@@ -222,6 +224,7 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
     <img src="icons/icon-green.svg" alt="">
     <div class="t"><h1>Jamat Finder admin</h1><p id="who">Loading…</p></div>
     <div class="top-btns">
+      <button type="button" class="btn sm" id="alerts" aria-pressed="false" hidden>Alerts on this device</button>
       <button type="button" class="btn sm" id="refresh" hidden>Refresh</button>
       <button type="button" class="btn sm" id="signOut" hidden>Sign out</button>
     </div>
@@ -377,8 +380,9 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
   try { localStorage.removeItem('mjt-admin-auth-v1'); } catch (e) { /* nothing to remove */ }   /* this device's old anonymous sign-in */
   function loadAuth() {
     if (!fbLoad) fbLoad = Promise.all([import(FIREBASE_SDK + 'firebase-app.js'), import(FIREBASE_SDK + 'firebase-auth.js')]).then(function (m) {
-      var app = m[0].initializeApp({ apiKey: FIREBASE_API_KEY, authDomain: FIREBASE_AUTH_DOMAIN, projectId: FIREBASE_PROJECT_ID, appId: FIREBASE_APP_ID });
-      fb = { api: m[1], auth: m[1].getAuth(app) };
+      var app = m[0].initializeApp({ apiKey: FIREBASE_API_KEY, authDomain: FIREBASE_AUTH_DOMAIN, projectId: FIREBASE_PROJECT_ID, appId: FIREBASE_APP_ID,
+        messagingSenderId: FIREBASE_APP_ID.split(':')[1] });   /* the project number: for this device's alerts (below) */
+      fb = { api: m[1], auth: m[1].getAuth(app), app: app };
       return fb;
     });
     return fbLoad;
@@ -1407,7 +1411,7 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
       if ($('tp-h').hidden) H.loaded = false; else return hLoad(false);   /* the history: again now if it is open, else when it opens */
     }, function (e) { say(e && e.denied ? failText(e) : 'Could not load. Check the internet and press Refresh.', true); });
   }
-  function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; }
+  function show(id) { ['busy', 'signin', 'gate', 'panel'].forEach(function (x) { $(x).hidden = x !== id; }); $('refresh').hidden = id !== 'panel'; alertsShow(id === 'panel'); }
   function busy(text, retry) { show('busy'); $('busyTxt').textContent = text; $('retry').hidden = !retry; }
   function same(u) { var c = fb && fb.auth.currentUser; return !!c && c.uid === u.uid; }   /* still the account that started */
   var bootFailed = false;
@@ -1452,6 +1456,49 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
     });
   });
   $('signOut').addEventListener('click', function () { if (fb) { say(''); fb.api.signOut(fb.auth); } });
+
+  /* ---- Alerts on this device: "something waits for approval" as a notification too (the emails go on). The site's Cloudflare
+     code puts this device's Firebase Cloud Messaging token on the admins' topic (worker/notify.js); the site's service worker
+     (sw.js) shows the alert. Shown only when the site's notifications are set up and the browser can show them. The choice stays
+     on this device until it is turned off here (or the browser's notifications for the site are blocked). ---- */
+  var ALERTS_KEY = 'mjt-admin-alerts', alertsOk = null, alertsBusy = false;
+  function alertsToken() { try { return localStorage.getItem(ALERTS_KEY) || ''; } catch (e) { return ''; } }
+  function alertsLabel() {
+    var on = !!alertsToken() && 'Notification' in window && Notification.permission === 'granted';
+    $('alerts').setAttribute('aria-pressed', on ? 'true' : 'false');
+    $('alerts').textContent = on ? 'Alerts on this device: on' : 'Alerts on this device: off';
+  }
+  function alertsShow(panel) {
+    if (!panel || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { $('alerts').hidden = true; return; }
+    if (!alertsOk) alertsOk = fetch('/api/notify/config').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    alertsOk.then(function (c) { $('alerts').hidden = !(c && c.on === true) || $('panel').hidden; if (c) alertsLabel(); });
+  }
+  function alertsTokenNew(vapid) {   /* Firebase's messaging library, with the site's service worker */
+    return Promise.all([import(FIREBASE_SDK + 'firebase-messaging.js'), navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; })]).then(function (m) {
+      var o = { serviceWorkerRegistration: m[1] };
+      if (vapid) o.vapidKey = vapid;
+      return m[0].getToken(m[0].getMessaging(fb.app), o);
+    });
+  }
+  $('alerts').addEventListener('click', function () {
+    if (alertsBusy || !fb) return;
+    var on = $('alerts').getAttribute('aria-pressed') === 'true', tk = alertsToken();
+    var ask = on || Notification.permission === 'granted' ? Promise.resolve(Notification.permission) : new Promise(function (done) {   /* straight from the click */
+      var p = Notification.requestPermission(done);   /* older Safari answers through the callback */
+      if (p && p.then) p.then(done, function () { done('default'); });
+    });
+    alertsBusy = true; say('');
+    ask.then(function (perm) {
+      if (on) return api('POST', '/api/notify/admin', { token: tk, on: false }).then(function () { try { localStorage.removeItem(ALERTS_KEY); } catch (e) { /* fine */ } say('Alerts are off for this device.'); });
+      if (perm !== 'granted') throw new Error(perm === 'denied' ? 'blocked' : 'not allowed');
+      return alertsOk.then(function (c) { return alertsTokenNew(c && c.vapid); }).then(function (t) {
+        return api('POST', '/api/notify/admin', { token: t, on: true }).then(function () { try { localStorage.setItem(ALERTS_KEY, t); } catch (e) { /* fine */ } say('Alerts are on for this device.'); });
+      });
+    }).catch(function (e) {
+      say(e && e.message === 'blocked' ? 'Notifications are blocked for this site in the browser. Allow them in its site settings, then try again.'
+        : 'Could not change the alerts (' + (e && e.message ? e.message : 'no internet') + '). Try again.', true);
+    }).then(function () { alertsBusy = false; alertsLabel(); });
+  });
   $('retry').addEventListener('click', function () { if (bootFailed) location.reload(); else start(); });
   $('check').addEventListener('click', start);
   $('refresh').addEventListener('click', function () { say(''); refresh().then(function () { if (!$('msg').textContent) say('Up to date.'); }); });

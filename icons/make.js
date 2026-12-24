@@ -2,6 +2,7 @@
 // everyone gets first; icons/icon.svg is the Classic logo, shown in the page when Classic is chosen).
 // Run it from the repository root after changing the logo or the site name:
 //   node icons/make.js
+// (node icons/make.js badge builds only the notifications' badge.)
 // It needs Playwright (see "Tests" in README.md) and an internet connection for the font.
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -23,6 +24,17 @@ function fullBleed(scale) {
     .replace(mark, `<g id="mark" transform="translate(256 256) scale(${scale}) translate(-256 -256)">`);
 }
 const dataUrl = svg => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+
+// The notifications' badge (the small icon in Android's status bar, which shows only its shape): the logo's moon, masjid and
+// clock in white on nothing (the clock's face cut out, its hands drawn), the same shapes as #mark in icon-green.svg
+function badge() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="76 61 360 360"><defs>
+    <mask id="moon"><rect width="512" height="512" fill="#fff"/><circle cx="268" cy="92" r="24" fill="#000"/></mask>
+    <mask id="face"><rect width="512" height="512" fill="#fff"/><circle cx="256" cy="318" r="62" fill="#000"/></mask></defs>
+    <g fill="#fff"><circle cx="256" cy="104" r="30" mask="url(#moon)"/><rect x="248" y="128" width="16" height="40" rx="8"/>
+    <path d="M96 408V300C96 232 170 196 256 160C342 196 416 232 416 300V408Z" mask="url(#face)"/></g>
+    <path d="M256 318V276M256 318L290 338" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/></svg>`;
+}
 
 // favicon.ico holding PNG images (supported by every current browser)
 function ico(images) {
@@ -51,6 +63,9 @@ function ico(images) {
     return page.screenshot({ omitBackground: true });
   }
   function save(file, buf) { fs.writeFileSync(path.join(ROOT, file), buf); console.log(file, buf.length, 'bytes'); }
+
+  save('icons/badge-96.png', await png(badge(), 96));
+  if (process.argv[2] === 'badge') { await browser.close(); return; }
 
   save('icons/icon-192.png', await png(SVG, 192));
   save('icons/icon-512.png', await png(SVG, 512));

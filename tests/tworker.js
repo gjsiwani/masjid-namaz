@@ -199,8 +199,7 @@ const indiaDate = () => new Date(Date.now() + 330 * 6e4).toISOString().slice(0, 
   }
 
   // ---- 11. An old poster's address (posters/<name>.jpg, from before they were moved into storage): sent to its copy ----
-  const src = fs.readFileSync(path.join(ROOT, 'worker', 'index.js'), 'utf8');
-  const mod = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+  const mod = await import(require('url').pathToFileURL(path.join(ROOT, 'worker', 'index.js')).href);   // with worker/notify.js, which it imports
   const to = 'posters/' + P1 + '/2026-12-20-abcdefgh.jpg';
   const env = { FILES: { get: async k => (k === 'moved/posters/old-one.jpg' ? to : null) } };   // no ASSETS: old addresses never reach the site's files
   let r = await mod.default.fetch(new Request('https://jamatfinder.com/posters/old-one.jpg'), env);

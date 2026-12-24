@@ -1,12 +1,16 @@
 // Cloudflare settings for the site (the Worker "masjid-namaz", deployed from main by Workers Builds).
 // The site's files are served as they are, from the repository root (.assetsignore lists what is not served).
-// worker/index.js answers only /api/*, /posters/* and /proofs/*: uploads and the images kept in Workers KV, and the emails
-// to the admins. The admins' addresses are the secret ADMIN_EMAILS (Cloudflare dashboard: the Worker, Settings, Variables and Secrets).
+// worker/index.js answers only /api/*, /posters/* and /proofs/*: uploads and the images kept in Workers KV, the emails
+// to the admins and the notifications (worker/notify.js). The admins' addresses are the secret ADMIN_EMAILS (Cloudflare
+// dashboard: the Worker, Settings, Variables and Secrets). Notifications need the secret FIREBASE_SERVICE_ACCOUNT (the Firebase
+// service account's JSON key) and can take the secret FCM_VAPID_KEY (the Web Push public key); see README, Notifications.
 {
   "name": "masjid-namaz",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-16",
   "observability": { "enabled": true },
+  // Every minute: the notifications that are due (jamat reminders, news of followed masajid, city news, Islamic days)
+  "triggers": { "crons": ["* * * * *"] },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

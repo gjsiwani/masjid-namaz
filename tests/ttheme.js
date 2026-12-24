@@ -1,10 +1,10 @@
 // Themes: Green (the default) and Classic, each light from sunrise to Maghrib and dark at night, with the sky telling the time
-// of day (sky.js: dawn, morning, golden afternoon, sunset, dusk); the theme popup, the saved choice, the logo, gold accents in
+// of day (sky.js: dawn, morning, golden afternoon, sunset, dusk); the theme choice in Settings, the saved choice, the logo, gold accents in
 // both themes, tinted (not white) day colours, readable text at every time of day, and every colour token defined in every theme.
 // Nanded on Thursday 3 December 2026: Fajr 5:22 AM, sunrise 6:38 AM, Zuhr 12:11 PM, Maghrib 5:42 PM, Isha 7:00 PM.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const { serve, dbMock, ready, DATA, CITY } = require('./helpers');
+const { serve, dbMock, ready, chooseTheme, DATA, CITY } = require('./helpers');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const PORT = 8800, BASE = `http://localhost:${PORT}/`;
 const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Date.UTC(2026, 11, 3, h, m) - 330 * 60000).toISOString(); };
@@ -56,32 +56,33 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
   const [cr, cg, cb] = [1, 3, 5].map(i => parseInt(classicNight.card.slice(i, i + 2), 16));   /* dark navy: blue strongest, still dark */
   chk('Classic at night stays night blue (navy cards) with the navy logo', classicNight.theme === 'classic' && classicNight.mode === 'night' && cb > cg && cg >= cr && cb < 110 && classicNight.logo === 'icons/icon.svg', classicNight);
 
-  // 4. the theme popup: two choices, saved, follows on reload, keyboard friendly
+  // 4. the theme choice in Settings: two choices, saved, follows on reload, keyboard friendly
   pg = await page();
-  await pg.click('#themeBtn'); await pg.waitForTimeout(150);
-  const pop = await pg.evaluate(() => ({ open: !document.getElementById('themeBox').hidden, opts: [...document.querySelectorAll('#themeMain .theme-opt')].map(x => x.dataset.th + ':' + x.getAttribute('aria-pressed')),
-    focus: document.activeElement.dataset.th, label: document.getElementById('themeBtn').getAttribute('aria-label') }));
-  chk('the palette button opens "Choose a theme" with Green (chosen) and Classic; focus on the chosen one', pop.open && JSON.stringify(pop.opts) === '["green:true","classic:false"]' && pop.focus === 'green' && pop.label === 'Theme: Green', pop);
-  for (let i = 0; i < 6; i++) await pg.keyboard.press('Tab');
-  const trapped = await pg.evaluate(() => document.getElementById('themeBox').contains(document.activeElement));
+  await pg.click('#setBtn'); await pg.waitForTimeout(150);
+  const pop = await pg.evaluate(() => ({ open: !document.getElementById('setBox').hidden, opts: [...document.querySelectorAll('#themeMain .theme-opt')].map(x => x.dataset.th + ':' + x.getAttribute('aria-pressed')),
+    head: document.getElementById('themeHead').textContent }));
+  chk('Settings (the gear) has the Theme choice, with Green (chosen) and Classic', pop.open && JSON.stringify(pop.opts) === '["green:true","classic:false"]' && pop.head === 'Theme', pop);
+  for (let i = 0; i < 12; i++) await pg.keyboard.press('Tab');
+  const trapped = await pg.evaluate(() => document.getElementById('setBox').contains(document.activeElement));
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
-  const esc = await pg.evaluate(() => ({ closed: document.getElementById('themeBox').hidden, focus: document.activeElement.id }));
-  chk('Tab stays inside the popup; Escape closes it and returns focus to the button', trapped && esc.closed && esc.focus === 'themeBtn', { trapped, esc });
-  await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="classic"]'); await pg.waitForTimeout(150);
+  const esc = await pg.evaluate(() => ({ closed: document.getElementById('setBox').hidden, focus: document.activeElement.id }));
+  chk('Tab stays inside Settings; Escape closes it and returns focus to the gear', trapped && esc.closed && esc.focus === 'setBtn', { trapped, esc });
+  await pg.click('#setBtn'); await pg.click('#themeMain [data-th="classic"]'); await pg.waitForTimeout(150);
   l = await look(pg);
-  const after2 = await pg.evaluate(() => ({ closed: document.getElementById('themeBox').hidden, focus: document.activeElement.id, label: document.getElementById('themeBtn').getAttribute('aria-label') }));
-  chk('choosing Classic switches at once (colours, sky, browser bar, logo, tab icon), saves it and closes the popup',
-    l.theme === 'classic' && l.saved === 'classic' && l.logo === 'icons/icon.svg' && l.tab === 'icons/icon.svg' && l.meta !== greenNight.meta && l.sky !== greenNight.sky && after2.closed && after2.focus === 'themeBtn' && after2.label === 'Theme: Classic', { l, after2 });
+  const after2 = await pg.evaluate(() => ({ open: !document.getElementById('setBox').hidden, focus: document.activeElement.dataset.th, pressed: document.querySelector('#themeMain [aria-pressed="true"]').dataset.th }));
+  chk('choosing Classic switches at once (colours, sky, browser bar, logo, tab icon) and saves it; Settings stays open with Classic marked and focused',
+    l.theme === 'classic' && l.saved === 'classic' && l.logo === 'icons/icon.svg' && l.tab === 'icons/icon.svg' && l.meta !== greenNight.meta && l.sky !== greenNight.sky && after2.open && after2.focus === 'classic' && after2.pressed === 'classic', { l, after2 });
+  await pg.click('#setClose'); await pg.waitForTimeout(100);
   await pg.reload(); await pg.waitForTimeout(300); l = await look(pg);
   chk('the choice is remembered after a reload (set before the page shows, no flash of the other theme)', l.theme === 'classic' && l.mode === 'night' && l.tab === 'icons/icon.svg', l);
-  await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="green"]'); await pg.waitForTimeout(150); l = await look(pg);
+  await chooseTheme(pg, 'green'); l = await look(pg);
   chk('back to Green', l.theme === 'green' && l.saved === 'green' && l.logo === 'icons/icon-green.svg' && l.tab === 'icons/icon-green.svg', l);
   await pg.done();
 
-  // 5. the popup in Urdu, and nothing pushes the page sideways on a small phone in any of the four looks
-  pg = await page({ lang: 'ur', w: 320 }); await pg.click('#themeBtn'); await pg.waitForTimeout(150);
-  const ur = await pg.evaluate(() => ({ title: document.getElementById('themeTitle').textContent, names: [...document.querySelectorAll('#themeMain .theme-opt')].map(x => x.textContent), label: document.getElementById('themeBtn').getAttribute('aria-label') }));
-  chk('theme popup and button label in the chosen language (Urdu)', ur.title === 'تھیم منتخب کریں' && /سبز/.test(ur.names[0]) && /کلاسک/.test(ur.names[1]) && ur.label === 'تھیم: سبز', ur);
+  // 5. Settings in Urdu, and nothing pushes the page sideways on a small phone in any of the four looks
+  pg = await page({ lang: 'ur', w: 320 }); await pg.click('#setBtn'); await pg.waitForTimeout(150);
+  const ur = await pg.evaluate(() => ({ title: document.getElementById('setTitle').textContent, head: document.getElementById('themeHead').textContent, names: [...document.querySelectorAll('#themeMain .theme-opt')].map(x => x.textContent), label: document.getElementById('setBtn').getAttribute('aria-label') }));
+  chk('Settings, its theme choice and the gear\'s spoken name in the chosen language (Urdu)', ur.title === 'ترتیبات' && ur.head === 'تھیم' && /سبز/.test(ur.names[0]) && /کلاسک/.test(ur.names[1]) && ur.label === 'ترتیبات', ur);
   await pg.done();
   const side = [];
   for (const th of ['green', 'classic']) for (const t of ['13:00', '23:00']) { pg = await page({ theme: th, at: IST(t), w: 320 }); if ((await look(pg)).sideways) side.push(th + ' ' + t); await pg.done(); }
@@ -134,7 +135,7 @@ const IST = hm => { const [h, m] = hm.split(':').map(Number); return new Date(Da
     at(th, '18:20').night > 0 && at(th, '18:20').night < 1 && at(th, '06:39').night === 0 && at(th, '17:41').night === 0 && at(th, '06:37').mode === 'night' && at(th, '06:39').mode === 'day' && at(th, '17:41').mode === 'day' && at(th, '17:43').mode === 'night'),
     days2.green.map(x => x.t + ' ' + x.mode + ' ' + x.night));
   pg = await page({ at: IST('06:10') }); const c1 = await look2(pg); await pg.clock.runFor(300000); const c2 = await look2(pg);
-  await pg.click('#themeBtn'); await pg.click('.theme-opt[data-th="classic"]'); await pg.waitForTimeout(150); const c3 = await look2(pg); await pg.done();
+  await chooseTheme(pg, 'classic'); const c3 = await look2(pg); await pg.done();
   pg = await page({ theme: 'classic', at: IST('06:15') }); const c4 = await look2(pg); await pg.done();
   chk('an open page keeps its sky in step by itself (no reload), and switching theme shows that theme\'s sky for the moment',
     !same(c2.sky3, c1.sky3) && same(c2.card, c1.card) && near(c3.sky1, c4.sky1) && near(c3.sky3, c4.sky3) && same(c3.card, PAL.classic.night.card) && !same(c3.sky3, PAL.classic.night.sky3), { c1: c1.sky3, c2: c2.sky3, c3: c3.sky3, c4: c4.sky3 });

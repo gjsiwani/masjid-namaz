@@ -4,7 +4,7 @@
 // no dummy data; the logo, icons, link preview and app manifest. The database is a stand-in (helpers.js) that accepts any PIN:
 // the PIN rules themselves are tested on the emulator (tpin.js, trules.js).
 const { chromium } = require('playwright'); const fs = require('fs'); const vm = require('vm'); const path = require('path');
-const { ROOT, INDEX, STUB, out, serve, dbMock, ready, data, DATA, ILAHI, BUNDLED_NANDED, eachPage, pick, listOrder, setTime } = require('./helpers');
+const { ROOT, INDEX, STUB, out, serve, dbMock, ready, data, DATA, ILAHI, BUNDLED_NANDED, eachPage, pick, chooseLang, listOrder, setTime } = require('./helpers');
 const { LIVE_DB } = require('./emu');
 let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : '  -> ' + JSON.stringify(x))); };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': '*', 'access-control-allow-headers': '*' };
@@ -102,8 +102,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
   const ks2 = await pg.evaluate(() => document.querySelector('#list [data-upd]').getAttribute('data-upd'));
   const waLangs = [];
   for (const id of ids) {
-    await pg.click('#langBtn'); await pg.waitForTimeout(60);
-    await pg.click(`.lang-opt[data-l="${id}"]`); await pg.waitForTimeout(150);
+    await chooseLang(pg, id);
     await pg.click('#nearBtn'); await pg.waitForTimeout(350);
     const ovNear = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     await pg.click('#nearOff'); await pg.waitForTimeout(100);
@@ -128,10 +127,10 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
   }
   chk('no WhatsApp in the Update form (all languages)', !waLangs.length, waLangs);
   await pg.setViewportSize({ width: 400, height: 900 });
-  await pg.click('#langBtn'); await pg.waitForTimeout(60);
-  const langOrder = await pg.$$eval('.lang-opt', os => os.map(o => o.dataset.l).join());
-  chk('language list starts with English', langOrder === 'en,hing,ur,gu', langOrder);
-  await pg.click('.lang-opt[data-l="hing"]'); await pg.waitForTimeout(150);
+  await pg.click('#setBtn'); await pg.waitForTimeout(60);
+  const langOrder = await pg.$$eval('#langMain .lang-opt', os => os.map(o => o.dataset.l).join());
+  chk('language list (in Settings) starts with English', langOrder === 'en,hing,ur,gu', langOrder);
+  await pg.click('#langMain [data-l="hing"]'); await pg.waitForTimeout(150); await pg.click('#setClose'); await pg.waitForTimeout(100);
   await pg.screenshot({ path: out('n_top.png') });
   chk('no page errors (langs)', pg.errs.length === 0, pg.errs);
   await pg.ctx.close();
@@ -353,7 +352,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
     chk('two days later: the one on 3 Dec is gone from the card, Eid on 5 Dec says "Tomorrow", Taraweeh goes on',
       c2.join('|') === ['* Special namaz · every day till Thu, 31 Dec · 9:00 PM Taraweeh 20 rakat', 'Special namaz · Tomorrow · 7:30 AM, 8:30 AM Eid-ul-Fitr namaz',
         'Special namaz · Thu, 10 Dec · 10:30 PM Nafil namaz - Shab-e-Barat', 'Special namaz · Thu, 24 Dec · 10:00 PM Nafil namaz'].join('|'), c2);
-    await spg.click('#langBtn'); await spg.waitForTimeout(60); await spg.click('.lang-opt[data-l="ur"]'); await spg.waitForTimeout(150);
+    await chooseLang(spg, 'ur');
     const c3 = await strips();
     chk('in Urdu the card says "خاص نماز", with no placeholder left; a name left as the button\'s shows in Urdu, a name written in the box as it was written; no page errors (special namaz)',
       c3.length === 4 && c3.every(x => x.includes('خاص نماز') && !/\{\w+\}/.test(x)) && c3.some(x => x.includes('تراویح')) && c3.some(x => x.includes('عید الفطر کی نماز')) &&
@@ -363,7 +362,7 @@ chk('masjid times in the data: only Fajr, Zuhr, Asr, Isha and Jumuah (azan, jama
 
   // 5. keyboard focus stays inside an open popup; the page behind cannot be reached, and works again after closing
   const fpg = await mk();
-  const popups = [['#langBtn', '#langBox', 'langBtn'], ['#list .card [data-upd]', '#updBox', null], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
+  const popups = [['#setBtn', '#setBox', 'setBtn'], ['#list .card [data-upd]', '#updBox', null], ['#yearBtn', '#yearBox', 'yearBtn'], ['#calBtn', '#calBox', 'calBtn'],
     ['#cityPick', '#pickBox', 'cityPick'], ['#areaPick', '#pickBox', 'areaPick'], ['[data-add="masjid"]', '#addBox', null]];
   const trapBad = [];
   for (const [opener, box, back] of popups) {

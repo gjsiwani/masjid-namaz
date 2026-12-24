@@ -25,8 +25,8 @@ const { PAGE_URL, out, dbMock, ready } = require('./helpers');
   await pg.screenshot({ path: out('u_empty.png'), clip:{x:0,y:900,width:400,height:700}, fullPage:true });
   await pg.fill('#q','');
   // popups
-  await pg.click('#langBtn'); await pg.waitForTimeout(100); await pg.screenshot({ path: out('u_lang.png') });
-  await pg.click('#langClose');
+  await pg.click('#setBtn'); await pg.waitForTimeout(100); await pg.screenshot({ path: out('u_settings.png') });
+  await pg.click('#setClose');
   await pg.click('#areaPick'); await pg.waitForTimeout(150); await pg.screenshot({ path: out('u_pick.png') });   // the page's own dropdown
   await pg.keyboard.press('Escape');
   console.log('400 overflow', await ov(pg));

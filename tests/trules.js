@@ -95,14 +95,14 @@ async function expect(name, want, method, path, body, who) {
   const since = JSON.parse((await EMU.req('GET', `/pinTries/${A}/${d1.uid}`, undefined, d1)).text).since;
   await expect('a phone reads its own tries', true, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d1);
   await expect('...but not another phone\'s', false, 'GET', `/pinTries/${A}/${d1.uid}`, undefined, d2);
-  for (let n = 2; n <= 5; n++) await expect('try ' + n, true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':00000' + n), count: n, since }, d1);
-  await expect('try 6 in the same 24 hours', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 6, since }, d1);
+  for (let n = 2; n <= 10; n++) await expect('try ' + n, true, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':00000' + n), count: n, since }, d1);
+  await expect('try 11 in the same 24 hours', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 11, since }, d1);
   await expect('starting the count again early', false, 'PUT', `/pinTries/${A}/${d1.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d1);
   await expect('deleting its own tries', false, 'DELETE', `/pinTries/${A}/${d1.uid}`, undefined, d1);
   await expect('skipping a number', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 2, since: NOW }, d2);
   await expect('writing another phone\'s tries', false, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d1);
   await expect('tries for a masjid that does not exist', false, 'PUT', `/pinTries/${uuid()}/${d2.uid}`, { guess: wrong, count: 1, since: NOW }, d2);
-  await EMU.owner('PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 5, since: Date.now() - day - 1000 });
+  await EMU.owner('PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 10, since: Date.now() - day - 1000 });
   await expect('after 24 hours the count starts again', true, 'PUT', `/pinTries/${A}/${d3.uid}`, { guess: wrong, count: 1, since: NOW }, d3);
 
   await expect('right PIN: try 1 recorded', true, 'PUT', `/pinTries/${A}/${d2.uid}`, { guess: sha(A + ':123456'), count: 1, since: NOW }, d2);

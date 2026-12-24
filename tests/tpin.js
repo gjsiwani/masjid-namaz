@@ -1,5 +1,5 @@
 // The masjid PIN on the Edit form, checked by Firebase (needs the emulator, see emu.js). Masjid-E-Ilahi has the PIN 123456;
-// one other masjid has none. With the PIN the times, the location and the details are saved at once; each phone gets 5 tries a
+// one other masjid has none. With the PIN the times, the location and the details are saved at once; each phone gets 10 tries a
 // day per masjid; the PIN itself never leaves the phone (only SHA-256 of "<masjid id>:<PIN>" is compared, by the database rules).
 // Without the PIN, a change (or a request to remove the masjid) goes to the admin with the sender's name and a phone number or
 // an email (one is enough). Each save and each send is written with its history row (what changed, before and after), in one save.
@@ -41,7 +41,7 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   await pg.click('#updCancel'); await pg.waitForTimeout(100);
   chk('Back: the form again, with the PIN box and the time that was picked', await pg.isVisible('#uTabs') && await pg.isVisible('#pinRow') && (await pg.textContent('.tc[data-tk="u:fajr.j1"]')).includes('5:55'));
   await pg.fill('#u-pin', '000000'); await save();
-  chk('wrong PIN: "4 tries left today", nothing saved, form stays open', /Wrong PIN\. 4 tries left today/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before) && await pg.isVisible('#updBox'), await pg.textContent('#uMsg'));
+  chk('wrong PIN: "9 tries left today", nothing saved, form stays open', /Wrong PIN\. 9 tries left today/.test(await pg.textContent('#uMsg')) && JSON.stringify(await nz()) === JSON.stringify(before) && await pg.isVisible('#updBox'), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', TEST_PIN); await save();
   const after = await nz();
   chk('right PIN: the times are saved, with the time they were confirmed', after.prayers.fajr.jamaats.j1 === '05:55' && after.confirmedAt > before.confirmedAt, after.prayers.fajr);
@@ -75,12 +75,12 @@ let ok = 0, bad = 0; const chk = (n, c, x) => { (c ? ok++ : bad++); console.log(
   chk('another masjid shows the PIN box', await pg.isVisible('#pinRow'));
   await pg.click('#uTabL'); await pg.fill('#locPaste', '19.2, 77.4'); await pg.fill('#u-pin', TEST_PIN); await save();
   chk('another masjid cannot be changed with this PIN (nothing saved)', /Wrong PIN/.test(await pg.textContent('#uMsg')) && JSON.stringify(await EMU.owner('GET', '/masjid/' + other)) === JSON.stringify(otherBefore), await pg.textContent('#uMsg'));
-  for (let i = 0; i < 3; i++) { await pg.fill('#u-pin', '11111' + i); await save(); }
-  chk('the 4th wrong try: "1 try left today"', /Wrong PIN\. 1 try left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  for (let i = 0; i < 8; i++) { await pg.fill('#u-pin', '11111' + i); await save(); }
+  chk('the 9th wrong try: "1 try left today"', /Wrong PIN\. 1 try left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '111119'); await save();
-  chk('the 5th wrong try: no tries left today', /No tries left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  chk('the 10th wrong try: no tries left today', /No tries left today/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.fill('#u-pin', '222222'); await save();
-  chk('a 6th try is not even checked: this phone waits until the same time tomorrow', /Too many wrong PINs on this phone\. Try again after/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
+  chk('an 11th try is not even checked: this phone waits until the same time tomorrow', /Too many wrong PINs on this phone\. Try again after/.test(await pg.textContent('#uMsg')), await pg.textContent('#uMsg'));
   await pg.click('#updCancel');
 
   // without a PIN (this masjid has none): the change goes to the admin, with the sender's details; so does a request to remove it

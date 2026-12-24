@@ -364,11 +364,12 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
       return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     });
   }
-  /* A new 6-digit PIN (100000-999999), evenly random. The database keeps only SHA-256 of "<masjid id>:<PIN>". */
+  /* A new 8-digit PIN (10000000-99999999), evenly random. The database keeps only SHA-256 of "<masjid id>:<PIN>". PINs made
+     earlier have 6 digits and still work: the app takes both. */
   function makePin() {
-    var b = new Uint32Array(1), lim = 4294967296 - (4294967296 % 900000);
+    var b = new Uint32Array(1), lim = 4294967296 - (4294967296 % 90000000);
     do { crypto.getRandomValues(b); } while (b[0] >= lim);
-    return String(100000 + b[0] % 900000);
+    return String(10000000 + b[0] % 90000000);
   }
 
   /* ---- Sign-in: each admin signs in with their Google account (Firebase Authentication, Google provider; the site's address
@@ -618,7 +619,7 @@ dialog.h-dlg { width: min(96vw, 780px); max-height: calc(100% - 24px); max-heigh
     pinNow = pin;
     $('pinT').textContent = 'PIN for ' + m.name;
     $('pinSub').textContent = m.area || '';
-    $('pinV').textContent = pin.slice(0, 3) + ' ' + pin.slice(3);
+    $('pinV').textContent = pin.slice(0, 4) + ' ' + pin.slice(4);
     $('pinCopy').textContent = 'Copy PIN';
     var site = location.origin + '/';
     if (who && who.email) {

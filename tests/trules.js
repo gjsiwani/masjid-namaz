@@ -208,9 +208,8 @@ async function expect(name, want, method, path, body, who) {
   await expect('...with a history row that puts it at a masjid', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }, { masjid: A }), d3);
   await expect('a new programme at a venue', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + NP]: pp, ['submitTries/' + d3.uid]: tries2(3) }), d3);
   await expect('a new programme pointing at an old file of the posters folder', false, 'PATCH', '/',sent(d3, { ['pendingPrograms/' + uuid()]: Object.assign({}, pp, { program: Object.assign({}, pp.program, { posters: { p1: { path: 'posters/x.jpg' } } }) }), ['submitTries/' + d3.uid]: tries2(4) }), d3);
-  await expect('submission 4', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(4) }), d3);
-  await expect('submission 5', true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(5) }), d3);
-  await expect('submission 6 in the same 24 hours', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(6) }), d3);
+  for (let n = 4; n <= 10; n++) await expect('submission ' + n, true, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(n) }), d3);
+  await expect('submission 11 in the same 24 hours', false, 'PATCH', '/', sent(d3, { ['pendingPrograms/' + uuid()]: pp, ['submitTries/' + d3.uid]: tries2(11) }), d3);
   await expect('nobody but admins can read what was sent', false, 'GET', '/pendingPrograms/' + NP, undefined, d3);
 
   // ---- 4b. Changes without a PIN (Edit on a masjid or programme card): only what changed, waiting for an admin; counted like new ones ----
@@ -240,8 +239,8 @@ async function expect(name, want, method, path, body, who) {
   await expect('asking to remove a masjid without its PIN, with the sender\'s details (counted)', true, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'Closed for good', submitter: who, createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(4) }), d5);
   await expect('...without the PIN and without the sender\'s details', false, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'x', createdAt: NOW }, ['submitTries/' + d5.uid]: tries5(5) }), d5);
   await expect('...without the PIN, not counted', false, 'PATCH', '/', sent(d5, { ['requests/' + uuid()]: { type: 'removeMasjid', masjid: B, reason: 'x', submitter: who, createdAt: NOW } }), d5);
-  await expect('the 6th thing sent by a phone in 24 hours (a change)', true, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(5) }), d5);
-  await expect('...and the 7th', false, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(6) }), d5);
+  for (let n = 5; n <= 10; n++) await expect('thing ' + n + ' sent by a phone in 24 hours (a change)', true, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(n) }), d5);
+  await expect('...and the 11th', false, 'PATCH', '/', sent(d5, { ['masjidEdits/' + uuid()]: me(), ['submitTries/' + d5.uid]: tries5(11) }), d5);
   for (const c of ['/masjidEdits', '/programEdits']) {
     await expect('nobody but admins can read ' + c, false, 'GET', c, undefined, d5);
     await expect('an admin reads ' + c, true, 'GET', c, undefined, admin);

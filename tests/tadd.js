@@ -180,21 +180,24 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const nHist = (await hist()).length;
   await pg.click('#pBack'); await pg.waitForTimeout(300);
 
-  // ---- the daily limit: 5 things sent per phone in 24 hours ----
+  // ---- the daily limit: 10 things sent per phone in 24 hours ----
   const tries = Object.values(await EMU.owner('GET', '/submitTries') || {})[0];
   chk('the phone\'s count for today went up with each thing sent to the admin (3 new ones and 1 change)', tries && tries.count === 4, tries);
-  await EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: 5 });
+  const setCount = async n => EMU.owner('PATCH', '/submitTries/' + Object.keys(await EMU.owner('GET', '/submitTries'))[0], { count: n });
+  await setCount(10);
   await pg.click('[data-add="prog"]'); await pg.waitForTimeout(300);
   await pg.fill('#p-title', 'One too many'); await next('p'); await pg.click('#pAtV'); await pg.fill('#p-vname', 'Hall'); await next('p');
   await pg.fill('#p-date', ymd(4)); await next('p'); await next('p');
   await pg.fill('#p-you', 'Bilal'); await pg.fill('#p-phone', '+91 99999 11111'); await pg.fill('#p-email', 'bilal@example.com'); await next('p', 2000);
-  chk('the 6th in a day is refused, with a message, and nothing is added to the history', /5|limit|tomorrow|today/i.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1 &&
+  chk('the 11th in a day is refused, with a message, and nothing is added to the history', /already sent 10 today/.test(await msg('#pMsg')) && Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 1 &&
     (await hist()).length === nHist, await msg('#pMsg'));
   const thisPhone = Object.keys(await EMU.owner('GET', '/submitTries'))[0];
   chk('every history row was written by this phone, at Firebase\'s time (one each: 2 masjids, 1 programme, 1 change sent; 2 saves with the PIN)',
     nHist === 6 && (await hist()).every(r => r.by === thisPhone && typeof r.at === 'number' && r.at > Date.now() - 600000), nHist);
   chk('the admins are emailed after each thing sent to them (2 new masajid, a new programme, a change), not after saving with the PIN or a send that was refused',
     told.join() === 'masjid,masjid,program,programEdit', told);
+  await setCount(9); await next('p', 2000);
+  chk('...the 10th still goes through', Object.keys(await EMU.owner('GET', '/pendingPrograms')).length === 2 && Object.values(await EMU.owner('GET', '/submitTries'))[0].count === 10 && (await hist()).length === nHist + 1, await msg('#pMsg'));
   chk('no page errors', !errs.length, errs);
   console.log(`\n${ok} passed, ${bad} failed`);
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);

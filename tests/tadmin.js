@@ -85,6 +85,10 @@ const ymd = n => new Date(Date.now() + n * 864e5 + 5.5 * 36e5).toISOString().sli
   const pinA = await pinShown();
   chk('approving shows the new 8-digit PIN once (as 1234 5678), with Copy, "Email it" (to the sender) and "Call"', /^\d{8}$/.test(pinA) && /^mailto:ahmed%40example\.com\?subject=/.test(await pg.getAttribute('#pinMail', 'href')) &&
     (await pg.getAttribute('#pinCall', 'href')) === 'tel:9876543210', pinA);
+  const size = pg.viewportSize(); await pg.setViewportSize({ width: 320, height: 640 });
+  chk('the PIN fits on one line on the smallest phones', await pg.evaluate(() => { const v = document.getElementById('pinV'), g = document.createRange(); g.selectNodeContents(v);
+    return v.scrollWidth <= v.clientWidth && new Set([...g.getClientRects()].map(r => Math.round(r.top))).size === 1; }));
+  await pg.setViewportSize(size);
   await pg.click('#pinCopy'); chk('Copy PIN copies it', await pg.evaluate(() => navigator.clipboard.readText()) === pinA);
   await pg.click('#pinDone');
   const mA = await EMU.owner('GET', '/masjid/' + A), nA = await EMU.owner('GET', '/namaz/' + A);

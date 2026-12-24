@@ -1,5 +1,5 @@
 // Database rules (database.rules.json) on Firebase's local emulator: who can read and write what,
-// the PIN check (5 tries a day per phone), new masjids / programmes and changes without a PIN waiting for approval, the data
+// the PIN check (10 tries a day per phone), new masjids / programmes and changes without a PIN waiting for approval, the data
 // checks, and the history (a row with every change, written in the same save; saves made with the PIN need theirs).
 // Run from the repository root: npx firebase emulators:exec --only database,auth --project demo-jamat "node tests/trules.js"
 const crypto = require('crypto');
@@ -84,7 +84,7 @@ async function expect(name, want, method, path, body, who) {
   await expect('each admin can see their own admin entry', true, 'GET', '/admins/' + admin.uid, undefined, admin);
   await expect('...but not anyone else\'s', false, 'GET', '/admins/' + admin.uid, undefined, d1);
 
-  // ---- 2. PIN: 5 tries in 24 hours per phone, and a save only with the right PIN ----
+  // ---- 2. PIN: 10 tries in 24 hours per phone, and a save only with the right PIN ----
   const goodNamaz = { prayers: { fajr: { azan: '05:45', jamaats: { j1: '06:20', j2: '06:50' } }, maghrib: { jamaatAfterStart: 3 }, jumuah: { azan: '13:00', bayan: '13:05', khutbah: '13:20', jamaats: { j1: '13:30' } } }, confirmedAt: NOW, createdAt: t0, updatedAt: NOW };
   await expect('times cannot be saved without any PIN try', false, 'PUT', '/namaz/' + A, goodNamaz, d1);
   await expect('times cannot be saved without signing in', false, 'PUT', '/namaz/' + A, goodNamaz);

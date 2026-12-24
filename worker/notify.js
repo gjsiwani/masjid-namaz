@@ -171,9 +171,10 @@ async function unsubscribe(env, B, token, topic) {
   setupError(r);
   return r.ok || r.status === 404;   // 404: was not on it
 }
-// One message to a topic (or to "condition": up to 5 topics). data: strings only. ttl in seconds; urgent: delivered at once
-async function send(env, B, to, data, ttl, urgent) {
-  const message = Object.assign({}, to, { data: data, webpush: { headers: { TTL: String(Math.max(60, Math.round(ttl))), Urgency: urgent ? 'high' : 'normal' } } });
+// One message to a topic (or to "condition": up to 5 topics). data: strings only. ttl in seconds. Always high urgency: each one is an
+// alert the person asked for, and a sleeping Android phone holds a "normal" message back until it wakes up or the app is opened.
+async function send(env, B, to, data, ttl) {
+  const message = Object.assign({}, to, { data: data, webpush: { headers: { TTL: String(Math.max(60, Math.round(ttl))), Urgency: 'high' } } });
   const r = await call(B, fcmUrl(env) + '/v1/projects/' + env.FIREBASE_PROJECT_ID + '/messages:send', { method: 'POST', headers: await fcmHeaders(env, B), body: JSON.stringify({ message: message }) });
   if (!r.ok) console.error('FCM send', r.status, JSON.stringify(to));
   return r.ok;
@@ -237,7 +238,7 @@ export async function pushAdmins(env, kind) {
   if (!notifyReady(env)) return false;
   const B = budget(6), on = await adb(env, B, 'GET', '/notify/subs/admins', { query: { shallow: 'true' } });
   if (!on.value) return false;   // no admin turned it on
-  return send(env, B, { topic: 'admins' }, { k: 'a', kind: kind }, DAY / 1000, true);
+  return send(env, B, { topic: 'admins' }, { k: 'a', kind: kind }, DAY / 1000);
 }
 
 /* =====================================================================
@@ -515,7 +516,7 @@ export async function tick(env, at) {
   if (put.status === 412) return { skipped: 'busy' };
 
   // 8. Send: reminders first (they cannot wait), then the masajid's news, the day's alerts and city news
-  const sendIt = async function (to, data, ttl, urgent) { try { if (await send(env, B, to, data, ttl, urgent)) log.sent++; } catch (e) { console.error('send', e && e.message); } };
+  const sendIt = async function (to, data, ttl) { try { if (await send(env, B, to, data, ttl)) log.sent++; } catch (e) { console.error('send', e && e.message); } };
   const jd = Object.keys(due).filter(function (t) { return subs[t]; });
   const room = B.max - B.used - Object.keys(ev.follow).length - daily.length - Object.keys(cityNow).length - 1;
   const groups = jd.length <= room ? jd.map(function (t) { return [t]; }) : chunk(jd, 5);   // too many: up to 5 topics in one message
@@ -523,17 +524,17 @@ export async function tick(env, at) {
     const items = g.map(function (t) { return due[t].item.concat([String(due[t].at)]); }), soonest = Math.min.apply(null, g.map(function (t) { return due[t].at; }));
     const data = { k: 'j', i: JSON.stringify(items) };
     if (g.length > 1) data.tp = g.join(',');   // the phone shows only the ones it is on
-    await sendIt(g.length > 1 ? { condition: g.map(function (t) { return "'" + t + "' in topics"; }).join(' || ') } : { topic: g[0] }, data, (soonest - now) / 1000, true);
+    await sendIt(g.length > 1 ? { condition: g.map(function (t) { return "'" + t + "' in topics"; }).join(' || ') } : { topic: g[0] }, data, (soonest - now) / 1000);
   }
   for (const mid of Object.keys(ev.follow)) {
     if (!subs['m_' + mid]) continue;
     const f = ev.follow[mid];
-    await sendIt({ topic: 'm_' + mid }, { k: 'u', m: mid, mn: f.name, i: JSON.stringify(f.items.slice(0, 8)) }, DAY / 1000, false);
+    await sendIt({ topic: 'm_' + mid }, { k: 'u', m: mid, mn: f.name, i: JSON.stringify(f.items.slice(0, 8)) }, DAY / 1000);
   }
-  for (const d of daily) if (subs[d[0]]) await sendIt({ topic: d[0] }, d[1], 12 * 3600, d[1].k !== 'i');
+  for (const d of daily) if (subs[d[0]]) await sendIt({ topic: d[0] }, d[1], 12 * 3600);
   for (const c of Object.keys(cityNow)) {
     if (!subs['c_' + c]) continue;
-    await sendIt({ topic: 'c_' + c }, { k: 'c', c: c, cn: cityNow[c].n, i: JSON.stringify(cityNow[c].i) }, DAY / 1000, false);
+    await sendIt({ topic: 'c_' + c }, { k: 'c', c: c, cn: cityNow[c].n, i: JSON.stringify(cityNow[c].i) }, DAY / 1000);
   }
   log.used = B.used;
   return log;
